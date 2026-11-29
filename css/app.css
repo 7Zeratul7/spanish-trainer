@@ -1910,3 +1910,7 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .upd-side { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; color: var(--muted); transition: color .2s; }
 .upd-side.on { color: var(--ink); }
 .upd-help ol { margin: .4rem 0 .6rem 1.1rem; padding: 0; } .upd-help li { margin: .2rem 0; } .upd-help summary { cursor: pointer; }
+.gs-hub-head { display: flex; align-items: center; gap: .9rem; margin-bottom: .4rem; }
+.gs-hub-head h1 { margin: 0 0 .2rem; }
+.scen.gs-done { opacity: .85; }
+.gs-ai-card { margin-top: 1.2rem; display: flex; flex-direction: column; gap: .35rem; align-items: flex-start; }

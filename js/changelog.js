@@ -4,9 +4,15 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
-  { v: '1.100.0', date: '2026-11-29',
+  { v: '1.102.0', date: '2026-11-29',
     nl: ['Slimmere hints in alle cursussen: de eerste hint laat de eerste letter en de lengte van elk woord zien, de tweede alle klinkers, daarna komt er per woord één medeklinker bij. De laatste letter blijft verborgen.'],
     es: [] },
+  { v: '1.101.0', date: '2026-11-29',
+    nl: ['💬 Oefengesprekken voor Spaans B2: 20 nieuwe gesprekken (Argentijns vos, Caribisch Spaans, formeel solliciteren en meer), met uitleg bij elk fout antwoord.'],
+    es: [] },
+  { v: '1.100.0', date: '2026-11-29',
+    nl: ['💬 Oefengesprekken nu ook in de cursus Spaans: 32 gesprekken voor A1 t/m B1, met uitleg in het Nederlands bij elk fout antwoord.', 'Zonder AI-sleutel is de tab Docente nu een overzicht van al je oefengesprekken per niveau (met ✓ als je het gedaan hebt). Onderaan staat hoe je met een sleutel vrij kunt praten.'],
+    es: ['Sin clave de IA, la pestaña Docente es ahora un resumen de todas tus conversaciones guiadas por nivel (con ✓ cuando ya la hiciste).'] },
   { v: '1.99.0', date: '2026-11-29',
     nl: ['💬 Nieuw: oefengesprekken zonder AI. Bij elk rollenspel staat een vast gesprek: de docent speelt de rol en jij kiest of zegt hardop wat je terugzegt. Bij een fout krijg je uitleg. Eerst in de cursussen Engels en Nederlands voor Spaanstaligen (60 gesprekken).', 'Zonder AI-sleutel telt zo\'n oefengesprek als «spreken» in je dagplan, en staat het op de unitpagina en bij Docente.', '⏸ Nieuwe schakelaar «AI-docent gebruiken» bij je API-sleutel in Instellingen: zet de AI uit om te zien hoe de app werkt zonder sleutel. Je sleutel blijft bewaard.'],
     es: ['💬 Nuevo: conversaciones guiadas sin IA. En cada juego de roles hay una conversación escrita: tu profe hace el papel y tú eliges o dices en voz alta lo que contestas. Si te equivocas, te explica por qué.', 'Sin clave de IA, la conversación guiada cuenta como «hablar» en tu plan del día, y también está en la página de la unidad y en Docente.', '⏸ Nuevo interruptor «Usar la profe de IA» junto a tu clave en Ajustes: apágalo para ver cómo funciona la app sin clave. Tu clave se queda guardada.'] },
