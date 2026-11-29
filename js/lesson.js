@@ -921,9 +921,20 @@
       } }, '🤖 Feedback van de AI-docent');
       btns.append(aiBtn);
     }
+    // ✅ zelfcontrole zonder AI (js/schrijfcheck.js): lengte, woorden uit de unit, leestekens, accenten
+    if (S.SchrijfCheck) {
+      const ckBtn = h('button', { class: 'btn ' + (S.AI.enabled() ? 'ghost' : 'primary'), type: 'button', onclick: () => {
+        if (ta.value.trim().length < 10) { S.toast('Schrijf eerst een paar zinnen 🙂'); return; }
+        const r = S.SchrijfCheck.report(ta.value, it.task, S.C.get(it.unit));
+        out.innerHTML = '';
+        out.append(S.SchrijfCheck.render(r), h('div', { class: 'model' }, h('div', { class: 'eyebrow' }, '📝 Voorbeeldtekst'), h('p', { lang: S.course.target }, it.task.model, speakBtn(it.task.model))));
+        if (!it.checked) { it.checked = true; S.Store.skill('write', r.score >= r.total - 1); S.Store.save(); }
+      } }, '✅ Controleer mijn tekst');
+      btns.append(ckBtn);
+    }
     btns.append(modelBtn);
     return h('div', { class: 'write' }, h('div', { class: 'eyebrow' }, '✍️ ' + T('write')), h('p', { class: 'task' }, it.task.nl), ta, accentBar(ta), btns, out,
-      S.AI.enabled() ? null : h('p', { class: 'muted small' }, '💡 Met een AI-sleutel (Instellingen) krijg je persoonlijke correcties op je tekst.'));
+      S.AI.enabled() ? null : h('p', { class: 'muted small' }, '💡 Met de zelfcontrole zie je of je tekst lang genoeg is, of je woorden uit de unit gebruikt en of de leestekens en accenten kloppen. Met een AI-sleutel krijg je ook persoonlijke correcties.'));
   };
 
   /* ================== Runner ================== */

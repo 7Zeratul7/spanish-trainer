@@ -1930,3 +1930,14 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .cult-talk .sc-t { align-items: center; gap: .5rem; }
 .cult-talk-ic { font-size: 1.5rem; line-height: 1; }
 .cult-talk .btn { align-self: flex-start; }
+
+/* ✅ zelfcontrole bij schrijven zonder AI (js/schrijfcheck.js) */
+.sc-check { border: 1px solid var(--line, #e7dfd3); border-radius: 16px; padding: 12px 14px; margin: 10px 0; background: var(--card, #fff); }
+.sc-row { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-top: 1px dashed var(--line, #e7dfd3); }
+.sc-row:first-of-type { border-top: 0; }
+.sc-mark { width: 20px; text-align: center; font-weight: 700; }
+.sc-row.ok .sc-mark { color: var(--ok, #2f8f5b); }
+.sc-row.todo .sc-mark { color: var(--accent, #d4623a); }
+.sc-ic { width: 22px; text-align: center; }
+.sc-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.sc-list { margin: 4px 0 0; padding-left: 18px; }
