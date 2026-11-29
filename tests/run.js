@@ -1398,6 +1398,10 @@ await micTests();
         const t = p.talk, sc = Mu.talkScenario(p);
         ok(t.title && t.place && t.nl && t.goal && t.role && t.local, v + 'gesprek: titel, plaats, uitleg, doel, rol en taalgebruik');
         ok(sc.id === 'pais-' + tg + '-' + p.id && sc.local.words.length >= 6 && !p.words.filter(x => x[2] === 'g').some(x => sc.local.words.some(y => y.startsWith(x[0] + ' ='))), v + 'gesprek: de docent krijgt de woorden van het land mee, zonder de grove');
+        const og = K.GESPREKKEN && K.GESPREKKEN[sc.id]; // 💬 vast oefengesprek zonder AI (content/<cursus>/landen-gesprekken.js)
+        ok(og && og.who && og.turns.length >= 3 && og.end && og.end.length === 2 && Mu.hasTalkGesprek(p), v + 'oefengesprek zonder AI');
+        if (og) og.turns.forEach((t, i) => ok(t.length === 3 && t[0] && t[1] && !/\(|Uitzondering|Excepción/.test(t[0]) && t[2].length >= 2 && t[2].some(o => !/^✗/.test(o[1])) && t[2].every(o => o.length === 2 && o[0] && o[1]), v + 'oefengesprek beurt ' + i));
+        if (og) { const ses = K.Gesprek.session(Mu.talkUnit(p)); ok(ses.items.filter(x => x.kind === 'chat').length === og.turns.length + 1, v + 'oefengesprek-sessie'); }
       }
     });
     ok(list.filter(x => String(x.ns || '').startsWith(Mu.nsFor(tg, ''))).every(x => !/^es-MX/.test(x.voice) || tg === 'es'), w + 'geen Mexicaanse stem in een ander land');
