@@ -1898,6 +1898,11 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(t && t.src.reading && t.skill === 'read' && S.Gen.stepSession(S.C.get('a1-04'), 'read').items.slice(1).some(i => i.skill === 'read' && i.kind === 'mc'), 'tekst naast vraag: leesvragen herkenbaar (src of skill read)');
 }
 { // 📖 leermethodes: elke strategie heeft een uitleg op #/methodes
+  { const keep = S.Store.state; S.Store.state = JSON.parse(JSON.stringify(keep)); const now = Date.now();
+    S.Store.state.strat = { contractions: { r: '', u: now, tries: [{ s: 'regel', t: now - 2e5, b: [4, 10], in: [6, 8], af: [10, 12], ld: [4, 5] }] }, 'hay-estar': { r: '', u: now, tries: [{ s: 'contrast', t: now - 1e5, b: [3, 10], in: [5, 8], af: [1, 2], ld: [0, 0] }] } };
+    const R = S.Strat.rounds();
+    ok(R.length === 2 && R[0].key === 'hay-estar' && R[0].v.state === 'open' && R[1].v.state === 'werkt' && R[1].s.id === 'regel', 'methodes: mijn rondes, nieuwste eerst, met oordeel');
+    S.Store.state = keep; }
   const T = S.Methods.TXT, L = S.Strat.LIST;
   ok(L.every(s => T[s.id] && T[s.id].hoe.length && T[s.id].waarom && T[s.id].wanneer), 'methodes: uitleg voor elke strategie: ' + L.filter(s => !T[s.id]).map(s => s.id));
   ok(L.every(s => s.es && s.es.length === 2 && S.Methods.TXT_ES[s.id] && S.Methods.TXT_ES[s.id].hoe.length && S.Methods.TXT_ES[s.id].waarom && S.Methods.TXT_ES[s.id].wanneer), 'methodes: Spaanse tekst (cursussen met Spaanse uitleg) voor elke strategie: ' + L.filter(s => !s.es || !S.Methods.TXT_ES[s.id]).map(s => s.id));

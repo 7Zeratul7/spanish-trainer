@@ -1867,7 +1867,7 @@
     navAt.replaceWith(profNav([
       ['🎯', 'Zwakke punten', '#/zwak', zw.total ? U.plural(zw.total, 'punt', 'punten') + ' om te oefenen' : 'woorden en grammatica', 'hot'],
       ['📋', 'Rapport van Lupe', '#/rapport', repN ? U.plural(repN, 'fout', 'fouten') : 'fouten en advies', 'hot'],
-      ['📖', 'Leermethodes', '#/methodes', 'zo pakt de app fouten aan'],
+      ['📖', 'Leermethodes', '#/methodes', S.Strat && S.Strat.rounds().length ? (n => S.course.ui === 'es' ? n + (n === 1 ? ' ronda hecha' : ' rondas hechas') : n + (n === 1 ? ' ronde gedaan' : ' rondes gedaan'))(S.Strat.rounds().length) : 'zo pakt de app fouten aan'],
       ['💡', 'Voor de update', '#/rapport/update', rep.fix.length ? U.plural(rep.fix.length, 'antwoord', 'antwoorden') : 'voorstellen van Lupe'],
       ['🧭', 'Mijn niveau', 'niveau', est.label],
       S.Life ? ['🏡', 'Jouw leven', 'leven', 'je wereld'] : null,

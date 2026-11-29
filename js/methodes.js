@@ -114,6 +114,64 @@
       o.status === 'uit' ? h('div', null, L('🚫 Uitgezet: werkt bij jou niet, de app stelt hem niet meer voor (zelf kiezen kan nog).', '🚫 Desactivada: a ti no te funciona, la app ya no la propone (todavía puedes elegirla tú).')) : o.status === 'weinig' ? h('div', null, L('🔻 Helpt bij jou weinig: komt minder vaak terug.', '🔻 Te ayuda poco: sale menos seguido.')) : null);
   }
 
+  /* ---------- 📜 Mijn rondes: wat je gedaan hebt en wat het deed ---------- */
+  const pcN = x => (x == null ? '?' : Math.round(x * 100) + '%');
+  const when = ms => new Date(ms).toLocaleDateString(S.LOC || 'nl-NL', { day: 'numeric', month: 'short' }) + ', ' + new Date(ms).toLocaleTimeString(S.LOC || 'nl-NL', { hour: '2-digit', minute: '2-digit' });
+  const VERD = () => ({ open: L('⏳ Nog geen oordeel', '⏳ Todavía sin resultado'), werkt: L('✅ Werkt', '✅ Funciona'), beetje: L('↗️ Helpt een beetje', '↗️ Ayuda un poco'), niet: L('✖️ Hielp niet', '✖️ No ayudó') });
+  function roundRow(r) {
+    const X = S.Strat, t = r.t, v = r.v, AF = X.AFTER || 12;
+    const inRound = r.s.id === 'lupe' ? L('💬 Gesprek met Lupe', '💬 Conversación con Lupe')
+      : t.in[1] ? L('In de ronde: ' + t.in[0] + ' van ' + t.in[1] + ' goed', 'En la ronda: ' + t.in[0] + ' de ' + t.in[1] + ' correctas') : L('In de ronde: nog geen antwoorden', 'En la ronda: todavía sin respuestas');
+    const drip = r.s.id === 'spreid' && r.days != null ? L(' · dag ' + r.days + ' van ' + X.DRIP_DAYS, ' · día ' + r.days + ' de ' + X.DRIP_DAYS) : '';
+    const bar = (lab, val, sub) => h('div', { class: 'mt-rv' }, h('small', { class: 'muted' }, lab), h('b', null, pcN(val)), sub ? h('small', { class: 'muted' }, sub) : null,
+      h('span', { class: 'mt-rbar' }, h('i', { style: { width: (val == null ? 0 : Math.max(3, Math.round(val * 100))) + '%' } })));
+    const effect = h('div', { class: 'mt-reff' },
+      bar(L('Vóór', 'Antes'), v.before, L('laatste antwoorden', 'últimas respuestas')),
+      h('span', { class: 'mt-rarrow', 'aria-hidden': 'true' }, '→'),
+      bar(L('Ná', 'Después'), v.n ? v.after : null, v.n ? L(v.n + ' van max. ' + AF + ' antwoorden', v.n + ' de máx. ' + AF + ' respuestas') : L('nog geen antwoorden', 'todavía sin respuestas')));
+    let note;
+    if (v.state === 'open') note = L('Na de ronde heb je ' + v.n + ' van de minstens 4 gewone antwoorden over dit onderwerp gegeven. Oefen het in je lessen, herhaling of zwakke punten; dan zie je hier het effect.',
+      'Después de la ronda diste ' + v.n + ' de las por lo menos 4 respuestas normales sobre este tema. Practícalo en tus lecciones, repaso o puntos débiles y aquí verás el efecto.');
+    else {
+      const d = v.after - (v.before == null ? 0.5 : v.before), pp = Math.round(d * 100);
+      note = L((pp >= 0 ? '+' : '') + pp + ' procentpunt ten opzichte van vóór de ronde.', (pp >= 0 ? '+' : '') + pp + ' puntos respecto a antes de la ronda.');
+    }
+    const later = t.ld[1] >= 3 ? (v.sticks ? L('📌 Een dag later: ' + t.ld[0] + ' van ' + t.ld[1] + ' goed, het blijft hangen', '📌 Un día después: ' + t.ld[0] + ' de ' + t.ld[1] + ' correctas, se te queda') : L('💨 Een dag later: ' + t.ld[0] + ' van ' + t.ld[1] + ' goed, het zakt weer weg', '💨 Un día después: ' + t.ld[0] + ' de ' + t.ld[1] + ' correctas, se te vuelve a olvidar'))
+      : L('📅 Een dag later: nog niet gemeten' + (t.ld[1] ? ' (' + t.ld[1] + ' van 3 antwoorden)' : '') + '. Dat gebeurt vanzelf als je dit op een andere dag weer oefent.', '📅 Un día después: todavía sin medir' + (t.ld[1] ? ' (' + t.ld[1] + ' de 3 respuestas)' : '') + '. Pasa solo cuando lo practiques otro día.');
+    return h('div', { class: 'mt-round mt-r-' + v.state },
+      h('div', { class: 'mt-rhead' }, h('span', { class: 'mt-ric', 'aria-hidden': 'true' }, r.s.icon),
+        h('div', { class: 'grow' }, h('b', null, nm(r.s)), h('small', { class: 'muted' }, r.label + ' · ' + when(t.t))),
+        h('span', { class: 'mt-rchip' }, VERD()[v.state])),
+      h('div', { class: 'small' }, inRound + drip),
+      effect,
+      h('p', { class: 'small muted mt-rnote' }, note),
+      h('p', { class: 'small mt-rnote' }, later));
+  }
+  function roundsSection() {
+    const X = S.Strat; if (!X || !X.rounds) return null;
+    const R = X.rounds(), LS = X.LIST;
+    const sec = h('section', { class: 'sec', id: 'mt-rondes' }, h('h2', { class: 'sec-title' }, L('📜 Mijn rondes', '📜 Mis rondas')));
+    if (!R.length) {
+      sec.append(h('div', { class: 'card' }, h('p', { class: 'small' }, L('Je hebt nog geen ronde met een andere aanpak gedaan. Zodra een onderwerp hardnekkig is, zie je bij je zwakke punten een knop «Probeer: …». Elke ronde die je daar doet, komt hier te staan met het effect.', 'Todavía no hiciste ninguna ronda con otra forma. Cuando un tema se vuelva persistente, verás en tus puntos débiles un botón «Prueba: …». Cada ronda que hagas ahí aparece aquí con su efecto.')),
+        h('a', { class: 'btn ghost', href: '#/zwak' }, L('🎯 Mijn zwakke punten', '🎯 Mis puntos débiles'))));
+      return sec;
+    }
+    const used = new Set(R.map(r => r.s.id)), cnt = k => R.filter(r => r.v.state === k).length;
+    const tile = (n, lab) => h('div', { class: 'mt-tile' }, h('b', null, n), h('small', null, lab));
+    sec.append(h('div', { class: 'mt-tiles' },
+      tile(R.length, L(R.length === 1 ? 'ronde gedaan' : 'rondes gedaan', R.length === 1 ? 'ronda hecha' : 'rondas hechas')),
+      tile(used.size + '/' + LS.length, L('methodes geprobeerd', 'métodos probados')),
+      tile(cnt('werkt'), L('✅ werkt', '✅ funciona')),
+      tile(cnt('open'), L('⏳ nog geen oordeel', '⏳ sin resultado aún'))));
+    // per methode: hoe vaak
+    sec.append(h('div', { class: 'card mt-permethod' }, h('b', { class: 'small' }, L('Per methode', 'Por método')),
+      LS.map(s => { const n = R.filter(r => r.s.id === s.id).length; return h('a', { class: 'mt-pm' + (n ? '' : ' none'), href: '#/methodes/' + s.id, onclick: e => { e.preventDefault(); const el = document.getElementById('mt-' + s.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, h('span', null, s.icon + ' ' + nm(s)), h('b', null, n ? n + '×' : L('nog niet', 'todavía no'))); })));
+    const SHOW = 6, list = h('div', { class: 'mt-rounds' }, R.slice(0, SHOW).map(roundRow));
+    sec.append(list);
+    if (R.length > SHOW) { const more = h('button', { class: 'btn ghost wide', type: 'button', onclick: () => { R.slice(SHOW).forEach(r => list.append(roundRow(r))); more.remove(); } }, L('Alle ' + R.length + ' rondes tonen', 'Mostrar las ' + R.length + ' rondas')); sec.append(more); }
+    return sec;
+  }
+
   function methodCard(s, i) {
     const t = (ES ? TXT_ES : TXT)[s.id];
     const sec = (ic, title, body) => h('div', { class: 'mt-sec' }, h('h3', null, h('span', { 'aria-hidden': 'true' }, ic), ' ', title), body);
@@ -137,6 +195,7 @@
     wrap.append(back, h('h1', null, L('📖 Leermethodes', '📖 Métodos de estudio')),
       h('p', { class: 'muted' }, L('Blijft iets fout gaan terwijl je het al vaak geoefend hebt, dan helpt «nog meer van hetzelfde» niet. De app pakt het dan anders aan, met een van deze ' + LS.length + ' methodes, en houdt bij welke bij jou het beste werkt.', 'Si algo sigue saliendo mal aunque ya lo practicaste muchas veces, «más de lo mismo» no ayuda. Entonces la app lo intenta de otra forma, con uno de estos ' + LS.length + ' métodos, y anota cuál te funciona mejor a ti.')));
 
+    const rs = roundsSection(); if (rs && S.Strat.rounds().length) wrap.append(rs);
     // het stappenplan in het kort
     const steps = ES ? [
       ['🔁', 'Reconocer', 'Un tema es persistente cuando ya lo practicaste por lo menos 8 veces (un tiempo verbal: 6 veces) y de tus últimas 10 respuestas menos del 70% es correcto.'],
@@ -154,9 +213,11 @@
     // snel naar een methode
     wrap.append(h('nav', { class: 'chips wrap mt-jump', 'aria-label': L('Naar een methode', 'Ir a un método') },
       LS.map(s => h('button', { class: 'chip toggle', type: 'button', onclick: () => jump(wrap, s.id) }, s.icon + ' ' + nm(s))),
-      h('button', { class: 'chip toggle', type: 'button', onclick: () => jump(wrap, 'meten') }, L('📏 Zo meet de app', '📏 Así mide la app'))));
+      h('button', { class: 'chip toggle', type: 'button', onclick: () => jump(wrap, 'meten') }, L('📏 Zo meet de app', '📏 Así mide la app')),
+      h('button', { class: 'chip toggle', type: 'button', onclick: () => jump(wrap, 'rondes') }, L('📜 Mijn rondes', '📜 Mis rondas'))));
 
     wrap.append(h('section', { class: 'sec' }, h('h2', { class: 'sec-title' }, L('🧰 De methodes', '🧰 Los métodos')), LS.map(methodCard)));
+    if (rs && !S.Strat.rounds().length) wrap.append(rs);
 
     // meten en bijsturen
     const scale = ES ? [['werkt', '✅', 'Funciona', 'Después 80% o más correcto, o por lo menos 15 puntos mejor que antes.'],
@@ -192,5 +253,5 @@
   /** Klein linkje «ⓘ Over de methodes» voor bij de strategieblokken. */
   const link = (id, txt) => h('a', { class: 'mt-link small', href: '#/methodes' + (id ? '/' + id : '') }, txt || L('ⓘ Over de methodes', 'ⓘ Sobre los métodos'));
 
-  S.Methods = { TXT, TXT_ES, page, link };
+  S.Methods = { TXT, TXT_ES, page, link, roundsSection };
 })(window.SPT);
