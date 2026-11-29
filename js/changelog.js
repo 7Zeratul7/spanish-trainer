@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.107.0', date: '2026-11-29',
+    nl: ['💬 Oefengesprekken zonder AI-docent nu ook in de cursus Turks (60 gesprekken, A1–C2). Daarmee heeft elke cursus oefengesprekken zonder AI.'],
+    es: [] },
   { v: '1.106.0', date: '2026-11-29',
     nl: ['💬 Oefengesprekken zonder AI-docent nu ook in de cursus Duits (60 gesprekken, A1–C2, uit Duitsland, Oostenrijk en Zwitserland).'],
     es: [] },
