@@ -784,7 +784,33 @@
   let wantChest = false; // na 'Naar mijn beloning' op het eindscherm: Hoy opent de beloning meteen
   function startSpeak() { runSession(Gen.speakTraining(8), { desc: { kind: 'plain', mark: 'speak' } }); }
   /* 💬 Oefengesprek zonder AI (js/gesprek.js): vooraf geschreven gesprek bij het rollenspel van een unit */
-  function startGesprek(u) { const s = S.Gesprek && S.Gesprek.session(u); if (s) runSession(s, { desc: { kind: 'gesprek', unit: u.id, mark: 'speak' } }); }
+  function startGesprek(u) {
+    const s = S.Gesprek && S.Gesprek.session(u);
+    if (s) runSession(s, { desc: { kind: 'gesprek', unit: u.id, mark: 'speak' }, onFinish: () => { (st().gsDone || (st().gsDone = {}))[u.id] = Date.now(); } });
+  }
+  /** Tab Docente zonder AI: alle oefengesprekken die al vrij zijn (geleerde units + de huidige), nieuwste eerst.
+      Geeft false als deze cursus (nog) geen oefengesprekken heeft; dan blijft de uitleg over de AI-sleutel staan. */
+  function gesprekHub(wrap) {
+    if (!S.Gesprek) return false;
+    const all = C.all().filter(x => S.Gesprek.has(x)); if (!all.length) return false;
+    const cur = P.current(), learned = new Set(Gen.learnedUnits().map(x => x.id));
+    const open = all.filter(x => learned.has(x.id) || (cur && x.id === cur.id) || st().settings.unlockAll);
+    const list = (open.length ? open : all.slice(0, 1)).slice().reverse();
+    const done = st().gsDone || {};
+    wrap.append(h('div', { class: 'gs-hub-head' }, S.Tutor.avatar(84, 'big', { wave: true }),
+      h('div', { class: 'grow' }, h('h1', null, 'Oefengesprekken'), h('p', { class: 'small muted' }, 'Ik speel een rol en jij kiest of zegt hardop wat je terugzegt. Bij een fout leg ik uit waarom.'))));
+    const byLevel = {};
+    list.forEach(x => (byLevel[x.level] || (byLevel[x.level] = [])).push(x));
+    Object.keys(byLevel).forEach(lv => wrap.append(section(lv, h('div', { class: 'scen-list' }, byLevel[lv].map(x => h('button', { class: 'scen' + (done[x.id] ? ' gs-done' : ''), type: 'button', onclick: () => startGesprek(x) },
+      h('span', { class: 'qi' }, x.icon), h('span', { class: 'grow' }, h('b', null, x.title), h('small', null, x.scenario.nl)), done[x.id] ? h('span', { class: 'chip ok' }, '✓') : null))))));
+    const left = all.length - list.length;
+    if (left > 0) wrap.append(h('p', { class: 'small muted center' }, '🔒 Nog ' + left + ' gesprekken: die komen vrij als je verder gaat in je route.'));
+    wrap.append(h('div', { class: 'card gs-ai-card' }, h('b', null, '🤖 Vrij praten met AI'),
+      h('p', { class: 'small muted' }, S.AI.hasKey() ? 'De AI-docent staat uit. Zet hem aan in Instellingen om vrij te praten en correcties op je teksten te krijgen.'
+        : 'Met een eigen API-sleutel van Anthropic kun je vrij praten, zonder vaste antwoorden, en krijg je correcties op je teksten. Je betaalt per gebruik, meestal een paar cent per gesprek.'),
+      h('a', { class: 'btn ghost', href: '#/ajustes' }, S.AI.hasKey() ? 'Naar Instellingen' : 'Sleutel instellen')));
+    return true;
+  }
   /** Unit voor het oefengesprek van vandaag: de laatst geleerde unit met een gesprek, anders de huidige. */
   function gesprekUnit(u) {
     if (!S.Gesprek) return null;
@@ -1173,6 +1199,7 @@
 
   routes.docente = function () {
     const wrap = h('div', { class: 'page chat-page' });
+    if (!S.AI.enabled() && gesprekHub(wrap)) return wrap;
     if (!S.AI.enabled()) {
       wrap.append(h('h1', null, 'Docente'));
       wrap.append(h('div', { class: 'card tutor-intro' },
@@ -1186,11 +1213,6 @@
         h('p', { class: 'small muted' }, 'Hiervoor heb je een eigen API-sleutel van Anthropic (Claude) nodig. Die maak je aan op platform.claude.com (uitleg in Instellingen). Je betaalt per gebruik, meestal een paar cent per gesprek. De sleutel wordt alleen op dit apparaat bewaard.'),
         h('a', { class: 'btn primary', href: '#/ajustes' }, 'Sleutel instellen'),
         h('p', { class: 'small muted' }, 'Zonder AI werkt de rest van de app gewoon: lessen, herhaling, luisteren en spreken.')));
-      // 💬 zonder sleutel: de vaste oefengesprekken van de units die je al deed (of de eerste)
-      const gs = S.Gesprek ? (Gen.learnedUnits().length ? Gen.learnedUnits() : C.all().slice(0, 1)).filter(x => S.Gesprek.has(x)).reverse().slice(0, 6) : [];
-      if (gs.length) wrap.append(section('Oefengesprekken zonder AI', h('p', { class: 'small muted' }, 'Ik speel een rol en jij kiest of zegt hardop wat je terugzegt. Bij een fout leg ik uit waarom.'),
-        h('div', { class: 'scen-list' }, gs.map(x => h('button', { class: 'scen', type: 'button', onclick: () => startGesprek(x) }, h('span', { class: 'qi' }, x.icon),
-          h('span', { class: 'grow' }, h('b', null, x.title), h('small', null, x.scenario.nl)))))));
       return wrap;
     }
     wrap.append(tutorHead());
