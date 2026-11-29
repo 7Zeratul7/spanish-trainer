@@ -29,6 +29,22 @@ const ok = (cond, msg) => { checks++; if (!cond) { fails++; console.log('✗ ' +
     const ses = K.Gesprek.session(u);
     ok(ses.items.filter(x => x.kind === 'chat').length === g.turns.length + 1, w + ' gesprek-sessie');
   });
+  // 🗺️ «Op reis»: bij elk land een vast oefengesprek zonder AI (content/landen-gesprekken.js)
+  const lv = s => s.replace(/vale la pena|cuánto vale/gi, '');
+  K.Mundo.list().filter(p => p.talk).forEach(p => {
+    const sc = K.Mundo.talkScenario(p), g = K.GESPREKKEN[sc.id], w = 'op reis es-nl ' + p.id;
+    ok(g && g.who && g.turns.length >= 3 && g.end && g.end.length === 2 && K.Mundo.hasTalkGesprek(p), w + ': oefengesprek zonder AI');
+    if (!g) return;
+    g.turns.forEach((t, i) => {
+      ok(t.length === 3 && t[0] && t[1] && t[2].length >= 2 && t[2].some(o => !/^✗/.test(o[1])) && t[2].every(o => o.length === 2 && o[0] && o[1]), w + ' beurt ' + i);
+      ok(!/Uitzondering|\(/.test(t[0]), w + ' beurt ' + i + ': uitleg staat in de vertaling, niet in de gesproken zin');
+      ok(!spain.test(lv(t[2].filter(o => !/^✗/.test(o[1])).map(o => o[0]).join(' '))), w + ' beurt ' + i + ': jij praat Latijns-Amerikaans Spaans');
+      ok(['es', 'gq'].includes(p.id) || !spain.test(lv(t[0])), w + ' beurt ' + i + ': vosotros/vale alleen in Spanje en Equatoriaal-Guinea');
+      ok(!spain.test(lv(t[0])) || /Uitzondering|zoals in Spanje/.test(t[1]), w + ' beurt ' + i + ': Spaanse vorm benoemd als uitzondering');
+    });
+    const ses = K.Gesprek.session(K.Mundo.talkUnit(p));
+    ok(ses.items.filter(x => x.kind === 'chat').length === g.turns.length + 1 && ses.items[0].goal === p.talk.goal, w + ': gesprek-sessie met doel');
+  });
 }
 
 /* ---------- vervoegingen ---------- */

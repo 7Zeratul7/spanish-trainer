@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.108.0', date: '2026-11-29',
+    nl: ['Zonder AI-sleutel: bij «Op reis» heeft elk land nu een eigen oefengesprek (Spaans: 22 landen, met lokale woorden en uitleg bij fouten), en bij schrijfopdrachten kun je je tekst laten nakijken met een zelfcontrole (lengte, zinnen, woorden uit de unit, hoofdletters, leestekens en accenten).'],
+    es: ['Sin clave de IA: en las tareas de escritura puedes revisar tu texto con una autocorrección (extensión, frases, palabras de la unidad, mayúsculas, puntuación y acentos).'] },
   { v: '1.107.0', date: '2026-11-29',
     nl: ['💬 Oefengesprekken zonder AI-docent nu ook in de cursus Turks (60 gesprekken, A1–C2). Daarmee heeft elke cursus oefengesprekken zonder AI.'],
     es: [] },

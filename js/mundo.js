@@ -88,9 +88,13 @@
     return { id: 'pais-' + m.target + '-' + p.id, icon: '🗺️', title: t.title, place: t.place || p.city, role: t.role, goal: t.goal, nl: t.nl, pais: p.id,
       local: { country: t.country || p.name, how: t.local || '', words: p.words.filter(w => w[2] !== 'g').slice(0, 18).map(w => w[0] + ' = ' + w[1]), neutral: p.voice === m.base } };
   }
+  /* Oefengesprek zonder AI (js/gesprek.js) voor het gesprek van een land: de gegevens staan in S.GESPREKKEN onder het id van talkScenario. */
+  function talkUnit(p) { const sc = talkScenario(p); return sc && { id: sc.id, title: sc.title, icon: '🗺️', scenario: { nl: sc.nl, goal: sc.goal } }; }
+  const hasTalkGesprek = p => !!(p.talk && S.Gesprek && S.Gesprek.has(talkScenario(p).id));
   function finish(p, kind, sum) {
     const g = progOf(p.id); g.v = g.v || Date.now(); g.n = (g.n || 0) + 1;
     if (kind === 'dialog') { g.d = g.d || Date.now(); return { first: false, score: 1 }; }
+    if (kind === 'talk') { g.t = g.t || Date.now(); return { first: false, score: 1 }; }
     const score = sum.total ? sum.ok / sum.total : 0;
     if (kind === 'quiz') {
       g.best = Math.max(g.best || 0, score);
@@ -246,14 +250,17 @@
           g.t ? h('span', { class: 'chip ok' }, '✓ gedaan') : null),
         h('p', { class: 'small pl-goal' }, '🎯 ' + t.goal),
         on ? h('button', { class: 'btn primary wide', type: 'button', onclick: () => { g.t = g.t || Date.now(); S.Store.save({ quiet: true }); S.startRoleplay(talkScenario(p)); location.hash = '#/docente'; } }, '🎭 Begin het gesprek')
+          : hasTalkGesprek(p) ? h('button', { class: 'btn primary wide', type: 'button', onclick: () => run(p, 'talk') }, g.t ? '💬 Oefengesprek opnieuw' : '💬 Begin het oefengesprek')
           : h('a', { class: 'btn wide', href: '#/ajustes' }, '🔑 AI-sleutel instellen'),
-        on ? null : h('p', { class: 'small muted' }, 'Voor een echt gesprek heb je een AI-sleutel nodig (Instellingen). De dialoog hierboven werkt altijd, ook zonder.')));
+        on && hasTalkGesprek(p) ? h('button', { class: 'btn ghost wide', type: 'button', onclick: () => run(p, 'talk') }, '💬 Of oefen met een vast gesprek') : null,
+        on ? null : h('p', { class: 'small muted' }, hasTalkGesprek(p) ? 'Je kiest of zegt hardop wat je terugzegt. Bij een fout krijg je uitleg. Met een AI-sleutel kun je ook vrij praten.' : 'Voor een echt gesprek heb je een AI-sleutel nodig (Instellingen). De dialoog hierboven werkt altijd, ook zonder.')));
     }
     return sec;
   }
   function run(p, kind, resumed) {
     if (kind === 'dialog' && !p.dialog) return;
-    const ses = resumed || (kind === 'quiz' ? quiz(p) : kind === 'dialog' ? dialogSession(p) : practice(p));
+    if (kind === 'talk' && !resumed && !hasTalkGesprek(p)) return;
+    const ses = resumed || (kind === 'quiz' ? quiz(p) : kind === 'dialog' ? dialogSession(p) : kind === 'talk' ? S.Gesprek.session(talkUnit(p)) : practice(p));
     S.Speech.placeNs = ns(p);
     const off = () => { S.Speech.placeNs = null; };
     S.runSession(ses, {
@@ -262,6 +269,7 @@
       onFinish: sum => {
         const r = finish(p, kind, sum); off();
         S.Store.save();
+        if (kind === 'talk') return { emoji: '💬', title: '¡Muy bien!', text: 'Je hebt het gesprek in ' + p.name + ' gevoerd.', nextLabel: 'Terug naar ' + p.name, next: () => { location.hash = '#/pais/' + p.id; } };
         if (kind === 'dialog') return { emoji: '💬', title: '¡Muy bien!', text: 'Je hebt de dialoog van ' + p.name + ' gedaan.' + (p.talk ? ' Nu zelf praten?' : ''), nextLabel: 'Terug naar ' + p.name, next: () => { location.hash = '#/pais/' + p.id; } };
         if (kind !== 'quiz') return { emoji: '🎉', title: '¡Bien hecho!', text: 'Je hebt de woorden van ' + p.name + ' geoefend. Klaar voor je stempel?', nextLabel: '🛂 Naar de stempeltoets', next: () => run(p, 'quiz'), alt: { label: 'Terug naar ' + p.name, fn: () => { location.hash = '#/pais/' + p.id; } } };
         if (r.score >= PASS) return { passed: true, emoji: '🛂', title: r.first ? '¡Sello! Stempel gehaald' : '¡Muy bien!', text: (r.first ? 'Je paspoort heeft een nieuwe stempel: ' + p.name + '. ' : '') + 'Score: ' + Math.round(r.score * 100) + '%.', nextLabel: '🗺️ Naar de kaart', next: () => { location.hash = '#/mundo'; } };
@@ -272,5 +280,5 @@
   /* Onderbroken oefening van een land hervatten (vanuit «Verder waar je was»). */
   function resume(session, d) { const p = get(d.id); if (p) run(p, d.what, session); else S.runSession(session, { desc: d }); }
 
-  S.Mundo = { flagImg, dialogSession, talkScenario, talks: () => list().filter(p => p.talk).map(talkScenario), search, list, get, meta, ns, nsFor, status, stamps, words, practice, quiz, finish, page, placePage, resume, PASS };
+  S.Mundo = { flagImg, dialogSession, talkScenario, talkUnit, hasTalkGesprek, talks: () => list().filter(p => p.talk).map(talkScenario), search, list, get, meta, ns, nsFor, status, stamps, words, practice, quiz, finish, page, placePage, resume, PASS };
 })(window.SPT);
