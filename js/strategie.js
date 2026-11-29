@@ -17,18 +17,24 @@
   const MIN_DONE = 3; // zoveel afgeronde metingen voordat een strategie uitgezet of afgeremd wordt
   const WIN = 40, AFTER = 12, MAXTRY = 12, DRIP_DAYS = 5;
   const docent = () => (S.Tutor && S.Tutor.name) || 'Lupe';
+  /* Schermteksten: Nederlands, of Spaans in een cursus met Spaanse uitleg (en-es, nl-es). Het rapport voor de coach (asText) blijft Nederlands. */
+  const ES = !!(S.course && S.course.ui === 'es');
+  let forceNL = false;
+  const L = (nl, es) => (ES && !forceNL ? es : nl);
 
   const LIST = [
-    { id: 'regel', icon: '📐', name: 'Beslisregel', what: 'Eerst één korte regel of een ezelsbruggetje, daarna stap voor stap toepassen.' },
-    { id: 'contrast', icon: '⚖️', name: 'Contrastparen', what: 'Bijna dezelfde zinnen naast elkaar: welke klopt? Zo zie je precies waar het verschil zit.' },
-    { id: 'fouten', icon: '🔍', name: 'Je eigen fouten', what: 'Precies de vragen die jij fout had, met jouw antwoord en het goede antwoord ernaast.' },
-    { id: 'bouw', icon: '🧱', name: 'Zelf zinnen maken', what: 'Zonder keuzes: zinnen bouwen en zelf typen. Wat je zelf maakt, onthoud je beter.' },
-    { id: 'dictee', icon: '🎧', name: 'Dictee', what: 'Luisteren en opschrijven. Je hoort het patroon in hele zinnen in plaats van het in te vullen.' },
-    { id: 'spreid', icon: '🗓️', name: 'Elke dag een beetje', what: 'Vijf dagen 3 vragen per dag, in plaats van één lange ronde. Kort en vaak blijft beter hangen.' },
-    { id: 'lupe', icon: '💬', name: 'Lupe legt het anders uit', what: 'Je docent legt het op een andere manier uit dan in de les en stelt je een paar vragen.' }
+    { id: 'regel', icon: '📐', name: 'Beslisregel', what: 'Eerst één korte regel of een ezelsbruggetje, daarna stap voor stap toepassen.', es: ['Regla para decidir', 'Primero una regla corta o un truco para recordar, y luego aplicarla paso a paso.'] },
+    { id: 'contrast', icon: '⚖️', name: 'Contrastparen', what: 'Bijna dezelfde zinnen naast elkaar: welke klopt? Zo zie je precies waar het verschil zit.', es: ['Pares de contraste', 'Frases casi iguales una al lado de la otra: ¿cuál es la correcta? Así ves exactamente dónde está la diferencia.'] },
+    { id: 'fouten', icon: '🔍', name: 'Je eigen fouten', what: 'Precies de vragen die jij fout had, met jouw antwoord en het goede antwoord ernaast.', es: ['Tus propios errores', 'Justo las preguntas que fallaste, con tu respuesta y la respuesta correcta al lado.'] },
+    { id: 'bouw', icon: '🧱', name: 'Zelf zinnen maken', what: 'Zonder keuzes: zinnen bouwen en zelf typen. Wat je zelf maakt, onthoud je beter.', es: ['Arma tus propias frases', 'Sin opciones: armas las frases y las escribes tú. Lo que haces tú mismo lo recuerdas mejor.'] },
+    { id: 'dictee', icon: '🎧', name: 'Dictee', what: 'Luisteren en opschrijven. Je hoort het patroon in hele zinnen in plaats van het in te vullen.', es: ['Dictado', 'Escuchar y escribir. Oyes el patrón en frases completas en lugar de solo llenar un espacio.'] },
+    { id: 'spreid', icon: '🗓️', name: 'Elke dag een beetje', what: 'Vijf dagen 3 vragen per dag, in plaats van één lange ronde. Kort en vaak blijft beter hangen.', es: ['Un poco cada día', 'Cinco días, 3 preguntas al día, en lugar de una ronda larga. Poco y seguido se queda mejor.'] },
+    { id: 'lupe', icon: '💬', name: 'Lupe legt het anders uit', what: 'Je docent legt het op een andere manier uit dan in de les en stelt je een paar vragen.', es: ['Lupe te lo explica de otra forma', 'Tu profe te lo explica de otra manera que en la lección y te hace unas preguntas.'] }
   ];
   const byId = id => LIST.find(x => x.id === id);
-  const nameOf = s => (S.docentNaam ? S.docentNaam(s.name) : s.name);
+  const dn = x => (S.docentNaam ? S.docentNaam(x) : x);
+  const nameOf = s => dn(s.es ? L(s.name, s.es[0]) : s.name);
+  const whatOf = s => dn(s.es ? L(s.what, s.es[1]) : s.what);
 
   /* ---------- opslag ---------- */
   function db() { const s = st(); if (!s.strat || typeof s.strat !== 'object') s.strat = {}; return s.strat; }
@@ -44,7 +50,7 @@
   function label(key) {
     if (!isConj(key)) return C.tag(key);
     const [, v, t] = key.split('|'); const T = S.conj && S.conj.TENSES[t];
-    return v + ' vervoegen' + (T ? ' (' + T.es + ')' : '');
+    return v + L(' vervoegen', ': conjugar') + (T ? ' (' + T.es + ')' : '');
   }
   const frac = a => (a && a[1] ? a[0] / a[1] : null);
   const day = t => U.dayIndex(new Date(t));
@@ -101,11 +107,11 @@
     const state = after >= 0.8 || d >= 0.15 ? 'werkt' : d < 0.05 ? 'niet' : 'beetje';
     return { state, before, after, n, sticks };
   }
-  const VTXT = { open: '⏳ nog te vroeg om te zeggen', werkt: '✅ werkt', beetje: '↗️ helpt een beetje', niet: '✖️ hielp niet' };
+  const VTXT = () => ({ open: L('⏳ nog te vroeg om te zeggen', '⏳ todavía es pronto para saberlo'), werkt: L('✅ werkt', '✅ funciona'), beetje: L('↗️ helpt een beetje', '↗️ ayuda un poco'), niet: L('✖️ hielp niet', '✖️ no ayudó') });
   const pc = x => (x == null ? '?' : Math.round(x * 100) + '%');
   function tryText(t) {
     const v = verdict(t), s = byId(t.s) || { icon: '🧪', name: t.s };
-    return s.icon + ' ' + nameOf(s) + ': ' + pc(v.before) + ' → ' + (v.n ? pc(v.after) + ' (' + v.n + ' antw.)' : '…') + ' · ' + VTXT[v.state] + (v.sticks === true ? ' · 📌 blijft hangen' : v.sticks === false ? ' · 💨 zakt weer weg' : '');
+    return s.icon + ' ' + nameOf(s) + ': ' + pc(v.before) + ' → ' + (v.n ? pc(v.after) + ' (' + v.n + L(' antw.)', ' resp.)') : '…') + ' · ' + VTXT()[v.state] + (v.sticks === true ? L(' · 📌 blijft hangen', ' · 📌 se queda') : v.sticks === false ? L(' · 💨 zakt weer weg', ' · 💨 se vuelve a olvidar') : '');
   }
   /** Per strategie, over alle onderwerpen: hoe vaak ingezet en met welk resultaat. score = kans dat het bij jou werkt (0–1). */
   function stats() {
@@ -179,7 +185,7 @@
     return R.map((r, i) => Object.assign(r, { n: all.filter(e => after(e, r) && !(R[i + 1] && after(e, R[i + 1]))).length, last: i === R.length - 1 }));
   }
   const dShort = t => new Date(t).toLocaleDateString(S.LOC, { day: 'numeric', month: 'short' });
-  const earlierText = r => '📚 Extra oefeningen en uitleg (' + dShort(r.t) + ', v' + r.v + '): ' + (r.n ? 'daarna nog ' + r.n + '× fout' + (r.last ? '' : ' tot de volgende update') : 'daarna geen fouten genoteerd');
+  const earlierText = r => L('📚 Extra oefeningen en uitleg (', '📚 Ejercicios y explicación extra (') + dShort(r.t) + ', v' + r.v + '): ' + (r.n ? L('daarna nog ' + r.n + '× fout' + (r.last ? '' : ' tot de volgende update'), 'después ' + r.n + ' error(es) más' + (r.last ? '' : ' hasta la siguiente actualización')) : L('daarna geen fouten genoteerd', 'después no se anotaron errores'));
 
   /* ---------- oefenstof per onderwerp ---------- */
   /** Alle oefeningen over dit onderwerp uit units die je gehad hebt (en de unit waar het wordt uitgelegd). */
@@ -235,11 +241,11 @@
       if (isConj(key)) {
         const { v, t, ps } = conjParts(key); if (!ps.length) return null;
         const rows = ps.map(p => '<tr><td>' + esc(S.conj.personLabel(t, p)) + '</td><td><b>' + esc(S.conj.conj(v, t, p)) + '</b></td></tr>').join('');
-        cards.push(card('📐', label(key), (r ? r.html : '<p>Lees de rij hardop, van boven naar beneden, en let op wat er per persoon verandert. Daarna vul je de vormen zelf in.</p>') + '<div class="table-wrap"><table class="gtable">' + rows + '</table></div>'));
+        cards.push(card('📐', label(key), (r ? r.html : L('<p>Lees de rij hardop, van boven naar beneden, en let op wat er per persoon verandert. Daarna vul je de vormen zelf in.</p>', '<p>Lee la fila en voz alta, de arriba abajo, y fíjate en lo que cambia en cada persona. Luego llenas tú las formas.</p>')) + '<div class="table-wrap"><table class="gtable">' + rows + '</table></div>'));
         return { cards, items: U.shuffle(ps).concat(U.sample(ps, 2)).map(p => S.Gen.conjItem(v, t, p)).filter(Boolean) };
       }
       const P = pool(key); if (P.length < 3) return null;
-      if (r) cards.push(card('📐', r.t || 'Beslisregel: ' + label(key), r.html));
+      if (r) cards.push(card('📐', r.t || L('Beslisregel: ', 'Regla para decidir: ') + label(key), r.html));
       const gr = grammarFor(key);
       if (!r && !gr.length) return null;
       gr.forEach(g => cards.push({ kind: 'info', grammar: g }));
@@ -253,7 +259,7 @@
         const forms = [...new Set(ps.map(p => S.conj.conj(v, t, p)))]; if (forms.length < 3) return null;
         const items = U.shuffle(ps).map(p => {
           const a = S.conj.conj(v, t, p);
-          return { kind: 'mc', q: 'Welke vorm hoort hierbij?', prompt: S.conj.personLabel(t, p) + ' · ' + v, options: U.shuffle([a].concat(U.sample(forms.filter(f => f !== a), 3))), answer: a, tag: 'conj', skill: 'grammar', speakAnswer: true };
+          return { kind: 'mc', q: L('Welke vorm hoort hierbij?', '¿Qué forma va aquí?'), prompt: S.conj.personLabel(t, p) + ' · ' + v, options: U.shuffle([a].concat(U.sample(forms.filter(f => f !== a), 3))), answer: a, tag: 'conj', skill: 'grammar', speakAnswer: true };
         });
         return { cards: [], items: items.concat(U.sample(ps, 3).map(p => S.Gen.conjItem(v, t, p)).filter(Boolean)) };
       }
@@ -265,11 +271,11 @@
       while (groups.some(g => g.length) && seq.length < 8) groups.forEach(g => { if (g.length && seq.length < 8) seq.push(g.shift()); });
       const items = seq.map(x => {
         const opts = x.e.o.slice(0, 3).map(o => fill(x.e.s, o));
-        return { kind: 'mc', q: 'Welke zin is goed?', prompt: x.e.nl || '', options: U.shuffle(opts), answer: opts[0], tag: key, x: x.e.x, i: x.e.i, uitz: x.e.uitz, skill: 'grammar', speakAnswer: true };
+        return { kind: 'mc', q: L('Welke zin is goed?', '¿Qué frase es correcta?'), prompt: x.e.nl || '', options: U.shuffle(opts), answer: opts[0], tag: key, x: x.e.x, i: x.e.i, uitz: x.e.uitz, skill: 'grammar', speakAnswer: true };
       });
       // overzicht: per goed antwoord één voorbeeld, naast elkaar
       const ex = Object.keys(by).length > 1 ? Object.entries(P.reduce((o, x) => { if (!o[x.e.o[0]]) o[x.e.o[0]] = x.e; return o; }, {})).slice(0, 4) : [];
-      const cards = ex.length ? [card('⚖️', 'Leg ze naast elkaar', '<p>Kijk eerst naar het verschil. Daarna krijg je steeds twee of drie bijna dezelfde zinnen: kies de goede.</p><div class="table-wrap"><table class="gtable">' +
+      const cards = ex.length ? [card('⚖️', L('Leg ze naast elkaar', 'Ponlas lado a lado'), L('<p>Kijk eerst naar het verschil. Daarna krijg je steeds twee of drie bijna dezelfde zinnen: kies de goede.</p>', '<p>Primero mira la diferencia. Luego te salen dos o tres frases casi iguales: elige la correcta.</p>') + '<div class="table-wrap"><table class="gtable">' +
         ex.map(([a, e]) => '<tr><td><b>' + esc(a) + '</b></td><td lang="' + S.course.target + '">' + esc(e.s).replace('___', '<b>' + esc(a) + '</b>') + (e.nl ? '<br><small class="muted" lang="nl">' + esc(e.nl) + '</small>' : '') + '</td></tr>').join('') + '</table></div>')] : [];
       const rest = pool(key).filter(x => !seq.includes(x));
       return { cards, items: items.concat(U.sample(rest, 3).map(norm).filter(Boolean)) };
@@ -281,14 +287,14 @@
       if (isConj(key)) { const { v, t, ps } = conjParts(key); U.shuffle(ps).forEach(p => { if (items.length < 6) { const it = S.Gen.conjItem(v, t, p); if (it) items.push(it); } }); }
       else U.shuffle(pool(key)).forEach(x => { const id = 'x|' + x.u.id + '|' + x.i; if (items.length < 8 && !seen.has(id)) { seen.add(id); const it = norm(x); if (it) items.push(it); } });
       const T = S.course.target;
-      const rows = m.ex.slice(0, 6).map(e => '<li>' + (e.q ? '<small class="muted">' + esc(e.q) + '</small><br>' : '') + '❌ ' + (e.dk || !e.u ? '<i>niet geweten</i>' : '<s lang="' + T + '">' + esc(e.u) + '</s>') + ' → ✅ <b lang="' + T + '">' + esc(e.a) + '</b></li>')
+      const rows = m.ex.slice(0, 6).map(e => '<li>' + (e.q ? '<small class="muted">' + esc(e.q) + '</small><br>' : '') + '❌ ' + (e.dk || !e.u ? L('<i>niet geweten</i>', '<i>no lo sabías</i>') : '<s lang="' + T + '">' + esc(e.u) + '</s>') + ' → ✅ <b lang="' + T + '">' + esc(e.a) + '</b></li>')
         .concat(m.log.slice(0, 4).map(e => '<li>🎭 ❌ <s lang="' + T + '">' + esc(e.w) + '</s> → ✅ <b lang="' + T + '">' + esc(e.c) + '</b>' + (e.why ? '<br><small class="muted">' + esc(e.why) + '</small>' : '') + '</li>'));
-      return { cards: [card('🔍', 'Dit ging bij jou mis', '<p>Kijk eerst rustig naar je eigen fouten. Zie je een patroon: gaat steeds hetzelfde mis? Daarna krijg je precies deze vragen opnieuw.</p><ul class="strat-mis">' + rows.join('') + '</ul>')], items };
+      return { cards: [card('🔍', L('Dit ging bij jou mis', 'Esto te salió mal'), L('<p>Kijk eerst rustig naar je eigen fouten. Zie je een patroon: gaat steeds hetzelfde mis? Daarna krijg je precies deze vragen opnieuw.</p>', '<p>Primero mira con calma tus propios errores. ¿Ves un patrón, algo que sale mal una y otra vez? Luego te salen justo estas preguntas otra vez.</p>') + '<ul class="strat-mis">' + rows.join('') + '</ul>')], items };
     },
     bouw(key) {
       if (isConj(key)) {
         const { v, t, ps } = conjParts(key); if (ps.length < 3) return null;
-        return { cards: [card('🧱', 'Vul de hele rij in', '<p>Geen keuzes en geen losse vormen door elkaar: je typt de hele rij van <b lang="' + S.course.target + '">' + esc(v) + '</b> in vaste volgorde, twee keer achter elkaar. De tweede keer gaat het al sneller.</p>')],
+        return { cards: [card('🧱', L('Vul de hele rij in', 'Llena toda la fila'), L('<p>Geen keuzes en geen losse vormen door elkaar: je typt de hele rij van ', '<p>Sin opciones y sin formas sueltas mezcladas: escribes toda la fila de ') + '<b lang="' + S.course.target + '">' + esc(v) + '</b>' + L(' in vaste volgorde, twee keer achter elkaar. De tweede keer gaat het al sneller.</p>', ' en orden fijo, dos veces seguidas. La segunda vez ya va más rápido.</p>'))],
           items: ps.concat(ps).map(p => S.Gen.conjItem(v, t, p)).filter(Boolean) };
       }
       const P = U.shuffle(pool(key)), items = [];
@@ -331,11 +337,13 @@
     const b = BUILD[sid] && BUILD[sid](key); if (!b || b.chat) return null;
     const s = byId(sid), r = recent(key), dr = (db()[key] || {}).drip;
     const dayN = sid === 'spreid' && dr && dr.t === t0 ? (dr.n || 0) + 1 : 1;
-    const intro = card('🧪', 'Andere aanpak: ' + s.icon + ' ' + nameOf(s),
-      '<p><b>' + esc(label(key)) + '</b> blijft lastig' + (r[1] ? ': de laatste tijd ' + pc(r[0] / r[1]) + ' goed' : '') + '. Nog meer van hetzelfde helpt dan niet, dus we pakken het anders aan.</p>' +
-      '<p>' + esc(s.what) + '</p>' +
-      (sid === 'spreid' ? '<p>📅 Dag ' + dayN + ' van ' + DRIP_DAYS + '. Morgen staan er weer 3 klaar bij je zwakke punten.</p>' : '') +
-      '<p class="small muted">Ik houd bij of het hierna beter gaat en of het een dag later nog steeds lukt. Werkt deze aanpak, dan gebruik ik hem vaker; werkt hij niet, dan proberen we iets anders.</p>');
+    const intro = card('🧪', L('Andere aanpak: ', 'Otra forma: ') + s.icon + ' ' + nameOf(s),
+      '<p><b>' + esc(label(key)) + '</b>' + L(' blijft lastig' + (r[1] ? ': de laatste tijd ' + pc(r[0] / r[1]) + ' goed' : '') + '. Nog meer van hetzelfde helpt dan niet, dus we pakken het anders aan.',
+        ' sigue costando' + (r[1] ? ': últimamente ' + pc(r[0] / r[1]) + ' correcto' : '') + '. Más de lo mismo no ayuda, así que lo hacemos de otra forma.') + '</p>' +
+      '<p>' + esc(whatOf(s)) + '</p>' +
+      (sid === 'spreid' ? L('<p>📅 Dag ' + dayN + ' van ' + DRIP_DAYS + '. Morgen staan er weer 3 klaar bij je zwakke punten.</p>', '<p>📅 Día ' + dayN + ' de ' + DRIP_DAYS + '. Mañana tendrás otras 3 en tus puntos débiles.</p>') : '') +
+      L('<p class="small muted">Ik houd bij of het hierna beter gaat en of het een dag later nog steeds lukt. Werkt deze aanpak, dan gebruik ik hem vaker; werkt hij niet, dan proberen we iets anders.</p>',
+        '<p class="small muted">Voy a ver si después te va mejor y si al día siguiente todavía te sale. Si esta forma funciona, la uso más; si no, probamos otra cosa.</p>'));
     const items = b.items.map(it => Object.assign({}, it, { sk: key, st: t0, srsId: it.srsId || null }));
     return { title: s.icon + ' ' + nameOf(s) + ' · ' + label(key), items: [intro].concat(b.cards, items), mode: 'learn', strat: { key, sid } };
   }
@@ -343,6 +351,13 @@
     const m = myMistakes(key), r = recent(key);
     const mis = m.ex.slice(0, 4).map(e => '«' + (e.q || '') + '» ik: ' + (e.dk || !e.u ? 'wist het niet' : '«' + e.u + '»') + ', goed: «' + e.a + '»').concat(m.log.slice(0, 3).map(e => '«' + e.w + '» moest «' + e.c + '» zijn'));
     const tried = ((db()[key] || {}).tries || []).filter(t => t.s !== 'lupe').map(t => nameOf(byId(t.s) || { name: t.s }));
+    if (ES) {
+      const misE = m.ex.slice(0, 4).map(e => '«' + (e.q || '') + '» yo: ' + (e.dk || !e.u ? 'no lo sabía' : '«' + e.u + '»') + ', correcto: «' + e.a + '»').concat(m.log.slice(0, 3).map(e => '«' + e.w + '» tenía que ser «' + e.c + '»'));
+      return 'Sigo fallando «' + label(key) + '»' + (r[1] ? ' (últimamente ' + pc(r[0] / r[1]) + ' correcto)' : '') + ', aunque lo he practicado mucho.' +
+        (misE.length ? ' Mis últimos errores: ' + misE.join('; ') + '.' : '') +
+        (tried.length ? ' Ya probé: ' + [...new Set(tried)].join(', ') + '.' : '') +
+        ' Explícamelo de otra forma que en la lección: dame una regla corta o un truco para recordar, dos ejemplos de contraste, y nombra las excepciones claramente como excepción, con la razón. Luego hazme tres preguntas cortas de práctica, una por una, y espera siempre mi respuesta.';
+    }
     return 'Ik blijf «' + label(key) + '» fout doen' + (r[1] ? ' (de laatste tijd ' + pc(r[0] / r[1]) + ' goed)' : '') + ', ook na veel oefenen.' +
       (mis.length ? ' Mijn laatste fouten: ' + mis.join('; ') + '.' : '') +
       (tried.length ? ' Al geprobeerd: ' + [...new Set(tried)].join(', ') + '.' : '') +
@@ -351,7 +366,7 @@
 
   /* ---------- starten ---------- */
   function start(key, sid) {
-    const s = byId(sid); if (!s || !available(key, sid)) { S.toast('Deze aanpak kan nog niet bij dit onderwerp.'); return; }
+    const s = byId(sid); if (!s || !available(key, sid)) { S.toast(L('Deze aanpak kan nog niet bij dit onderwerp.', 'Esta forma todavía no se puede usar con este tema.')); return; }
     if (sid === 'lupe') {
       begin(key, sid); S.Store.save();
       if (S.Ask && S.Ask.ask) S.Ask.ask(lupePrompt(key));
@@ -365,8 +380,8 @@
     S.Store.save();
     S.runSession(ses, { desc: { kind: 'plain' }, onFinish: () => {
       const left = sid === 'spreid' && e.drip ? DRIP_DAYS - (e.drip.n || 0) : 0;
-      return { text: sid === 'spreid' ? (left > 0 ? 'Dag ' + e.drip.n + ' van ' + DRIP_DAYS + ' gedaan. Morgen weer 3 vragen over ' + label(key) + '.' : 'Alle ' + DRIP_DAYS + ' dagen gedaan. Ik kijk nu of het blijft hangen.')
-        : 'Nieuwe aanpak geprobeerd: ' + nameOf(s) + '. Ik houd bij of ' + label(key) + ' hierna beter gaat.' };
+      return { text: sid === 'spreid' ? (left > 0 ? L('Dag ' + e.drip.n + ' van ' + DRIP_DAYS + ' gedaan. Morgen weer 3 vragen over ' + label(key) + '.', 'Día ' + e.drip.n + ' de ' + DRIP_DAYS + ' listo. Mañana otras 3 preguntas sobre ' + label(key) + '.') : L('Alle ' + DRIP_DAYS + ' dagen gedaan. Ik kijk nu of het blijft hangen.', 'Terminaste los ' + DRIP_DAYS + ' días. Ahora veo si se te queda.'))
+        : L('Nieuwe aanpak geprobeerd: ' + nameOf(s) + '. Ik houd bij of ' + label(key) + ' hierna beter gaat.', 'Probaste una forma nueva: ' + nameOf(s) + '. Voy a ver si ' + label(key) + ' te sale mejor después.') };
     } });
   }
   /** Loopt «elke dag een beetje» nog voor dit onderwerp? (5 oefendagen binnen 10 dagen) */
@@ -396,7 +411,8 @@
   }
 
   /* ---------- als tekst, voor het rapport ---------- */
-  function asText() {
+  function asText() { forceNL = true; try { return asText0(); } finally { forceNL = false; } }
+  function asText0() {
     const H = history(), T = topics(), lines = [];
     const fresh = T.filter(t => !t.tries.length);
     if (!H.length && !fresh.length) return '';
@@ -419,7 +435,7 @@
   function triesEl(tries, key) {
     const E = key ? earlier(key) : [];
     if (!tries.length && !E.length) return null;
-    return h('div', { class: 'st-tries small' }, h('span', { class: 'muted' }, 'Al geprobeerd:'),
+    return h('div', { class: 'st-tries small' }, h('span', { class: 'muted' }, L('Al geprobeerd:', 'Ya probaste:')),
       E.slice(-3).map(r => h('div', { class: 'st-try st-old', title: r.what }, earlierText(r))),
       tries.slice(-4).map(t => { const v = verdict(t); return h('div', { class: 'st-try st-' + v.state }, tryText(t)); }));
   }
@@ -431,62 +447,63 @@
     const wrap = h('div', { class: 'st-block' });
     if (stub) {
       const R0 = rank(key), nx = pick(key), R = nx ? [R0.find(x => x.s === nx)].concat(R0.filter(x => x.s !== nx)) : R0;
-      wrap.append(h('div', { class: 'st-head' }, h('span', { class: 'st-chip' }, '🔁 Hardnekkig'), h('small', { class: 'muted' }, tries.length ? 'Nog niet opgelost. Tijd voor weer iets anders.' : 'Gewoon oefenen hielp nog niet genoeg. Probeer het eens anders.'), mlink()));
+      wrap.append(h('div', { class: 'st-head' }, h('span', { class: 'st-chip' }, L('🔁 Hardnekkig', '🔁 Persistente')), h('small', { class: 'muted' }, tries.length ? L('Nog niet opgelost. Tijd voor weer iets anders.', 'Todavía no se resuelve. Toca probar otra cosa.') : L('Gewoon oefenen hielp nog niet genoeg. Probeer het eens anders.', 'Practicar normal todavía no ayudó lo suficiente. Pruébalo de otra forma.')), mlink()));
       if (nx) {
         const G = stats()[nx.id];
-        wrap.append(h('button', { class: 'btn primary st-go', type: 'button', onclick: () => start(key, nx.id) }, h('b', null, nx.icon + ' Probeer: ' + nameOf(nx)), h('small', null, S.docentNaam ? S.docentNaam(nx.what) : nx.what),
-          G.werkt ? h('small', { class: 'st-why' }, '✅ Werkte bij jou al ' + G.werkt + '× bij een ander onderwerp') : null));
+        wrap.append(h('button', { class: 'btn primary st-go', type: 'button', onclick: () => start(key, nx.id) }, h('b', null, nx.icon + L(' Probeer: ', ' Prueba: ') + nameOf(nx)), h('small', null, whatOf(nx)),
+          G.werkt ? h('small', { class: 'st-why' }, L('✅ Werkte bij jou al ' + G.werkt + '× bij een ander onderwerp', '✅ Ya te funcionó ' + G.werkt + '× con otro tema')) : null));
         if (R.length > 1) { // zelf kiezen kan altijd, ook een uitgezette aanpak
-          const more = h('details', { class: 'st-more' }, h('summary', { class: 'small' }, 'Andere aanpak kiezen'),
-            R.slice(1).map(x => h('button', { class: 'btn ghost small st-alt', type: 'button', onclick: () => start(key, x.s.id) }, x.s.icon + ' ' + nameOf(x.s) + (x.tried ? ' · ' + x.tried + '× geprobeerd' : '') + (x.status === 'uit' ? ' · 🚫 werkt bij jou niet' : x.status === 'weinig' ? ' · 🔻 helpt bij jou weinig' : ''))));
+          const more = h('details', { class: 'st-more' }, h('summary', { class: 'small' }, L('Andere aanpak kiezen', 'Elegir otra forma')),
+            R.slice(1).map(x => h('button', { class: 'btn ghost small st-alt', type: 'button', onclick: () => start(key, x.s.id) }, x.s.icon + ' ' + nameOf(x.s) + (x.tried ? ' · ' + x.tried + L('× geprobeerd', '× probada') : '') + (x.status === 'uit' ? L(' · 🚫 werkt bij jou niet', ' · 🚫 a ti no te funciona') : x.status === 'weinig' ? L(' · 🔻 helpt bij jou weinig', ' · 🔻 te ayuda poco') : ''))));
           wrap.append(more);
         }
       }
-    } else if (!opts.quiet) wrap.append(h('div', { class: 'st-head' }, h('span', { class: 'st-chip ok' }, '📈 Gaat beter')));
+    } else if (!opts.quiet) wrap.append(h('div', { class: 'st-head' }, h('span', { class: 'st-chip ok' }, L('📈 Gaat beter', '📈 Va mejor'))));
     const te = triesEl(tries, key); if (te) wrap.append(te);
     return wrap;
   }
   /** Werkwoordstijden die hardnekkig fout gaan (grammatica-tags staan al in de lijst van «Mijn zwakke punten»). */
   function conjRows() {
     return topics().filter(t => isConj(t.key)).map(t => h('div', { class: 'zw-topic' },
-      h('div', { class: 'zw-top' }, h('div', { class: 'grow' }, h('b', { lang: S.course.target }, t.label), h('small', { class: 'muted' }, 'de laatste tijd ' + pc(t.pct) + ' goed · ' + t.n + ' antwoorden'))),
+      h('div', { class: 'zw-top' }, h('div', { class: 'grow' }, h('b', { lang: S.course.target }, t.label), h('small', { class: 'muted' }, L('de laatste tijd ' + pc(t.pct) + ' goed · ' + t.n + ' antwoorden', 'últimamente ' + pc(t.pct) + ' correcto · ' + t.n + ' respuestas')))),
       block(t.key)));
   }
   /** «Wat werkt voor jou»: per strategie hoe vaak ingezet en met welk resultaat. Null als er nog niets geprobeerd is. */
   function overview() {
     const G = Object.values(stats()).filter(o => o.n); if (!G.length) return null;
     return h('div', { class: 'card st-over' },
-      h('p', { class: 'small muted' }, 'Bij hardnekkige fouten wissel ik van aanpak en meet ik of het daarna beter gaat. Wat bij jou werkt, zet ik vaker in.'),
-      h('details', { class: 'st-info small' }, h('summary', null, 'ⓘ Hoe bepaal ik dat?'),
-        h('p', null, 'Per poging vergelijk ik je laatste 10 antwoorden vóór de aanpak met je volgende antwoorden erna (minstens 4, hooguit 12; de vragen uit de ronde zelf tellen niet mee).'),
+      h('p', { class: 'small muted' }, L('Bij hardnekkige fouten wissel ik van aanpak en meet ik of het daarna beter gaat. Wat bij jou werkt, zet ik vaker in.', 'Cuando un error se repite, cambio de forma y mido si después te va mejor. Lo que a ti te funciona lo uso más.')),
+      h('details', { class: 'st-info small' }, h('summary', null, L('ⓘ Hoe bepaal ik dat?', 'ⓘ ¿Cómo lo decido?')),
+        h('p', null, L('Per poging vergelijk ik je laatste 10 antwoorden vóór de aanpak met je volgende antwoorden erna (minstens 4, hooguit 12; de vragen uit de ronde zelf tellen niet mee).', 'En cada intento comparo tus últimas 10 respuestas antes de la forma nueva con tus respuestas siguientes (mínimo 4, máximo 12; las preguntas de la ronda misma no cuentan).')),
         h('ul', null,
-          h('li', null, '✅ werkt: daarna 80% of meer goed, of minstens 15 procentpunt beter dan ervoor'),
-          h('li', null, '↗️ helpt een beetje: 5 tot 15 procentpunt beter'),
-          h('li', null, '✖️ hielp niet: minder dan 5 procentpunt beter'),
-          h('li', null, '📌 blijft hangen: op een latere dag nog minstens 75% goed (bij 3 of meer antwoorden). Zakt het weer weg, dan telt «werkt» maar voor 0,6')),
-        h('p', null, 'Een aanpak krijgt per poging punten: werkt = 1, een beetje = 0,35, niet = 0. Pas na ' + MIN_DONE + ' afgeronde metingen oordeel ik over de aanpak zelf: gemiddeld onder 0,5 = 🔻 helpt weinig en komt minder vaak terug; onder 0,25 = 🚫 uitgezet, die stel ik niet meer voor. Zelf kiezen kan altijd nog, en werkt hij later toch, dan komt hij vanzelf terug.'), mlink('meten', '📖 Lees alles over de methodes en het meten')),
+          h('li', null, L('✅ werkt: daarna 80% of meer goed, of minstens 15 procentpunt beter dan ervoor', '✅ funciona: después 80% o más correcto, o por lo menos 15 puntos mejor que antes')),
+          h('li', null, L('↗️ helpt een beetje: 5 tot 15 procentpunt beter', '↗️ ayuda un poco: de 5 a 15 puntos mejor')),
+          h('li', null, L('✖️ hielp niet: minder dan 5 procentpunt beter', '✖️ no ayudó: menos de 5 puntos mejor')),
+          h('li', null, L('📌 blijft hangen: op een latere dag nog minstens 75% goed (bij 3 of meer antwoorden). Zakt het weer weg, dan telt «werkt» maar voor 0,6', '📌 se queda: otro día todavía por lo menos 75% correcto (con 3 respuestas o más). Si se te vuelve a olvidar, «funciona» cuenta solo 0,6'))),
+        h('p', null, L('Een aanpak krijgt per poging punten: werkt = 1, een beetje = 0,35, niet = 0. Pas na ' + MIN_DONE + ' afgeronde metingen oordeel ik over de aanpak zelf: gemiddeld onder 0,5 = 🔻 helpt weinig en komt minder vaak terug; onder 0,25 = 🚫 uitgezet, die stel ik niet meer voor. Zelf kiezen kan altijd nog, en werkt hij later toch, dan komt hij vanzelf terug.',
+          'Cada intento recibe puntos: funciona = 1, un poco = 0,35, no = 0. Solo después de ' + MIN_DONE + ' mediciones terminadas juzgo la forma en sí: promedio menor a 0,5 = 🔻 ayuda poco y sale menos seguido; menor a 0,25 = 🚫 desactivada, ya no la propongo. Siempre puedes elegirla tú, y si después sí funciona, vuelve sola.')), mlink('meten', L('📖 Lees alles over de methodes en het meten', '📖 Lee todo sobre los métodos y cómo se miden'))),
       G.sort((a, b) => b.score - a.score).map(o => {
         const s = byId(o.id), open = o.n - o.done;
-        const res = [o.werkt ? '✅ ' + o.werkt + '× werkt' : '', o.beetje ? '↗️ ' + o.beetje + '× een beetje' : '', o.niet ? '✖️ ' + o.niet + '× niet' : '', open ? '⏳ ' + open + '× nog bezig' : '', o.sticks ? '📌 ' + o.sticks + '× blijft hangen' : ''].filter(Boolean).join(' · ');
-        return h('div', { class: 'st-row' }, h('span', { class: 'st-ic', 'aria-hidden': 'true' }, s.icon), h('div', { class: 'grow' }, S.Methods ? h('a', { class: 'st-name', href: '#/methodes/' + s.id }, h('b', null, nameOf(s))) : h('b', null, nameOf(s)), h('small', { class: 'muted' }, o.n + '× ingezet · ' + res),
-          o.status === 'uit' ? h('small', { class: 'st-off' }, '🚫 Uitgezet: werkt bij jou niet, ik stel hem niet meer voor') : o.status === 'weinig' ? h('small', { class: 'st-off' }, '🔻 Helpt weinig: komt minder vaak terug') : null));
+        const res = [o.werkt ? '✅ ' + o.werkt + L('× werkt', '× funciona') : '', o.beetje ? '↗️ ' + o.beetje + L('× een beetje', '× un poco') : '', o.niet ? '✖️ ' + o.niet + L('× niet', '× no') : '', open ? '⏳ ' + open + L('× nog bezig', '× en curso') : '', o.sticks ? '📌 ' + o.sticks + L('× blijft hangen', '× se queda') : ''].filter(Boolean).join(' · ');
+        return h('div', { class: 'st-row' }, h('span', { class: 'st-ic', 'aria-hidden': 'true' }, s.icon), h('div', { class: 'grow' }, S.Methods ? h('a', { class: 'st-name', href: '#/methodes/' + s.id }, h('b', null, nameOf(s))) : h('b', null, nameOf(s)), h('small', { class: 'muted' }, o.n + L('× ingezet · ', '× usada · ') + res),
+          o.status === 'uit' ? h('small', { class: 'st-off' }, L('🚫 Uitgezet: werkt bij jou niet, ik stel hem niet meer voor', '🚫 Desactivada: a ti no te funciona, ya no la propongo')) : o.status === 'weinig' ? h('small', { class: 'st-off' }, L('🔻 Helpt weinig: komt minder vaak terug', '🔻 Ayuda poco: sale menos seguido')) : null));
       }));
   }
   /** Kaartje voor Hoy / zwakke punten: mini-rondes van «elke dag een beetje» die vandaag klaarstaan. */
   function dripCard() {
     const D = dripToday(); if (!D.length) return null;
-    return h('div', { class: 'card st-drip' }, h('b', null, '🗓️ Elke dag een beetje'),
-      D.map(d => h('button', { class: 'btn primary wide', type: 'button', onclick: () => start(d.key, 'spreid') }, '3 vragen: ' + d.label + ' · dag ' + d.n + ' van ' + DRIP_DAYS)));
+    return h('div', { class: 'card st-drip' }, h('b', null, '🗓️ ' + nameOf(byId('spreid'))),
+      D.map(d => h('button', { class: 'btn primary wide', type: 'button', onclick: () => start(d.key, 'spreid') }, L('3 vragen: ' + d.label + ' · dag ' + d.n + ' van ' + DRIP_DAYS, '3 preguntas: ' + d.label + ' · día ' + d.n + ' de ' + DRIP_DAYS))));
   }
   /** Sectie voor het rapport: per onderwerp wat geprobeerd is en met welk effect. */
   function reportCard() {
     const H = history(), fresh = topics().filter(t => !t.tries.length);
     if (!H.length && !fresh.length) return null;
-    const card = h('div', { class: 'card' }, h('p', { class: 'small muted' }, 'Onderwerpen die fout bleven gaan, welke andere aanpak al geprobeerd is en wat het deed. Dit gaat mee in het rapport, zodat nieuwe voorstellen niet «meer van hetzelfde» zijn.'));
-    H.forEach(x => card.append(h('div', { class: 'st-rep' }, h('b', null, x.label), h('small', { class: 'muted' }, ' · nu ' + pc(x.pct) + ' goed' + (x.stubborn ? ' · 🔁 nog hardnekkig' : ' · 📈 gaat beter')), triesEl(x.tries, x.key),
-      x.next ? h('div', { class: 'small' }, 'Volgende aanpak: ', h('b', null, x.next.icon + ' ' + nameOf(x.next))) : null)));
-    fresh.forEach(x => card.append(h('div', { class: 'st-rep' }, h('b', null, x.label), h('small', { class: 'muted' }, ' · ' + pc(x.pct) + ' goed · nog geen andere aanpak geprobeerd'), triesEl([], x.key), x.next ? h('div', { class: 'small' }, 'Voorstel: ', h('b', null, x.next.icon + ' ' + nameOf(x.next))) : null)));
-    card.append(h('a', { class: 'btn ghost wide', href: '#/zwak' }, '🎯 Naar mijn zwakke punten'), S.Methods ? h('a', { class: 'btn ghost wide', href: '#/methodes' }, '📖 Over de leermethodes') : null);
+    const card = h('div', { class: 'card' }, h('p', { class: 'small muted' }, L('Onderwerpen die fout bleven gaan, welke andere aanpak al geprobeerd is en wat het deed. Dit gaat mee in het rapport, zodat nieuwe voorstellen niet «meer van hetzelfde» zijn.', 'Temas que siguieron saliendo mal, qué otra forma ya se probó y qué efecto tuvo. Esto va en el reporte, para que las nuevas propuestas no sean «más de lo mismo».')));
+    H.forEach(x => card.append(h('div', { class: 'st-rep' }, h('b', null, x.label), h('small', { class: 'muted' }, L(' · nu ' + pc(x.pct) + ' goed' + (x.stubborn ? ' · 🔁 nog hardnekkig' : ' · 📈 gaat beter'), ' · ahora ' + pc(x.pct) + ' correcto' + (x.stubborn ? ' · 🔁 todavía persistente' : ' · 📈 va mejor'))), triesEl(x.tries, x.key),
+      x.next ? h('div', { class: 'small' }, L('Volgende aanpak: ', 'Siguiente forma: '), h('b', null, x.next.icon + ' ' + nameOf(x.next))) : null)));
+    fresh.forEach(x => card.append(h('div', { class: 'st-rep' }, h('b', null, x.label), h('small', { class: 'muted' }, L(' · ' + pc(x.pct) + ' goed · nog geen andere aanpak geprobeerd', ' · ' + pc(x.pct) + ' correcto · todavía no se probó otra forma')), triesEl([], x.key), x.next ? h('div', { class: 'small' }, L('Voorstel: ', 'Propuesta: '), h('b', null, x.next.icon + ' ' + nameOf(x.next))) : null)));
+    card.append(h('a', { class: 'btn ghost wide', href: '#/zwak' }, L('🎯 Naar mijn zwakke punten', '🎯 A mis puntos débiles')), S.Methods ? h('a', { class: 'btn ghost wide', href: '#/methodes' }, L('📖 Over de leermethodes', '📖 Sobre los métodos de estudio')) : null);
     return card;
   }
 
