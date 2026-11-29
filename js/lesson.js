@@ -165,32 +165,22 @@
     });
     return el;
   }
-  /* Hint en "Ik weet het niet" onder een typvraag. Elke hint geeft in élk woord één letter meer
-     (eerste hint: lidwoord + eerste letter van elk woord); de laatste letter van een woord blijft verborgen. */
-  const ART_RE = /^(el|la|los|las|un|una)\s+/i;
-  function hintMask(ans, n) {
-    const m = ans.match(ART_RE); const art = m ? m[0] : '';
-    const words = ans.slice(art.length).trim().split(/\s+/).map(w => [...w]);
-    const isL = c => /[\p{L}\p{N}]/u.test(c);
-    const lens = words.map(w => w.filter(isL).length);
-    // per woord: de eerste n letters zichtbaar, maar nooit de laatste (behalve bij woorden van één letter)
-    const text = art + words.map((w, wi) => { let k = 0; const show = lens[wi] <= 1 ? 1 : Math.min(n, lens[wi] - 1);
-      return w.map(c => { if (!isL(c)) return c; return k++ < show ? c : '_'; }).join('\u2009'); }).join('   ');
-    return { text, max: Math.max(1, ...lens.map(l => l - 1)) };
-  }
+  /* Hint en "Ik weet het niet" onder een typvraag. Onthulvolgorde (eerste letter + streepjes, dan klinkers,
+     dan één medeklinker per woord per hint) staat in js/hint.js, voor alle cursussen. */
+  const hintMask = (ans, n) => S.Hint.mask(ans, n);
   // sneltoetsen: Ctrl+H = hint, Ctrl+I = ik weet het niet (werkt ook tijdens het typen, ook op een iPad-toetsenbord)
   const KEY_HINT = 'h', KEY_DK = 'i', KEY_SKIP = 'o'; // Ctrl+O = overtypen na een fout overslaan
   function typeHelp(inp, ctx, answer, onDontKnow) {
     let n = 0;
     const kbd = k => h('kbd', { class: 'kbd-hint', 'aria-hidden': 'true' }, '⌃' + k.toUpperCase());
-    const hintLine = h('div', { class: 'type-hint hidden', lang: 'es', 'aria-live': 'polite' });
+    const hintLine = h('div', { class: 'type-hint hidden', lang: (S.course && S.course.target) || 'es', 'aria-live': 'polite' });
     const hintLabel = h('span', null, '💡 Hint');
     const hint = () => {
       const a = answer(); const { max } = hintMask(a, 0);
       if (n >= max) return;
       n++; const r = hintMask(a, n);
       hintLine.textContent = '💡 ' + r.text; hintLine.classList.remove('hidden');
-      hintLabel.textContent = n >= max ? '💡 Geen hints meer' : '💡 Nog een letter';
+      hintLabel.textContent = n >= max ? '💡 Geen hints meer' : r.next === 'vowels' ? '💡 Klinkers erbij' : '💡 Nog een letter';
       hintBtn.disabled = n >= max;
       inp.focus({ preventScroll: true });
     };

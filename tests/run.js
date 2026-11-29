@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, setTimeout, clearTimeout });
 ctx.window = ctx; ctx.globalThis = ctx;
-for (const f of ['js/core.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js']) {
+for (const f of ['js/core.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'js/hint.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 const S = ctx.SPT;
@@ -487,6 +487,23 @@ ok(S.C.unitsOf('B1').length === 10, 'B1 heeft 10 units');
   S.Store.state.paused = { t: Date.now() - 31 * 864e5, data: { snap: pk, idx: 1, n: 2 } };
   ok(!P.get(), 'hervatten: na 30 dagen vervallen');
   S.Store.state = keep;
+}
+
+/* ---------- hints: eerste letter + lengte, dan klinkers, dan medeklinkers (alle talen) ---------- */
+{
+  const H = S.Hint, t = (a, n, lg) => H.mask(a, n, lg).text.replace(/\u202f/g, '');
+  ok(t('la biblioteca', 1, 'es') === 'la b_________', 'hint 1: lidwoord + eerste letter + streepjes voor de lengte');
+  ok(t('la biblioteca', 2, 'es') === 'la bi__io_e__' && H.mask('la biblioteca', 1, 'es').next === 'vowels', 'hint 2: klinkers erbij, laatste letter verborgen');
+  ok(t('la biblioteca', 3, 'es') === 'la bib_io_e__', 'hint 3: één medeklinker meer');
+  ok(t('buenos días', 2, 'es') === 'bue_o_   día_', 'hint: elk woord krijgt per hint iets meer');
+  ok(t('de nada', 1, 'es') === 'd_   n___', 'hint: Spaans «de» is geen lidwoord');
+  ok(t('het ziekenhuis', 1, 'nl') === 'het z_________', 'hint Nederlands: lidwoord het');
+  ok(t('die Straße', 2, 'de') === 'die S__a__', 'hint Duits: lidwoord die, klinkers');
+  ok(t("l'école", 1, 'fr') === "l'é____", "hint Frans: l' als lidwoord");
+  ok(t('kütüphane', 2, 'tr') === 'kü_ü__a__' && H.isVowel('ı'), 'hint Turks: ü en ı zijn klinkers');
+  ok(t('casa', 9, 'es') === 'cas_' && H.mask('casa', 0, 'es').max === 3 && H.mask('yo', 0, 'es').max === 1, 'hint: laatste letter blijft verborgen');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  ok(html.indexOf('js/hint.js') > 0 && html.indexOf('js/hint.js') < html.indexOf('js/lesson.js') && sw.includes("'js/hint.js'"), 'hint.js in index.html (vóór lesson.js) en sw.js');
 }
 
 /* ---------- antwoordknoppen: geen botsende klassen ---------- */
