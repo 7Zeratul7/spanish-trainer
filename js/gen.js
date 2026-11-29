@@ -228,8 +228,15 @@
     const items = [];
     if (u.culture) items.push({ kind: 'info', culture: u.culture });
     u.say.forEach(([es, nl]) => items.push(speakItem(es, nl)));
+    items.push(...culturaItems(u));
     if (u.task) items.push({ kind: 'write', task: u.task, unit: u.id });
     return { title: u.title + ' · Toepassen', items, mode: 'learn', offerRoleplay: !!u.scenario };
+  }
+  /* 🎭 Cultuurmoment (content/cultura.js, content/<cursus>/cultura.js): de tekst als leestekst, daarna de begripsvragen.
+     Het is een gewone leestekst (kind 'reading'), dus ook hier staat de tekst naast de vraag en kun je terug. Niet in de herhaling. */
+  function culturaItems(u) {
+    const c = u.cultura; if (!c) return [];
+    return [{ kind: 'reading', reading: c.reading }].concat((c.q || []).map(q => ({ ...normEx(q, null, null, { noSrs: true, skill: 'read' }), skill: 'read', tag: null })));
   }
   function unitTest(u) {
     const items = [];

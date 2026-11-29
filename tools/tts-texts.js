@@ -91,6 +91,10 @@ for (const u of S.C.all()) {
     });
     (u.reading.words || []).forEach(([es]) => add(es));
   }
+  if (u.cultura) { // 🎭 cultuurmoment: stem van het land op de vlag
+    const [cf] = VOICES[country(u.cultura.place)] || [vf];
+    u.cultura.p.forEach(([es]) => { add(es, cf); es.split(/(?<=[.!?»])\s+/).forEach(x => add(x.replace(/[«»]/g, '').trim(), cf)); });
+  }
   (u.say || []).forEach(([es]) => add(es));
   if (u.task && u.task.model) add(u.task.model);
   u.ex.forEach(e => {
@@ -205,6 +209,7 @@ for (const [course, [vf, vm_]] of Object.entries(OTHER)) {
     const who = [...new Set(u.dialogue.lines.map(l => l[0]))];
     u.dialogue.lines.forEach(([w, t]) => put(t, who.indexOf(w) % 2 ? vm_ : vf));
     u.reading.p.forEach(([t]) => { put(t); t.split(/(?<=[.!?»”])\s+/).forEach(x => put(x.replace(/[«»“”]/g, '').trim())); });
+    if (u.cultura) u.cultura.p.forEach(([t]) => { put(t); t.split(/(?<=[.!?»”])\s+/).forEach(x => put(x.replace(/[«»“”]/g, '').trim())); });
     (u.say || []).forEach(([t]) => put(t));
     if (u.task && u.task.model) put(u.task.model);
     u.ex.forEach(e => {

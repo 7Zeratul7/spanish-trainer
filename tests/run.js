@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, setTimeout, clearTimeout });
 ctx.window = ctx; ctx.globalThis = ctx;
-for (const f of ['js/core.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js']) {
+for (const f of ['js/core.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 const S = ctx.SPT;
@@ -1827,6 +1827,29 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(L.every(s => T[s.id] && T[s.id].hoe.length && T[s.id].waarom && T[s.id].wanneer), 'methodes: uitleg voor elke strategie: ' + L.filter(s => !T[s.id]).map(s => s.id));
   ok(L.every(s => s.es && s.es.length === 2 && S.Methods.TXT_ES[s.id] && S.Methods.TXT_ES[s.id].hoe.length && S.Methods.TXT_ES[s.id].waarom && S.Methods.TXT_ES[s.id].wanneer), 'methodes: Spaanse tekst (cursussen met Spaanse uitleg) voor elke strategie: ' + L.filter(s => !s.es || !S.Methods.TXT_ES[s.id]).map(s => s.id));
   ok(Object.keys(T).every(id => L.some(s => s.id === id)), 'methodes: geen uitleg voor een strategie die niet meer bestaat: ' + Object.keys(T).filter(id => !L.some(s => s.id === id)));
+}
+{ // 🎭 cultuurmomenten: in elke cursus een stukje cultuur in de doeltaal, met uitleg (stap Toepassen + Naslag «Cultuur»)
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const files = [...html.matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]).filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));
+  const LATAM = /\b(vosotr[oa]s|os\s+(?:gusta|apetece)|habéis|tenéis|sois|estáis|coche|ordenador|móvil\b|zumo|vale\b(?! la pena))/i;
+  for (const course of ['es-nl', 'en-nl', 'fr-nl', 'de-nl', 'tr-nl', 'nl-es', 'en-es']) {
+    const w = 'cultuur ' + course + ': ', f = course === 'es-nl' ? 'content/cultura.js' : 'content/' + course + '/cultura.js';
+    ok(files.includes(f) && sw.includes("'" + f + "'"), w + 'bestand in index.html en sw.js');
+    const c = vm.createContext({ console, setTimeout, clearTimeout }); c.window = c; c.globalThis = c; c.self = c; c.SPT_COURSE = course;
+    for (const x of files) vm.runInContext(fs.readFileSync(path.join(root, x), 'utf8'), c, { filename: x });
+    const K = c.SPT, us = K.C.all().filter(u => course === 'es-nl' || /-(a1|a2|b1)-/.test(u.id));
+    const bad = us.filter(u => { const k = u.cultura; return !k || !k.t || !k.place || !k.nl || !k.icon || !Array.isArray(k.p) || k.p.length < 2 || !k.p.every(r => r.length === 2 && r.every(x => typeof x === 'string' && x.trim())) || !(k.q || []).length || !k.q.every(q => q.t === 'mc' && q.q && q.o.length >= 3 && new Set(q.o).size === q.o.length); });
+    ok(!bad.length, w + 'elke unit A1–B1 heeft een cultuurmoment met tekst, uitleg en vragen (' + us.length + ' units): ' + bad.map(u => u.id).slice(0, 8));
+    const cs = K.C.all().filter(u => u.cultura).map(u => [u.id, u.cultura]);
+    const fmt = cs.filter(([, k]) => { const ps = k.nl.split(/<\/p>/).filter(x => /uitzondering|excepci[oó]n/i.test(x)); return ps.some(x => !(/⚠️ <b>(Uitzondering|Excepción):<\/b>/.test(x) && /(Reden|Motivo):/.test(x))); });
+    ok(!fmt.length, w + 'uitzonderingen als «⚠️ Uitzondering … Reden …»: ' + fmt.map(x => x[0]));
+    const es = cs.filter(([, k]) => LATAM.test(course === 'es-nl' ? k.p.map(r => r[0]).join(' ') + k.q.map(q => q.q + ' ' + q.o.join(' ')).join(' ') : ['nl-es', 'en-es'].includes(course) ? k.p.map(r => r[1]).join(' ') + k.nl : ''));
+    ok(!es.length, w + 'Spaans is Latijns-Amerikaans (geen vosotros, coche, …): ' + es.map(x => x[0]));
+    ok(new Set(cs.map(([, k]) => k.t)).size === cs.length, w + 'elke titel maar één keer');
+    const u = us[0], it = K.Gen.stepSession(u, 'apply').items;
+    ok(it.some(i => i.kind === 'reading' && i.reading === u.cultura.reading && i.reading.cult.nl === u.cultura.nl) && it.filter(i => i.skill === 'read' && i.kind === 'mc').length >= u.cultura.q.length, w + 'cultuurmoment en vragen in de stap Toepassen');
+    ok(K.C.all().filter(x => x.cultura).every(x => !K.Gen.stepSession(x, 'test').items.some(i => i.reading && i.reading.cult)), w + 'cultuur telt niet mee in de unittoets');
+  }
 }
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
 process.exit(fails ? 1 : 0);

@@ -188,6 +188,17 @@ LOCAL VARIETY: this conversation takes place in ${L.country}. Speak the ${TL()} 
 - After the feedback (below the "---"), add one line per local word or local grammar form you used in this reply and have not explained earlier in this conversation: "🗺️ **local word** = meaning in ${NL()} (${ex}; neutral: **standard word**)". If a local form breaks a rule the learner knows (for example a different verb form or pronoun), call it an exception and give the reason in a few words.
 `;
   }
+  /* Cultuur in de gesprekken (Mark, 2026-11-29): je leert de cultuur van het land terwijl je de taal leert. */
+  const CULTURE_RULE = () => `
+CULTURE: when it fits naturally (about once every three replies, never forced), mention one short, accurate cultural detail of the place or country in the scene (food, customs, holidays, etiquette, music, history), in simple ${TL()}. If it is only true in one region or country, say where.`;
+  function cultureTalkRule(c) {
+    return `
+CULTURE CONVERSATION: this is not a role-play with an invented character. You are yourself, the teacher, chatting with the learner about a cultural topic from the lesson: "${c.t}"${c.place ? ' (' + c.place + ')' : ''}.
+The learner just read this text in the lesson: "${c.text}"${c.info ? '\nThe app also explained (in the learner\'s language): ' + c.info : ''}
+- In each reply share ONE new, accurate and concrete cultural fact or anecdote about this topic (also how it differs between countries or regions where ${TL()} is spoken), then ask the learner one simple question: what they think, whether they would like to try it, or how it is in the Netherlands${CO().ui === 'es' ? ' or in Latin America' : ''}. Ask about the country in general, never about the learner's private life.
+- Stay at the learner's level. If a custom is regional, say where; if it is an exception to what is usual, call it an exception and give the reason. Do not invent facts; if you are not sure, say so.
+- Rule 5 below (role card) does not apply: there is no role, the learner speaks as themselves about culture in general.`;
+  }
   function roleplaySystem(sc) {
     const p = learnerProfile();
     return `${baseRules(p)}
@@ -195,7 +206,7 @@ LOCAL VARIETY: this conversation takes place in ${L.country}. Speak the ${TL()} 
 You are now doing a ROLE-PLAY conversation.
 Character and setting: ${sc.role}${sc.place ? ' (Location: ' + sc.place + ')' : ''}
 Learner's goal: ${sc.goal}
-${sc.local ? localRule(sc.local) : ''}
+${sc.local ? localRule(sc.local) : ''}${sc.cultura ? cultureTalkRule(sc.cultura) : CULTURE_RULE()}
 Rules for every reply:
 1. Stay in character and reply ONLY in ${TL()}, 1–3 short sentences adapted to the learner's level, and usually end with a question to keep the conversation going.
 2. If the learner writes in ${NL()} or asks how to say something, help briefly in ${NL()} and give the ${TL()} phrase, then continue the role-play.

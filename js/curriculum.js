@@ -59,6 +59,17 @@
     if (add.verbs) u.verbs = [...new Set((u.verbs || []).concat(add.verbs))];
     if (add.reading) u.reading = add.reading;
   };
+  /* 🎭 Cultuurmoment (Mark, 2026-11-29: «terwijl ik Frans leer, leer ik ook over de Franse cultuur»).
+     Per unit een korte tekst IN de doeltaal, op het niveau van de unit, over cultuur van een land waar de taal gesproken wordt:
+     gewoontes, eten, feesten, etiquette, geschiedenis. Hij komt in de stap Toepassen (na het uitspreken) met een begripsvraag,
+     staat in de naslag onder Cultuur en is het onderwerp van een gesprek met de docent.
+     c = { t: titel (doeltaal), place: 'Oaxaca 🇲🇽' (plek + vlag), icon, p: [[doeltaal, vertaling], …], nl: html «Wist je dat?» in de uitlegtaal
+           (een uitzondering altijd als «⚠️ <b>Uitzondering:</b> … Reden: …»), q: [{ t: 'mc', q, o: [juist, …] }] } */
+  S.addCultura = function (id, c) {
+    const u = byId[id]; if (!u) throw new Error('addCultura: onbekende unit ' + id);
+    c.reading = { t: c.t, p: c.p, place: c.place, cult: { icon: c.icon, nl: c.nl } }; // geen verwijzing terug: de sessie moet als JSON te bewaren zijn
+    u.cultura = c;
+  };
   S.placement = [];
   S.scenarios = [];
   S.regions = [];
