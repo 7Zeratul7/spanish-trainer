@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.102.0', date: '2026-11-29',
+    nl: ['Slimmere hints in alle cursussen: de eerste hint laat de eerste letter en de lengte van elk woord zien, de tweede alle klinkers, daarna komt er per woord één medeklinker bij. De laatste letter blijft verborgen.'],
+    es: [] },
   { v: '1.101.0', date: '2026-11-29',
     nl: ['💬 Oefengesprekken voor Spaans B2: 20 nieuwe gesprekken (Argentijns vos, Caribisch Spaans, formeel solliciteren en meer), met uitleg bij elk fout antwoord.'],
     es: [] },
