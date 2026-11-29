@@ -82,6 +82,7 @@ If the course text itself contains a real mistake, say so honestly.`;
     scroll();
   }
   function noKey() {
+    if (S.AI.hasKey && S.AI.hasKey() && S.AI.off()) return h('div', { class: 'ask-nokey' }, h('p', { class: 'small' }, '⏸ De AI-docent staat uit. Je sleutel is bewaard; zet hem weer aan in Instellingen.'), h('a', { class: 'btn primary', href: '#/ajustes' }, 'Naar Instellingen'));
     const keyIn = h('input', { class: 'input', type: 'password', placeholder: 'sk-ant-…', autocomplete: 'off' });
     const out = h('p', { class: 'small' });
     const save = async () => {

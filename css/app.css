@@ -1883,6 +1883,26 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .mt-promo { display: flex; align-items: center; gap: .75rem; color: inherit; text-decoration: none; margin: .4rem 0 1rem; }
 .mt-promo .grow { display: flex; flex-direction: column; }
 .mt-promo-ic { font-size: 1.6rem; }
+
+/* 💬 Oefengesprek zonder AI (js/gesprek.js) */
+.gs { display: flex; flex-direction: column; gap: .7rem; }
+.gs-scene { display: flex; flex-direction: column; gap: .2rem; background: var(--teal-soft); border-radius: var(--r); padding: .65rem .9rem; }
+.gs-scene small { color: var(--ink2); }
+.gs-log { display: flex; flex-direction: column; gap: .55rem; }
+.gs-log .msg.assistant { align-items: flex-end; gap: .45rem; }
+.gs-log .bubble-body { max-width: calc(88% - 40px); }
+.gs-who { font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-bottom: .1rem; }
+.gs-line { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; font-size: 1.05rem; }
+.gs-tr { margin-top: .25rem; }
+.gs-trb { padding: 0; margin-top: .2rem; }
+.gs .options { margin-top: .2rem; }
+.gs-mic { display: flex; flex-direction: column; gap: .35rem; }
+.gs-mic .mic { width: 58px; height: 58px; font-size: 1.5rem; }
+.gs-out:empty { display: none; }
+.gs-out { display: flex; flex-direction: column; gap: .35rem; }
+.gs-ok { color: var(--ok, #1f8a4c); }
+.gs-why { background: var(--bad-soft, #fdecea); border-radius: 12px; padding: .55rem .75rem; line-height: 1.45; }
+.sc-alt { display: block; margin-top: .45rem; }
 /* Schakelaar «Wekelijkse update: alleen ik / iedereen» (js/update.js) */
 .upd-box { display: flex; flex-direction: column; gap: .55rem; }
 .prof-lock .upd-box { margin-top: .5rem; padding-top: .7rem; border-top: 1px dashed var(--line); }

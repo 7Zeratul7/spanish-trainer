@@ -1227,6 +1227,16 @@ await micTests();
     const ids = new Set();
     for (const u of us) {
       const where = w + u.id;
+      // 💬 oefengesprek zonder AI (js/gesprek.js) bij elk rollenspel
+      if (u.scenario) {
+        const g = K.GESPREKKEN && K.GESPREKKEN[u.id];
+        ok(g && g.who && g.turns.length >= 3 && g.end && g.end.length === 2, where + ' oefengesprek zonder AI');
+        if (g) g.turns.forEach((t, i) => {
+          ok(t.length === 3 && t[0] && t[1] && t[2].length >= 2 && t[2].some(o => !/^✗/.test(o[1])) && t[2].every(o => o.length === 2 && o[0] && o[1]), where + ' gesprek beurt ' + i);
+          ok(!latam.test(t[1] + ' ' + t[2].map(o => o[1]).join(' ')), where + ' gesprek beurt ' + i + ': Latijns-Amerikaans Spaans');
+        });
+        if (g) { const ses = K.Gesprek.session(u); ok(ses.items.filter(x => x.kind === 'chat').length === g.turns.length + 1 && ses.items[0].opts.length === g.turns[0][2].length, where + ' gesprek-sessie'); }
+      }
       ok(!ids.has(u.id), where + ' dubbel id'); ids.add(u.id);
       ['id', 'level', 'title', 'nl', 'icon'].forEach(k => ok(typeof u[k] === 'string' && u[k], where + ' mist ' + k));
       ok(u.goals.length >= 2 && u.vocab.length >= 20 && u.grammar.length >= 2 && u.ex.length >= 12, where + ' omvang');
