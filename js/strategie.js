@@ -164,6 +164,15 @@
     });
     return out.sort((a, b) => a.pct - b.pct || b.n - a.n);
   }
+  /** Alle gedane rondes (pogingen) over alle onderwerpen, nieuwste eerst: voor «Mijn rondes» op #/methodes. */
+  function rounds() {
+    const out = [];
+    Object.entries(db()).forEach(([key, e]) => (e.tries || []).forEach(t => {
+      const d = e.drip && e.drip.t === t.t ? e.drip : null;
+      out.push({ key, label: label(key), t, s: byId(t.s) || { id: t.s, icon: '🧪', name: t.s }, v: verdict(t), days: d ? d.n || 0 : null });
+    }));
+    return out.sort((a, b) => b.t.t - a.t.t);
+  }
   /** Onderwerpen waar al iets geprobeerd is (ook als het inmiddels goed gaat): voor het rapport. */
   function history() {
     return Object.entries(db()).filter(([, e]) => (e.tries || []).length).map(([key, e]) => {
@@ -507,6 +516,6 @@
     return card;
   }
 
-  S.Strat = { LIST, keyOf, label, answer, begin, verdict, stats, rank, pick, retired, MIN_DONE, isStubborn, recent, topics, history, earlier, available, session, start, merge, asText, tryText, lupePrompt, dripActive, dripToday,
+  S.Strat = { LIST, AFTER, DRIP_DAYS, rounds, keyOf, label, answer, begin, verdict, stats, rank, pick, retired, MIN_DONE, isStubborn, recent, topics, history, earlier, available, session, start, merge, asText, tryText, lupePrompt, dripActive, dripToday,
     block, conjRows, overview, dripCard, reportCard, BUILD };
 })(window.SPT);
