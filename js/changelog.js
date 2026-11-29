@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.105.0', date: '2026-11-29',
+    nl: ['💬 Oefengesprekken zonder AI-docent nu ook in de cursus Frans (60 gesprekken, A1–C2, uit Frankrijk, België, Zwitserland, Québec en Afrika).'],
+    es: [] },
   { v: '1.104.0', date: '2026-11-29',
     nl: ['🎭 Cultuurmomenten: in elke unit een korte tekst in de doeltaal over cultuur (eten, feesten, gewoontes, regio\'s), met «Wist je dat?»-uitleg en vragen, in de stap Toepassen en in de Naslag. Daarna kun je er met je docent over praten. Spaans: alle 52 units, verspreid over heel Latijns-Amerika; andere cursussen A1–B1.'],
     es: [] },
