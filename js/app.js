@@ -1943,7 +1943,11 @@
   function dataTools() {
     const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async e => {
       const f = e.target.files[0]; if (!f) return;
-      try { Store.import(await f.text()); S.toast('✅ Back-up teruggezet'); applyTheme(); render(); } catch (err) { S.toast('⚠️ ' + err.message); }
+      try {
+        const text = await f.text();
+        let obj = null; try { obj = JSON.parse(text); } catch (err) { /* Store.import meldt de fout */ }
+        if (S.Overzetten && S.Overzetten.isPayload(obj)) { S.Overzetten.offer(obj); return; } // bestand van het oude webadres
+        Store.import(text); S.toast('✅ Back-up teruggezet'); applyTheme(); render(); } catch (err) { S.toast('⚠️ ' + err.message); }
     } });
     const where = S.Sync && S.Sync.enabled() ? 'Je voortgang wordt via GitHub gesynchroniseerd tussen je apparaten (zie Instellingen). Een back-up maken kan altijd nog.' : 'Je voortgang staat alleen op dit apparaat. Maak af en toe een back-up, of zet synchroniseren via GitHub aan bij Instellingen.';
     return h('div', { class: 'card' }, h('p', { class: 'small muted' }, where),
@@ -2361,6 +2365,14 @@
      Al in de taal van het scherm; zet hem in een element met data-notr (zie NOTR), anders maakt de vertaallaag er iets anders van. */
   const LNAME = l => { const x = S.LANGS[l]; return x ? x.flag + ' ' + (S.course.ui === 'es' ? x.es.charAt(0).toUpperCase() + x.es.slice(1) : x.nl) : l; };
   const CNAME = c => { const x = S.COURSES[c]; return x ? LNAME(x.ui) + ' → ' + LNAME(x.target) : c; };
+  S.CNAME = CNAME;
+  /* Cursussen die net uit de synchronisatie zijn teruggezet (js/sync.js, restoreCourses): even melden en het scherm bijwerken. */
+  S.coursesRestored = back => {
+    if (!back || !back.length) return;
+    const es = S.course.ui === 'es';
+    S.toast('☁️ ' + (es ? 'Recuperado de tu sincronización: ' : 'Teruggezet uit je synchronisatie: ') + back.map(CNAME).join(', '));
+    render();
+  };
   const NOTR = (text, tag) => h(tag || 'span', { 'data-notr': '' }, text);
   const CDESC = c => ({ 'es-nl': 'uitleg in het Nederlands', 'en-nl': 'A1–C2 · uitleg in het Nederlands', 'fr-nl': 'uitleg in het Nederlands', 'de-nl': 'A1–C2 · uitleg in het Nederlands', 'tr-nl': 'A1–C2 · uitleg in het Nederlands', 'en-es': 'explicaciones en español', 'nl-es': 'explicaciones en español' })[c] || '';
   const CLONG = { 'es-nl': 'Spaans leren · uitleg in het Nederlands', 'en-nl': 'Engels leren (A1–C2) · uitleg in het Nederlands', 'fr-nl': 'Frans leren · uitleg in het Nederlands', 'de-nl': 'Duits leren (A1–C2) · uitleg in het Nederlands', 'tr-nl': 'Turks leren (A1–C2) · uitleg in het Nederlands', 'en-es': 'Inglés · explicaciones en español', 'nl-es': 'Neerlandés · explicaciones en español' };
@@ -2581,7 +2593,7 @@
           btn.disabled = true; out.textContent = 'Verbinden…'; msg = '';
           try {
             const token = tokIn.value, r = await Sync.scan(token);
-            const finish = async pick => { try { const s2 = await Sync.connect(token, pick); S.toast('☁️ Verbonden als @' + s2.login); render(); } catch (e) { msg = '⚠️ ' + e.message; draw(); } };
+            const finish = async pick => { try { const s2 = await Sync.connect(token, pick); S.toast('☁️ Verbonden als @' + s2.login); render(); if (Sync.restored) { setTimeout(() => S.coursesRestored(Sync.restored), 2500); Sync.restored = null; } } catch (e) { msg = '⚠️ ' + e.message; draw(); } };
             const myName = S.Profiles ? S.Profiles.label(S.Profiles.activeId()) : (st().name || '');
             if (!r.found.length) { await finish(S.Profiles && S.Profiles.activeId() !== S.Profiles.MAIN ? { fresh: true, name: myName } : null); return; }
             chooseRemote(r, myName, finish, () => { btn.disabled = false; out.textContent = ''; });
@@ -2602,7 +2614,7 @@
         h('div', { class: 'row gap between wrap' }, h('div', null, h('b', null, 'Verbonden met GitHub'), h('small', { class: 'muted', style: { display: 'block' } }, s.login ? '@' + s.login : '')), h('span', { class: 'small' + (s.error ? ' warn' : '') }, state)),
         h('p', { class: 'small muted' }, 'Je voortgang wordt automatisch opgehaald als je de app opent en geüpload na het oefenen. Oefen je op twee apparaten tegelijk? Dan worden woorden, units en statistieken samengevoegd.'),
         h('div', { class: 'row gap wrap' },
-          h('button', { class: 'btn ghost', type: 'button', disabled: s.busy ? true : null, onclick: () => Sync.syncNow().then(() => S.toast('☁️ Gesynchroniseerd')).catch(e => S.toast('⚠️ ' + e.message)) }, '🔄 Nu synchroniseren'),
+          h('button', { class: 'btn ghost', type: 'button', disabled: s.busy ? true : null, onclick: () => Sync.syncNow().then(() => Sync.restoreCourses()).then(back => back.length ? S.coursesRestored(back) : S.toast('☁️ Gesynchroniseerd')).catch(e => S.toast('⚠️ ' + e.message)) }, '🔄 Nu synchroniseren'),
           s.gistId && s.login ? h('a', { class: 'btn link', href: 'https://gist.github.com/' + s.login + '/' + s.gistId, target: '_blank', rel: 'noopener' }, 'Bekijk gist') : null,
           h('button', { class: 'btn link', type: 'button', onclick: () => S.confirm('Ontkoppelen?', 'Dit apparaat stopt met synchroniseren en vergeet het token. Je voortgang blijft op dit apparaat én in de gist staan.', 'Ontkoppelen', () => { Sync.disconnect(); render(); }) }, 'Ontkoppelen')));
     };
@@ -2811,8 +2823,11 @@
     applyTheme(); Speech.init(); S.Tutor.hookSpeech();
     const ver = document.getElementById('tb-ver');
     if (ver) { ver.textContent = appVersion(); ver.addEventListener('click', e => { e.preventDefault(); whatsNew(); }); flagNew(); }
+    // Voortgang van het oude webadres meegekregen (js/overzetten.js)? Eerst de link opschonen, na het tekenen vragen.
+    const moved = S.Overzetten ? S.Overzetten.take() : null;
     window.addEventListener('hashchange', render);
     render();
+    if (moved) S.Overzetten.offer(moved);
     if (S.Ask) S.Ask.init();
     if (S.Sync) S.Sync.init();
     if (S.Update) S.Update.init();

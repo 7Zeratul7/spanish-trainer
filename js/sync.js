@@ -218,7 +218,47 @@
         writeCfg();
         await syncNow();
       } catch (e) { cfg = prev; writeCfg(); emit(); throw e; }
+      // Extra cursussen van deze voortgang meteen terugzetten (bv. na een nieuw webadres of op een nieuw apparaat)
+      try { const back = await Sync.restoreCourses(); if (back.length) Sync.restored = back; } catch (e) { /* later opnieuw */ }
       return Sync.status();
+    },
+    /* Cursussen terughalen: welke extra cursussen van dit profiel staan wél in de gists, maar niet op dit apparaat?
+       Dat gebeurt bv. op een nieuw apparaat of een nieuw webadres (de browseropslag hoort bij het adres, dus op
+       7zeratul7.github.io begint alles leeg). Ze komen terug in de cursuslijst van het profiel, mét hun voortgang.
+       Een cursus die je bewust verwijdert, gaat ook uit de gist (removeCourse), dus die komt niet terug.
+       Geeft de lijst met teruggehaalde cursus-id's. */
+    async restoreCourses() {
+      if (!cfg.token || !Profiles || held) return [];
+      const id = Profiles.activeId(), p = Profiles.active(), known = S.COURSES || {};
+      if (!p) return [];
+      const stem = Sync.baseOf(cfg.file || FILE).replace(/\.json$/, '') + '--';
+      const hits = {};
+      for (let page = 1; page <= 5; page++) {
+        const list = await gh('/gists?per_page=100&page=' + page);
+        for (const g of list) for (const name of Object.keys(g.files || {})) {
+          if (!name.startsWith(stem)) continue;
+          const m = /--([a-z]{2}-[a-z]{2})\.json$/.exec(name), c = m && m[1];
+          if (!c || !known[c] || p.courses.includes(c) || name !== stem + c + '.json') continue;
+          const t = Date.parse(g.updated_at) || 0;
+          if (!hits[c] || t > hits[c].t) hits[c] = { gistId: g.id, file: name, t };
+        }
+        if (list.length < 100) break;
+      }
+      const back = [];
+      for (const c of Object.keys(hits)) {
+        const key = Profiles.storeKey(id, c);
+        let had = false; try { had = !!localStorage.getItem(key); } catch (e) { /* negeer */ }
+        if (!had) {
+          let d = null; try { d = await readRemote(hits[c]); } catch (e) { d = null; }
+          if (d) { try { d.settings = Object.assign({}, d.settings, { aiKey: '' }); localStorage.setItem(key, JSON.stringify(d)); } catch (e) { /* opslag vol */ } }
+        }
+        Profiles.addCourse(id, c); // maakt alleen een lege voortgang als er nog niets staat
+        cfg.c = cfg.c || {}; cfg.c[c] = { gistId: hits[c].gistId };
+        back.push(c);
+      }
+      cfg.rc = Date.now(); writeCfg();
+      if (back.length) emit();
+      return back;
     },
     /* Bestandsnaam voor een nieuwe voortgang: naam van het profiel plus een kort toeval, zodat twee profielen nooit hetzelfde bestand delen. */
     freshFile(name) {
@@ -273,6 +313,10 @@
     init() {
       if (!cfg.token) return;
       quiet();
+      // Af en toe (en zeker de eerste keer na deze update) kijken of er cursussen in de gists staan die hier ontbreken.
+      if (Date.now() - (cfg.rc || 0) > 12 * 36e5) {
+        setTimeout(() => Sync.restoreCourses().then(back => { if (back.length && S.coursesRestored) S.coursesRestored(back); }).catch(() => {}), 1500);
+      }
       document.addEventListener('visibilitychange', () => {
         if (!cfg.token) return;
         if (document.visibilityState === 'hidden') { if (pushTimer || dirty) quiet(); }

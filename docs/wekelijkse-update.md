@@ -4,16 +4,16 @@ Elke dinsdag om 21:00 (Nederlandse tijd) verbetert een geplande Claude-taak de a
 schakelaar welke zwakke punten die taak meeneemt:
 
 - **🙋 Alleen ik** (standaard): alleen de zwakke punten van Mark (het hoofdprofiel).
-- **👥 Iedereen**: ook de zwakke punten van alle anderen die via Marks GitHub (@markbus7) synchroniseren,
+- **👥 Iedereen**: ook de zwakke punten van alle anderen die via Marks GitHub (@7Zeratul7, voorheen @markbus7) synchroniseren,
   samengeteld en zonder namen.
 
 De schakelaar staat in **Perfil › Profielen › 📊 Overzicht van iedereen** en bovenaan de pagina `#/beheer`.
-Hij is alleen zichtbaar als synchroniseren aan staat met het account `markbus7` (js/update.js, `S.Update`).
+Hij is alleen zichtbaar als synchroniseren aan staat met het account `7Zeratul7` (voorheen `markbus7`) (js/update.js, `S.Update`).
 
 ## Waar de keuze staat
 
 De voortgangen zelf staan in geheime gists. Die kan de geplande taak niet lezen: een cloudsessie mag alleen bij
-de repo `markbus7/spanish-trainer`. Daarom schrijft de app een klein bestand in de repo:
+de repo `7Zeratul7/spanish-trainer` (voorheen `markbus7/spanish-trainer`). Daarom schrijft de app een klein bestand in de repo:
 
 - branch **`app-data`**, bestand **`wekelijkse-update.json`**
 - de app maakt de branch zelf aan vanaf `main` als hij nog niet bestaat
