@@ -542,6 +542,13 @@
       rolePanel, list);
   };
 
+  const culturaLabel = () => S.course.ui === 'es' ? 'Momento cultural' : 'Cultuurmoment';
+  /* «Wist je dat?»: de uitleg bij een cultuurmoment, in de uitlegtaal. Een alinea die met «Uitzondering» begint krijgt de uitzonderingsstijl. */
+  function culturaWeet(c) {
+    const body = h('div', { class: 'prose', html: c.nl });
+    body.querySelectorAll('p, li').forEach(p => { if (/^\s*(?:⚠️|⚠)?\s*(?:uitzondering|excepción)/iu.test(p.textContent)) p.classList.add('uz-p'); });
+    return h('div', { class: 'cult-weet' }, h('b', { class: 'cult-weet-t' }, S.course.ui === 'es' ? '💡 ¿Sabías que…?' : '💡 Wist je dat?'), body);
+  }
   R.reading = (it, ctx) => {
     const r = it.reading; ctx.free();
     let showAll = false;
@@ -565,6 +572,14 @@
     } }, '▶ Voorlezen');
     const trBtn = h('button', { class: 'btn ghost', type: 'button', onclick: () => { showAll = !showAll; paras.forEach(p => { p._tr.classList.toggle('hidden', !showAll); p._trB.classList.toggle('on', showAll); }); trBtn.textContent = showAll ? '🙈 Verberg alle vertalingen' : '👁 Alles vertalen'; } }, '👁 Alles vertalen');
     ctx.onLeave(() => { playing = false; Speech.stop(); S.Gloss && S.Gloss.close(); });
+    const c = r.cult; // 🎭 cultuurmoment: zelfde leestekst, met plek, icoon en «Wist je dat?»
+    if (c) return h('div', { class: 'reading cult-card' },
+      h('div', { class: 'cult-head' }, h('span', { class: 'cult-ic', 'aria-hidden': 'true' }, c.icon || '🎭'),
+        h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, '🎭 ' + culturaLabel() + (r.place ? ' · ' + r.place : '')), h('h2', { lang: S.course.target }, r.t))),
+      ctx.aside ? null : h('p', { class: 'muted small' }, S.course.ui === 'es' ? 'Lee primero sin traducción. Toca una palabra para ver qué significa.' : 'Lees eerst zonder vertaling. Tik op een woord voor de betekenis, of op ' + TR_LABEL + ' voor de hele zin.'),
+      h('div', { class: 'row gap wrap' }, Speech.canSpeak() ? playBtn : null, trBtn),
+      h('div', { class: 'rd-body' }, paras),
+      ctx.aside || !c.nl ? null : culturaWeet(c));
     return h('div', { class: 'reading' },
       h('div', { class: 'eyebrow' }, '📖 ' + (r.type || 'Lectura')), h('h2', null, r.t),
       h('p', { class: 'muted small' }, 'Lees eerst zonder vertaling. Tik op een woord voor de betekenis, of op ' + TR_LABEL + ' voor de hele alinea.' + (seen.size ? ' Tik op ⓘ voor extra uitleg.' : '')),
@@ -1377,16 +1392,17 @@
       const parts = [];
       if (session.title) parts.push('Lesson: ' + session.title);
       if (src && src.dialogue) parts.push((src === it ? 'The learner is reading this dialogue' : 'Dialogue from earlier in this lesson') + (src.dialogue.place ? ' (' + src.dialogue.place + ')' : '') + ':\n' + src.dialogue.lines.map(([who, es, nl]) => who + ': ' + es + '  [NL: ' + nl + ']').join('\n'));
+      if (src && src.reading && src.reading.cult) parts.push('This is a CULTURE text ("Cultuurmoment") about ' + (src.reading.place || 'the culture') + '. Questions may be about the culture itself: answer them with accurate cultural background, and say when a custom is regional rather than general.' + (src.reading.cult.nl ? '\nExplanation shown to the learner: ' + src.reading.cult.nl.replace(/<[^>]+>/g, '') : ''));
       if (src && src.reading) parts.push((src === it ? 'The learner is reading this text' : 'Text from earlier in this lesson') + ((src.reading.t || src.reading.title) ? ' "' + (src.reading.t || src.reading.title) + '"' : '') + ':\n' + src.reading.p.map(([es, nl]) => es + '  [NL: ' + nl + ']').join('\n'));
       const question = src !== it;
       if (question) {
         parts.push('Current exercise on screen' + (answered ? ' (already answered)' : ' (NOT answered yet)') + ':\n' + txt(body));
         if (answered) parts.push('Feedback shown after the answer:\n' + txt(fb) + (lastR && lastR.user ? '\nLearner answered: ' + lastR.user : '') + (lastR && lastR.expected ? '\nExpected answer: ' + lastR.expected : ''));
       }
-      const kindNl = { dialogue: 'Dialoog', reading: 'Leestekst', card: 'Nieuw woord', info: 'Uitleg' }[it.kind];
+      const kindNl = it.reading && it.reading.cult ? culturaLabel() : { dialogue: 'Dialoog', reading: 'Leestekst', card: 'Nieuw woord', info: 'Uitleg' }[it.kind];
       const what = kindNl || (answered ? 'Vraag en jouw antwoord' : 'Vraag'), title = session.title || '';
       const label = !title ? what : title.toLowerCase().includes(what.toLowerCase()) ? title : what + ' · ' + title;
-      return { label, kind: src === it ? it.kind : 'question', question: question && isGraded(it), answered, ok: lastR ? lastR.ok : null, text: parts.join('\n\n') };
+      return { label, cult: !!(src && src.reading && src.reading.cult), kind: src === it ? it.kind : 'question', question: question && isGraded(it), answered, ok: lastR ? lastR.ok : null, text: parts.join('\n\n') };
     }
 
     function summary() {
@@ -1470,5 +1486,5 @@
     return h('div', { class: 'mistake' }, speakBtn(m.it.word || m.it.sentence || m.it.speakAnswer || m.it.kind !== 'mc' ? es : null), h('div', null, h('div', { class: 'es', lang: 'es' }, es), h('div', { class: 'small muted' }, sub)));
   }
 
-  S.Lesson = { R, mistakeRow, run, grammarBlock, speakBtn, accentBar, T, esMode, conjTable, noteToggle, findNotes, wordTaps };
+  S.Lesson = { R, culturaWeet, culturaLabel, mistakeRow, run, grammarBlock, speakBtn, accentBar, T, esMode, conjTable, noteToggle, findNotes, wordTaps };
 })(window.SPT);

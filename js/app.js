@@ -500,6 +500,8 @@
         const nxtStep = P.nextStep(u);
         const extra = { bonusXP: 20, title: step.nl + ' ✓', text: nxtStep ? 'Volgende: ' + nxtStep.icon + ' ' + nxtStep.nl : '', nextLabel: nxtStep ? 'Volgende stap' : 'Klaar', next: () => { if (nxtStep) startStep(u, nxtStep.id); } };
         extra.alt = { label: 'Terug', fn: () => { location.hash = '#/unit/' + u.id; } };
+        // 🎭 na Toepassen (met het cultuurmoment): meteen doorpraten over die cultuur met de docent
+        if (stepId === 'apply' && u.cultura && S.AI.enabled()) extra.alt = { label: (S.course.ui === 'es' ? '💬 Conversar sobre ' : '💬 Praat over ') + u.cultura.t, fn: () => startCulturaTalk(u) };
         // snel en (bijna) foutloos? vraag of je de unit al beheerst
         const secs = sum.total ? sum.minutes * 60 / sum.total : 99;
         if (nxtStep && nxtStep.id !== 'test' && !us.offered && sum.total >= 8 && sum.score >= 0.9 && secs <= 12) {
@@ -1052,7 +1054,7 @@
       [ico('vocab', 'Woorden'), () => wordList(u)],
       [ico('dialogue', 'Dialoog'), () => dialogueRead(u)],
       [ico('read', 'Lezen'), () => u.reading ? readingRead(u) : h('p', null, '—')],
-      [ico('globe', 'Cultuur'), () => u.culture ? h('div', { class: 'info' }, h('h2', null, u.culture.t), h('div', { class: 'prose', html: u.culture.html })) : h('p', null, '—')]];
+      [ico('globe', 'Cultuur'), () => u.culture || u.cultura ? h('div', null, u.cultura ? culturaRead(u) : null, u.culture ? h('div', { class: 'info' }, h('h2', null, u.culture.t), h('div', { class: 'prose', html: u.culture.html })) : null) : h('p', null, '—')]];
     const tabBar = h('div', { class: 'tabs', role: 'tablist' }); const pane = h('div', { class: 'tab-pane' });
     let curTab = 0; try { curTab = +(sessionStorage.getItem('spt.utab') || 0); } catch (e) { /* */ }
     tabs.forEach(([t, fn], i) => tabBar.append(h('button', { class: 'tab' + (i === curTab ? ' active' : ''), type: 'button', role: 'tab', onclick: () => {
@@ -1066,7 +1068,8 @@
         : S.Gesprek && S.Gesprek.has(u) ? h('button', { class: 'btn primary', type: 'button', onclick: () => startGesprek(u) }, '💬 Oefengesprek')
         : h('a', { class: 'btn primary', href: '#/docente' }, 'Stel de AI-docent in'),
       S.Gesprek && S.Gesprek.has(u) ? h('small', { class: 'sc-alt muted' }, S.AI.enabled() ? h('button', { class: 'btn link small', type: 'button', onclick: () => startGesprek(u) }, '💬 Of oefen met een vast gesprek')
-        : ['Een vast gesprek: je kiest of zegt wat je terugzegt. Vrij praten kan met een ', h('a', { href: '#/docente' }, 'AI-sleutel'), '.']) : null)));
+        : ['Een vast gesprek: je kiest of zegt wat je terugzegt. Vrij praten kan met een ', h('a', { href: '#/docente' }, 'AI-sleutel'), '.']) : null),
+      u.cultura ? culturaTalkCard(u) : null));
     return wrap;
   };
   routes.unit.tab = 'ruta';
@@ -1101,6 +1104,32 @@
     const r = u.reading, seen = new Set();
     return h('div', { class: 'dl-list read' }, h('p', { class: 'muted small' }, (r.type || 'Lectura') + ' — ' + r.t),
       r.p.map(([es, nl, x]) => { const nt = S.Lesson.noteToggle(S.Lesson.findNotes(es, { extra: x, seen })); return h('div', { class: 'dl-read' }, S.Lesson.speakBtn(es), h('div', { class: 'grow' }, tapEs(es, nl), h('div', { class: 'small muted' }, nl), nt && nt.box), nt && nt.btn); }));
+  }
+
+  /* 🎭 Cultuurmoment in de naslag: de tekst in de doeltaal (tik voor vertaling/uitleg) en «Wist je dat?» */
+  function culturaRead(u) {
+    const c = u.cultura, seen = new Set();
+    return h('div', { class: 'cult-card cult-read' },
+      h('div', { class: 'cult-head' }, h('span', { class: 'cult-ic', 'aria-hidden': 'true' }, c.icon || '🎭'),
+        h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, '🎭 ' + S.Lesson.culturaLabel() + (c.place ? ' · ' + c.place : '')), h('h2', { lang: S.course.target }, c.t))),
+      h('div', { class: 'dl-list read' }, c.p.map(([es, nl, x]) => { const nt = S.Lesson.noteToggle(S.Lesson.findNotes(es, { extra: x, seen })); return h('div', { class: 'dl-read' }, S.Lesson.speakBtn(es), h('div', { class: 'grow' }, tapEs(es, nl), h('div', { class: 'small muted' }, nl), nt && nt.box), nt && nt.btn); })),
+      c.nl ? S.Lesson.culturaWeet(c) : null);
+  }
+  /* 💬 Praten over cultuur: de docent als zichzelf (geen verzonnen rol), over het cultuurmoment van de unit, op het niveau van de leerling */
+  function culturaScenario(u) {
+    const c = u.cultura, name = (S.Tutor && S.Tutor.name) || 'Lupe';
+    const text = c.p.map(p => p[0]).join(' ');
+    return { id: 'cult-' + u.id, icon: c.icon || '🎭', title: c.t, place: c.place, cultura: { t: c.t, text, place: c.place, info: String(c.nl || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() },
+      role: 'You are ' + name + ', the learner\'s own teacher (not an invented character), having a relaxed, curious chat about culture.',
+      goal: (S.course.ui === 'es' ? 'Habla con ' + name + ' sobre «' + c.t + '»: haz una pregunta y compara con tu país.' : 'Praat met ' + name + ' over «' + c.t + '»: stel een vraag en vergelijk met Nederland.'),
+      nl: (S.course.ui === 'es' ? 'Conversación sobre cultura: ' : 'Gesprek over cultuur: ') + c.t };
+  }
+  function startCulturaTalk(u) { if (!S.AI.enabled()) { location.hash = '#/docente'; return; } startRoleplay(culturaScenario(u)); location.hash = '#/docente'; }
+  function culturaTalkCard(u) {
+    const c = u.cultura, name = (S.Tutor && S.Tutor.name) || 'Lupe';
+    return h('div', { class: 'scenario-card cult-talk' }, h('b', { class: 'sc-t' }, h('span', { class: 'cult-talk-ic', 'aria-hidden': 'true' }, c.icon || '🎭'), h('span', null, S.course.ui === 'es' ? 'Conversa sobre cultura: ' : 'Praat over cultuur: ', h('span', { lang: S.course.target }, c.t))),
+      h('small', { class: 'sc-g' }, '🎯 ' + name + (S.course.ui === 'es' ? ' te cuenta más sobre el momento cultural de esta unidad y te pregunta qué opinas. Hablas a tu ritmo y a tu nivel.' : ' vertelt meer over het cultuurmoment van deze unit en vraagt hoe jij het ziet. Je praat in je eigen tempo, op jouw niveau.')),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => startCulturaTalk(u) }, S.AI.enabled() ? (S.course.ui === 'es' ? '💬 Conversa con ' : '💬 Praat erover met ') + name : 'Stel de AI-docent in'));
   }
 
   /* ================= PRÁCTICA ================= */
@@ -1223,9 +1252,9 @@
     if (chat.mode === 'roleplay' && !chat.scenario) {
       const cur = P.current();
       const list = h('div', { class: 'scen-list' });
-      const scs = (cur.scenario ? [unitScenario(cur)] : []).concat(S.scenarios);
+      const scs = (cur.scenario ? [unitScenario(cur)] : []).concat(cur.cultura ? [culturaScenario(cur)] : [], S.scenarios);
       scs.forEach(sc => list.append(h('button', { class: 'scen', type: 'button', onclick: () => { startRoleplay(sc); render(); } },
-        h('span', { class: 'qi' }, sc.unit && S.Icons && S.Icons.unit ? S.Icons.unit(sc.unit) : sc.icon), h('div', { class: 'grow' }, h('b', null, sc.title || sc.nl), h('small', null, (sc.place || '') + (sc.lv ? ' · ' + sc.lv : ' · huidige unit')), h('small', { class: 'muted' }, '🎯 ' + sc.goal)))));
+        h('span', { class: 'qi' }, sc.unit && S.Icons && S.Icons.unit ? S.Icons.unit(sc.unit) : sc.icon), h('div', { class: 'grow' }, h('b', null, sc.title || sc.nl), h('small', null, (sc.place || '') + (sc.lv ? ' · ' + sc.lv : sc.cultura ? (S.course.ui === 'es' ? ' · cultura, unidad actual' : ' · cultuur, huidige unit') : ' · huidige unit')), h('small', { class: 'muted' }, '🎯 ' + sc.goal)))));
       wrap.append(section('Kies een situatie', h('div', null, h('p', { class: 'small muted privacy-note' }, '🔒 Je speelt altijd een verzonnen rol: Lupe vraagt niet naar je echte familie of privézaken, en geeft je zo nodig een rolkaartje met namen. Van gesprekken bewaart de app alleen je fouten (het foute stukje met de verbetering), niet wat je schreef.'), list,
         S.Mundo && S.Mundo.talks().length ? h('a', { class: 'scen scen-mundo', href: '#/mundo' }, h('span', { class: 'qi' }, '🗺️'), h('div', { class: 'grow' }, h('b', null, 'Gesprekken per land'), h('small', null, 'Op reis · ' + S.Mundo.talks().length + ' landen'), h('small', { class: 'muted' }, '🎯 Kies een land op de kaart en praat zoals ze het daar zeggen.'))) : null)));
       return wrap;

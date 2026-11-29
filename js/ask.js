@@ -57,6 +57,7 @@ If the course text itself contains a real mistake, say so honestly.`;
     const c = inLesson && source ? (() => { try { return source(); } catch (e) { return null; } })() : null;
     const list = [];
     if (c && c.kind === 'dialogue') list.push('Leg de grammatica van deze dialoog uit');
+    if (c && c.cult) list.push(S.course.ui === 'es' ? 'Cuéntame más sobre esta costumbre' : 'Vertel me meer over deze gewoonte');
     if (c && c.kind === 'reading') list.push('Leg de moeilijke woorden in deze tekst uit');
     if (c && c.answered) list.push(c.ok ? 'Waarom is dit goed?' : 'Waarom was mijn antwoord fout?');
     if (c && c.question && !c.answered) list.push('Geef me een hint');
