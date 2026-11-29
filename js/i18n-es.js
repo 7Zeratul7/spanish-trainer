@@ -513,6 +513,7 @@
     "Ik weet het niet": "No sé",
     "💡 Geen hints meer": "💡 No hay más pistas",
     "💡 Nog een letter": "💡 Otra letra",
+    "💡 Klinkers erbij": "💡 Añadir las vocales",
     "🤷 Ik weet het niet": "🤷 No sé",
     "Wie?": "¿Quién?",
     "Vul de juiste vorm in:": "Escribe la forma correcta:",
