@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Overzetpagina voor het OUDE adres (markbus7.github.io). Niet onderdeel van de app zelf.
+     Zet dit bestand op markbus7.github.io (als index.html én als spanish-trainer/index.html), dan kan iedereen
+     die de app nog op het oude adres gebruikte zijn voortgang meenemen naar 7zeratul7.github.io/spanish-trainer/.
+     De browser bewaart gegevens per adres: alleen een pagina op het oude adres kan die oude voortgang nog lezen.
+     Tokens en AI-sleutels gaan niet mee. Uitleg: docs/nieuw-webadres.md -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Español Latino verhuisd</title>
+<style>
+  :root { --bg: #fbf6ef; --card: #fff; --ink: #2a211b; --muted: #7a6b60; --accent: #e2603a; --line: #eadfd3; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1d1916; --card: #26211d; --ink: #f3ebe3; --muted: #b3a69a; --line: #3a322c; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 -apple-system, system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin: 18px 0; }
+  .muted { color: var(--muted); font-size: 15px; }
+  ul { padding-left: 20px; margin: 8px 0; }
+  .btn { display: block; width: 100%; padding: 14px 18px; margin: 10px 0 0; border-radius: 14px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .es { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<main>
+  <h1>📦 De app is verhuisd</h1>
+  <p>Español Latino staat nu op <b>7zeratul7.github.io/spanish-trainer</b>.<br><span class="es">La app se mudó a 7zeratul7.github.io/spanish-trainer.</span></p>
+  <div class="card" id="box"><p class="muted">Even kijken… / Un momento…</p></div>
+  <p class="muted">Tokens en AI-sleutels gaan niet mee; die vul je op het nieuwe adres opnieuw in.<br><span class="es">Los tokens y claves de IA no se copian.</span></p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var NEW = 'https://7zeratul7.github.io/spanish-trainer/';
+  var box = document.getElementById('box');
+  var SECRET = function (k) { return k === 'spt.sync' || /\.sync$/.test(k) || /aikey$/i.test(k); };
+  // oude service worker van de app weghalen, zodat dit adres niet meer de oude (lege) app toont
+  try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }); } catch (e) { /* negeer */ }
+
+  var keys = {};
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && /^spt\./.test(k) && !SECRET(k)) keys[k] = localStorage.getItem(k); } } catch (e) { /* geen toegang */ }
+
+  // wie staan erin? (zelfde opslagsleutels als js/core.js)
+  var reg = null; try { reg = JSON.parse(keys['spt.profiles'] || 'null'); } catch (e) { reg = null; }
+  var list = reg && reg.list && reg.list.length ? reg.list : [{ id: 'main', courses: ['es-nl'] }];
+  var NAMES = { 'es-nl': 'Spaans', 'en-es': 'Inglés', 'nl-es': 'Neerlandés', 'en-nl': 'Engels', 'fr-nl': 'Frans', 'de-nl': 'Duits', 'tr-nl': 'Turks' };
+  var storeKey = function (id, c) { return c === 'es-nl' ? (id === 'main' ? 'spt.v1' : 'spt.p.' + id) : 'spt.p.' + id + '.' + c; };
+  var people = [];
+  list.forEach(function (p) {
+    var cs = p.courses && p.courses.length ? p.courses : ['es-nl'], xp = 0, name = p.name || '', any = false;
+    cs.forEach(function (c) { try { var d = JSON.parse(keys[storeKey(p.id, c)] || 'null'); if (d) { any = true; xp += d.xp || 0; if (!name) name = d.name || ''; } } catch (e) { /* negeer */ } });
+    if (any) people.push({ name: name || 'Profiel', courses: cs.map(function (c) { return NAMES[c] || c; }), xp: xp });
+  });
+
+  function el(tag, attrs, text) { var e = document.createElement(tag); for (var a in attrs || {}) e.setAttribute(a, attrs[a]); if (text) e.textContent = text; return e; }
+  box.innerHTML = '';
+  if (!people.length) {
+    box.append(el('p', null, 'Op dit apparaat staat hier geen voortgang (meer). Open gewoon het nieuwe adres.'));
+    box.append(el('p', { class: 'es' }, 'No hay progreso guardado aquí en este dispositivo. Abre la nueva dirección.'));
+    var a0 = el('a', { class: 'btn primary', href: NEW }, 'Naar de app / Ir a la app'); box.append(a0);
+    return;
+  }
+  box.append(el('p', null, 'Op dit apparaat staat nog voortgang van:'));
+  var ul = el('ul'); people.forEach(function (p) { ul.append(el('li', null, p.name + ' · ' + p.courses.join(', ') + ' · ' + p.xp + ' XP')); }); box.append(ul);
+  box.append(el('p', { class: 'es' }, 'En este dispositivo todavía hay progreso guardado. Llévalo a la nueva dirección:'));
+
+  var payload = { type: 'spt-overzetten', v: 1, t: Date.now(), from: location.host, keys: keys };
+  var json = JSON.stringify(payload);
+  var b64u = function (bytes) { var s = ''; for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  function encode() {
+    var raw = new TextEncoder().encode(json);
+    if (typeof CompressionStream === 'undefined') return Promise.resolve('j.' + b64u(raw));
+    return new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()
+      .then(function (buf) { return 'z.' + b64u(new Uint8Array(buf)); }).catch(function () { return 'j.' + b64u(raw); });
+  }
+  var go = el('button', { class: 'btn primary', type: 'button' }, '➡️ Meenemen naar het nieuwe adres / Llevar a la nueva dirección');
+  go.onclick = function () { go.disabled = true; encode().then(function (enc) { location.href = NEW + '#overzetten=' + enc; }); };
+  var dl = el('button', { class: 'btn', type: 'button' }, '⬇️ Als bestand bewaren / Guardar como archivo');
+  dl.onclick = function () {
+    var a = el('a', { href: URL.createObjectURL(new Blob([json], { type: 'application/json' })), download: 'espanol-latino-overzetten.json' });
+    document.body.append(a); a.click(); a.remove();
+  };
+  box.append(go, dl);
+  box.append(el('p', { class: 'muted' }, 'Lukt de knop niet? Bewaar het bestand en kies in de app bij Perfil → «Back-up terugzetten».'));
+})();
+</script>
+</body>
+</html>

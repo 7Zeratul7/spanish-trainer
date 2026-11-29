@@ -1947,6 +1947,48 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
     ok(K.C.all().filter(x => x.cultura).every(x => !K.Gen.stepSession(x, 'test').items.some(i => i.reading && i.reading.cult)), w + 'cultuur telt niet mee in de unittoets');
   }
 }
+{ // nieuw webadres: extra cursussen uit de gists terugzetten (Sync.restoreCourses) en overzetten van het oude adres (js/overzetten.js)
+  const mem = {};
+  const ls = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+  mem['spt.v1'] = JSON.stringify({ v: 1, name: 'Mark', xp: 21670, settings: {} });
+  mem['spt.sync'] = JSON.stringify({ token: 'ghp_x', gistId: 'g1', file: '', login: '7Zeratul7' });
+  const tr = { v: 1, name: 'Mark', xp: 0, settings: {} }, en = { v: 1, name: 'Mark', xp: 160, settings: { aiKey: 'sk-x' } };
+  const files = { 'espanol-latino-voortgang.json': {}, 'espanol-latino-voortgang--tr-nl.json': { content: JSON.stringify(tr) }, 'espanol-latino-voortgang--en-nl.json': { content: JSON.stringify(en) }, 'espanol-latino-voortgang--xx-yy.json': {}, 'espanol-latino-voortgang-ana-1a2b--en-es.json': {} };
+  const c = vm.createContext({ console, setTimeout, clearTimeout, localStorage: ls, sessionStorage: ls, TextEncoder, TextDecoder, crypto: globalThis.crypto, atob, btoa,
+    fetch: async u => ({ ok: true, status: 200, json: async () => /\/gists\?/.test(u) ? [{ id: 'g1', updated_at: '2026-11-29T10:00:00Z', files }] : { files } }) });
+  c.window = c; c.globalThis = c;
+  for (const f of ['js/core.js', 'js/sync.js', 'js/overzetten.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  const K = c.SPT;
+  ok(K.Profiles.get('main').courses.join() === 'es-nl', 'nieuw adres: vooraf alleen de hoofdcursus');
+  const back = await K.Sync.restoreCourses();
+  ok(back.sort().join() === 'en-nl,tr-nl' && K.Profiles.get('main').courses.join() === 'es-nl,tr-nl,en-nl' || K.Profiles.get('main').courses.join() === 'es-nl,en-nl,tr-nl', 'nieuw adres: Turks en Engels teruggezet, onbekende cursus en ander profiel niet (' + back + ')');
+  ok(JSON.parse(mem['spt.p.main.en-nl']).xp === 160 && !mem['spt.p.main.en-nl'].includes('sk-x') && JSON.parse(mem['spt.v1']).xp === 21670, 'nieuw adres: voortgang van de cursus mee, zonder AI-sleutel; hoofdcursus onaangeroerd');
+  ok(JSON.parse(mem['spt.sync']).c['tr-nl'].gistId === 'g1' && JSON.parse(mem['spt.profiles']).list[0].courses.length === 3, 'nieuw adres: gist-koppeling per cursus en profielenregister bewaard');
+  ok((await K.Sync.restoreCourses()).length === 0, 'nieuw adres: tweede keer niets dubbel');
+  // overzetten: gegevens van het oude adres samenvoegen
+  const O = K.Overzetten;
+  const pay = { type: O.TYPE, v: 1, keys: {
+    'spt.profiles': JSON.stringify({ active: 'main', pin: '', list: [{ id: 'main', name: 'Mark', courses: ['es-nl', 'de-nl'] }, { id: 'ana', name: 'Ana', avatar: '🌺', courses: ['en-es'] }] }),
+    'spt.v1': JSON.stringify({ v: 1, name: 'Mark', xp: 30000, settings: { aiKey: 'sk-oud' } }),
+    'spt.p.main.de-nl': JSON.stringify({ v: 1, xp: 40, settings: {} }),
+    'spt.p.ana.en-es': JSON.stringify({ v: 1, name: 'Ana', xp: 900, settings: {} }),
+    'spt.sync': JSON.stringify({ token: 'ghp_oud' }), 'spt.p.ana.sync': JSON.stringify({ token: 'ghp_ana' }), 'spt.aikey': 'sk-oud', 'spt.thema': 'dark' } };
+  const who = O.describe(pay);
+  ok(who.length === 2 && who[1].name === 'Ana' && who[1].xp === 900 && who[0].xp === 30040, 'overzetten: beschrijving per profiel met XP');
+  O.apply(pay);
+  const reg = JSON.parse(mem['spt.profiles']);
+  ok(reg.list.find(p => p.id === 'main').courses.join() .includes('de-nl') && reg.list.find(p => p.id === 'main').courses.includes('tr-nl') && reg.list.some(p => p.id === 'ana'), 'overzetten: profiel Ana erbij, cursussen samengevoegd');
+  ok(JSON.parse(mem['spt.v1']).xp === 30000 && JSON.parse(mem['spt.p.ana.en-es']).xp === 900 && JSON.parse(mem['spt.p.main.de-nl']).xp === 40, 'overzetten: voortgang samengevoegd en toegevoegd');
+  ok(JSON.parse(mem['spt.sync']).token === 'ghp_x' && !('spt.p.ana.sync' in mem) && !('spt.aikey' in mem) && !mem['spt.v1'].includes('sk-oud') && mem['spt.thema'] === 'dark', 'overzetten: geen tokens of AI-sleutels mee, eigen token blijft');
+  let bad = false; try { O.apply({ keys: {} }); } catch (e) { bad = true; }
+  ok(bad, 'overzetten: vreemd bestand wordt geweigerd');
+  const enc = await O.encode(pay), dec = await O.decode(enc);
+  ok(/^[zj]\.[A-Za-z0-9_-]+$/.test(enc) && dec.keys['spt.v1'] === pay.keys['spt.v1'], 'overzetten: inpakken en uitpakken voor de link (' + enc.slice(0, 2) + ', ' + enc.length + ' tekens)');
+}
+{ // geen oude accountnaam meer hard in de app
+  const upd = fs.readFileSync(path.join(root, 'js/update.js'), 'utf8');
+  ok(/OWNER = '7Zeratul7'/.test(upd) && /OWNERS = \['7zeratul7', 'markbus7'\]/.test(upd), 'accountnaam: wekelijkse update gebruikt 7Zeratul7 (en herkent de oude naam)');
+}
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
 process.exit(fails ? 1 : 0);
 })();

@@ -6,7 +6,9 @@
    Schrijven kan alleen als het GitHub-token ook «Contents: read and write» op deze repo heeft. */
 (function (S) {
   'use strict';
-  const OWNER = 'markbus7', REPO = OWNER + '/spanish-trainer', BRANCH = 'app-data', PATH = 'wekelijkse-update.json';
+  // Marks GitHub-account heette eerst markbus7 en sinds 29-11-2026 7Zeratul7 (app nu op 7zeratul7.github.io).
+  // Een token dat nog met de oude naam gekoppeld is, telt ook als Marks account.
+  const OWNER = '7Zeratul7', OWNERS = ['7zeratul7', 'markbus7'], REPO = OWNER + '/spanish-trainer', BRANCH = 'app-data', PATH = 'wekelijkse-update.json';
   const KEY = 'spt.update';
   const PCT = 0.8, MIN = 3, DAY = 864e5;
 
@@ -106,7 +108,7 @@
   const Update = {
     REPO, BRANCH, PATH, digest, build,
     /** Alleen voor het account waarop de repo staat: de routine leest alleen deze repo. */
-    available: () => !!(S.Sync && S.Sync.enabled() && S.Sync.status().login === OWNER),
+    available: () => !!(S.Sync && S.Sync.enabled() && OWNERS.includes(String(S.Sync.status().login || '').toLowerCase())),
     scope: () => cfg.scope === 'iedereen' ? 'iedereen' : 'ik',
     status: () => Object.assign({}, cfg, { busy: !!busy }),
     /** Keuze opslaan en meteen naar GitHub sturen. */

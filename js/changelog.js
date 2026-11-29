@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.111.0', date: '2026-11-29',
+    nl: ['Nieuw webadres: na het koppelen komen al je gesynchroniseerde cursussen terug (niet alleen de hoofdcursus), en voortgang van het oude adres kan worden overgezet'],
+    es: [] },
   { v: '1.110.0', date: '2026-11-29',
     nl: ['📜 Leermethodes › Mijn rondes: zie hoeveel rondes je met een andere aanpak gedaan hebt, per methode hoe vaak, en per ronde welke methode het was, hoe het in de ronde ging, je score vóór en ná, en of het een dag later blijft hangen.'],
     es: [] },
