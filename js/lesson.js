@@ -1292,6 +1292,7 @@
       if (!r.ok && r.expected && r.matchMistakes == null) {
         fb.append(h('div', { class: 'fb-exp' }, T('correct') + ': ', h('b', { lang: 'es' }, r.expected), (it.speakAnswer || it.kind === 'listen' || it.sentence) ? speakBtn(it.sentence ? it.sentence.replace('___', r.expected) : r.expected) : null));
         if (r.user && it.kind !== 'mc' && it.kind !== 'chat') fb.append(h('div', { class: 'small muted' }, 'Jouw antwoord: ' + r.user));
+        if (it.kind === 'chat' && r.why) fb.append(h('div', { class: 'small fb-wrong' }, 'Jij koos: ', h('b', { lang: S.course.target }, r.user)), h('div', { class: 'fb-incomplete fb-tip', 'data-notr': '' }, '💬 ' + r.why));
         if (r.parts && r.parts.k.length) {
           fb.append(h('div', { class: 'small fb-wrong' }, 'Per woord: ', wordDiff(r.parts), h('span', { class: 'muted' }, ' (groen goed' + (r.parts.st.includes('accent') ? ' · geel: let op het accent' : '') + ' · rood fout)')));
           if (r.keepLater && !r.tilesLater) fb.append(h('div', { class: 'small fb-wrong' }, '🔁 Straks staan de groene woorden er al en vul je alleen de rode opnieuw in.'));

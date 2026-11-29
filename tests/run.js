@@ -1454,6 +1454,7 @@ await micTests();
   const have = new Set(list.map(x => x.k));
   const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1])
     .filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));
+  const GS_DONE = ['en-nl']; // cursussen met oefengesprekken zonder AI (content/<cursus>/gesprekken*.js)
   for (const [course, cfg] of Object.entries(NL_COURSES)) {
     const w = course + ': ';
     ok(files.includes('content/' + course + '/extra.js') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes('content/' + course + '/extra.js'), w + 'bestanden in index.html en sw.js');
@@ -1468,6 +1469,13 @@ await micTests();
     ok(avail.every(L => K.placement.filter(q => q.lv === L.id).length >= 12), w + 'niveautest: 12+ vragen voor elk niveau met lesstof');
     ok(K.placement.every(q => q.o.length === 3 && new Set(q.o).size === 3 && q.q.trim()), w + 'niveautestvragen: 3 verschillende opties');
     ok(K.scenarios.length >= 4 && K.phrases.length >= 10 && !K.regions.length, w + 'gesprekken en uitdrukkingen');
+    if (GS_DONE.includes(course)) us.filter(u => u.scenario).forEach(u => { // 💬 oefengesprek zonder AI (js/gesprek.js) bij elk rollenspel
+      const g = K.GESPREKKEN && K.GESPREKKEN[u.id], v = w + u.id;
+      ok(g && g.who && g.turns.length >= 3 && g.end && g.end.length === 2, v + ' oefengesprek zonder AI');
+      if (!g) return;
+      g.turns.forEach((t, i) => ok(t.length === 3 && t[0] && t[1] && t[2].length >= 2 && t[2].some(o => !/^✗/.test(o[1])) && t[2].every(o => o.length === 2 && o[0] && o[1]), v + ' gesprek beurt ' + i));
+      const ses = K.Gesprek.session(u); ok(ses.items.filter(x => x.kind === 'chat').length === g.turns.length + 1 && ses.items[0].opts.length === g.turns[0][2].length, v + ' gesprek-sessie');
+    });
     ok(K.C.LEVELS.every(L => L.can.every(t => !/subjuntivo|voseo|Spaans/.test(t))), w + 'eigen can-do-teksten');
     for (const L of avail) { const b = K.Gen.levelTestBand(L.id); ok(b.items.length >= 8 && b.items.every(it => it.options.includes(it.answer)), w + 'niveautest ' + L.id); }
     if (cfg.lupe) { // Lupe praat de doeltaal in deze cursus

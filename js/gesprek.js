@@ -91,7 +91,7 @@
       else out.append(h('div', { class: 'gs-why', 'data-notr': '' }, h('b', null, '✗ '), why(o)));
       const m = wrap.querySelector('.gs-mic'); if (m) m.remove();
       Speech.say(said[0]);
-      ctx.submit({ ok, user: o[0], expected: firstGood[0], silent: ok });
+      ctx.submit({ ok, user: o[0], expected: firstGood[0], silent: ok, why: ok ? '' : why(o) });
     }
     ctx.keys = k => { const n = +k; if (n >= 1 && n <= btns.length) btns[n - 1].click(); };
     // 🎙️ ook hardop antwoorden: de app kiest de optie die het meest lijkt op wat je zei
