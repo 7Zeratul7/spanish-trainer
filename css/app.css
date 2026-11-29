@@ -1883,3 +1883,10 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .mt-promo { display: flex; align-items: center; gap: .75rem; color: inherit; text-decoration: none; margin: .4rem 0 1rem; }
 .mt-promo .grow { display: flex; flex-direction: column; }
 .mt-promo-ic { font-size: 1.6rem; }
+/* Schakelaar «Wekelijkse update: alleen ik / iedereen» (js/update.js) */
+.upd-box { display: flex; flex-direction: column; gap: .55rem; }
+.prof-lock .upd-box { margin-top: .5rem; padding-top: .7rem; border-top: 1px dashed var(--line); }
+.upd-slider { display: inline-flex; align-items: center; gap: .7rem; align-self: flex-start; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 99px; background: var(--card); cursor: pointer; }
+.upd-side { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; color: var(--muted); transition: color .2s; }
+.upd-side.on { color: var(--ink); }
+.upd-help ol { margin: .4rem 0 .6rem 1.1rem; padding: 0; } .upd-help li { margin: .2rem 0; } .upd-help summary { cursor: pointer; }
