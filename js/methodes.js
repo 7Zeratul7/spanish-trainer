@@ -56,26 +56,74 @@
     }
   };
 
-  const pc = x => Math.round(x * 100) + '%';
+
+  /* Dezelfde teksten in het Spaans, voor cursussen met Spaanse uitleg (en-es, nl-es). Latijns-Amerikaans. */
+  const TXT_ES = {
+    regel: {
+      hoe: ['Primero recibes una regla corta, un truco para recordar o la explicación de la lección que corresponde justo a este tema.', 'Luego aplicas la regla paso a paso: primero preguntas fáciles, después más difíciles. Con un verbo ves primero toda la fila y luego llenas tú las formas.'],
+      waarom: 'Si en cada pregunta tienes que adivinar otra vez, usas la memoria para buscar en lugar de aprender. Una regla clara para decidir te da un punto fijo: «si …, entonces …». La investigación sobre la enseñanza de idiomas muestra que explicar la forma de manera explícita, y luego practicar, funciona mejor que solo ver muchos ejemplos. Lo importante es que la explicación sea corta y se aplique enseguida.',
+      wanneer: 'Se puede con cualquier tema que tenga por lo menos 3 ejercicios y una regla o explicación en la lección, y con cualquier tiempo verbal. Si para este tema hay una regla especial preparada, la app casi siempre empieza con esta.',
+      bron: 'Instrucción explícita (Norris y Ortega, 2000) · carga cognitiva (Sweller)'
+    },
+    contrast: {
+      hoe: ['Primero ves las variantes lado a lado en una tablita, con una frase de ejemplo para cada forma.', 'Luego te salen dos o tres frases casi iguales y eliges la correcta. La respuesta correcta cambia todo el tiempo, así que no puedes ir en piloto automático.'],
+      waarom: 'Muchos errores pasan porque dos formas se parecen. Si las aprendes por separado, no ves la diferencia. Al ponerlas una al lado de la otra, la diferencia salta a la vista: tu cerebro aprende en qué reconocer la forma correcta. Mezclar las preguntas (en lugar de diez veces el mismo tipo) cuesta más, pero se queda mejor.',
+      wanneer: 'Se puede si hay por lo menos 3 ejercicios de llenar espacios con opciones, o con un tiempo verbal que tenga por lo menos 3 formas distintas.',
+      bron: 'Notar la diferencia (Schmidt, 1990) · práctica mezclada (Kornell y Bjork, 2008)'
+    },
+    fouten: {
+      hoe: ['Ves tus últimos errores: tu respuesta tachada y la correcta al lado. También salen los errores de tus conversaciones con Lupe.', 'Buscas si hay un patrón. Luego te salen justo esas preguntas otra vez, con algunas nuevas.'],
+      waarom: 'Un error que miras con atención lo recuerdas mejor que uno que pasas rápido. Al ver tu respuesta junto a la correcta, notas qué haces una y otra vez (por ejemplo, elegir siempre la misma forma). Y quien estaba seguro de que algo era correcto y descubre que estaba mal, recuerda la corrección todavía mejor.',
+      wanneer: 'Solo se puede cuando hay por lo menos 2 errores guardados de este tema.',
+      bron: 'Retroalimentación correctiva (Lyster y Saito, 2010) · efecto de hipercorrección (Butterfield y Metcalfe, 2001)'
+    },
+    bouw: {
+      hoe: ['Sin opciones: ordenas tú las palabras, escribes frases y traduces.', 'Con un verbo escribes toda la fila en orden fijo, dos veces seguidas.'],
+      waarom: 'Reconocer es más fácil que producir. Con opciones múltiples puedes sacar buena nota sin saberlo de verdad. Si tienes que pensarlo y escribirlo tú, tu cerebro tiene que recuperar la respuesta de verdad. Eso cuesta más esfuerzo, y justo ese esfuerzo hace que se quede. Además, al producirlo tú notas dónde dudas.',
+      wanneer: 'Se puede si hay suficientes frases completas o ejercicios de traducción de este tema, y con cualquier tiempo verbal.',
+      bron: 'Efecto de generación (Slamecka y Graf, 1978) · hipótesis del output (Swain, 1985)'
+    },
+    dictee: {
+      hoe: ['Escuchas una frase completa y la escribes.', 'Luego vienen unas preguntas normales del mismo tema.'],
+      waarom: 'En los ejercicios de llenar espacios miras un solo hueco en la frase. En un dictado oyes el patrón completo, como suena en una conversación de verdad. Unes sonido, significado y ortografía al mismo tiempo, y eso le da a tu memoria más ganchos. Ayuda sobre todo si en papel lo sabes, pero en la vida real no lo oyes ni lo dices.',
+      wanneer: 'Se puede si hay por lo menos 3 frases completas de 3 a 10 palabras de este tema, y con cualquier tiempo verbal.',
+      bron: 'Doble codificación (Paivio) · el dictado como ejercicio integrado (Oller)'
+    },
+    spreid: {
+      hoe: ['No es una ronda larga, sino cinco días con 3 preguntas cortas al día. Te esperan en tus puntos débiles y en Hoy.', 'Primero salen las preguntas que fallaste, y luego otras.'],
+      waarom: 'Es uno de los efectos mejor estudiados de la ciencia del aprendizaje: lo que practicas repartido en varios días lo recuerdas mucho más tiempo que lo que estudias de golpe. Entre un día y otro olvidas un poco, y el esfuerzo de recordarlo otra vez fortalece la memoria.',
+      wanneer: 'Se puede con cualquier tema que tenga por lo menos 3 ejercicios y con cualquier tiempo verbal. Los cinco días tienen que caer dentro de diez días.',
+      bron: 'Efecto de espaciado (Ebbinghaus; Cepeda y otros, 2006)'
+    },
+    lupe: {
+      hoe: ['Lupe se entera de qué fallas una y otra vez y qué ya se probó.', 'Tu profe te lo explica de otra manera que en la lección: con un truco para recordar, dos ejemplos de contraste y las excepciones nombradas claramente. Luego vienen tres preguntas cortas, una por una.'],
+      waarom: 'A veces una explicación simplemente no encaja con cómo piensas tú. Otra explicación, con otros ejemplos, de repente puede hacer «clic». En una conversación también puedes preguntar más («¿por qué no …?»), y explicar tú mismo por qué algo es así te ayuda a entenderlo mejor.',
+      wanneer: 'Solo se puede si la profe con IA está configurada (Perfil › Ajustes).',
+      bron: 'Autoexplicación (Chi y otros, 1994) · tutoría uno a uno (Bloom, 1984)'
+    }
+  };
+  const ES = !!(S.course && S.course.ui === 'es');
+  const L = (nl, es) => (ES ? es : nl);
+  const nm = s => dn(ES && s.es ? s.es[0] : s.name), wh = s => dn(ES && s.es ? s.es[1] : s.what);
   /** Wat de app bij jou al gemeten heeft voor één methode (of null). */
   function mine(id) {
     const o = S.Strat && S.Strat.stats()[id]; if (!o || !o.n) return null;
     const open = o.n - o.done;
-    const parts = [o.werkt ? '✅ ' + o.werkt + '× werkt' : '', o.beetje ? '↗️ ' + o.beetje + '× een beetje' : '', o.niet ? '✖️ ' + o.niet + '× niet' : '', open ? '⏳ ' + open + '× nog bezig' : '', o.sticks ? '📌 ' + o.sticks + '× blijft hangen' : ''].filter(Boolean);
-    return h('div', { class: 'mt-mine' + (o.status ? ' off' : '') }, h('b', null, 'Bij jou: '), o.n + '× ingezet · ' + parts.join(' · '),
-      o.status === 'uit' ? h('div', null, '🚫 Uitgezet: werkt bij jou niet, de app stelt hem niet meer voor (zelf kiezen kan nog).') : o.status === 'weinig' ? h('div', null, '🔻 Helpt bij jou weinig: komt minder vaak terug.') : null);
+    const parts = [o.werkt ? '✅ ' + o.werkt + L('× werkt', '× funciona') : '', o.beetje ? '↗️ ' + o.beetje + L('× een beetje', '× un poco') : '', o.niet ? '✖️ ' + o.niet + L('× niet', '× no') : '', open ? '⏳ ' + open + L('× nog bezig', '× en curso') : '', o.sticks ? '📌 ' + o.sticks + L('× blijft hangen', '× se queda') : ''].filter(Boolean);
+    return h('div', { class: 'mt-mine' + (o.status ? ' off' : '') }, h('b', null, L('Bij jou: ', 'Contigo: ')), o.n + L('× ingezet · ', '× usada · ') + parts.join(' · '),
+      o.status === 'uit' ? h('div', null, L('🚫 Uitgezet: werkt bij jou niet, de app stelt hem niet meer voor (zelf kiezen kan nog).', '🚫 Desactivada: a ti no te funciona, la app ya no la propone (todavía puedes elegirla tú).')) : o.status === 'weinig' ? h('div', null, L('🔻 Helpt bij jou weinig: komt minder vaak terug.', '🔻 Te ayuda poco: sale menos seguido.')) : null);
   }
 
   function methodCard(s, i) {
-    const t = TXT[s.id];
+    const t = (ES ? TXT_ES : TXT)[s.id];
     const sec = (ic, title, body) => h('div', { class: 'mt-sec' }, h('h3', null, h('span', { 'aria-hidden': 'true' }, ic), ' ', title), body);
     return h('article', { class: 'card mt-card', id: 'mt-' + s.id },
       h('header', { class: 'mt-head' }, h('span', { class: 'mt-ic', 'aria-hidden': 'true' }, s.icon),
-        h('div', { class: 'grow' }, h('small', { class: 'muted' }, 'Methode ' + (i + 1)), h('h2', null, dn(s.name)), h('p', { class: 'mt-what' }, dn(s.what)))),
+        h('div', { class: 'grow' }, h('small', { class: 'muted' }, L('Methode ', 'Método ') + (i + 1)), h('h2', null, nm(s)), h('p', { class: 'mt-what' }, wh(s)))),
       t ? [
-        sec('🛠️', 'Zo gaat het', h('ul', null, t.hoe.map(x => h('li', null, dn(x))))),
-        sec('🧠', 'Waarom het werkt', h('p', null, dn(t.waarom))),
-        sec('🎯', 'Wanneer kiest de app hem?', h('p', null, dn(t.wanneer))),
+        sec('🛠️', L('Zo gaat het', 'Así funciona'), h('ul', null, t.hoe.map(x => h('li', null, dn(x))))),
+        sec('🧠', L('Waarom het werkt', 'Por qué funciona'), h('p', null, dn(t.waarom))),
+        sec('🎯', L('Wanneer kiest de app hem?', '¿Cuándo lo elige la app?'), h('p', null, dn(t.wanneer))),
         t.bron ? h('p', { class: 'mt-bron small muted' }, '📚 ' + t.bron) : null
       ] : null,
       mine(s.id));
@@ -83,14 +131,19 @@
 
   function page(arg) {
     const wrap = h('div', { class: 'page mt-page' });
-    const L = (S.Strat && S.Strat.LIST) || [];
+    const LS = (S.Strat && S.Strat.LIST) || [];
     const MIN = (S.Strat && S.Strat.MIN_DONE) || 3;
-    const back = h('a', { class: 'back', href: '#/zwak', onclick: e => { if (history.length > 1) { e.preventDefault(); history.back(); } } }, '← Terug');
-    wrap.append(back, h('h1', null, '📖 Leermethodes'),
-      h('p', { class: 'muted' }, 'Blijft iets fout gaan terwijl je het al vaak geoefend hebt, dan helpt «nog meer van hetzelfde» niet. De app pakt het dan anders aan, met een van deze ' + L.length + ' methodes, en houdt bij welke bij jou het beste werkt.'));
+    const back = h('a', { class: 'back', href: '#/zwak', onclick: e => { if (history.length > 1) { e.preventDefault(); history.back(); } } }, L('← Terug', '← Volver'));
+    wrap.append(back, h('h1', null, L('📖 Leermethodes', '📖 Métodos de estudio')),
+      h('p', { class: 'muted' }, L('Blijft iets fout gaan terwijl je het al vaak geoefend hebt, dan helpt «nog meer van hetzelfde» niet. De app pakt het dan anders aan, met een van deze ' + LS.length + ' methodes, en houdt bij welke bij jou het beste werkt.', 'Si algo sigue saliendo mal aunque ya lo practicaste muchas veces, «más de lo mismo» no ayuda. Entonces la app lo intenta de otra forma, con uno de estos ' + LS.length + ' métodos, y anota cuál te funciona mejor a ti.')));
 
     // het stappenplan in het kort
-    const steps = [
+    const steps = ES ? [
+      ['🔁', 'Reconocer', 'Un tema es persistente cuando ya lo practicaste por lo menos 8 veces (un tiempo verbal: 6 veces) y de tus últimas 10 respuestas menos del 70% es correcto.'],
+      ['🧪', 'Otra forma', 'La app elige un método que todavía no probaste con este tema, o uno que ya te funcionó antes.'],
+      ['📏', 'Medir', 'Después la app compara tus respuestas antes y después del método, y un día después revisa si se te quedó.'],
+      ['⚖️', 'Ajustar', 'Lo que a ti te funciona sale más seguido. Lo que después de unas veces no ayuda, la app ya no lo propone.']
+    ] : [
       ['🔁', 'Herkennen', 'Een onderwerp is hardnekkig als je het al minstens 8 keer geoefend hebt (een werkwoordstijd: 6 keer) en van je laatste 10 antwoorden minder dan 70% goed is.'],
       ['🧪', 'Anders aanpakken', 'De app kiest een methode die je bij dit onderwerp nog niet geprobeerd hebt, of een die bij jou al eerder werkte.'],
       ['📏', 'Meten', 'Daarna vergelijkt de app je antwoorden vóór en ná de methode, en kijkt een dag later of het blijft hangen.'],
@@ -99,42 +152,45 @@
     wrap.append(h('ol', { class: 'mt-steps' }, steps.map(([ic, t, x], i) => h('li', { class: 'card' }, h('span', { class: 'mt-step-n', 'aria-hidden': 'true' }, i + 1), h('div', null, h('b', null, ic + ' ' + t), h('p', { class: 'small' }, x))))));
 
     // snel naar een methode
-    wrap.append(h('nav', { class: 'chips wrap mt-jump', 'aria-label': 'Naar een methode' },
-      L.map(s => h('button', { class: 'chip toggle', type: 'button', onclick: () => jump(wrap, s.id) }, s.icon + ' ' + dn(s.name))),
-      h('button', { class: 'chip toggle', type: 'button', onclick: () => jump(wrap, 'meten') }, '📏 Zo meet de app')));
+    wrap.append(h('nav', { class: 'chips wrap mt-jump', 'aria-label': L('Naar een methode', 'Ir a un método') },
+      LS.map(s => h('button', { class: 'chip toggle', type: 'button', onclick: () => jump(wrap, s.id) }, s.icon + ' ' + nm(s))),
+      h('button', { class: 'chip toggle', type: 'button', onclick: () => jump(wrap, 'meten') }, L('📏 Zo meet de app', '📏 Así mide la app'))));
 
-    wrap.append(h('section', { class: 'sec' }, h('h2', { class: 'sec-title' }, '🧰 De methodes'), L.map(methodCard)));
+    wrap.append(h('section', { class: 'sec' }, h('h2', { class: 'sec-title' }, L('🧰 De methodes', '🧰 Los métodos')), LS.map(methodCard)));
 
     // meten en bijsturen
-    const scale = [['werkt', '✅', 'Werkt', 'Daarna 80% of meer goed, of minstens 15 procentpunt beter dan ervoor.'],
+    const scale = ES ? [['werkt', '✅', 'Funciona', 'Después 80% o más correcto, o por lo menos 15 puntos mejor que antes.'],
+      ['beetje', '↗️', 'Ayuda un poco', 'De 5 a 15 puntos mejor.'],
+      ['niet', '✖️', 'No ayudó', 'Menos de 5 puntos mejor.'],
+      ['open', '⏳', 'Todavía es pronto', 'Todavía no hay 4 respuestas normales después del método.']] : [['werkt', '✅', 'Werkt', 'Daarna 80% of meer goed, of minstens 15 procentpunt beter dan ervoor.'],
       ['beetje', '↗️', 'Helpt een beetje', '5 tot 15 procentpunt beter.'],
       ['niet', '✖️', 'Hielp niet', 'Minder dan 5 procentpunt beter.'],
       ['open', '⏳', 'Nog te vroeg', 'Er zijn nog geen 4 gewone antwoorden ná de methode.']];
-    wrap.append(h('section', { class: 'sec', id: 'mt-meten' }, h('h2', { class: 'sec-title' }, '📏 Zo meet de app of het werkt'),
+    wrap.append(h('section', { class: 'sec', id: 'mt-meten' }, h('h2', { class: 'sec-title' }, L('📏 Zo meet de app of het werkt', '📏 Así mide la app si funciona')),
       h('div', { class: 'card mt-meet' },
         h('div', { class: 'mt-ba' },
-          h('div', { class: 'mt-ba-box' }, h('small', { class: 'muted' }, 'Vóór'), h('b', null, 'je laatste 10 antwoorden')),
-          h('div', { class: 'mt-ba-mid', 'aria-hidden': 'true' }, '🧪 methode →'),
-          h('div', { class: 'mt-ba-box' }, h('small', { class: 'muted' }, 'Ná'), h('b', null, 'je volgende 4 tot 12 antwoorden'))),
-        h('p', { class: 'small' }, 'De vragen uit de ronde zelf tellen niet mee: daar heb je de uitleg nog vers in je hoofd. Pas de gewone vragen daarna, in lessen, herhaling en oefeningen, laten zien of het echt beter gaat.'),
+          h('div', { class: 'mt-ba-box' }, h('small', { class: 'muted' }, L('Vóór', 'Antes')), h('b', null, L('je laatste 10 antwoorden', 'tus últimas 10 respuestas'))),
+          h('div', { class: 'mt-ba-mid', 'aria-hidden': 'true' }, L('🧪 methode →', '🧪 método →')),
+          h('div', { class: 'mt-ba-box' }, h('small', { class: 'muted' }, L('Ná', 'Después')), h('b', null, L('je volgende 4 tot 12 antwoorden', 'tus siguientes 4 a 12 respuestas')))),
+        h('p', { class: 'small' }, L('De vragen uit de ronde zelf tellen niet mee: daar heb je de uitleg nog vers in je hoofd. Pas de gewone vragen daarna, in lessen, herhaling en oefeningen, laten zien of het echt beter gaat.', 'Las preguntas de la ronda misma no cuentan: ahí todavía tienes la explicación fresca. Solo las preguntas normales de después, en lecciones, repaso y ejercicios, muestran si de verdad va mejor.')),
         h('div', { class: 'mt-scale' }, scale.map(([k, ic, t, x]) => h('div', { class: 'mt-sc mt-sc-' + k }, h('b', null, ic + ' ' + t), h('small', null, x)))),
-        h('p', { class: 'small' }, h('b', null, '📌 Blijft het hangen? '), 'Antwoorden op een latere dag tellen apart. Heb je dan nog minstens 75% goed (bij 3 of meer antwoorden), dan blijft het hangen. Zakt het weer weg, dan telt «werkt» minder zwaar.')),
+        h('p', { class: 'small' }, h('b', null, L('📌 Blijft het hangen? ', '📌 ¿Se queda? ')), L('Antwoorden op een latere dag tellen apart. Heb je dan nog minstens 75% goed (bij 3 of meer antwoorden), dan blijft het hangen. Zakt het weer weg, dan telt «werkt» minder zwaar.', 'Las respuestas de otro día cuentan aparte. Si entonces todavía tienes por lo menos 75% correcto (con 3 respuestas o más), se te quedó. Si se te vuelve a olvidar, «funciona» cuenta menos.'))),
       h('div', { class: 'card mt-meet' },
-        h('h3', null, '⚖️ Hoe de app bijstuurt'),
-        h('p', { class: 'small' }, 'Elke poging krijgt punten:'),
-        h('div', { class: 'mt-pts' }, [['✅ werkt', '1'], ['✅ werkt, maar zakt weer weg', '0,6'], ['↗️ een beetje', '0,35'], ['✖️ niet', '0']].map(([a, b]) => h('div', null, h('span', null, a), h('b', null, b)))),
-        h('p', { class: 'small' }, 'Pas na ' + MIN + ' afgeronde metingen oordeelt de app over een methode. Gemiddeld onder 0,5: 🔻 helpt weinig, komt minder vaak terug. Onder 0,25: 🚫 uitgezet, de app stelt hem niet meer voor. Zelf kiezen kan altijd nog via «Andere aanpak kiezen», en werkt hij later toch, dan komt hij vanzelf terug.'),
-        h('p', { class: 'small' }, 'Bij het kiezen telt ook mee: een methode die je bij dit onderwerp nog niet geprobeerd hebt gaat voor, dezelfde methode komt niet twee keer achter elkaar, en wat bij dit onderwerp al eens niet hielp zakt naar onderen.')),
+        h('h3', null, L('⚖️ Hoe de app bijstuurt', '⚖️ Cómo ajusta la app')),
+        h('p', { class: 'small' }, L('Elke poging krijgt punten:', 'Cada intento recibe puntos:')),
+        h('div', { class: 'mt-pts' }, (ES ? [['✅ funciona', '1'], ['✅ funciona, pero se vuelve a olvidar', '0,6'], ['↗️ un poco', '0,35'], ['✖️ no', '0']] : [['✅ werkt', '1'], ['✅ werkt, maar zakt weer weg', '0,6'], ['↗️ een beetje', '0,35'], ['✖️ niet', '0']]).map(([a, b]) => h('div', null, h('span', null, a), h('b', null, b)))),
+        h('p', { class: 'small' }, L('Pas na ' + MIN + ' afgeronde metingen oordeelt de app over een methode. Gemiddeld onder 0,5: 🔻 helpt weinig, komt minder vaak terug. Onder 0,25: 🚫 uitgezet, de app stelt hem niet meer voor. Zelf kiezen kan altijd nog via «Andere aanpak kiezen», en werkt hij later toch, dan komt hij vanzelf terug.', 'Solo después de ' + MIN + ' mediciones terminadas la app juzga un método. Promedio menor a 0,5: 🔻 ayuda poco, sale menos seguido. Menor a 0,25: 🚫 desactivado, la app ya no lo propone. Siempre puedes elegirlo tú con «Elegir otra forma», y si después sí funciona, vuelve solo.')),
+        h('p', { class: 'small' }, L('Bij het kiezen telt ook mee: een methode die je bij dit onderwerp nog niet geprobeerd hebt gaat voor, dezelfde methode komt niet twee keer achter elkaar, en wat bij dit onderwerp al eens niet hielp zakt naar onderen.', 'Al elegir también cuenta: un método que todavía no probaste con este tema va primero, el mismo método no sale dos veces seguidas, y lo que con este tema ya una vez no ayudó baja en la lista.'))),
       h('div', { class: 'card mt-meet' },
-        h('h3', null, '🔬 Een experiment dat doorloopt'),
-        h('p', { class: 'small' }, 'Methodes die bij jou bijna nooit werken, kunnen in een volgende versie van de app vervangen worden door een nieuwe. Een flink veranderde methode krijgt dan een nieuwe naam, zodat oude en nieuwe metingen niet door elkaar lopen. Wat er bij jou gemeten is, staat ook in je rapport van Lupe.'.replace('Lupe', dn('Lupe'))),
-        h('div', { class: 'row gap wrap' }, h('a', { class: 'btn primary', href: '#/zwak' }, '🎯 Mijn zwakke punten'), h('a', { class: 'btn ghost', href: '#/rapport' }, '📋 Rapport')))));
+        h('h3', null, L('🔬 Een experiment dat doorloopt', '🔬 Un experimento que sigue')),
+        h('p', { class: 'small' }, dn(L('Methodes die bij jou bijna nooit werken, kunnen in een volgende versie van de app vervangen worden door een nieuwe. Een flink veranderde methode krijgt dan een nieuwe naam, zodat oude en nieuwe metingen niet door elkaar lopen. Wat er bij jou gemeten is, staat ook in je rapport van Lupe.', 'Los métodos que casi nunca te funcionan pueden cambiarse por uno nuevo en una próxima versión de la app. Un método muy cambiado recibe entonces otro nombre, para que las mediciones viejas y nuevas no se mezclen. Lo que se midió contigo también está en tu reporte de Lupe.'))),
+        h('div', { class: 'row gap wrap' }, h('a', { class: 'btn primary', href: '#/zwak' }, L('🎯 Mijn zwakke punten', '🎯 Mis puntos débiles')), h('a', { class: 'btn ghost', href: '#/rapport' }, L('📋 Rapport', '📋 Reporte'))))));
     if (arg) setTimeout(() => jump(wrap, arg), 60);
     return wrap;
   }
   function jump(wrap, id) { const el = wrap.querySelector('#mt-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   /** Klein linkje «ⓘ Over de methodes» voor bij de strategieblokken. */
-  const link = (id, txt) => h('a', { class: 'mt-link small', href: '#/methodes' + (id ? '/' + id : '') }, txt || 'ⓘ Over de methodes');
+  const link = (id, txt) => h('a', { class: 'mt-link small', href: '#/methodes' + (id ? '/' + id : '') }, txt || L('ⓘ Over de methodes', 'ⓘ Sobre los métodos'));
 
-  S.Methods = { TXT, page, link };
+  S.Methods = { TXT, TXT_ES, page, link };
 })(window.SPT);
