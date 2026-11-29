@@ -4,9 +4,15 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
-  { v: '1.98.0', date: '2026-11-29',
+  { v: '1.99.0', date: '2026-11-29',
     nl: ['💬 Nieuw: oefengesprekken zonder AI. Bij elk rollenspel staat een vast gesprek: de docent speelt de rol en jij kiest of zegt hardop wat je terugzegt. Bij een fout krijg je uitleg. Eerst in de cursussen Engels en Nederlands voor Spaanstaligen (60 gesprekken).', 'Zonder AI-sleutel telt zo\'n oefengesprek als «spreken» in je dagplan, en staat het op de unitpagina en bij Docente.', '⏸ Nieuwe schakelaar «AI-docent gebruiken» bij je API-sleutel in Instellingen: zet de AI uit om te zien hoe de app werkt zonder sleutel. Je sleutel blijft bewaard.'],
     es: ['💬 Nuevo: conversaciones guiadas sin IA. En cada juego de roles hay una conversación escrita: tu profe hace el papel y tú eliges o dices en voz alta lo que contestas. Si te equivocas, te explica por qué.', 'Sin clave de IA, la conversación guiada cuenta como «hablar» en tu plan del día, y también está en la página de la unidad y en Docente.', '⏸ Nuevo interruptor «Usar la profe de IA» junto a tu clave en Ajustes: apágalo para ver cómo funciona la app sin clave. Tu clave se queda guardada.'] },
+  { v: '1.98.0', date: '2026-11-29',
+    nl: ['🗓️ Nieuwe schakelaar bij «Overzicht van iedereen»: kies of de wekelijkse update van de app alleen naar jouw zwakke punten kijkt (standaard) of ook naar die van iedereen, samengeteld en zonder namen.'],
+    es: [] },
+  { v: '1.97.1', date: '2026-11-29',
+    nl: ['📖 Leermethodes en «andere aanpak» nu ook in het Spaans voor de cursussen met Spaanse uitleg (Neerlandés fácil, English fácil): zwakke punten, hardnekkige onderwerpen, de oefenrondes en de uitlegpagina.'],
+    es: [] },
   { v: '1.97.0', date: '2026-11-28',
     nl: ['📖 Nieuw: Leermethodes. Een uitlegpagina over de 7 andere aanpakken bij hardnekkige fouten: wat je doet, waarom het werkt (met de leerwetenschap erachter), wanneer de app een methode kiest en hoe de app meet of hij bij jou werkt.', 'Te vinden via Perfil › Leermethodes, «ⓘ Over de methodes» bij een hardnekkig onderwerp, «Wat werkt voor jou» en het rapport.'],
     es: [] },

@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, setTimeout, clearTimeout });
 ctx.window = ctx; ctx.globalThis = ctx;
-for (const f of ['js/core.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js']) {
+for (const f of ['js/core.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 const S = ctx.SPT;
@@ -1835,7 +1835,24 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
 { // 📖 leermethodes: elke strategie heeft een uitleg op #/methodes
   const T = S.Methods.TXT, L = S.Strat.LIST;
   ok(L.every(s => T[s.id] && T[s.id].hoe.length && T[s.id].waarom && T[s.id].wanneer), 'methodes: uitleg voor elke strategie: ' + L.filter(s => !T[s.id]).map(s => s.id));
+  ok(L.every(s => s.es && s.es.length === 2 && S.Methods.TXT_ES[s.id] && S.Methods.TXT_ES[s.id].hoe.length && S.Methods.TXT_ES[s.id].waarom && S.Methods.TXT_ES[s.id].wanneer), 'methodes: Spaanse tekst (cursussen met Spaanse uitleg) voor elke strategie: ' + L.filter(s => !s.es || !S.Methods.TXT_ES[s.id]).map(s => s.id));
   ok(Object.keys(T).every(id => L.some(s => s.id === id)), 'methodes: geen uitleg voor een strategie die niet meer bestaat: ' + Object.keys(T).filter(id => !L.some(s => s.id === id)));
+}
+{ // 🗓️ wekelijkse update: alleen ik (standaard) of iedereen, anderen zonder namen
+  const U = S.Update, now = Date.parse('2026-11-29T12:00:00Z');
+  ok(U && U.scope() === 'ik', 'update: standaard alleen ik');
+  const me = { name: 'Mark', tags: { 'ser-estar': { ok: 2, no: 4 }, 'articulos': { ok: 9, no: 1 } }, srs: { 'w|a1-01|hola': { l: 3, i: 2 }, 'w|my|geheim': { l: 5, i: 1 } }, lupe: { log: [{ t: now - 864e5, tag: 'por-para', w: 'mijn eigen zin' }, { t: now - 2 * 864e5, tag: 'por-para', w: 'nog een' }] }, days: { '2026-11-28': { min: 5 } } };
+  const fr = { name: 'Vriend', tags: { 'ser-estar': { ok: 1, no: 3 } }, srs: { 'w|a1-01|hola': { l: 1, i: 1 } }, days: { '2026-11-27': { min: 3 } } };
+  const all = [{ file: S.Sync ? S.Sync.FILE : 'espanol-latino-voortgang.json', base: 'espanol-latino-voortgang.json', data: me }, { file: 'espanol-latino-voortgang-vriend-ab12.json', base: 'espanol-latino-voortgang-vriend-ab12.json', data: fr }];
+  const d = U.digest(me, now);
+  ok(d.zwak[0].tag === 'ser-estar' && d.zwak.some(z => z.tag === 'por-para' && z.fouten30 === 2) && !d.zwak.some(z => z.tag === 'articulos'), 'update: zwakke onderwerpen uit tags en recente fouten');
+  ok(d.kaarten.length === 1 && d.kaarten[0].id === 'w|a1-01|hola', 'update: lastige kaarten, zonder eigen woorden');
+  const ik = U.build('ik', all, 'espanol-latino-voortgang.json', now), ied = U.build('iedereen', all, 'espanol-latino-voortgang.json', now);
+  ok(ik.keuze === 'ik' && ik.anderen === null && ik.ik.length === 1 && ik.ik[0].cursus === 'es-nl', 'update: «alleen ik» bevat niets van anderen');
+  ok(ied.keuze === 'iedereen' && ied.anderen.mensen === 1 && ied.anderen.cursussen[0].zwak[0].tag === 'ser-estar' && ied.anderen.cursussen[0].zwak[0].gemPct === 25, 'update: «iedereen» telt de anderen samen');
+  const txt = JSON.stringify(ied);
+  ok(!/Mark|Vriend|vriend-ab12|mijn eigen zin|geheim/.test(txt), 'update: geen namen, bestandsnamen, eigen zinnen of eigen woorden in het bestand');
+  ok(U.build('raar', all, 'x', now).keuze === 'ik', 'update: onbekende keuze wordt alleen ik');
 }
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
 process.exit(fails ? 1 : 0);

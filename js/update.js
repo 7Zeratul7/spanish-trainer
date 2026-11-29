@@ -1,0 +1,141 @@
+/* Wekelijkse update: wiens zwakke punten neemt de dinsdag-routine mee? «Alleen ik» (standaard) of «iedereen».
+   De keuze staat in een klein bestand in de repo zelf (branch app-data, wekelijkse-update.json), omdat de routine
+   alleen bij de repo kan en niet bij de geheime gists. Uitleg voor de routine: docs/wekelijkse-update.md.
+   - Altijd: de zwakke punten van het hoofdprofiel (zonder naam).
+   - Alleen bij «iedereen»: de zwakke punten van de anderen, samengeteld en zonder namen of bestandsnamen.
+   Schrijven kan alleen als het GitHub-token ook «Contents: read and write» op deze repo heeft. */
+(function (S) {
+  'use strict';
+  const OWNER = 'markbus7', REPO = OWNER + '/spanish-trainer', BRANCH = 'app-data', PATH = 'wekelijkse-update.json';
+  const KEY = 'spt.update';
+  const PCT = 0.8, MIN = 3, DAY = 864e5;
+
+  function readLocal() { try { return Object.assign({ scope: 'ik', t: 0, pushed: 0, error: '' }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { scope: 'ik', t: 0, pushed: 0, error: '' }; } }
+  function writeLocal(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { /* opslag vol of geblokkeerd */ } }
+  let cfg = readLocal();
+
+  /* ---------- gegevens (zonder DOM of netwerk, getest in tests/run.js) ---------- */
+  const tagLabel = k => { try { return S.C ? S.C.tag(k) : k; } catch (e) { return k; } };
+  const weakCard = c => ((c.l || 0) >= 1 && (c.i || 0) < 7) || ((c.l || 0) >= 4 && (c.i || 0) < 21);
+  /** Zwakke punten uit één voortgang: onderwerpen (<80% goed bij ≥3 antwoorden, of ≥2× fout in 30 dagen) en lastige kaarten.
+      Geen namen, geen eigen woorden (w|my|…) en geen zinnen die iemand zelf typte. */
+  function digest(d, now = Date.now()) {
+    d = d || {};
+    const since = now - 30 * DAY, recent = {};
+    const lupe = d.lupe || {};
+    [].concat(lupe.log || [], lupe.ex || []).forEach(e => { if (e && e.tag && e.t >= since && e.tag !== 'other') recent[e.tag] = (recent[e.tag] || 0) + 1; });
+    const tags = d.tags || {}, keys = new Set(Object.keys(tags).concat(Object.keys(recent)));
+    const zwak = [];
+    keys.forEach(tag => {
+      if (!tag || tag === 'vocab' || tag === 'other') return;
+      const v = tags[tag] || { ok: 0, no: 0 }, n = (v.ok || 0) + (v.no || 0), pct = n ? (v.ok || 0) / n : null;
+      const low = n >= MIN && pct < PCT, rec = (recent[tag] || 0) >= 2;
+      if (!low && !rec) return;
+      zwak.push({ tag, label: tagLabel(tag), pct: pct == null ? null : Math.round(pct * 100), n, fouten30: recent[tag] || 0,
+        score: (pct == null ? 0.5 : 1 - pct) + Math.min(0.5, (recent[tag] || 0) * 0.05) });
+    });
+    zwak.sort((a, b) => b.score - a.score);
+    zwak.forEach(z => { delete z.score; });
+    const kaarten = Object.entries(d.srs || {}).filter(([id, c]) => c && !id.startsWith('w|my|') && weakCard(c))
+      .sort((a, b) => (b[1].l || 0) - (a[1].l || 0)).slice(0, 15).map(([id, c]) => ({ id, fout: c.l || 0 }));
+    const days = Object.keys(d.days || {}).filter(k => (d.days[k].min || 0) > 0 || (d.days[k].items || 0) > 0).sort();
+    return { laatst: days[days.length - 1] || null, nu: d.current || null, zwak: zwak.slice(0, 12), kaarten };
+  }
+  const courseOf = (file, fallback) => { const m = /--([a-z]{2}-[a-z]{2})\.json$/.exec(file || ''); return m ? m[1] : fallback; };
+  /** Het bestand dat de routine leest. all = [{ file, base, data }] (Sync.readAll); main = hoofdbestand van het hoofdprofiel. */
+  function build(scope, all, main, now = Date.now()) {
+    scope = scope === 'iedereen' ? 'iedereen' : 'ik';
+    const ok = (all || []).filter(r => r && r.data && !r.error);
+    const ik = ok.filter(r => r.base === main).map(r => Object.assign({ cursus: courseOf(r.file, 'es-nl') }, digest(r.data, now)));
+    let anderen = null;
+    if (scope === 'iedereen') {
+      const per = {}, people = new Set();
+      ok.filter(r => r.base !== main).forEach(r => {
+        const c = courseOf(r.file, 'hoofdcursus'), g = digest(r.data, now);
+        people.add(r.base);
+        const p = per[c] || (per[c] = { cursus: c, leerlingen: 0, actief30: 0, zwak: {}, kaarten: {} });
+        p.leerlingen++;
+        if (g.laatst && Date.parse(g.laatst + 'T12:00:00') >= now - 30 * DAY) p.actief30++;
+        g.zwak.forEach(z => { const t = p.zwak[z.tag] || (p.zwak[z.tag] = { tag: z.tag, label: z.label, leerlingen: 0, pcts: [], fouten30: 0 }); t.leerlingen++; if (z.pct != null) t.pcts.push(z.pct); t.fouten30 += z.fouten30; });
+        g.kaarten.forEach(k => { const t = p.kaarten[k.id] || (p.kaarten[k.id] = { id: k.id, leerlingen: 0, fout: 0 }); t.leerlingen++; t.fout += k.fout; });
+      });
+      anderen = { mensen: people.size, cursussen: Object.values(per).map(p => ({
+        cursus: p.cursus, leerlingen: p.leerlingen, actief30: p.actief30,
+        zwak: Object.values(p.zwak).map(t => ({ tag: t.tag, label: t.label, leerlingen: t.leerlingen, gemPct: t.pcts.length ? Math.round(t.pcts.reduce((a, b) => a + b, 0) / t.pcts.length) : null, fouten30: t.fouten30 }))
+          .sort((a, b) => b.leerlingen - a.leerlingen || (a.gemPct == null ? 100 : a.gemPct) - (b.gemPct == null ? 100 : b.gemPct)).slice(0, 15),
+        kaarten: Object.values(p.kaarten).sort((a, b) => b.leerlingen - a.leerlingen || b.fout - a.fout).slice(0, 15)
+      })) };
+    }
+    return { versie: 1, keuze: scope, bijgewerkt: new Date(now).toISOString(), app: ((typeof self !== 'undefined' && self.SPT_VERSION) || {}).number || '', ik, anderen };
+  }
+
+  /* ---------- GitHub ---------- */
+  const b64 = s => btoa(unescape(encodeURIComponent(s)));
+  const unb64 = s => decodeURIComponent(escape(atob(String(s).replace(/\s/g, ''))));
+  const NO_RIGHT = 'Het token mag nog niet in de repo schrijven. Geef het op GitHub ook «Contents: Read and write» voor spanish-trainer.';
+  async function remote() {
+    const res = await S.Sync.api('/repos/' + REPO + '/contents/' + PATH + '?ref=' + BRANCH);
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('GitHub-fout ' + res.status);
+    const j = await res.json();
+    let data = null; try { data = JSON.parse(unb64(j.content || '')); } catch (e) { /* kapot bestand: overschrijven */ }
+    return { sha: j.sha, data };
+  }
+  // De branch app-data bestaat nog niet: maak hem vanaf main (alleen de eerste keer).
+  async function ensureBranch() {
+    const r = await S.Sync.api('/repos/' + REPO + '/git/ref/heads/' + BRANCH);
+    if (r.ok) return;
+    const m = await S.Sync.api('/repos/' + REPO + '/git/ref/heads/main');
+    if (!m.ok) throw new Error(m.status === 403 || m.status === 404 || m.status === 401 ? NO_RIGHT : 'GitHub-fout ' + m.status);
+    const sha = (await m.json()).object.sha;
+    const c = await S.Sync.api('/repos/' + REPO + '/git/refs', { method: 'POST', body: JSON.stringify({ ref: 'refs/heads/' + BRANCH, sha }) });
+    if (c.status === 403 || c.status === 404 || c.status === 401) throw new Error(NO_RIGHT);
+    if (!c.ok && c.status !== 422) throw new Error('GitHub-fout ' + c.status); // 422 = bestaat al
+  }
+  async function push(body) {
+    await ensureBranch();
+    const cur = await remote().catch(() => null);
+    const res = await S.Sync.api('/repos/' + REPO + '/contents/' + PATH, { method: 'PUT', body: JSON.stringify({
+      message: 'Wekelijkse update: ' + (body.keuze === 'iedereen' ? 'iedereen' : 'alleen ik') + ' (vanuit de app)',
+      content: b64(JSON.stringify(body, null, 2) + '\n'), branch: BRANCH, sha: cur ? cur.sha : undefined }) });
+    if (res.status === 403 || res.status === 404 || res.status === 401) throw new Error(NO_RIGHT);
+    if (!res.ok) throw new Error('GitHub-fout ' + res.status);
+  }
+
+  let busy = null;
+  const Update = {
+    REPO, BRANCH, PATH, digest, build,
+    /** Alleen voor het account waarop de repo staat: de routine leest alleen deze repo. */
+    available: () => !!(S.Sync && S.Sync.enabled() && S.Sync.status().login === OWNER),
+    scope: () => cfg.scope === 'iedereen' ? 'iedereen' : 'ik',
+    status: () => Object.assign({}, cfg, { busy: !!busy }),
+    /** Keuze opslaan en meteen naar GitHub sturen. */
+    set(scope) { cfg.scope = scope === 'iedereen' ? 'iedereen' : 'ik'; cfg.t = Date.now(); writeLocal(cfg); return Update.publish(); },
+    /** Zwakke punten verzamelen en wekelijkse-update.json bijwerken. */
+    publish() {
+      if (busy) return busy;
+      cfg.tried = Date.now(); writeLocal(cfg);
+      busy = (async () => {
+        const all = await S.Sync.readAll();
+        await push(build(Update.scope(), all, S.Sync.FILE));
+        cfg.pushed = Date.now(); cfg.error = ''; writeLocal(cfg);
+      })().catch(e => { cfg.error = e.message; writeLocal(cfg); throw e; }).finally(() => { busy = null; });
+      return busy;
+    },
+    /** Keuze van een ander apparaat overnemen als die nieuwer is. */
+    async pull() {
+      const r = await remote();
+      const k = r && r.data && r.data.keuze, t = r && r.data && Date.parse(r.data.bijgewerkt);
+      if ((k === 'ik' || k === 'iedereen') && t > (cfg.t || 0) && k !== cfg.scope) { cfg.scope = k; cfg.t = t; writeLocal(cfg); return true; }
+      return false;
+    },
+    /** Eén keer per dag stil bijwerken (alleen het hoofdprofiel op het account van de repo). */
+    init() {
+      if (!Update.available() || !S.Profiles || S.Profiles.activeId() !== S.Profiles.MAIN) return;
+      setTimeout(() => {
+        Update.pull().catch(() => false).then(() => { if (Date.now() - Math.max(cfg.pushed || 0, cfg.tried || 0) > 20 * 3600e3) Update.publish().catch(() => {}); });
+      }, 20000);
+    }
+  };
+  S.Update = Update;
+})(window.SPT);

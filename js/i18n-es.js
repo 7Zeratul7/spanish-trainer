@@ -6,6 +6,16 @@
   if (!S.i18n) return;
   S.i18n.add({
     "Annuleren": "Cancelar",
+    "Leermethodes": "Métodos de estudio",
+    "Begrepen": "Entendido",
+    "Overslaan": "Saltar",
+    "zo pakt de app fouten aan": "así enfrenta la app los errores",
+    "Zie wat nog niet goed gaat en oefen het gericht": "Mira lo que todavía no sale bien y practícalo",
+    "woorden en grammatica": "palabras y gramática",
+    "nu niets zwaks": "nada débil por ahora",
+    "fouten en advies": "errores y consejos",
+    "🧪 Andere aanpak geprobeerd": "🧪 Otra forma probada",
+    "🎯 Al je zwakke punten: woorden, grammatica en uitleg": "🎯 Todos tus puntos débiles: palabras, gramática y explicación",
     "Eerste les": "Primera lección",
     "Je eerste les afgerond": "Terminaste tu primera lección",
     "Niveautest gedaan": "Hiciste la prueba de nivel",

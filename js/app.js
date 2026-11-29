@@ -2405,10 +2405,50 @@
           Pr.hasPin() ? h('button', { class: 'btn link small', type: 'button', onclick: () => guard(() => { Pr.clearPin(); S.toast('🔓 Pincode uit'); draw(); render(); }) }, 'Uitzetten') : null),
         pinBox),
         h('div', { class: 'prof-lock' }, h('div', null, h('b', null, '📊 Overzicht van iedereen'), h('small', { class: 'muted', style: { display: 'block' } }, 'Zie per profiel het niveau, de reeks, de laatste oefendag en de zwakke punten. Ook van vrienden op hun eigen telefoon, zolang hun voortgang via jouw GitHub-token synchroniseert.')),
-          h('div', { class: 'row gap wrap' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => guard(() => { location.hash = '#/beheer'; }) }, 'Overzicht openen'))));
+          h('div', { class: 'row gap wrap' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => guard(() => { location.hash = '#/beheer'; }) }, 'Overzicht openen')), updateSwitch()));
     };
     draw();
     return card;
+  }
+  /* Schakelaar «Wekelijkse update: alleen ik / iedereen» (js/update.js). Staat bij «Overzicht van iedereen». */
+  function updateSwitch() {
+    const Up = S.Update;
+    if (!Up || !Up.available()) return null;
+    const box = h('div', { class: 'upd-box' });
+    const draw = () => {
+      const s = Up.status(), all = Up.scope() === 'iedereen';
+      box.innerHTML = '';
+      const sw = h('input', { type: 'checkbox', class: 'switch', role: 'switch', 'aria-label': 'Wekelijkse update: ook de zwakke punten van iedereen', checked: all ? true : null, onchange: e => {
+        const want = e.target.checked ? 'iedereen' : 'ik';
+        e.target.checked = all; // pas omzetten als het mag (pincode)
+        guard(() => {
+          const p = Up.set(want); draw();
+          p.then(() => { S.toast(want === 'iedereen' ? '👥 De update neemt nu iedereen mee' : '🙋 De update neemt nu alleen jou mee'); draw(); }).catch(() => draw());
+        });
+      } });
+      const side = (on, ico, txt) => h('span', { class: 'upd-side' + (on ? ' on' : '') }, h('span', { 'aria-hidden': 'true' }, ico), txt);
+      const stat = s.busy ? h('small', { class: 'muted' }, '🔄 Doorgeven aan de update…')
+        : s.error ? h('small', { class: 'warn' }, '⚠️ ' + s.error)
+        : s.pushed ? h('small', { class: 'muted' }, '✅ Doorgegeven ' + ago(s.pushed) + '. De update van dinsdag 21:00 leest dit.')
+        : h('small', { class: 'muted' }, 'Nog niet doorgegeven.');
+      box.append(...[
+        h('div', null, h('b', null, '🗓️ Wekelijkse update van de app'), h('small', { class: 'muted', style: { display: 'block' } }, all
+          ? 'Elke dinsdag verbetert Claude de app. Hij kijkt dan naar jouw zwakke punten én die van alle anderen in «Overzicht van iedereen», samengeteld en zonder namen.'
+          : 'Elke dinsdag verbetert Claude de app. Hij kijkt dan alleen naar jouw zwakke punten. Zet de schakelaar om als hij ook die van de anderen mag meenemen.')),
+        h('label', { class: 'upd-slider' }, side(!all, '🙋', 'Alleen ik'), sw, side(all, '👥', 'Iedereen')),
+        stat,
+        s.error ? h('details', { class: 'small upd-help' }, h('summary', null, 'Hoe geef ik het token dat recht?'),
+          h('ol', null,
+            h('li', null, 'Open op GitHub ', h('a', { href: 'https://github.com/settings/personal-access-tokens', target: '_blank', rel: 'noopener' }, 'Fine-grained tokens'), ' en kies het token dat je voor synchroniseren gebruikt.'),
+            h('li', null, 'Zet bij ', h('b', null, 'Repository access'), ' «Only select repositories» en kies ', h('b', null, 'spanish-trainer'), '.'),
+            h('li', null, 'Zet bij ', h('b', null, 'Repository permissions'), ' ', h('b', null, 'Contents'), ' op ', h('b', null, 'Read and write'), ' en sla op. Het token zelf blijft hetzelfde.'),
+            h('li', null, 'Kom terug en tik op ', h('b', null, 'Opnieuw proberen'), '.')),
+          h('button', { class: 'btn ghost small', type: 'button', onclick: () => { Up.publish().catch(() => {}).finally(draw); draw(); } }, 'Opnieuw proberen')) : null].filter(Boolean));
+    };
+    draw();
+    // keuze van een ander apparaat overnemen
+    Up.pull().then(ch => { if (ch) draw(); }).catch(() => {});
+    return box;
   }
   /* Beheerdersoverzicht (#/beheer): alle voortgangen uit de gists van het gekoppelde GitHub-account. */
   routes.beheer = function () {
@@ -2417,6 +2457,8 @@
     if (S.Profiles && S.Profiles.locked()) { wrap.append(h('div', { class: 'card' }, h('p', null, 'Dit overzicht zit achter de pincode van de beheerder.'), h('button', { class: 'btn primary', type: 'button', onclick: () => guard(render) }, '🔒 Ontgrendelen'))); return wrap; }
     if (!S.Sync || !S.Sync.enabled()) { wrap.append(h('div', { class: 'card' }, h('p', null, 'Zet eerst synchroniseren aan in dit profiel (Instellingen › Synchroniseren). Het overzicht leest alle voortgangen op dat GitHub-account.'))); return wrap; }
     const box = h('div', { class: 'admin-list', 'data-notr': '' }, h('p', { class: 'muted' }, '🔄 Voortgangen ophalen…'));
+    const upd = updateSwitch();
+    if (upd) wrap.append(h('div', { class: 'card upd-card' }, upd));
     wrap.append(h('p', { class: 'small muted' }, 'Alle voortgangen op @' + S.Sync.status().login + ', de nieuwste bovenaan. Een profiel dat je niet meer gebruikt, haal je weg met 🗑 Verwijderen.'), box);
     const fmtDay = k => { if (!k) return 'nog nooit'; const t = U.todayKey(), y = U.todayKey(new Date(Date.now() - 864e5)); if (k === t) return 'vandaag'; if (k === y) return 'gisteren'; const d = new Date(k + 'T12:00:00'); return d.toLocaleDateString(S.LOC, { weekday: 'short', day: 'numeric', month: 'short' }); };
     const courseOf = f => { const m = /--([a-z]{2}-[a-z]{2})\.json$/.exec(f); return CNAME(m ? m[1] : 'es-nl'); };
@@ -2722,6 +2764,7 @@
     render();
     if (S.Ask) S.Ask.init();
     if (S.Sync) S.Sync.init();
+    if (S.Update) S.Update.init();
     const pb = document.getElementById('tb-prof'); if (pb) pb.addEventListener('click', () => profilePicker());
     let picked = false; try { picked = sessionStorage.getItem('spt.picked') === '1'; } catch (e) { /* negeer */ }
     if (S.Profiles && S.Profiles.many() && !picked) profilePicker({ start: true });
