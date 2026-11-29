@@ -509,7 +509,8 @@
             nextLabel: '⚡ Direct naar de unittoets', next: () => startStep(u, 'test'),
             alt: { label: 'Gewoon verder: ' + nxtStep.nl, fn: () => startStep(u, nxtStep.id) } });
         }
-        if (stepId === 'apply' && u.scenario) extra.alt = { label: S.AI.enabled() ? '🤖 Rollenspel met AI' : 'Terug', fn: () => { if (S.AI.enabled()) { startRoleplay(unitScenario(u)); location.hash = '#/docente'; } else location.hash = '#/unit/' + u.id; } };
+        if (stepId === 'apply' && u.scenario) extra.alt = S.AI.enabled() ? { label: '🤖 Rollenspel met AI', fn: () => { startRoleplay(unitScenario(u)); location.hash = '#/docente'; } }
+          : S.Gesprek && S.Gesprek.has(u) ? { label: '💬 Oefengesprek', fn: () => startGesprek(u) } : { label: 'Terug', fn: () => { location.hash = '#/unit/' + u.id; } };
         return extra;
       }
     });
@@ -782,6 +783,14 @@
   /* ================= Dagplan (Hoy) ================= */
   let wantChest = false; // na 'Naar mijn beloning' op het eindscherm: Hoy opent de beloning meteen
   function startSpeak() { runSession(Gen.speakTraining(8), { desc: { kind: 'plain', mark: 'speak' } }); }
+  /* 💬 Oefengesprek zonder AI (js/gesprek.js): vooraf geschreven gesprek bij het rollenspel van een unit */
+  function startGesprek(u) { const s = S.Gesprek && S.Gesprek.session(u); if (s) runSession(s, { desc: { kind: 'gesprek', unit: u.id, mark: 'speak' } }); }
+  /** Unit voor het oefengesprek van vandaag: de laatst geleerde unit met een gesprek, anders de huidige. */
+  function gesprekUnit(u) {
+    if (!S.Gesprek) return null;
+    const ls = Gen.learnedUnits().slice().reverse().find(x => S.Gesprek.has(x));
+    return ls || (u && S.Gesprek.has(u) ? u : null);
+  }
   function dayPlan(ds, just, { d, due, u, step }) {
     const T = ds.tasks, isJust = id => just.includes(id);
     const items = [];
@@ -807,6 +816,10 @@
       const sc = unitScenario(u), go = () => { startRoleplay(sc); location.hash = '#/docente'; };
       items.push(T.speak.done ? task('speak', '🗣️', 'Spreken', 'Gesprek gevoerd', { label: 'Nog een keer', fn: go }, 'Lekker gepraat! Elk gesprek maakt je vlotter.')
         : task('speak', '🗣️', 'Gesprek met Lupe', sc.title + ' · ±5 min', { label: 'Praten', fn: go }, sc.goal + ' Na drie beurten is deze taak klaar.'));
+    } else if (gesprekUnit(u)) {
+      const gu = gesprekUnit(u), go = () => startGesprek(gu);
+      items.push(T.speak.done ? task('speak', '💬', 'Spreken', 'Gesprek gevoerd', { label: 'Nog een keer', fn: go }, 'Lekker gepraat! Elk gesprek maakt je vlotter.')
+        : task('speak', '💬', 'Oefengesprek', gu.title + ' · ±4 min', { label: 'Praten', fn: go }, 'Kies of zeg hardop wat je terugzegt.'));
     } else {
       items.push(T.speak.done ? task('speak', '🎙️', 'Spreken', '8 zinnen hardop gezegd', { label: 'Nog een keer', fn: () => startSpeak() }, 'Hardop oefenen maakt je uitspraak beter.')
         : task('speak', '🎙️', 'Spreken', '8 zinnen hardop · ±3 min', { label: 'Start', fn: () => startSpeak() }, 'Tip: met een AI-sleutel krijg je hier echte gesprekken met correcties.'));
@@ -1023,7 +1036,11 @@
     pane.append(tabs[curTab] ? tabs[curTab][1]() : tabs[0][1]());
     wrap.append(section('Naslag', tabBar, pane));
     if (u.scenario) wrap.append(section('Rollenspel', h('div', { class: 'scenario-card' }, h('b', { class: 'sc-t' }, ico('roleplay', h('span', null, u.scenario.nl), 'sc-ic')), h('small', { class: 'sc-g' }, ico('goal', h('span', null, u.scenario.goal))),
-      h('button', { class: 'btn primary', type: 'button', onclick: () => { if (!S.AI.enabled()) { location.hash = '#/docente'; return; } startRoleplay(unitScenario(u)); location.hash = '#/docente'; } }, S.AI.enabled() ? 'Start gesprek' : 'Stel de AI-docent in'))));
+      S.AI.enabled() ? h('button', { class: 'btn primary', type: 'button', onclick: () => { startRoleplay(unitScenario(u)); location.hash = '#/docente'; } }, 'Start gesprek')
+        : S.Gesprek && S.Gesprek.has(u) ? h('button', { class: 'btn primary', type: 'button', onclick: () => startGesprek(u) }, '💬 Oefengesprek')
+        : h('a', { class: 'btn primary', href: '#/docente' }, 'Stel de AI-docent in'),
+      S.Gesprek && S.Gesprek.has(u) ? h('small', { class: 'sc-alt muted' }, S.AI.enabled() ? h('button', { class: 'btn link small', type: 'button', onclick: () => startGesprek(u) }, '💬 Of oefen met een vast gesprek')
+        : ['Een vast gesprek: je kiest of zegt wat je terugzegt. Vrij praten kan met een ', h('a', { href: '#/docente' }, 'AI-sleutel'), '.']) : null)));
     return wrap;
   };
   routes.unit.tab = 'ruta';
@@ -1169,6 +1186,11 @@
         h('p', { class: 'small muted' }, 'Hiervoor heb je een eigen API-sleutel van Anthropic (Claude) nodig. Die maak je aan op platform.claude.com (uitleg in Instellingen). Je betaalt per gebruik, meestal een paar cent per gesprek. De sleutel wordt alleen op dit apparaat bewaard.'),
         h('a', { class: 'btn primary', href: '#/ajustes' }, 'Sleutel instellen'),
         h('p', { class: 'small muted' }, 'Zonder AI werkt de rest van de app gewoon: lessen, herhaling, luisteren en spreken.')));
+      // 💬 zonder sleutel: de vaste oefengesprekken van de units die je al deed (of de eerste)
+      const gs = S.Gesprek ? (Gen.learnedUnits().length ? Gen.learnedUnits() : C.all().slice(0, 1)).filter(x => S.Gesprek.has(x)).reverse().slice(0, 6) : [];
+      if (gs.length) wrap.append(section('Oefengesprekken zonder AI', h('p', { class: 'small muted' }, 'Ik speel een rol en jij kiest of zegt hardop wat je terugzegt. Bij een fout leg ik uit waarom.'),
+        h('div', { class: 'scen-list' }, gs.map(x => h('button', { class: 'scen', type: 'button', onclick: () => startGesprek(x) }, h('span', { class: 'qi' }, x.icon),
+          h('span', { class: 'grow' }, h('b', null, x.title), h('small', null, x.scenario.nl)))))));
       return wrap;
     }
     wrap.append(tutorHead());
@@ -2144,6 +2166,7 @@
         h('li', null, 'Plak de sleutel hieronder en tik op "Test verbinding". Tegoed zet je op dezelfde site onder Billing.')),
       h('p', { class: 'small' }, '🔒 Deel je sleutel met niemand: wie hem heeft, gebruikt jouw tegoed. Kwijt of gelekt? Verwijder hem op de site en maak een nieuwe.'),
       h('p', { class: 'small muted' }, 'De sleutel wordt alleen in deze browser bewaard en rechtstreeks naar Anthropic gestuurd. Hij komt nooit in back-ups of de gist terecht. Gebruik dit alleen op je eigen apparaat.'),
+      s.aiKey ? toggle('AI-docent gebruiken', S.AI.off() ? '⏸ Uit: de app werkt nu zoals voor iemand zonder sleutel. Je sleutel blijft bewaard.' : 'Zet uit om te zien hoe de app werkt zonder AI. Je sleutel blijft bewaard.', !S.AI.off(), v => { S.AI.setOff(!v); S.toast(v ? '🤖 AI-docent staat aan' : '⏸ AI-docent staat uit (sleutel bewaard)'); render(); }) : null,
       label('API-sleutel', keyIn), label('Model', modelSel),
       h('div', { class: 'row gap' }, h('button', { class: 'btn ghost', type: 'button', onclick: async () => { set('aiKey', keyIn.value.trim()); testOut.textContent = 'Testen…'; try { const t = await S.AI.test(); testOut.textContent = '✅ Werkt: ' + t; } catch (e) { testOut.textContent = '⚠️ ' + e.message; } } }, 'Test verbinding'), testOut),
       s.aiKey ? h('button', { class: 'btn link', type: 'button', onclick: () => { set('aiKey', ''); render(); } }, 'Sleutel verwijderen') : null)));

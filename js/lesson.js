@@ -1133,7 +1133,7 @@
       // item direct verwerken (SRS + statistiek) — alleen eerste poging
       if (first && hooks.onItem) hooks.onItem(it, r.ok, r);
       if (session.mode === 'exam') { idx++; setTimeout(show, 120); return; }
-      const retryLater = (!r.ok || r.hinted || r.alt) && !it.retry && (session.mode === 'learn' || session.mode === 'review') && !['match', 'speak'].includes(it.kind);
+      const retryLater = (!r.ok || r.hinted || r.alt) && !it.retry && (session.mode === 'learn' || session.mode === 'review') && !['match', 'speak', 'chat'].includes(it.kind);
       (r.ok ? Sound.good : Sound.bad)();
       // opnieuw aanbieden in leer-/herhaalmodus
       if (retryLater) {
@@ -1291,7 +1291,7 @@
       if (r.ok && r.warn === 'synonym') fb.append(h('div', null, '👍 Ook goed! In de les staat: ', h('b', { lang: 'es' }, r.main)));
       if (!r.ok && r.expected && r.matchMistakes == null) {
         fb.append(h('div', { class: 'fb-exp' }, T('correct') + ': ', h('b', { lang: 'es' }, r.expected), (it.speakAnswer || it.kind === 'listen' || it.sentence) ? speakBtn(it.sentence ? it.sentence.replace('___', r.expected) : r.expected) : null));
-        if (r.user && it.kind !== 'mc') fb.append(h('div', { class: 'small muted' }, 'Jouw antwoord: ' + r.user));
+        if (r.user && it.kind !== 'mc' && it.kind !== 'chat') fb.append(h('div', { class: 'small muted' }, 'Jouw antwoord: ' + r.user));
         if (r.parts && r.parts.k.length) {
           fb.append(h('div', { class: 'small fb-wrong' }, 'Per woord: ', wordDiff(r.parts), h('span', { class: 'muted' }, ' (groen goed' + (r.parts.st.includes('accent') ? ' · geel: let op het accent' : '') + ' · rood fout)')));
           if (r.keepLater && !r.tilesLater) fb.append(h('div', { class: 'small fb-wrong' }, '🔁 Straks staan de groene woorden er al en vul je alleen de rode opnieuw in.'));
@@ -1330,7 +1330,7 @@
       if (!r.ok && it.mainOnly && S.Mistakes && S.Mistakes.accepted(it.prompt, r.user)) {
         fb.querySelectorAll('.fb-wrong').forEach(x => x.remove());
         fb.append(h('div', { class: 'small' }, '🤖 Dit antwoord keurde Lupe al goed. Nu oefen je de zin zoals hij in de les staat.'));
-      } else if (!r.ok && canRegrade(it) && r.user) {
+      } else if (!r.ok && canRegrade(it) && r.user && !S.AI.off()) {
         const b = h('button', { class: 'btn small ghost fb-regrade', type: 'button' }, '🤖 Toch goed? Laat de AI het beoordelen');
         b.onclick = async () => {
           // zonder API-sleutel op dit apparaat (de sleutel wordt niet gesynchroniseerd): eerst de sleutel invullen
@@ -1479,5 +1479,5 @@
     return h('div', { class: 'mistake' }, speakBtn(m.it.word || m.it.sentence || m.it.speakAnswer || m.it.kind !== 'mc' ? es : null), h('div', null, h('div', { class: 'es', lang: 'es' }, es), h('div', { class: 'small muted' }, sub)));
   }
 
-  S.Lesson = { mistakeRow, run, grammarBlock, speakBtn, accentBar, T, esMode, conjTable, noteToggle, findNotes, wordTaps };
+  S.Lesson = { R, mistakeRow, run, grammarBlock, speakBtn, accentBar, T, esMode, conjTable, noteToggle, findNotes, wordTaps };
 })(window.SPT);

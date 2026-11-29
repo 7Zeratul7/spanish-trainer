@@ -1498,6 +1498,19 @@
     "Rond een oefening af tussen 4:00 en 8:00 's ochtends.": "Termina un ejercicio entre las 4:00 y las 8:00 de la mañana.",
     "Rond een oefening af tussen 23:00 en 3:00 's nachts.": "Termina un ejercicio entre las 23:00 y las 3:00 de la noche.",
     "Oefen in hetzelfde weekend op zaterdag én op zondag.": "Practica el sábado y también el domingo del mismo fin de semana.",
-    "nog {0} je dagdoel halen": "faltan {0} cumpliendo tu meta"
+    "nog {0} je dagdoel halen": "faltan {0} cumpliendo tu meta",
+    /* 💬 oefengesprek zonder AI (js/gesprek.js) en de schakelaar «AI-docent gebruiken» */
+    "Oefengesprek": "Conversación guiada", "💬 Oefengesprek": "💬 Conversación guiada", "Praten": "Hablar",
+    "Kies of zeg hardop wat je terugzegt.": "Elige o di en voz alta lo que contestas.",
+    "💬 Of oefen met een vast gesprek": "💬 O practica con una conversación guiada",
+    "Een vast gesprek: je kiest of zegt wat je terugzegt. Vrij praten kan met een": "Una conversación guiada: eliges o dices lo que contestas. Para hablar libremente necesitas una",
+    "AI-sleutel": "clave de IA", "Naar Instellingen": "Ir a Ajustes",
+    "Oefengesprekken zonder AI": "Conversaciones guiadas sin IA",
+    "Ik speel een rol en jij kiest of zegt hardop wat je terugzegt. Bij een fout leg ik uit waarom.": "Hago un papel y tú eliges o dices en voz alta lo que contestas. Si te equivocas, te explico por qué.",
+    "AI-docent gebruiken": "Usar la profe de IA",
+    "Zet uit om te zien hoe de app werkt zonder AI. Je sleutel blijft bewaard.": "Apágalo para ver cómo funciona la app sin IA. Tu clave se queda guardada.",
+    "⏸ Uit: de app werkt nu zoals voor iemand zonder sleutel. Je sleutel blijft bewaard.": "⏸ Apagado: la app funciona ahora como para alguien sin clave. Tu clave se queda guardada.",
+    "🤖 AI-docent staat aan": "🤖 La profe de IA está encendida", "⏸ AI-docent staat uit (sleutel bewaard)": "⏸ La profe de IA está apagada (clave guardada)",
+    "⏸ De AI-docent staat uit. Je sleutel is bewaard; zet hem weer aan in Instellingen.": "⏸ La profe de IA está apagada. Tu clave está guardada; vuelve a encenderla en Ajustes."
   });
 })(window.SPT);
