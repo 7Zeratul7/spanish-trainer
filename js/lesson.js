@@ -165,32 +165,22 @@
     });
     return el;
   }
-  /* Hint en "Ik weet het niet" onder een typvraag. Elke hint geeft in élk woord één letter meer
-     (eerste hint: lidwoord + eerste letter van elk woord); de laatste letter van een woord blijft verborgen. */
-  const ART_RE = /^(el|la|los|las|un|una)\s+/i;
-  function hintMask(ans, n) {
-    const m = ans.match(ART_RE); const art = m ? m[0] : '';
-    const words = ans.slice(art.length).trim().split(/\s+/).map(w => [...w]);
-    const isL = c => /[\p{L}\p{N}]/u.test(c);
-    const lens = words.map(w => w.filter(isL).length);
-    // per woord: de eerste n letters zichtbaar, maar nooit de laatste (behalve bij woorden van één letter)
-    const text = art + words.map((w, wi) => { let k = 0; const show = lens[wi] <= 1 ? 1 : Math.min(n, lens[wi] - 1);
-      return w.map(c => { if (!isL(c)) return c; return k++ < show ? c : '_'; }).join('\u2009'); }).join('   ');
-    return { text, max: Math.max(1, ...lens.map(l => l - 1)) };
-  }
+  /* Hint en "Ik weet het niet" onder een typvraag. Onthulvolgorde (eerste letter + streepjes, dan klinkers,
+     dan één medeklinker per woord per hint) staat in js/hint.js, voor alle cursussen. */
+  const hintMask = (ans, n) => S.Hint.mask(ans, n);
   // sneltoetsen: Ctrl+H = hint, Ctrl+I = ik weet het niet (werkt ook tijdens het typen, ook op een iPad-toetsenbord)
   const KEY_HINT = 'h', KEY_DK = 'i', KEY_SKIP = 'o'; // Ctrl+O = overtypen na een fout overslaan
   function typeHelp(inp, ctx, answer, onDontKnow) {
     let n = 0;
     const kbd = k => h('kbd', { class: 'kbd-hint', 'aria-hidden': 'true' }, '⌃' + k.toUpperCase());
-    const hintLine = h('div', { class: 'type-hint hidden', lang: 'es', 'aria-live': 'polite' });
+    const hintLine = h('div', { class: 'type-hint hidden', lang: (S.course && S.course.target) || 'es', 'aria-live': 'polite' });
     const hintLabel = h('span', null, '💡 Hint');
     const hint = () => {
       const a = answer(); const { max } = hintMask(a, 0);
       if (n >= max) return;
       n++; const r = hintMask(a, n);
       hintLine.textContent = '💡 ' + r.text; hintLine.classList.remove('hidden');
-      hintLabel.textContent = n >= max ? '💡 Geen hints meer' : '💡 Nog een letter';
+      hintLabel.textContent = n >= max ? '💡 Geen hints meer' : r.next === 'vowels' ? '💡 Klinkers erbij' : '💡 Nog een letter';
       hintBtn.disabled = n >= max;
       inp.focus({ preventScroll: true });
     };
@@ -1148,7 +1138,7 @@
       // item direct verwerken (SRS + statistiek) — alleen eerste poging
       if (first && hooks.onItem) hooks.onItem(it, r.ok, r);
       if (session.mode === 'exam') { idx++; setTimeout(show, 120); return; }
-      const retryLater = (!r.ok || r.hinted || r.alt) && !it.retry && (session.mode === 'learn' || session.mode === 'review') && !['match', 'speak'].includes(it.kind);
+      const retryLater = (!r.ok || r.hinted || r.alt) && !it.retry && (session.mode === 'learn' || session.mode === 'review') && !['match', 'speak', 'chat'].includes(it.kind);
       (r.ok ? Sound.good : Sound.bad)();
       // opnieuw aanbieden in leer-/herhaalmodus
       if (retryLater) {
@@ -1306,7 +1296,7 @@
       if (r.ok && r.warn === 'synonym') fb.append(h('div', null, '👍 Ook goed! In de les staat: ', h('b', { lang: 'es' }, r.main)));
       if (!r.ok && r.expected && r.matchMistakes == null) {
         fb.append(h('div', { class: 'fb-exp' }, T('correct') + ': ', h('b', { lang: 'es' }, r.expected), (it.speakAnswer || it.kind === 'listen' || it.sentence) ? speakBtn(it.sentence ? it.sentence.replace('___', r.expected) : r.expected) : null));
-        if (r.user && it.kind !== 'mc') fb.append(h('div', { class: 'small muted' }, 'Jouw antwoord: ' + r.user));
+        if (r.user && it.kind !== 'mc' && it.kind !== 'chat') fb.append(h('div', { class: 'small muted' }, 'Jouw antwoord: ' + r.user));
         if (r.parts && r.parts.k.length) {
           fb.append(h('div', { class: 'small fb-wrong' }, 'Per woord: ', wordDiff(r.parts), h('span', { class: 'muted' }, ' (groen goed' + (r.parts.st.includes('accent') ? ' · geel: let op het accent' : '') + ' · rood fout)')));
           if (r.keepLater && !r.tilesLater) fb.append(h('div', { class: 'small fb-wrong' }, '🔁 Straks staan de groene woorden er al en vul je alleen de rode opnieuw in.'));
@@ -1345,7 +1335,7 @@
       if (!r.ok && it.mainOnly && S.Mistakes && S.Mistakes.accepted(it.prompt, r.user)) {
         fb.querySelectorAll('.fb-wrong').forEach(x => x.remove());
         fb.append(h('div', { class: 'small' }, '🤖 Dit antwoord keurde Lupe al goed. Nu oefen je de zin zoals hij in de les staat.'));
-      } else if (!r.ok && canRegrade(it) && r.user) {
+      } else if (!r.ok && canRegrade(it) && r.user && !S.AI.off()) {
         const b = h('button', { class: 'btn small ghost fb-regrade', type: 'button' }, '🤖 Toch goed? Laat de AI het beoordelen');
         b.onclick = async () => {
           // zonder API-sleutel op dit apparaat (de sleutel wordt niet gesynchroniseerd): eerst de sleutel invullen
@@ -1495,5 +1485,5 @@
     return h('div', { class: 'mistake' }, speakBtn(m.it.word || m.it.sentence || m.it.speakAnswer || m.it.kind !== 'mc' ? es : null), h('div', null, h('div', { class: 'es', lang: 'es' }, es), h('div', { class: 'small muted' }, sub)));
   }
 
-  S.Lesson = { culturaWeet, culturaLabel, mistakeRow, run, grammarBlock, speakBtn, accentBar, T, esMode, conjTable, noteToggle, findNotes, wordTaps };
+  S.Lesson = { R, culturaWeet, culturaLabel, mistakeRow, run, grammarBlock, speakBtn, accentBar, T, esMode, conjTable, noteToggle, findNotes, wordTaps };
 })(window.SPT);

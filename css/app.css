@@ -1884,6 +1884,36 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .mt-promo .grow { display: flex; flex-direction: column; }
 .mt-promo-ic { font-size: 1.6rem; }
 
+/* 💬 Oefengesprek zonder AI (js/gesprek.js) */
+.gs { display: flex; flex-direction: column; gap: .7rem; }
+.gs-scene { display: flex; flex-direction: column; gap: .2rem; background: var(--teal-soft); border-radius: var(--r); padding: .65rem .9rem; }
+.gs-scene small { color: var(--ink2); }
+.gs-log { display: flex; flex-direction: column; gap: .55rem; }
+.gs-log .msg.assistant { align-items: flex-end; gap: .45rem; }
+.gs-log .bubble-body { max-width: calc(88% - 40px); }
+.gs-who { font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-bottom: .1rem; }
+.gs-line { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; font-size: 1.05rem; }
+.gs-tr { margin-top: .25rem; }
+.gs-trb { padding: 0; margin-top: .2rem; }
+.gs .options { margin-top: .2rem; }
+.gs-mic { display: flex; flex-direction: column; gap: .35rem; }
+.gs-mic .mic { width: 58px; height: 58px; font-size: 1.5rem; }
+.gs-out:empty { display: none; }
+.gs-out { display: flex; flex-direction: column; gap: .35rem; }
+.gs-ok { color: var(--ok, #1f8a4c); }
+.gs-why { background: var(--bad-soft, #fdecea); border-radius: 12px; padding: .55rem .75rem; line-height: 1.45; }
+.sc-alt { display: block; margin-top: .45rem; }
+/* Schakelaar «Wekelijkse update: alleen ik / iedereen» (js/update.js) */
+.upd-box { display: flex; flex-direction: column; gap: .55rem; }
+.prof-lock .upd-box { margin-top: .5rem; padding-top: .7rem; border-top: 1px dashed var(--line); }
+.upd-slider { display: inline-flex; align-items: center; gap: .7rem; align-self: flex-start; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 99px; background: var(--card); cursor: pointer; }
+.upd-side { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; color: var(--muted); transition: color .2s; }
+.upd-side.on { color: var(--ink); }
+.upd-help ol { margin: .4rem 0 .6rem 1.1rem; padding: 0; } .upd-help li { margin: .2rem 0; } .upd-help summary { cursor: pointer; }
+.gs-hub-head { display: flex; align-items: center; gap: .9rem; margin-bottom: .4rem; }
+.gs-hub-head h1 { margin: 0 0 .2rem; }
+.scen.gs-done { opacity: .85; }
+.gs-ai-card { margin-top: 1.2rem; display: flex; flex-direction: column; gap: .35rem; align-items: flex-start; }
 /* 🎭 Cultuurmoment (in Toepassen, de naslag en de rollenspellen): kleuren komen uit de look van de taal */
 .cult-head { display: flex; align-items: center; gap: .8rem; padding-top: .9rem; border-top: 5px solid transparent; border-image: repeating-linear-gradient(90deg, var(--accent) 0 18px, var(--gold) 18px 36px, var(--teal) 36px 54px) 5; }
 .cult-head .eyebrow { margin-bottom: .1rem; }

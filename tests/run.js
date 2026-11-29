@@ -4,12 +4,32 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, setTimeout, clearTimeout });
 ctx.window = ctx; ctx.globalThis = ctx;
-for (const f of ['js/core.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js']) {
+for (const f of ['js/core.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'js/hint.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 const S = ctx.SPT;
 let fails = 0, checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) { fails++; console.log('✗ ' + msg); } };
+
+/* ---------- 💬 oefengesprekken zonder AI (Spaans, A1–B1) ---------- */
+{
+  const c = vm.createContext({ console, setTimeout, clearTimeout }); c.window = c; c.globalThis = c; c.self = c;
+  const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]).filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));
+  for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  const K = c.SPT, spain = /vosotros|vuestr|\b(sois|habéis|tenéis|podéis|queréis|coche|ordenador|móvil|zumo|vale)\b/i;
+  K.C.all().filter(u => u.scenario).forEach(u => {
+    const g = K.GESPREKKEN && K.GESPREKKEN[u.id], w = 'es-nl ' + u.id;
+    ok(g && g.who && g.turns.length >= 3 && g.end && g.end.length === 2, w + ' oefengesprek zonder AI');
+    if (!g) return;
+    g.turns.forEach((t, i) => {
+      ok(t.length === 3 && t[0] && t[1] && t[2].length >= 2 && t[2].some(o => !/^✗/.test(o[1])) && t[2].every(o => o.length === 2 && o[0] && o[1]), w + ' gesprek beurt ' + i);
+      const good = t[0] + ' ' + t[2].filter(o => !/^✗/.test(o[1])).map(o => o[0]).join(' ');
+      ok(!spain.test(good.replace(/vale la pena/g, '')), w + ' gesprek beurt ' + i + ': Latijns-Amerikaans Spaans');
+    });
+    const ses = K.Gesprek.session(u);
+    ok(ses.items.filter(x => x.kind === 'chat').length === g.turns.length + 1, w + ' gesprek-sessie');
+  });
+}
 
 /* ---------- vervoegingen ---------- */
 const known = {
@@ -467,6 +487,23 @@ ok(S.C.unitsOf('B1').length === 10, 'B1 heeft 10 units');
   S.Store.state.paused = { t: Date.now() - 31 * 864e5, data: { snap: pk, idx: 1, n: 2 } };
   ok(!P.get(), 'hervatten: na 30 dagen vervallen');
   S.Store.state = keep;
+}
+
+/* ---------- hints: eerste letter + lengte, dan klinkers, dan medeklinkers (alle talen) ---------- */
+{
+  const H = S.Hint, t = (a, n, lg) => H.mask(a, n, lg).text.replace(/\u202f/g, '');
+  ok(t('la biblioteca', 1, 'es') === 'la b_________', 'hint 1: lidwoord + eerste letter + streepjes voor de lengte');
+  ok(t('la biblioteca', 2, 'es') === 'la bi__io_e__' && H.mask('la biblioteca', 1, 'es').next === 'vowels', 'hint 2: klinkers erbij, laatste letter verborgen');
+  ok(t('la biblioteca', 3, 'es') === 'la bib_io_e__', 'hint 3: één medeklinker meer');
+  ok(t('buenos días', 2, 'es') === 'bue_o_   día_', 'hint: elk woord krijgt per hint iets meer');
+  ok(t('de nada', 1, 'es') === 'd_   n___', 'hint: Spaans «de» is geen lidwoord');
+  ok(t('het ziekenhuis', 1, 'nl') === 'het z_________', 'hint Nederlands: lidwoord het');
+  ok(t('die Straße', 2, 'de') === 'die S__a__', 'hint Duits: lidwoord die, klinkers');
+  ok(t("l'école", 1, 'fr') === "l'é____", "hint Frans: l' als lidwoord");
+  ok(t('kütüphane', 2, 'tr') === 'kü_ü__a__' && H.isVowel('ı'), 'hint Turks: ü en ı zijn klinkers');
+  ok(t('casa', 9, 'es') === 'cas_' && H.mask('casa', 0, 'es').max === 3 && H.mask('yo', 0, 'es').max === 1, 'hint: laatste letter blijft verborgen');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  ok(html.indexOf('js/hint.js') > 0 && html.indexOf('js/hint.js') < html.indexOf('js/lesson.js') && sw.includes("'js/hint.js'"), 'hint.js in index.html (vóór lesson.js) en sw.js');
 }
 
 /* ---------- antwoordknoppen: geen botsende klassen ---------- */
@@ -1227,6 +1264,16 @@ await micTests();
     const ids = new Set();
     for (const u of us) {
       const where = w + u.id;
+      // 💬 oefengesprek zonder AI (js/gesprek.js) bij elk rollenspel
+      if (u.scenario) {
+        const g = K.GESPREKKEN && K.GESPREKKEN[u.id];
+        ok(g && g.who && g.turns.length >= 3 && g.end && g.end.length === 2, where + ' oefengesprek zonder AI');
+        if (g) g.turns.forEach((t, i) => {
+          ok(t.length === 3 && t[0] && t[1] && t[2].length >= 2 && t[2].some(o => !/^✗/.test(o[1])) && t[2].every(o => o.length === 2 && o[0] && o[1]), where + ' gesprek beurt ' + i);
+          ok(!latam.test(t[1] + ' ' + t[2].map(o => o[1]).join(' ')), where + ' gesprek beurt ' + i + ': Latijns-Amerikaans Spaans');
+        });
+        if (g) { const ses = K.Gesprek.session(u); ok(ses.items.filter(x => x.kind === 'chat').length === g.turns.length + 1 && ses.items[0].opts.length === g.turns[0][2].length, where + ' gesprek-sessie'); }
+      }
       ok(!ids.has(u.id), where + ' dubbel id'); ids.add(u.id);
       ['id', 'level', 'title', 'nl', 'icon'].forEach(k => ok(typeof u[k] === 'string' && u[k], where + ' mist ' + k));
       ok(u.goals.length >= 2 && u.vocab.length >= 20 && u.grammar.length >= 2 && u.ex.length >= 12, where + ' omvang');
@@ -1827,6 +1874,22 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(L.every(s => T[s.id] && T[s.id].hoe.length && T[s.id].waarom && T[s.id].wanneer), 'methodes: uitleg voor elke strategie: ' + L.filter(s => !T[s.id]).map(s => s.id));
   ok(L.every(s => s.es && s.es.length === 2 && S.Methods.TXT_ES[s.id] && S.Methods.TXT_ES[s.id].hoe.length && S.Methods.TXT_ES[s.id].waarom && S.Methods.TXT_ES[s.id].wanneer), 'methodes: Spaanse tekst (cursussen met Spaanse uitleg) voor elke strategie: ' + L.filter(s => !s.es || !S.Methods.TXT_ES[s.id]).map(s => s.id));
   ok(Object.keys(T).every(id => L.some(s => s.id === id)), 'methodes: geen uitleg voor een strategie die niet meer bestaat: ' + Object.keys(T).filter(id => !L.some(s => s.id === id)));
+}
+{ // 🗓️ wekelijkse update: alleen ik (standaard) of iedereen, anderen zonder namen
+  const U = S.Update, now = Date.parse('2026-11-29T12:00:00Z');
+  ok(U && U.scope() === 'ik', 'update: standaard alleen ik');
+  const me = { name: 'Mark', tags: { 'ser-estar': { ok: 2, no: 4 }, 'articulos': { ok: 9, no: 1 } }, srs: { 'w|a1-01|hola': { l: 3, i: 2 }, 'w|my|geheim': { l: 5, i: 1 } }, lupe: { log: [{ t: now - 864e5, tag: 'por-para', w: 'mijn eigen zin' }, { t: now - 2 * 864e5, tag: 'por-para', w: 'nog een' }] }, days: { '2026-11-28': { min: 5 } } };
+  const fr = { name: 'Vriend', tags: { 'ser-estar': { ok: 1, no: 3 } }, srs: { 'w|a1-01|hola': { l: 1, i: 1 } }, days: { '2026-11-27': { min: 3 } } };
+  const all = [{ file: S.Sync ? S.Sync.FILE : 'espanol-latino-voortgang.json', base: 'espanol-latino-voortgang.json', data: me }, { file: 'espanol-latino-voortgang-vriend-ab12.json', base: 'espanol-latino-voortgang-vriend-ab12.json', data: fr }];
+  const d = U.digest(me, now);
+  ok(d.zwak[0].tag === 'ser-estar' && d.zwak.some(z => z.tag === 'por-para' && z.fouten30 === 2) && !d.zwak.some(z => z.tag === 'articulos'), 'update: zwakke onderwerpen uit tags en recente fouten');
+  ok(d.kaarten.length === 1 && d.kaarten[0].id === 'w|a1-01|hola', 'update: lastige kaarten, zonder eigen woorden');
+  const ik = U.build('ik', all, 'espanol-latino-voortgang.json', now), ied = U.build('iedereen', all, 'espanol-latino-voortgang.json', now);
+  ok(ik.keuze === 'ik' && ik.anderen === null && ik.ik.length === 1 && ik.ik[0].cursus === 'es-nl', 'update: «alleen ik» bevat niets van anderen');
+  ok(ied.keuze === 'iedereen' && ied.anderen.mensen === 1 && ied.anderen.cursussen[0].zwak[0].tag === 'ser-estar' && ied.anderen.cursussen[0].zwak[0].gemPct === 25, 'update: «iedereen» telt de anderen samen');
+  const txt = JSON.stringify(ied);
+  ok(!/Mark|Vriend|vriend-ab12|mijn eigen zin|geheim/.test(txt), 'update: geen namen, bestandsnamen, eigen zinnen of eigen woorden in het bestand');
+  ok(U.build('raar', all, 'x', now).keuze === 'ik', 'update: onbekende keuze wordt alleen ik');
 }
 { // 🎭 cultuurmomenten: in elke cursus een stukje cultuur in de doeltaal, met uitleg (stap Toepassen + Naslag «Cultuur»)
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');

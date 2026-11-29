@@ -264,5 +264,9 @@ Reply with JSON: {"correct": true|false, "feedback": "max 2 short sentences in $
     return t.trim();
   }
 
-  S.AI = { MODELS, enabled: () => !!key(), stream, ask, roleplaySystem, askSystem, writingSystem, checkTranslation, test, learnerProfile };
+  /* Schakelaar «AI-docent gebruiken» (Instellingen, bij de sleutel): uit = de app doet alsof er geen sleutel is,
+     zodat je ziet hoe het is zonder AI. De sleutel blijft bewaard. Per apparaat, niet gesynchroniseerd. */
+  function off() { try { return localStorage.getItem('spt.aioff') === '1'; } catch (e) { return false; } }
+  function setOff(v) { try { if (v) localStorage.setItem('spt.aioff', '1'); else localStorage.removeItem('spt.aioff'); } catch (e) { /* */ } }
+  S.AI = { MODELS, off, setOff, hasKey: () => !!key(), enabled: () => !!key() && !off(), stream, ask, roleplaySystem, askSystem, writingSystem, checkTranslation, test, learnerProfile };
 })(window.SPT);

@@ -162,6 +162,10 @@
     },
     /* Beheerdersoverzicht: alle voortgangen op dit GitHub-account (ook van vrienden op andere toestellen), kort samengevat. */
     async overview() {
+      return (await Sync.readAll()).map(r => r.error ? r : Object.assign(Sync.summary(r.data), { file: r.file, base: r.base, updated: r.updated, mine: r.mine }));
+    },
+    /* Alle voortgangen op dit GitHub-account als ruwe gegevens: [{ file, base, updated, mine, data } of { …, error }]. Nieuwste eerst, max 25. */
+    async readAll() {
       if (!cfg.token) throw new Error('Zet eerst synchroniseren aan');
       const found = [];
       for (let page = 1; page <= 5; page++) {
@@ -172,7 +176,7 @@
       found.sort((a, b) => b.updated - a.updated);
       const out = [];
       for (const f of found.slice(0, 25)) {
-        try { const d = await readRemote(f); if (d) out.push(Object.assign(Sync.summary(d), { file: f.file, base: Sync.baseOf(f.file), updated: f.updated, mine: f.file === fileOf(cfg) })); }
+        try { const d = await readRemote(f); if (d) out.push({ file: f.file, base: Sync.baseOf(f.file), updated: f.updated, mine: f.file === fileOf(cfg), data: d }); }
         catch (e) { out.push({ file: f.file, base: Sync.baseOf(f.file), updated: f.updated, error: e.message }); }
       }
       return out;
@@ -252,6 +256,12 @@
     hold() { held = true; clearTimeout(pushTimer); pushTimer = null; },
     disconnect() { clearTimeout(pushTimer); pushTimer = null; cfg = { token: '', gistId: '', file: '', login: '', last: 0, error: '' }; try { localStorage.removeItem(CFG_KEY); } catch (e) { /* negeer */ } emit(); },
     syncNow,
+    /* Rechtstreeks naar de GitHub-API met het token van dit profiel (bv. voor de keuze van de wekelijkse update, js/update.js).
+       Geeft de Response terug; foutcodes handelt de aanroeper zelf af. */
+    api(path, opts = {}) {
+      if (!cfg.token) return Promise.reject(new Error('Zet eerst synchroniseren aan'));
+      return fetch(API + path, Object.assign({}, opts, { headers: Object.assign({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + cfg.token, 'X-GitHub-Api-Version': '2022-11-28' }, opts.body ? { 'Content-Type': 'application/json' } : {}) }));
+    },
     // aangeroepen door Store.save(): even wachten en dan in één keer uploaden
     changed() {
       if (!cfg.token || held) return;

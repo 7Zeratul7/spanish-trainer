@@ -511,7 +511,8 @@
             nextLabel: '⚡ Direct naar de unittoets', next: () => startStep(u, 'test'),
             alt: { label: 'Gewoon verder: ' + nxtStep.nl, fn: () => startStep(u, nxtStep.id) } });
         }
-        if (stepId === 'apply' && u.scenario) extra.alt = { label: S.AI.enabled() ? '🤖 Rollenspel met AI' : 'Terug', fn: () => { if (S.AI.enabled()) { startRoleplay(unitScenario(u)); location.hash = '#/docente'; } else location.hash = '#/unit/' + u.id; } };
+        if (stepId === 'apply' && u.scenario) extra.alt = S.AI.enabled() ? { label: '🤖 Rollenspel met AI', fn: () => { startRoleplay(unitScenario(u)); location.hash = '#/docente'; } }
+          : S.Gesprek && S.Gesprek.has(u) ? { label: '💬 Oefengesprek', fn: () => startGesprek(u) } : { label: 'Terug', fn: () => { location.hash = '#/unit/' + u.id; } };
         return extra;
       }
     });
@@ -784,6 +785,40 @@
   /* ================= Dagplan (Hoy) ================= */
   let wantChest = false; // na 'Naar mijn beloning' op het eindscherm: Hoy opent de beloning meteen
   function startSpeak() { runSession(Gen.speakTraining(8), { desc: { kind: 'plain', mark: 'speak' } }); }
+  /* 💬 Oefengesprek zonder AI (js/gesprek.js): vooraf geschreven gesprek bij het rollenspel van een unit */
+  function startGesprek(u) {
+    const s = S.Gesprek && S.Gesprek.session(u);
+    if (s) runSession(s, { desc: { kind: 'gesprek', unit: u.id, mark: 'speak' }, onFinish: () => { (st().gsDone || (st().gsDone = {}))[u.id] = Date.now(); } });
+  }
+  /** Tab Docente zonder AI: alle oefengesprekken die al vrij zijn (geleerde units + de huidige), nieuwste eerst.
+      Geeft false als deze cursus (nog) geen oefengesprekken heeft; dan blijft de uitleg over de AI-sleutel staan. */
+  function gesprekHub(wrap) {
+    if (!S.Gesprek) return false;
+    const all = C.all().filter(x => S.Gesprek.has(x)); if (!all.length) return false;
+    const cur = P.current(), learned = new Set(Gen.learnedUnits().map(x => x.id));
+    const open = all.filter(x => learned.has(x.id) || (cur && x.id === cur.id) || st().settings.unlockAll);
+    const list = (open.length ? open : all.slice(0, 1)).slice().reverse();
+    const done = st().gsDone || {};
+    wrap.append(h('div', { class: 'gs-hub-head' }, S.Tutor.avatar(84, 'big', { wave: true }),
+      h('div', { class: 'grow' }, h('h1', null, 'Oefengesprekken'), h('p', { class: 'small muted' }, 'Ik speel een rol en jij kiest of zegt hardop wat je terugzegt. Bij een fout leg ik uit waarom.'))));
+    const byLevel = {};
+    list.forEach(x => (byLevel[x.level] || (byLevel[x.level] = [])).push(x));
+    Object.keys(byLevel).forEach(lv => wrap.append(section(lv, h('div', { class: 'scen-list' }, byLevel[lv].map(x => h('button', { class: 'scen' + (done[x.id] ? ' gs-done' : ''), type: 'button', onclick: () => startGesprek(x) },
+      h('span', { class: 'qi' }, x.icon), h('span', { class: 'grow' }, h('b', null, x.title), h('small', null, x.scenario.nl)), done[x.id] ? h('span', { class: 'chip ok' }, '✓') : null))))));
+    const left = all.length - list.length;
+    if (left > 0) wrap.append(h('p', { class: 'small muted center' }, '🔒 Nog ' + left + ' gesprekken: die komen vrij als je verder gaat in je route.'));
+    wrap.append(h('div', { class: 'card gs-ai-card' }, h('b', null, '🤖 Vrij praten met AI'),
+      h('p', { class: 'small muted' }, S.AI.hasKey() ? 'De AI-docent staat uit. Zet hem aan in Instellingen om vrij te praten en correcties op je teksten te krijgen.'
+        : 'Met een eigen API-sleutel van Anthropic kun je vrij praten, zonder vaste antwoorden, en krijg je correcties op je teksten. Je betaalt per gebruik, meestal een paar cent per gesprek.'),
+      h('a', { class: 'btn ghost', href: '#/ajustes' }, S.AI.hasKey() ? 'Naar Instellingen' : 'Sleutel instellen')));
+    return true;
+  }
+  /** Unit voor het oefengesprek van vandaag: de laatst geleerde unit met een gesprek, anders de huidige. */
+  function gesprekUnit(u) {
+    if (!S.Gesprek) return null;
+    const ls = Gen.learnedUnits().slice().reverse().find(x => S.Gesprek.has(x));
+    return ls || (u && S.Gesprek.has(u) ? u : null);
+  }
   function dayPlan(ds, just, { d, due, u, step }) {
     const T = ds.tasks, isJust = id => just.includes(id);
     const items = [];
@@ -809,6 +844,10 @@
       const sc = unitScenario(u), go = () => { startRoleplay(sc); location.hash = '#/docente'; };
       items.push(T.speak.done ? task('speak', '🗣️', 'Spreken', 'Gesprek gevoerd', { label: 'Nog een keer', fn: go }, 'Lekker gepraat! Elk gesprek maakt je vlotter.')
         : task('speak', '🗣️', 'Gesprek met Lupe', sc.title + ' · ±5 min', { label: 'Praten', fn: go }, sc.goal + ' Na drie beurten is deze taak klaar.'));
+    } else if (gesprekUnit(u)) {
+      const gu = gesprekUnit(u), go = () => startGesprek(gu);
+      items.push(T.speak.done ? task('speak', '💬', 'Spreken', 'Gesprek gevoerd', { label: 'Nog een keer', fn: go }, 'Lekker gepraat! Elk gesprek maakt je vlotter.')
+        : task('speak', '💬', 'Oefengesprek', gu.title + ' · ±4 min', { label: 'Praten', fn: go }, 'Kies of zeg hardop wat je terugzegt.'));
     } else {
       items.push(T.speak.done ? task('speak', '🎙️', 'Spreken', '8 zinnen hardop gezegd', { label: 'Nog een keer', fn: () => startSpeak() }, 'Hardop oefenen maakt je uitspraak beter.')
         : task('speak', '🎙️', 'Spreken', '8 zinnen hardop · ±3 min', { label: 'Start', fn: () => startSpeak() }, 'Tip: met een AI-sleutel krijg je hier echte gesprekken met correcties.'));
@@ -1025,7 +1064,11 @@
     pane.append(tabs[curTab] ? tabs[curTab][1]() : tabs[0][1]());
     wrap.append(section('Naslag', tabBar, pane));
     if (u.scenario) wrap.append(section('Rollenspel', h('div', { class: 'scenario-card' }, h('b', { class: 'sc-t' }, ico('roleplay', h('span', null, u.scenario.nl), 'sc-ic')), h('small', { class: 'sc-g' }, ico('goal', h('span', null, u.scenario.goal))),
-      h('button', { class: 'btn primary', type: 'button', onclick: () => { if (!S.AI.enabled()) { location.hash = '#/docente'; return; } startRoleplay(unitScenario(u)); location.hash = '#/docente'; } }, S.AI.enabled() ? 'Start gesprek' : 'Stel de AI-docent in')),
+      S.AI.enabled() ? h('button', { class: 'btn primary', type: 'button', onclick: () => { startRoleplay(unitScenario(u)); location.hash = '#/docente'; } }, 'Start gesprek')
+        : S.Gesprek && S.Gesprek.has(u) ? h('button', { class: 'btn primary', type: 'button', onclick: () => startGesprek(u) }, '💬 Oefengesprek')
+        : h('a', { class: 'btn primary', href: '#/docente' }, 'Stel de AI-docent in'),
+      S.Gesprek && S.Gesprek.has(u) ? h('small', { class: 'sc-alt muted' }, S.AI.enabled() ? h('button', { class: 'btn link small', type: 'button', onclick: () => startGesprek(u) }, '💬 Of oefen met een vast gesprek')
+        : ['Een vast gesprek: je kiest of zegt wat je terugzegt. Vrij praten kan met een ', h('a', { href: '#/docente' }, 'AI-sleutel'), '.']) : null),
       u.cultura ? culturaTalkCard(u) : null));
     return wrap;
   };
@@ -1185,6 +1228,7 @@
 
   routes.docente = function () {
     const wrap = h('div', { class: 'page chat-page' });
+    if (!S.AI.enabled() && gesprekHub(wrap)) return wrap;
     if (!S.AI.enabled()) {
       wrap.append(h('h1', null, 'Docente'));
       wrap.append(h('div', { class: 'card tutor-intro' },
@@ -2173,6 +2217,7 @@
         h('li', null, 'Plak de sleutel hieronder en tik op "Test verbinding". Tegoed zet je op dezelfde site onder Billing.')),
       h('p', { class: 'small' }, '🔒 Deel je sleutel met niemand: wie hem heeft, gebruikt jouw tegoed. Kwijt of gelekt? Verwijder hem op de site en maak een nieuwe.'),
       h('p', { class: 'small muted' }, 'De sleutel wordt alleen in deze browser bewaard en rechtstreeks naar Anthropic gestuurd. Hij komt nooit in back-ups of de gist terecht. Gebruik dit alleen op je eigen apparaat.'),
+      s.aiKey ? toggle('AI-docent gebruiken', S.AI.off() ? '⏸ Uit: de app werkt nu zoals voor iemand zonder sleutel. Je sleutel blijft bewaard.' : 'Zet uit om te zien hoe de app werkt zonder AI. Je sleutel blijft bewaard.', !S.AI.off(), v => { S.AI.setOff(!v); S.toast(v ? '🤖 AI-docent staat aan' : '⏸ AI-docent staat uit (sleutel bewaard)'); render(); }) : null,
       label('API-sleutel', keyIn), label('Model', modelSel),
       h('div', { class: 'row gap' }, h('button', { class: 'btn ghost', type: 'button', onclick: async () => { set('aiKey', keyIn.value.trim()); testOut.textContent = 'Testen…'; try { const t = await S.AI.test(); testOut.textContent = '✅ Werkt: ' + t; } catch (e) { testOut.textContent = '⚠️ ' + e.message; } } }, 'Test verbinding'), testOut),
       s.aiKey ? h('button', { class: 'btn link', type: 'button', onclick: () => { set('aiKey', ''); render(); } }, 'Sleutel verwijderen') : null)));
@@ -2411,10 +2456,50 @@
           Pr.hasPin() ? h('button', { class: 'btn link small', type: 'button', onclick: () => guard(() => { Pr.clearPin(); S.toast('🔓 Pincode uit'); draw(); render(); }) }, 'Uitzetten') : null),
         pinBox),
         h('div', { class: 'prof-lock' }, h('div', null, h('b', null, '📊 Overzicht van iedereen'), h('small', { class: 'muted', style: { display: 'block' } }, 'Zie per profiel het niveau, de reeks, de laatste oefendag en de zwakke punten. Ook van vrienden op hun eigen telefoon, zolang hun voortgang via jouw GitHub-token synchroniseert.')),
-          h('div', { class: 'row gap wrap' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => guard(() => { location.hash = '#/beheer'; }) }, 'Overzicht openen'))));
+          h('div', { class: 'row gap wrap' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => guard(() => { location.hash = '#/beheer'; }) }, 'Overzicht openen')), updateSwitch()));
     };
     draw();
     return card;
+  }
+  /* Schakelaar «Wekelijkse update: alleen ik / iedereen» (js/update.js). Staat bij «Overzicht van iedereen». */
+  function updateSwitch() {
+    const Up = S.Update;
+    if (!Up || !Up.available()) return null;
+    const box = h('div', { class: 'upd-box' });
+    const draw = () => {
+      const s = Up.status(), all = Up.scope() === 'iedereen';
+      box.innerHTML = '';
+      const sw = h('input', { type: 'checkbox', class: 'switch', role: 'switch', 'aria-label': 'Wekelijkse update: ook de zwakke punten van iedereen', checked: all ? true : null, onchange: e => {
+        const want = e.target.checked ? 'iedereen' : 'ik';
+        e.target.checked = all; // pas omzetten als het mag (pincode)
+        guard(() => {
+          const p = Up.set(want); draw();
+          p.then(() => { S.toast(want === 'iedereen' ? '👥 De update neemt nu iedereen mee' : '🙋 De update neemt nu alleen jou mee'); draw(); }).catch(() => draw());
+        });
+      } });
+      const side = (on, ico, txt) => h('span', { class: 'upd-side' + (on ? ' on' : '') }, h('span', { 'aria-hidden': 'true' }, ico), txt);
+      const stat = s.busy ? h('small', { class: 'muted' }, '🔄 Doorgeven aan de update…')
+        : s.error ? h('small', { class: 'warn' }, '⚠️ ' + s.error)
+        : s.pushed ? h('small', { class: 'muted' }, '✅ Doorgegeven ' + ago(s.pushed) + '. De update van dinsdag 21:00 leest dit.')
+        : h('small', { class: 'muted' }, 'Nog niet doorgegeven.');
+      box.append(...[
+        h('div', null, h('b', null, '🗓️ Wekelijkse update van de app'), h('small', { class: 'muted', style: { display: 'block' } }, all
+          ? 'Elke dinsdag verbetert Claude de app. Hij kijkt dan naar jouw zwakke punten én die van alle anderen in «Overzicht van iedereen», samengeteld en zonder namen.'
+          : 'Elke dinsdag verbetert Claude de app. Hij kijkt dan alleen naar jouw zwakke punten. Zet de schakelaar om als hij ook die van de anderen mag meenemen.')),
+        h('label', { class: 'upd-slider' }, side(!all, '🙋', 'Alleen ik'), sw, side(all, '👥', 'Iedereen')),
+        stat,
+        s.error ? h('details', { class: 'small upd-help' }, h('summary', null, 'Hoe geef ik het token dat recht?'),
+          h('ol', null,
+            h('li', null, 'Open op GitHub ', h('a', { href: 'https://github.com/settings/personal-access-tokens', target: '_blank', rel: 'noopener' }, 'Fine-grained tokens'), ' en kies het token dat je voor synchroniseren gebruikt.'),
+            h('li', null, 'Zet bij ', h('b', null, 'Repository access'), ' «Only select repositories» en kies ', h('b', null, 'spanish-trainer'), '.'),
+            h('li', null, 'Zet bij ', h('b', null, 'Repository permissions'), ' ', h('b', null, 'Contents'), ' op ', h('b', null, 'Read and write'), ' en sla op. Het token zelf blijft hetzelfde.'),
+            h('li', null, 'Kom terug en tik op ', h('b', null, 'Opnieuw proberen'), '.')),
+          h('button', { class: 'btn ghost small', type: 'button', onclick: () => { Up.publish().catch(() => {}).finally(draw); draw(); } }, 'Opnieuw proberen')) : null].filter(Boolean));
+    };
+    draw();
+    // keuze van een ander apparaat overnemen
+    Up.pull().then(ch => { if (ch) draw(); }).catch(() => {});
+    return box;
   }
   /* Beheerdersoverzicht (#/beheer): alle voortgangen uit de gists van het gekoppelde GitHub-account. */
   routes.beheer = function () {
@@ -2423,6 +2508,8 @@
     if (S.Profiles && S.Profiles.locked()) { wrap.append(h('div', { class: 'card' }, h('p', null, 'Dit overzicht zit achter de pincode van de beheerder.'), h('button', { class: 'btn primary', type: 'button', onclick: () => guard(render) }, '🔒 Ontgrendelen'))); return wrap; }
     if (!S.Sync || !S.Sync.enabled()) { wrap.append(h('div', { class: 'card' }, h('p', null, 'Zet eerst synchroniseren aan in dit profiel (Instellingen › Synchroniseren). Het overzicht leest alle voortgangen op dat GitHub-account.'))); return wrap; }
     const box = h('div', { class: 'admin-list', 'data-notr': '' }, h('p', { class: 'muted' }, '🔄 Voortgangen ophalen…'));
+    const upd = updateSwitch();
+    if (upd) wrap.append(h('div', { class: 'card upd-card' }, upd));
     wrap.append(h('p', { class: 'small muted' }, 'Alle voortgangen op @' + S.Sync.status().login + ', de nieuwste bovenaan. Een profiel dat je niet meer gebruikt, haal je weg met 🗑 Verwijderen.'), box);
     const fmtDay = k => { if (!k) return 'nog nooit'; const t = U.todayKey(), y = U.todayKey(new Date(Date.now() - 864e5)); if (k === t) return 'vandaag'; if (k === y) return 'gisteren'; const d = new Date(k + 'T12:00:00'); return d.toLocaleDateString(S.LOC, { weekday: 'short', day: 'numeric', month: 'short' }); };
     const courseOf = f => { const m = /--([a-z]{2}-[a-z]{2})\.json$/.exec(f); return CNAME(m ? m[1] : 'es-nl'); };
@@ -2728,6 +2815,7 @@
     render();
     if (S.Ask) S.Ask.init();
     if (S.Sync) S.Sync.init();
+    if (S.Update) S.Update.init();
     const pb = document.getElementById('tb-prof'); if (pb) pb.addEventListener('click', () => profilePicker());
     let picked = false; try { picked = sessionStorage.getItem('spt.picked') === '1'; } catch (e) { /* negeer */ }
     if (S.Profiles && S.Profiles.many() && !picked) profilePicker({ start: true });
