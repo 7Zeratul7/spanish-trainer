@@ -800,6 +800,16 @@
     _talk(on, text) { try { this.onTalk && this.onTalk(on, text); } catch (e) { /* */ } },
     say(text, opt = {}) {
       if (!text) return Promise.resolve();
+      /* iPhone/iPad: na een spreekoefening laten we de herkenning vanzelf uitlopen (nooit stop/abort, zie _listen).
+         Zolang die nog niet echt klaar is, staat de microfoon open en zet iOS al het afspelen zachter (opnemen-en-afspelen).
+         Daardoor klonk een luisteroefening vlak na een spreekoefening zachter dan een dialoog of tekst.
+         Wacht dus even (max 3 s) tot de microfoon echt dicht is; daarna zet playClip het kanaal op vol afspelen. */
+      const prev = this._prev;
+      if (!opt._micWait && prev && !prev.ended && !this.isListening() && this.gentle() && Date.now() - prev.t < 30000) {
+        const g = this._gapId; this.mlog('♪ wacht tot de microfoon dicht is');
+        return new Promise(r => { const t = Date.now(), w = () => (prev.ended || this._prev !== prev || Date.now() - t > 3000) ? r() : setTimeout(w, 50); w(); })
+          .then(() => this._gapId === g ? this.say(text, Object.assign({}, opt, { _micWait: true })) : undefined); // intussen gestopt of iets anders gestart: niet meer afspelen
+      }
       if (!opt.inGap) this._gapId = (this._gapId || 0) + 1; // iets anders voorlezen breekt een invulzin af
       const id = ++this._talkId;
       this._talk(true, text);
