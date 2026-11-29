@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.101.0', date: '2026-11-29',
+    nl: ['💬 Oefengesprekken voor Spaans B2: 20 nieuwe gesprekken (Argentijns vos, Caribisch Spaans, formeel solliciteren en meer), met uitleg bij elk fout antwoord.'],
+    es: [] },
   { v: '1.100.0', date: '2026-11-29',
     nl: ['💬 Oefengesprekken nu ook in de cursus Spaans: 32 gesprekken voor A1 t/m B1, met uitleg in het Nederlands bij elk fout antwoord.', 'Zonder AI-sleutel is de tab Docente nu een overzicht van al je oefengesprekken per niveau (met ✓ als je het gedaan hebt). Onderaan staat hoe je met een sleutel vrij kunt praten.'],
     es: ['Sin clave de IA, la pestaña Docente es ahora un resumen de todas tus conversaciones guiadas por nivel (con ✓ cuando ya la hiciste).'] },

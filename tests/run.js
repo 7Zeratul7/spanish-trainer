@@ -17,14 +17,14 @@ const ok = (cond, msg) => { checks++; if (!cond) { fails++; console.log('✗ ' +
   const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]).filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));
   for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
   const K = c.SPT, spain = /vosotros|vuestr|\b(sois|habéis|tenéis|podéis|queréis|coche|ordenador|móvil|zumo|vale)\b/i;
-  K.C.all().filter(u => u.scenario && /^(A1|A2|B1)$/.test(u.level)).forEach(u => {
+  K.C.all().filter(u => u.scenario).forEach(u => {
     const g = K.GESPREKKEN && K.GESPREKKEN[u.id], w = 'es-nl ' + u.id;
     ok(g && g.who && g.turns.length >= 3 && g.end && g.end.length === 2, w + ' oefengesprek zonder AI');
     if (!g) return;
     g.turns.forEach((t, i) => {
       ok(t.length === 3 && t[0] && t[1] && t[2].length >= 2 && t[2].some(o => !/^✗/.test(o[1])) && t[2].every(o => o.length === 2 && o[0] && o[1]), w + ' gesprek beurt ' + i);
       const good = t[0] + ' ' + t[2].filter(o => !/^✗/.test(o[1])).map(o => o[0]).join(' ');
-      ok(!spain.test(good), w + ' gesprek beurt ' + i + ': Latijns-Amerikaans Spaans');
+      ok(!spain.test(good.replace(/vale la pena/g, '')), w + ' gesprek beurt ' + i + ': Latijns-Amerikaans Spaans');
     });
     const ses = K.Gesprek.session(u);
     ok(ses.items.filter(x => x.kind === 'chat').length === g.turns.length + 1, w + ' gesprek-sessie');
