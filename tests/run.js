@@ -1471,7 +1471,7 @@ await micTests();
   const have = new Set(list.map(x => x.k));
   const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1])
     .filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));
-  const GS_DONE = ['en-nl', 'fr-nl']; // cursussen met oefengesprekken zonder AI (content/<cursus>/gesprekken*.js)
+  const GS_DONE = ['en-nl', 'fr-nl', 'de-nl']; // cursussen met oefengesprekken zonder AI (content/<cursus>/gesprekken*.js)
   for (const [course, cfg] of Object.entries(NL_COURSES)) {
     const w = course + ': ';
     ok(files.includes('content/' + course + '/extra.js') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes('content/' + course + '/extra.js'), w + 'bestanden in index.html en sw.js');
