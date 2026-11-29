@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.97.1', date: '2026-11-29',
+    nl: ['📖 Leermethodes en «andere aanpak» nu ook in het Spaans voor de cursussen met Spaanse uitleg (Neerlandés fácil, English fácil): zwakke punten, hardnekkige onderwerpen, de oefenrondes en de uitlegpagina.'],
+    es: [] },
   { v: '1.97.0', date: '2026-11-28',
     nl: ['📖 Nieuw: Leermethodes. Een uitlegpagina over de 7 andere aanpakken bij hardnekkige fouten: wat je doet, waarom het werkt (met de leerwetenschap erachter), wanneer de app een methode kiest en hoe de app meet of hij bij jou werkt.', 'Te vinden via Perfil › Leermethodes, «ⓘ Over de methodes» bij een hardnekkig onderwerp, «Wat werkt voor jou» en het rapport.'],
     es: [] },

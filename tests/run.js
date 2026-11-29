@@ -1825,6 +1825,7 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
 { // 📖 leermethodes: elke strategie heeft een uitleg op #/methodes
   const T = S.Methods.TXT, L = S.Strat.LIST;
   ok(L.every(s => T[s.id] && T[s.id].hoe.length && T[s.id].waarom && T[s.id].wanneer), 'methodes: uitleg voor elke strategie: ' + L.filter(s => !T[s.id]).map(s => s.id));
+  ok(L.every(s => s.es && s.es.length === 2 && S.Methods.TXT_ES[s.id] && S.Methods.TXT_ES[s.id].hoe.length && S.Methods.TXT_ES[s.id].waarom && S.Methods.TXT_ES[s.id].wanneer), 'methodes: Spaanse tekst (cursussen met Spaanse uitleg) voor elke strategie: ' + L.filter(s => !s.es || !S.Methods.TXT_ES[s.id]).map(s => s.id));
   ok(Object.keys(T).every(id => L.some(s => s.id === id)), 'methodes: geen uitleg voor een strategie die niet meer bestaat: ' + Object.keys(T).filter(id => !L.some(s => s.id === id)));
 }
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
