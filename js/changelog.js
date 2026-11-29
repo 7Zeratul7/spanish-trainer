@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.109.1', date: '2026-11-29',
+    nl: ['Luisteroefeningen vlak na een spreekoefening klonken op iPhone/iPad zachter: de microfoon stond nog open. Nu wacht de app even tot de microfoon echt dicht is en speelt dan op vol volume af.'],
+    es: [] },
   { v: '1.109.0', date: '2026-11-29',
     nl: ['Zonder AI-sleutel: «Op reis» heeft nu ook in de cursussen Engels (13 landen), Frans (9), Duits (6) en Turks (6) een vast oefengesprek per land, met lokale woorden en uitleg bij fouten.'],
     es: ['Sin clave de IA: en «De viaje» cada país tiene ahora una conversación guiada (Países Bajos, Flandes, Surinam, Curazao y Sudáfrica), con palabras locales y explicación cuando te equivocas.'] },
