@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.112.0', date: '2026-11-30',
+    nl: ['Fout bespreken met Lupe: na een fout staan «🤖 Toch goed?» en nieuw «💬 Vraag Lupe hierover» direct onder je antwoord, ook nadat je het goede antwoord hebt overgetypt; «Toch goed?» werkt nu ook bij invulzinnen. Lupe ziet in de zijchat altijd je huidige vraag en je laatste fouten, en haalt oude schermen niet meer door elkaar. Invulzin met een werkwoord tussen haakjes: de uitleg gaat nu over dát werkwoord (welke vorm hoort bij het onderwerp, met vervoegingstabel).'],
+    es: [] },
   { v: '1.111.0', date: '2026-11-29',
     nl: ['Nieuw webadres: na het koppelen komen al je gesynchroniseerde cursussen terug (niet alleen de hoofdcursus), en voortgang van het oude adres kan worden overgezet'],
     es: [] },

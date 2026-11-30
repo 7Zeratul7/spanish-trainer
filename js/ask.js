@@ -25,9 +25,20 @@
   }
   /** { label, text }: korte omschrijving voor de kop van het paneel en de tekst voor Lupe. */
   function context() {
+    const c = screen();
+    // de laatste fouten uit oefeningen gaan altijd mee: «kun je mijn laatste fout zien?» werkt dan overal
+    const rec = S.Mistakes && S.Mistakes.recent ? S.Mistakes.recent(5) : [];
+    if (rec.length) c.text += '\n\nThe learner\'s most recent mistakes in exercises, saved by the app (newest first):\n' + rec.map(e => '- ' + ago(e.t) + ': "' + e.q + '" — learner wrote "' + (e.dk ? '(did not know)' : e.u) + '", correct: "' + e.a + '"').join('\n');
+    return c;
+  }
+  function ago(t) {
+    const m = Math.round((Date.now() - t) / 60000);
+    return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago';
+  }
+  function screen() {
     const lesson = document.getElementById('lesson');
     if (source && lesson && !lesson.hidden) {
-      try { const c = source(); if (c) return c; } catch (e) { /* val terug op de schermtekst */ }
+      try { const c = source(); if (c) return Object.assign({}, c); } catch (e) { /* val terug op de schermtekst */ }
     }
     if (lesson && !lesson.hidden) return { label: 'Oefening', text: 'The learner is in an exercise. Visible screen text:\n' + visibleText(lesson) };
     const v = document.getElementById('view');
@@ -40,10 +51,11 @@
   function system(ctx) {
     return S.AI.askSystem() + `
 
-The learner opened the "Ask ${S.Tutor.name}" side chat from somewhere in the app to ask about what they are looking at right now. Here is what is on their screen (lesson content, question, their answer, feedback):
+The learner opened the "Ask ${S.Tutor.name}" side chat from somewhere in the app to ask about what they are looking at right now. Here is what is on their screen RIGHT NOW (lesson content, question, their answer, feedback). This is the only screen that counts: earlier messages in this chat may have been about other screens the learner has since left, so never say they are still on one of those.
 <screen>
 ${ctx.text}
 </screen>
+You CAN see the learner's latest mistakes: they are in the screen block above (the current exercise and/or the list of recent mistakes). Never say you cannot see them.
 Answer the learner's question about this content directly and concretely, quoting the exact ${S.lang.en} words from the screen in bold. Keep it short (max ~120 words) unless they ask for more.
 If the screen shows a question the learner has not answered yet, do not simply give away the answer: give a hint or explain the rule, unless they explicitly ask for the answer.
 If the course text itself contains a real mistake, say so honestly.`;
@@ -111,9 +123,8 @@ If the course text itself contains a real mistake, say so honestly.`;
     if (!text || chat.busy || !S.AI.enabled()) return;
     if (st().settings.tutorVoice) S.Speech.unlock && S.Speech.unlock();
     const ctx = context();
-    // de schermtekst gaat alleen mee als die veranderd is sinds de vorige vraag
-    const prev = [...chat.messages].reverse().find(m => m.role === 'user');
-    const um = { role: 'user', q: text, ctx: ctx.text, content: (!prev || prev.ctx !== ctx.text ? '<screen>\n' + ctx.text + '\n</screen>\n\n' : '') + text };
+    // het scherm van nu staat in de systeemprompt; bij elke vraag onthouden we alleen waar je toen was
+    const um = { role: 'user', q: text, where: ctx.label, content: text };
     chat.messages.push(um);
     log.append(S.ChatUI.bubble({ role: 'user', content: text }));
     inp.value = '';
@@ -122,7 +133,8 @@ If the course text itself contains a real mistake, say so honestly.`;
     chat.busy = true; sendBtn.disabled = true;
     chat.ctrl = new AbortController();
     try {
-      const msgs = chat.messages.map(m => ({ role: m.role, content: m.content }));
+      const last = chat.messages.length - 1;
+      const msgs = chat.messages.map((m, i) => ({ role: m.role, content: m.role === 'user' && m.where ? '[' + (i === last ? 'Asked on the current screen' : 'Asked earlier, on a screen the learner has left') + ': ' + m.where + ']\n' + m.q : m.content }));
       const full = await S.AI.stream({ system: system(ctx), messages: msgs, maxTokens: 2000, effort: 'low', signal: chat.ctrl.signal, onText: t => { am.content = t; S.ChatUI.fillBubble(b, am); scroll(); } });
       am.content = full; S.ChatUI.fillBubble(b, am);
       chat.messages.push({ role: 'assistant', content: full });

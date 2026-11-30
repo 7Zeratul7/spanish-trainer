@@ -262,6 +262,38 @@
       h('div', { class: 'ct-title' }, '📋 ', h('b', { lang: 'es' }, verb), ' · ' + (Tn.es || '') + ' = ' + (Tn.nl || '')),
       h('table', null, h('tbody', null, rows)));
   }
+  /* Invulzin met een werkwoord tussen haakjes («Mis padres ___ a las ocho.» (cenar)): welke vorm (tijd + persoon)
+     wordt er gevraagd? Dan gaat de uitleg na een fout over dát werkwoord, niet over een ander stukje van de zin. */
+  function gapVerb(it) {
+    const v = it && it.sentence && !it.conj && typeof it.h === 'string' ? it.h.trim().toLowerCase() : '';
+    if (!/^[a-záéíóúñü]+(ar|er|ir|ír)(se)?$/.test(v) || !S.conj.info(v)) return null;
+    const want = (it.answers || []).map(a => S.check.bare(a));
+    const tenses = ['pres', ...Object.keys(S.conj.TENSES).filter(t => t !== 'pres')];
+    for (const tense of tenses) {
+      let tbl = null; try { tbl = S.conj.table(v, tense); } catch (e) { tbl = null; }
+      if (!tbl) continue;
+      const p = S.conj.personsFor(tense).find(i => tbl[i] && want.includes(S.check.bare(tbl[i])));
+      if (p != null) return { verb: v, tense, person: p };
+    }
+    return null;
+  }
+  function gapVerbNote(it, r, gv) {
+    const info = S.conj.info(gv.verb) || {};
+    const Tn = S.conj.TENSES[gv.tense] || {};
+    const user = S.check.bare(r.user || '');
+    // het onderwerp vóór het gat (kort, zonder leestekens): «Mis padres»
+    const before = (it.sentence.split('___')[0] || '').trim();
+    const subj = before && before.split(/\s+/).length <= 3 && !/[.,;:¿?¡!]/.test(before) ? before : '';
+    const lines = [];
+    if (user && user !== S.check.bare(gv.verb) && /(ar|er|ir|ír)(se)?$/.test(user) && S.conj.info(user))
+      lines.push(h('div', null, '🔀 Jij typte ', h('b', { lang: 'es' }, r.user), (S.conj.info(user).nl ? ' (' + S.conj.info(user).nl + ')' : ''), ': dat is een ander werkwoord, en nog niet vervoegd. Tussen haakjes staat ', h('b', { lang: 'es' }, gv.verb), '.'));
+    else if (user && user === S.check.bare(gv.verb))
+      lines.push(h('div', null, '✍️ Je typte het hele werkwoord. Vervoeg het nog: welke vorm hoort bij het onderwerp?'));
+    lines.push(h('div', null, '🔤 ', h('b', { lang: 'es' }, gv.verb), (info.nl ? ' = ' + info.nl : ''), ' · ' + (Tn.es || '') + '. ',
+      subj ? h('span', null, h('i', { lang: 'es' }, subj), ' = ') : 'Hier hoort de vorm bij ', h('b', { lang: 'es' }, S.conj.personLabel(gv.tense, gv.person)),
+      ' → ', h('b', { lang: 'es' }, r.expected), '.'));
+    return h('div', { class: 'fb-verb' }, lines, conjTable({ conj: gv }));
+  }
   /* Zin met de goede woorden van de vorige poging al ingevuld: alleen de foute woorden zijn vakjes.
      keep = { a: goede antwoord, k: nummers van de woorden die al goed waren }. */
   function partialInput(keep, ctx) {
@@ -628,7 +660,9 @@
   }
 
   /** Mag de AI dit typantwoord herbeoordelen? Vrije vertalingen en woorden (Typ in het Spaans), niet vervoegen of invullen. */
-  function canRegrade(it) { return !!(it && it.kind === 'type' && it.prompt && (it.translate || (it.word && !it.conj && !it.sentence))); }
+  function canRegrade(it) { return !!(it && it.kind === 'type' && !it.conj && ((it.prompt && (it.translate || (it.word && !it.sentence))) || (it.sentence && !it.prompt))); }
+  /** Waaronder Lupe een goedgekeurd antwoord onthoudt: de vraag zelf (bij een invulzin de zin met het woord tussen haakjes). */
+  function regradeKey(it) { return it.prompt || (it.sentence ? it.sentence + (it.h ? ' (' + it.h + ')' : '') : ''); }
 
   R.type = (it, ctx) => {
     const qKey = Q_MAP[it.q];
@@ -675,7 +709,7 @@
       let r = S.Gen.checkType(user, it);
       // eerder door Lupe goedgekeurd (herbeoordeling): nu meteen goed
       // maar de zin uit de les moet je óók leren: dan komt hij straks terug (alleen de lesversie telt dan)
-      const lupeOk = !r.ok && canRegrade(it) && !it.mainOnly && S.Mistakes && S.Mistakes.accepted(it.prompt, user);
+      const lupeOk = !r.ok && canRegrade(it) && !it.mainOnly && S.Mistakes && S.Mistakes.accepted(regradeKey(it), user);
       if (lupeOk) r = { ok: true, warn: 'lupe', best: user, alt: true };
       field().disabled = true;
       if (part) { part.mark(user, it.answers); const w = wrap.querySelector('.p-whole'); if (w) w.remove(); }
@@ -1170,6 +1204,7 @@
       }
       touch(); persist(idx + 1); // dit antwoord is verwerkt: na verversen ga je verder met de volgende vraag
       renderFeedback(it, r);
+      if (S.Ask) S.Ask.sync(); // kop van het Lupe-paneel: nu «Vraag en jouw antwoord»
       requestAnimationFrame(fbFade);
       mainBtn.hidden = false; mainBtn.disabled = false; mainBtn.textContent = T('next');
       mainBtn.onclick = () => { touch(); idx++; show(); };
@@ -1291,6 +1326,7 @@
       const streakLine = r.ok && session.mode !== 'exam' ? S.Tutor.lines.streak(streak) : null;
       const fbTitle = t => S.Tutor.coachOn() ? h('div', { class: 'fb-head' }, S.Tutor.avatar(44, 'fb-lupe' + (r.ok ? '' : ' sad')), h('div', { class: 'fb-title' }, streakLine || t)) : h('div', { class: 'fb-title' }, streakLine || t);
       if (r.silent && r.ok) { fb.append(fbTitle(U.pick(PRAISE))); return; }
+      const lupeRow = h('div', { class: 'fb-lupe-row' });
       fb.append(fbTitle(r.dontKnow ? 'Geen probleem!' : r.ok ? U.pick(PRAISE) : U.pick(OOPS)));
       if (r.dontKnow && !r.tilesLater) fb.append(h('div', { class: 'small' }, '🔁 Dit komt later terug in je herhaling.'));
       if (r.tilesLater) fb.append(h('div', { class: 'small' }, '🧩 Straks bouw je deze zin eerst met woordtegels, daarna typ je hem zelf.'));
@@ -1308,6 +1344,8 @@
       if (!r.ok && r.expected && r.matchMistakes == null) {
         fb.append(h('div', { class: 'fb-exp' }, T('correct') + ': ', h('b', { lang: 'es' }, r.expected), (it.speakAnswer || it.kind === 'listen' || it.sentence) ? speakBtn(it.sentence ? it.sentence.replace('___', r.expected) : r.expected) : null));
         if (r.user && it.kind !== 'mc' && it.kind !== 'chat') fb.append(h('div', { class: 'small muted' }, 'Jouw antwoord: ' + r.user));
+        // knoppen voor Lupe meteen onder je antwoord: zo blijven ze in beeld, ook als je het antwoord daarna overtypt
+        fb.append(lupeRow);
         if (it.kind === 'chat' && r.why) fb.append(h('div', { class: 'small fb-wrong' }, 'Jij koos: ', h('b', { lang: S.course.target }, r.user)), h('div', { class: 'fb-incomplete fb-tip', 'data-notr': '' }, '💬 ' + r.why));
         if (r.parts && r.parts.k.length) {
           fb.append(h('div', { class: 'small fb-wrong' }, 'Per woord: ', wordDiff(r.parts), h('span', { class: 'muted' }, ' (groen goed' + (r.parts.st.includes('accent') ? ' · geel: let op het accent' : '') + ' · rood fout)')));
@@ -1325,6 +1363,9 @@
         else if (it.syn && it.syn.length) fb.append(h('div', { class: 'small muted' }, 'Ook goed: ' + it.syn.filter(x => !/\//.test(x)).slice(0, 2).join(', ')));
       }
       if (!r.ok && it.conj && S.conj.table(it.conj.verb, it.conj.tense)) fb.append(conjTable(it));
+      // invulzin met een werkwoord tussen haakjes: uitleg over dát werkwoord en de vorm die hier hoort
+      const gv = !r.ok && r.expected && r.matchMistakes == null ? gapVerb(it) : null;
+      if (gv) fb.append(gapVerbNote(it, r, gv));
       if (r.ok && it.alts && it.alts.length > 1 && it.translate) {
         const other = it.alts.filter(a => S.check.norm(a) !== S.check.norm(r.user)).slice(0, 1);
         if (other.length) fb.append(h('div', { class: 'small muted' }, 'Ook goed: ' + other[0]));
@@ -1339,12 +1380,14 @@
       if (S.Regio && it.word && !it.conj) { const rb = S.Regio.box(it.word); if (rb) fb.append(rb); }
       const notes = feedbackNotes(it, r);
       if (notes.length) {
-        // fout: uitleg staat meteen open; goed: klap hem zelf open als je wilt
-        const nt = noteToggle(notes, { open: !r.ok, label: 'ⓘ Uitleg', head: r.ok ? null : 'ⓘ Uitleg' });
-        fb.append(h('div', { class: 'xi-fb' }, r.ok ? nt.btn : null, nt.box));
+        // fout: uitleg staat meteen open; goed: klap hem zelf open als je wilt.
+        // Ging het om het werkwoord tussen haakjes? Dan staat die uitleg hierboven en is de rest van de zin extra.
+        const shut = r.ok || !!gv;
+        const nt = noteToggle(notes, { open: !shut, label: gv ? 'ⓘ Meer uitleg bij de zin' : 'ⓘ Uitleg', head: shut ? null : 'ⓘ Uitleg' });
+        fb.append(h('div', { class: 'xi-fb' }, shut ? nt.btn : null, nt.box));
       }
       // AI-beoordeling bij vrije vertaling
-      if (!r.ok && it.mainOnly && S.Mistakes && S.Mistakes.accepted(it.prompt, r.user)) {
+      if (!r.ok && it.mainOnly && S.Mistakes && S.Mistakes.accepted(regradeKey(it), r.user)) {
         fb.querySelectorAll('.fb-wrong').forEach(x => x.remove());
         fb.append(h('div', { class: 'small' }, '🤖 Dit antwoord keurde Lupe al goed. Nu oefen je de zin zoals hij in de les staat.'));
       } else if (!r.ok && canRegrade(it) && r.user && !S.AI.off()) {
@@ -1352,20 +1395,22 @@
         b.onclick = async () => {
           // zonder API-sleutel op dit apparaat (de sleutel wordt niet gesynchroniseerd): eerst de sleutel invullen
           if (!S.AI.enabled()) {
-            if (!fb.querySelector('.fb-nokey')) fb.insertBefore(h('div', { class: 'small muted fb-nokey' },
-              '🔑 Op dit apparaat staat nog geen API-sleutel (die wordt niet mee-gesynchroniseerd). Plak hem in het venster van Lupe en tik daarna nog een keer op deze knop.'), b);
+            if (!fb.querySelector('.fb-nokey')) lupeRow.before(h('div', { class: 'small muted fb-nokey' },
+              '🔑 Op dit apparaat staat nog geen API-sleutel (die wordt niet mee-gesynchroniseerd). Plak hem in het venster van Lupe en tik daarna nog een keer op deze knop.'));
             if (S.Ask) S.Ask.open(); else location.hash = '#/ajustes';
             return;
           }
           const nk = fb.querySelector('.fb-nokey'); if (nk) nk.remove();
           b.disabled = true; b.textContent = 'AI beoordeelt…';
           try {
-            const j = await S.AI.checkTranslation(it.prompt, r.user, r.alts || it.answers);
+            const j = it.sentence && !it.prompt
+              ? await S.AI.checkGap(it.sentence, it.h || '', it.nl || '', r.user, r.alts || it.answers)
+              : await S.AI.checkTranslation(it.prompt, r.user, r.alts || it.answers);
             b.remove();
             // goedgekeurd: in het rapport voor de volgende update (ontbrekend antwoord of fout modelantwoord)
-            const fix = j.correct && S.Mistakes ? S.Mistakes.regrade(it.orig || it, r.user, j) : null;
+            const fix = j.correct && S.Mistakes ? S.Mistakes.regrade(Object.assign({}, it.orig || it, { prompt: regradeKey(it) }), r.user, j) : null;
             if (fix) S.Store.save();
-            fb.append(h('div', { class: 'fb-ai' }, (j.correct ? '✅ ' : '❌ ') + j.feedback, j.better ? h('div', { class: 'small', lang: 'es' }, '→ ' + j.better) : null,
+            lupeRow.after(h('div', { class: 'fb-ai' }, (j.correct ? '✅ ' : '❌ ') + j.feedback, j.better ? h('div', { class: 'small', lang: 'es' }, '→ ' + j.better) : null,
               fix ? h('div', { class: 'small muted fb-fix' }, '📋 Genoteerd in je rapport voor de volgende update. Dit antwoord telt voortaan als goed.') : null));
             if (j.correct) {
               foot.classList.remove('bad'); foot.classList.add('ok');
@@ -1384,8 +1429,13 @@
             }
           } catch (e) { b.disabled = false; b.textContent = '⚠️ ' + e.message; }
         };
-        fb.append(b);
+        lupeRow.append(b);
       }
+      // 💬 deze fout met Lupe bespreken (of melden dat de uitleg niet klopt): zij ziet de vraag, jouw antwoord en de uitleg
+      if (!r.ok && r.expected && r.matchMistakes == null && S.Ask && S.Store.state.settings.lupeAsk !== false && !S.AI.off()) {
+        lupeRow.append(h('button', { class: 'btn small ghost fb-ask', type: 'button', onclick: () => S.Ask.ask(r.user ? 'Waarom was mijn antwoord fout?' : 'Leg dit antwoord uit') }, '💬 Vraag Lupe hierover'));
+      }
+      if (!lupeRow.childNodes.length) lupeRow.remove();
     }
 
     /* Herkansing na een goedgekeurd alternatief: nu telt alleen de zin uit de les. */
@@ -1409,13 +1459,21 @@
       if (question) {
         parts.push('Current exercise on screen' + (answered ? ' (already answered)' : ' (NOT answered yet)') + ':\n' + txt(body));
         if (answered) parts.push('Feedback shown after the answer:\n' + txt(fb) + (lastR && lastR.user ? '\nLearner answered: ' + lastR.user : '') + (lastR && lastR.expected ? '\nExpected answer: ' + lastR.expected : ''));
+        if (answered && lastR && !lastR.ok && lastR.expected) parts.push('THE LEARNER\'S LATEST MISTAKE is this exercise: ' + mistakeLine(it, lastR) + '. If they ask about "my (last) mistake", this is it: explain why it was wrong.');
       }
+      // eerdere fouten in deze les (nieuwste eerst)
+      const earlier = mistakes.filter(m => !(answered && m.it === it)).slice(-5).reverse();
+      if (earlier.length) parts.push('Earlier mistakes in this lesson (newest first):\n' + earlier.map(m => '- ' + mistakeLine(m.it, m.r)).join('\n'));
       const kindNl = it.reading && it.reading.cult ? culturaLabel() : { dialogue: 'Dialoog', reading: 'Leestekst', card: 'Nieuw woord', info: 'Uitleg' }[it.kind];
       const what = kindNl || (answered ? 'Vraag en jouw antwoord' : 'Vraag'), title = session.title || '';
       const label = !title ? what : title.toLowerCase().includes(what.toLowerCase()) ? title : what + ' · ' + title;
       return { label, cult: !!(src && src.reading && src.reading.cult), kind: src === it ? it.kind : 'question', question: question && isGraded(it), answered, ok: lastR ? lastR.ok : null, text: parts.join('\n\n') };
     }
 
+    function mistakeLine(q, r) {
+      const what = q.sentence ? '"' + q.sentence + '"' + (q.h ? ' (' + q.h + ')' : '') : q.conj ? 'conjugate ' + q.conj.verb + ' for ' + (q.person || '') : '"' + (q.prompt || q.nl || q.q || '') + '"';
+      return what + ' — learner wrote "' + (r.dontKnow ? '(did not know)' : r.user || '') + '", correct: "' + r.expected + '"';
+    }
     function summary() {
       const vals = [...graded.values()];
       const okN = vals.filter(Boolean).length;
