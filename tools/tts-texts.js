@@ -62,6 +62,9 @@ function add(text, voice = DEF) {
 }
 /* Invulzinnen worden voorgelezen met een stilte op het gat: elk stuk («Did you …», «… the email?») een eigen opname. */
 const gap = (sentence, fn) => (S.Speech.gapParts(sentence) || []).forEach(p => p && fn(p));
+/* Woordtegels («Zet de zin in de juiste volgorde»): elk woord los ingesproken, zonder leestekens (Speech.tileWord).
+   Zinnen die tegels worden: order-oefeningen, vertaalzinnen (tegels als steun), ingevulde invulzinnen (andere aanpak) en dialoogregels. */
+const tiles = (sentence, fn) => String(sentence || '').split(/\s+/).forEach(w => { const t = S.Speech.tileWord(w); if (t) fn(t); });
 const ES = /[¿¡áéíóúñ]|\b(el|la|los|las|un|una|de|que|y|es|en|yo|tú|usted|no)\b/i;
 
 for (const u of S.C.all()) {
@@ -71,6 +74,7 @@ for (const u of S.C.all()) {
   u.vocab.forEach(w => { add(w[0]); add(w[0].replace(/…/g, '').trim()); });
   (u.grammar || []).forEach(g => (g.ex || []).forEach(([e]) => add(e)));
   if (u.dialogue) {
+    u.dialogue.lines.forEach(l => tiles(l[1], add));
     const who = [...new Set(u.dialogue.lines.map(l => l[0]))];
     u.dialogue.lines.forEach(([w, es]) => add(es, w === 'Mark' ? vm_ : (who.filter(x => x !== 'Mark').indexOf(w) % 2 ? vm_ : vf))); // oude opnames (andere plekken)
     const cast = castVoices(who, c);
@@ -98,9 +102,9 @@ for (const u of S.C.all()) {
   (u.say || []).forEach(([es]) => add(es));
   if (u.task && u.task.model) add(u.task.model);
   u.ex.forEach(e => {
-    if (e.t === 'order') add(e.s);
-    if (e.t === 'tr') add(e.a[0]);
-    if (e.t === 'cloze') { const a = (e.o || e.a)[0]; add(e.s.replace('___', a)); add(a); gap(e.s, add); }
+    if (e.t === 'order') { add(e.s); tiles(e.s, add); }
+    if (e.t === 'tr') { add(e.a[0]); tiles(e.a[0], add); }
+    if (e.t === 'cloze') { const a = (e.o || e.a)[0]; add(e.s.replace('___', a)); add(a); gap(e.s, add); tiles(e.s.replace('___', a), add); }
     if (e.t === 'match') e.p.forEach(([es]) => add(es));
     if (e.t === 'mc' && e.o.every(o => ES.test(o))) add(e.o[0]);
   });
@@ -212,10 +216,11 @@ for (const [course, [vf, vm_]] of Object.entries(OTHER)) {
     if (u.cultura) u.cultura.p.forEach(([t]) => { put(t); t.split(/(?<=[.!?»”])\s+/).forEach(x => put(x.replace(/[«»“”]/g, '').trim())); });
     (u.say || []).forEach(([t]) => put(t));
     if (u.task && u.task.model) put(u.task.model);
+    u.dialogue.lines.forEach(l => tiles(l[1], put));
     u.ex.forEach(e => {
-      if (e.t === 'order') put(e.s);
-      if (e.t === 'tr') put(e.a[0]);
-      if (e.t === 'cloze') { const a = (e.o || e.a)[0]; put(e.s.replace('___', a)); put(a); gap(e.s, put); }
+      if (e.t === 'order') { put(e.s); tiles(e.s, put); }
+      if (e.t === 'tr') { put(e.a[0]); tiles(e.a[0], put); }
+      if (e.t === 'cloze') { const a = (e.o || e.a)[0]; put(e.s.replace('___', a)); put(a); gap(e.s, put); tiles(e.s.replace('___', a), put); }
       if (e.t === 'match') e.p.forEach(([t]) => put(t));
     });
     S.C.words(u).forEach(w => put(String(w.es).split(/\s*\/\s*/)[0].replace(/…|\.\.\./g, '').trim()));

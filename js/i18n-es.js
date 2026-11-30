@@ -367,6 +367,8 @@
     "Taal van uitleg en instructies": "Idioma de las explicaciones e instrucciones",
     "Accenten streng beoordelen": "Calificar los acentos estrictamente",
     "Een ontbrekend accent telt dan als fout (aanrader vanaf B1).": "Un acento que falta cuenta como error.",
+    "Woorden uitspreken bij tegels": "Pronunciar las palabras de las fichas",
+    "Tik je bij «Zet de zin in de juiste volgorde» een woord aan, dan hoor je het meteen.": "Si tocas una palabra en «Ordena la frase», la escuchas enseguida.",
     "Antwoorden automatisch voorlezen": "Leer las respuestas en voz alta automáticamente",
     "Na elke vraag hoor je het juiste Spaanse antwoord.": "Después de cada pregunta escuchas la respuesta correcta en {L}.",
     "Apparaatstem nu: ": "Voz del dispositivo ahora: ",

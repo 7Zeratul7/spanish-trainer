@@ -256,7 +256,7 @@
       v: 1, created: Date.now(), updated: 0, epoch: 0, name: '',
       settings: {
         goal: 20, explain: 'auto', strictAccents: false, voice: '', rate: 0.9, sound: true, theme: 'auto',
-        aiKey: '', aiModel: 'claude-sonnet-5-5', aiModelV: 2, autoSpeak: true, tutorVoice: true, tutorVoiceV: 2, unlockAll: false, region: 'latam'
+        aiKey: '', aiModel: 'claude-sonnet-5-5', aiModelV: 2, autoSpeak: true, tileSpeak: true, tutorVoice: true, tutorVoiceV: 2, unlockAll: false, region: 'latam'
       },
       placement: { done: false, level: null, start: null, date: null },
       units: {}, levels: {}, srs: {}, tags: {},
@@ -824,6 +824,17 @@
         ? (this._halt(), this.playClip(text, opt).then(() => { this.last = { src: 'clip' }; }, () => { if (!pending) this.clipFailed(); else this.last = { src: 'device' }; return this.speak(text, opt, true); }))
         : this.speak(text, opt);
       return p.then(() => { if (this._talkId === id) this._talk(false); });
+    },
+    /* Woordtegel («Zet de zin in de juiste volgorde»): het woord zonder leestekens eromheen («¿Dónde» → «Dónde», «familia.» → «familia»).
+       Apostrof en streepje binnen het woord blijven (l'homme, qu'est-ce). Elk tegelwoord heeft een eigen opname (tools/tts-texts.js). */
+    tileWord(w) { return String(w || '').replace(/\u00a0/g, ' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim(); },
+    /* Tegel aangetikt: spreek het woord uit (zoals bij Duolingo). Opname als die er is, anders de apparaatstem in de doeltaal.
+       Staat «Woorden uitspreken bij tegels» uit, of is er geen woord (alleen leestekens), dan blijft het stil. */
+    sayTile(w) {
+      const t = this.tileWord(w);
+      if (!t || Store.state.settings.tileSpeak === false || !this.canSpeak()) return Promise.resolve();
+      this.stop();
+      return this.say(t, { tile: true });
     },
     /* Invulzin («Did you ___ the email?») voorlezen met een stilte op de plek van het gat.
        Losse stukken met '…' (zwevende intonatie), elk met een eigen opname (tools/tts-texts.js); tussen de stukken een pauze.

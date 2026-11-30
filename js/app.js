@@ -2164,6 +2164,7 @@
     wrap.append(section('Algemeen', h('div', { class: 'card form' }, label('Naam', name), label('Dagdoel', goal), S.course.ui === 'nl' ? label('Taal van uitleg en instructies', expl) : null,
       toggle('Accenten streng beoordelen', 'Een ontbrekend accent telt dan als fout (aanrader vanaf B1).', s.strictAccents, v => set('strictAccents', v)),
       toggle('Geluidseffecten', null, s.sound, v => set('sound', v)),
+      toggle('Woorden uitspreken bij tegels', 'Tik je bij «Zet de zin in de juiste volgorde» een woord aan, dan hoor je het meteen.', s.tileSpeak !== false, v => set('tileSpeak', v)),
       toggle('Antwoorden automatisch voorlezen', 'Na elke vraag hoor je het juiste Spaanse antwoord.', s.autoSpeak, v => set('autoSpeak', v)),
       label('Thema', h('select', { class: 'input', onchange: e => { set('theme', e.target.value); applyTheme(); } }, [['auto', 'Automatisch'], ['light', 'Licht'], ['dark', 'Donker']].map(([v, l]) => h('option', { value: v, selected: s.theme === v ? true : null }, l)))))));
     // stem

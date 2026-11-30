@@ -280,6 +280,9 @@ ok(S.C.unitsOf('B1').length === 10, 'B1 heeft 10 units');
   ok(JSON.stringify(S.Speech.gapParts('Did you ___ the email?')) === JSON.stringify(['Did you …', null, '… the email?']), 'invulzin: stukken rond het gat');
   ok(JSON.stringify(S.Speech.gapParts('¡___ la verdad! (decir, tú)')) === JSON.stringify([null, '… la verdad!']), 'invulzin: gat vooraan, hint weg');
   ok(S.Speech.gapParts('Hola') === null, 'invulzin: zonder gat');
+  // woordtegels: het woord zonder leestekens eromheen, apostrof en streepje binnen het woord blijven
+  [['¿Dónde', 'Dónde'], ['familia.', 'familia'], ['¡Hola!', 'Hola'], ["l'homme", "l'homme"], ['va-t-il\u00a0?', 'va-t-il'], ['«\u00a0Bonjour', 'Bonjour'], ['…', ''], ['gün,', 'gün']]
+    .forEach(([w, t]) => ok(S.Speech.tileWord(w) === t, 'tegelwoord: ' + w + ' → ' + t));
   ok((S.placement || []).every(q => !q.q.includes('___') || q.nl), 'niveautest: elke invulzin heeft een vertaling');
   ok(S.Speech.key('¿Cómo  está usted?') === S.Speech.key('¿cómo está usted?'), 'opnames: sleutel negeert hoofdletters en spaties');
   const miss = new Set();
