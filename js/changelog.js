@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.114.0', date: '2026-11-30',
+    nl: ['🧩 Woordtegels spreken: tik je bij «Zet de zin in de juiste volgorde» een woord aan, dan hoor je het meteen uitgesproken (zoals bij Duolingo). Werkt in alle cursussen; uitzetten kan in Instellingen.'],
+    es: ['🧩 Las fichas hablan: si tocas una palabra en «Ordena la frase», la escuchas enseguida (como en Duolingo). Funciona en todos los cursos; puedes desactivarlo en Ajustes.'] },
   { v: '1.113.0', date: '2026-11-30',
     nl: ['Fout bespreken met Lupe: na een fout staan «🤖 Toch goed?» en nieuw «💬 Vraag Lupe hierover» direct onder je antwoord, ook nadat je het goede antwoord hebt overgetypt; «Toch goed?» werkt nu ook bij invulzinnen. Lupe ziet in de zijchat altijd je huidige vraag en je laatste fouten, en haalt oude schermen niet meer door elkaar. Invulzin met een werkwoord tussen haakjes: de uitleg gaat nu over dát werkwoord (welke vorm hoort bij het onderwerp, met vervoegingstabel).'],
     es: [] },

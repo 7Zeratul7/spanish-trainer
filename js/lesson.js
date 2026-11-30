@@ -839,7 +839,8 @@
       return cands;
     }
     function move(x) {
-      if (x.t.parentNode === pool) { line.append(x.t); chosen.push(x.o); } else { pool.append(x.t); chosen.splice(chosen.indexOf(x.o), 1); }
+      // een woord in de zin zetten: meteen uitspreken (zoals bij Duolingo); terugleggen blijft stil
+      if (x.t.parentNode === pool) { line.append(x.t); chosen.push(x.o); Speech.sayTile(x.o.w); } else { pool.append(x.t); chosen.splice(chosen.indexOf(x.o), 1); }
       buf = ''; paint();
       ctx.can(chosen.length === words.length);
     }
