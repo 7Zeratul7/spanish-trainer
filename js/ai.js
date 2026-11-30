@@ -259,6 +259,21 @@ Reply with JSON: {"correct": true|false, "feedback": "max 2 short sentences in $
     return j;
   }
 
+  /* Invulzin: is het ingevulde woord ook goed? (🤖 Toch goed? bij «Vul in») */
+  async function checkGap(sentence, hint, nl, user, accepted) {
+    const p = learnerProfile();
+    const sys = `${baseRules(p)}\nYou grade fill-in-the-gap answers strictly but fairly. Reply ONLY with a JSON object.`;
+    const prompt = `${TL()} sentence with a gap (___): "${sentence}"${hint ? `\nWord to use in the gap (given in brackets, the learner must put it in the right form): "${hint}"` : ''}${nl ? `\n${NL()} meaning of the whole sentence: "${nl}"` : ''}
+Learner filled in: "${user}"
+Model answers: ${JSON.stringify(accepted)}
+Is the learner's answer correct here: grammatically right in this sentence, natural${CO().target === 'es' ? ' for Latin America' : ' ' + CO().ai.target}${hint ? ', and does it use the given word in the right form (another word with a similar meaning does NOT count)' : ''}? Missing accents alone still count as correct (mention them in the feedback).
+Reply with JSON: {"correct": true|false, "feedback": "max 2 short sentences in ${NL() === 'Spanish' ? 'Latin American Spanish' : NL()}, saying exactly why", "better": "the correct form for the gap", "app": "only if correct: ONE short sentence in Dutch for the app maker on what to change in the next update, e.g. 'Voeg «…» toe als goed antwoord'; empty string if incorrect"}`;
+    const text = await ask({ system: sys, prompt, maxTokens: 600 });
+    const j = parseJSON(text);
+    if (!j || typeof j.correct !== 'boolean') throw new Error('Onverwacht antwoord van de AI.');
+    return j;
+  }
+
   async function test() {
     const t = await ask({ system: 'Reply with exactly: ¡Hola!', prompt: 'Di hola.', maxTokens: 50 });
     return t.trim();
@@ -268,5 +283,5 @@ Reply with JSON: {"correct": true|false, "feedback": "max 2 short sentences in $
      zodat je ziet hoe het is zonder AI. De sleutel blijft bewaard. Per apparaat, niet gesynchroniseerd. */
   function off() { try { return localStorage.getItem('spt.aioff') === '1'; } catch (e) { return false; } }
   function setOff(v) { try { if (v) localStorage.setItem('spt.aioff', '1'); else localStorage.removeItem('spt.aioff'); } catch (e) { /* */ } }
-  S.AI = { MODELS, off, setOff, hasKey: () => !!key(), enabled: () => !!key() && !off(), stream, ask, roleplaySystem, askSystem, writingSystem, checkTranslation, test, learnerProfile };
+  S.AI = { MODELS, off, setOff, hasKey: () => !!key(), enabled: () => !!key() && !off(), stream, ask, roleplaySystem, askSystem, writingSystem, checkTranslation, checkGap, test, learnerProfile };
 })(window.SPT);

@@ -392,5 +392,7 @@ Write in Dutch, max ~120 words, no headings, no tables. Based on the learner's m
     return db().advice;
   }
 
-  S.Mistakes = { lastRework, exercise, hardItems, scrubAll, promptRule, strip, parse, record, merge, report, focus, practice, asText, updateText, advise, proposeUpdate, regrade, accepted, findWord, unitsFor, MAX };
+  /** De laatste fouten uit gewone oefeningen (nieuwste eerst), voor «Vraag het Lupe». */
+  function recent(n = 5) { return exlog().slice(-n).reverse(); }
+  S.Mistakes = { recent, lastRework, exercise, hardItems, scrubAll, promptRule, strip, parse, record, merge, report, focus, practice, asText, updateText, advise, proposeUpdate, regrade, accepted, findWord, unitsFor, MAX };
 })(window.SPT);
