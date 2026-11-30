@@ -266,6 +266,13 @@ body.ask-fab-on #lesson .ls-txt { padding-right: 58px; } /* Lupe-knop bedekt de 
 }
 .ls-actions .ls-back { flex: none; padding: .9rem 1.1rem; font-size: 1.05rem; }
 .ls-note { max-width: 640px; margin: .45rem auto 0; text-align: center; }
+/* 🔢 rondegrootte kiezen na een herhaling: 25 · 50 · 75 · 100 (of «alle N») */
+.ls-foot > .ls-sizes { flex: none; width: 100%; max-width: 640px; margin: 0 auto .6rem; text-align: center; }
+.ls-sizes-t { display: block; margin-bottom: .4rem; }
+.ls-sizes-b { display: flex; gap: .5rem; justify-content: center; }
+.ls-size { flex: 1 1 0; max-width: 130px; min-height: 44px; padding: .5rem .6rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+.ls-size.on { background: var(--accent-soft, var(--bg2)); border-color: var(--accent); color: var(--accent); }
+.ls-size:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @keyframes rise { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 .instr { font-weight: 700; color: var(--ink2); margin: .6rem 0 1rem; font-size: .95rem; }
