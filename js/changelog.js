@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.113.0', date: '2026-11-30',
+    nl: ['Fout bespreken met Lupe: na een fout staan «🤖 Toch goed?» en nieuw «💬 Vraag Lupe hierover» direct onder je antwoord, ook nadat je het goede antwoord hebt overgetypt; «Toch goed?» werkt nu ook bij invulzinnen. Lupe ziet in de zijchat altijd je huidige vraag en je laatste fouten, en haalt oude schermen niet meer door elkaar. Invulzin met een werkwoord tussen haakjes: de uitleg gaat nu over dát werkwoord (welke vorm hoort bij het onderwerp, met vervoegingstabel).'],
+    es: [] },
   { v: '1.112.0', date: '2026-11-30',
     nl: ['Na een herhaling kies je zelf hoe groot de volgende ronde is: 25, 50, 75 of 100. Staan er minder klaar, dan zie je eerlijk «alle 40» in plaats van 50, en vallen de grotere keuzes weg.'],
     es: ['Después de un repaso eliges tú el tamaño de la siguiente ronda: 25, 50, 75 o 100. Si quedan menos, ves «los 40» en lugar de 50 y las opciones más grandes desaparecen.'] },
