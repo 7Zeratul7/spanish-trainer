@@ -519,19 +519,29 @@
   }
   S.startStep = startStep;
 
+  const REVIEW_SIZES = [25, 50, 75, 100];
   function startReview(limit = 25, resumed) {
     const s = resumed || Gen.reviewSession(limit);
     if (!s.items.length && !s.resume) { S.toast('Niets te herhalen. ¡Bien hecho!'); return; }
     runSession(s, { desc: { kind: 'review', limit }, onFinish: sum => {
       Store.today().done.review = true;
-      const left = Gen.reviewCount(), round = Math.min(left, limit), rest = left - round;
+      const left = Gen.reviewCount();
+      // 🔢 kies zelf hoe groot de volgende ronde is: 25, 50, 75 of 100. Staan er minder klaar, dan wordt
+      // de eerste optie die er overheen gaat «alle N» en vallen de grotere weg (40 klaar → 25 · alle 40).
+      const sizes = REVIEW_SIZES.filter(n => n < left).map(n => ({ n, label: String(n) }));
+      if (left <= REVIEW_SIZES[REVIEW_SIZES.length - 1]) sizes.push({ n: left, label: 'Alle ' + left, all: true });
+      const pick = Math.min(left, limit);
+      const note = n => { const rest = left - n; return rest ? `Nog ${U.plural(left, 'herhaling', 'herhalingen')} · deze ronde doet er ${n}, daarna nog ${rest}` : `Nog ${U.plural(left, 'herhaling', 'herhalingen')} · deze ronde doet ze allemaal`; };
       return { lupe: left ? null : S.Tutor.lines.review, title: 'Herhaling klaar',
         text: left ? `Er ${left === 1 ? 'staat' : 'staan'} nog ${U.plural(left, 'herhaling', 'herhalingen')} klaar. Ga door of kom later terug.` : 'Alles herhaald voor vandaag! 🎉',
         nextLabel: left ? 'Nog een ronde' : 'Klaar',
-        note: left ? (rest ? `Nog ${U.plural(left, 'herhaling', 'herhalingen')} · deze ronde doet er ${round}, daarna nog ${rest}` : `Nog ${U.plural(left, 'herhaling', 'herhalingen')} · deze ronde doet ze allemaal`) : '',
+        note: left ? note(pick) : '',
+        sizes: sizes.length > 1 ? { title: 'Hoe groot wordt de volgende ronde?', options: sizes, pick: sizes.some(o => o.n === pick) ? pick : sizes[0].n, note,
+          label: o => o.all ? (o.n === 1 ? 'Nog een ronde · de laatste' : 'Nog een ronde · alle ' + o.n) : 'Nog een ronde · ' + o.n, start: n => startReview(n) } : null,
         next: () => { if (left) startReview(limit); } };
     } });
   }
+  S.startReview = startReview;
 
   /* ================= Router ================= */
   const view = () => document.getElementById('view');

@@ -1511,6 +1511,21 @@
       mainBtn.hidden = false; mainBtn.disabled = false; mainBtn.textContent = extra.nextLabel || 'Klaar';
       mainBtn.onclick = () => { close(true); extra.next && extra.next(); };
       if (extra.note) { footNote.textContent = extra.note; footNote.hidden = false; }
+      // 🔢 rondegrootte kiezen (herhaling): knoppen boven de hoofdknop, de hoofdknop en de notitie lopen mee
+      if (extra.sizes) {
+        const z = extra.sizes; let cur = z.pick;
+        const set = n => {
+          cur = n; const o = z.options.find(x => x.n === n);
+          row.querySelectorAll('button').forEach(b => { const on = +b.dataset.n === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+          mainBtn.textContent = z.label(o); if (z.note) { footNote.textContent = z.note(n); footNote.hidden = false; }
+        };
+        const row = h('div', { class: 'ls-sizes', role: 'group', 'aria-label': z.title },
+          h('span', { class: 'ls-sizes-t small muted' }, z.title),
+          h('div', { class: 'ls-sizes-b' }, z.options.map(o => h('button', { class: 'ls-size', type: 'button', 'data-n': o.n, onclick: () => set(o.n) }, o.label))));
+        foot.insertBefore(row, foot.querySelector('.ls-actions'));
+        set(cur);
+        mainBtn.onclick = () => { close(true); z.start(cur); };
+      }
       if (extra.alt) { skipBtn.hidden = false; skipBtn.textContent = extra.alt.label; skipBtn.onclick = () => { close(true); extra.alt.fn(); }; }
       setTimeout(() => mainBtn.focus({ preventScroll: true }), 50);
     }
