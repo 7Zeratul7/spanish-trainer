@@ -11,6 +11,7 @@
 <ol><li>Staat er <b>a</b> of <b>de</b>?</li><li>Komt er direct <b>el</b> achter?</li></ol>
 <p>Twee keer ja? Dan plak je ze aan elkaar: <b>a + el = al</b>, <b>de + el = del</b>. In alle andere gevallen (la, los, las) verandert er niets.</p>
 <div class="table-wrap"><table class="gtable"><tr><th>el</th><th>la / los / las</th></tr><tr><td>Voy <b>al</b> banco.</td><td>Voy <b>a la</b> farmacia.</td></tr><tr><td>Cerca <b>del</b> parque.</td><td>Cerca <b>de la</b> plaza.</td></tr><tr><td>Al lado <b>del</b> museo.</td><td>Al lado <b>de los</b> baños.</td></tr></table></div>
+<p>🧱 <b>Al lado del</b> is één blok: <b>al</b> lado = het begin (a + el lado, want lado is mannelijk), <b>del</b> banco = het einde (van de bank). Eerste gat = <b>al</b>, tweede gat = <b>del</b>: <i>La panadería está <b>al</b> lado <b>del</b> banco.</i> Bij een vrouwelijk woord verandert alleen het einde: <i>al lado <b>de la</b> iglesia</i>.</p>
 <p>🧠 Ezelsbruggetje: <b>alleen «el» smelt</b>. De l van el blijft staan, de e verdwijnt: a+<s>e</s>l, de+<s>e</s>l.</p>
 <p>⚠️ Uitzondering: <b>él</b> met accent (= hij) smelt niet: <i>el libro es de él</i>. Reden: él is een persoon, geen lidwoord.</p>
 <p>⚠️ Uitzondering: een naam die met El begint smelt in geschreven Spaans niet: <i>Voy a El Salvador</i>. Reden: El hoort bij de naam.</p>` },
@@ -22,6 +23,7 @@
     'hay-estar': { t: 'Beslisregel: hay of estar', html: `<p>Kijk naar het woord dat erachter komt:</p>
 <ul><li><b>un / una, een getal of niets</b> ervoor (iets nieuws noemen): <b>hay</b>. <i>Hay un banco. Hay dos farmacias.</i></li>
 <li><b>el / la, mi / tu of een naam</b> (iets bekends): <b>estar</b>. <i>El banco está en la plaza.</i></li></ul>
+<p>❓ In een vraag beslist het vraagwoord: <b>¿Qué hay…?</b> (wát is er?) en <b>¿Hay un…?</b> (is er een…?) → hay. <b>¿Dónde está…?</b> (wáár is het?) → está. <i>¿Qué hay para ver aquí? · ¿Dónde está la parada de bus?</i></p>
 <p>🧠 Ezelsbruggetje: <b>hay = «er is»</b>. Past «er is / er zijn» in je Nederlandse zin, dan is het hay. <i>Hay</i> verandert nooit, ook niet in het meervoud.</p>` },
     'por-para': { t: 'Beslisregel: por of para', html: `<p>Teken in gedachten een pijl:</p>
 <ul><li><b>para →</b> wijst vooruit naar een <b>doel, bestemming, ontvanger of deadline</b>: <i>Es para ti. Salgo para México. Estudio para aprender. Para el lunes.</i></li>
@@ -112,6 +114,30 @@
     'c|estar|pres': { html: `<p>🧠 Ezelsbruggetje: bij <b>estar</b> ligt de klemtoon altijd op de <b>a</b>, daarom staat er een accent op <b>estás, está, están</b>. Alleen <i>yo</i> is anders: <b>estoy</b>, net als <i>soy, voy, doy</i>.</p>
 <p>⚠️ Uitzondering: <b>estamos</b> heeft geen accent. Reden: de klemtoon valt daar vanzelf al op de a (voorlaatste lettergreep).</p>` },
     'c|ser|pres': { html: `<p>🧠 Ezelsbruggetje: <b>soy, eres, es, somos, son</b>. Ser is helemaal onregelmatig, dus leer de rij als een rijmpje. <i>Yo</i> eindigt op <b>-oy</b>, net als <i>estoy, voy, doy</i>.</p>` },
-    'c|ir|pres': { html: `<p>🧠 Ezelsbruggetje: <b>voy, vas, va, vamos, van</b>. Alles begint met een <b>v</b>, daarna gaat het als een gewoon -ar-werkwoord (vas, va, vamos, van). Alleen <i>yo</i> krijgt <b>-oy</b>.</p>` }
+    'c|ir|pres': { html: `<p>🧠 Ezelsbruggetje: <b>voy, vas, va, vamos, van</b>. Alles begint met een <b>v</b>, daarna gaat het als een gewoon -ar-werkwoord (vas, va, vamos, van). Alleen <i>yo</i> krijgt <b>-oy</b>.</p>` },
+    /* ---- toegevoegd 2026-12-01 (Lupe-voorstellen 1 dec): klokkijken, presente regelmatig, wederkerend na tener que ---- */
+    'time': { t: 'Beslisregel: es la / son las (klokkijken)', html: `<p>Stel jezelf twee vragen:</p>
+<ol><li><b>Is het uur 1?</b> Dan <b>Es la una</b>. Bij elk ander uur: <b>Son las …</b> <i>Son las tres. Son las diez.</i><br>Bij «om» precies hetzelfde: <b>a la una</b>, anders <b>a las …</b> <i>Ceno a las siete.</i></li>
+<li><b>Hoeveel minuten?</b> <b>:15 = y cuarto</b> · <b>:30 = y media</b> · <b>:45 = menos cuarto</b> (van het vólgende uur, of gewoon <i>y cuarenta y cinco</i>).</li></ol>
+<div class="table-wrap"><table class="gtable"><tr><th>klok</th><th>Spaans</th><th>Nederlands</th></tr><tr><td>13:30</td><td>Es <b>la</b> una y media.</td><td>half twee</td></tr><tr><td>15:30</td><td>Son <b>las</b> tres y media.</td><td>half vier</td></tr><tr><td>19:15</td><td>Son las siete y cuarto.</td><td>kwart over zeven</td></tr><tr><td>8:45</td><td>Son las nueve menos cuarto.</td><td>kwart voor negen</td></tr><tr><td>om 6:15</td><td>Me levanto <b>a las</b> seis y cuarto.</td><td>om kwart over zes</td></tr></table></div>
+<p>🧠 Ezelsbruggetje: <b>las = meer dan één uur → son las / a las</b>. Eén uur is enkelvoud, dus alles enkelvoud: es la una, a la una.</p>
+<p>⚠️ Let op: het Spaans telt vanaf het uur dat <b>geweest</b> is. <i>Son las tres y media</i> is 15:30, dus <b>half vier</b> (niet half drie).</p>
+<p>⚠️ Uitzondering: <b>Es la una</b> en <b>a la una</b> staan in het enkelvoud, alle andere uren in het meervoud. Reden: <i>una</i> is één (uur), en het werkwoord en het lidwoord passen zich aan het aantal uren aan.</p>
+<p>In Mexico en Midden-Amerika hoor je voor kwart voor ook: <i>Es cuarto para las nueve</i>. Dat is ook goed.</p>` },
+    'pres-regular': { t: 'Beslisregel: welke uitgang bij welke persoon?', html: `<p>Kijk eerst <b>wie</b> het doet, dan pas naar het werkwoord:</p>
+<div class="table-wrap"><table class="gtable"><tr><th>wie</th><th>-ar (hablar)</th><th>-er (comer)</th><th>-ir (vivir)</th></tr><tr><td>yo</td><td>habl<b>o</b></td><td>com<b>o</b></td><td>viv<b>o</b></td></tr><tr><td>tú</td><td>habl<b>as</b></td><td>com<b>es</b></td><td>viv<b>es</b></td></tr><tr><td>él / ella / <b>usted</b></td><td>habl<b>a</b></td><td>com<b>e</b></td><td>viv<b>e</b></td></tr><tr><td>nosotros</td><td>habl<b>amos</b></td><td>com<b>emos</b></td><td>viv<b>imos</b></td></tr><tr><td>ellos / ellas / <b>ustedes</b></td><td>habl<b>an</b></td><td>com<b>en</b></td><td>viv<b>en</b></td></tr></table></div>
+<p>🧠 Ezelsbruggetje: <b>usted = zelfde vorm als hij/zij</b>, dus zonder -s. De <b>-s</b> is van <b>tú</b> alleen: <i>¿Hablas inglés?</i> (jij) tegenover <i>¿Habla usted inglés?</i> (u).</p>
+<p>🧠 En: <b>-er en -ir zijn tweelingen</b>, alleen bij nosotros verschillen ze: <i>comemos</i> maar <i>viv<b>i</b>mos, escrib<b>i</b>mos</i>. Bij -ir hoor je de i van de infinitief terug.</p>
+<p>⚠️ Uitzondering: <b>usted</b> betekent «u» (tegen jou gezegd) maar vervoegt als «hij/zij». Reden: usted komt van <i>vuestra merced</i> («uwe genade»), en daarover praatte je vroeger in de derde persoon. Daarom ook <b>ustedes</b> = <i>ellos</i>-vorm: <i>ustedes hablan</i>.</p>` },
+    'c|vivir|pres': { html: `<p>🧠 Ezelsbruggetje: -ir gaat precies als -er (<i>vivo, vives, vive, viven</i>), <b>behalve bij nosotros</b>: daar komt de <b>i</b> van viv<b>i</b>r terug → <b>vivimos</b> (niet <s>vivemos</s>). Zo ook <i>escribimos, abrimos, salimos</i>.</p>
+<p>En let op wie het doet: <i>yo</i> → <b>-o</b> (vivo, escribo), <i>usted / él</i> → <b>-e</b> (vive, escribe).</p>` },
+    'reflexive': { t: 'Beslisregel: me levanto of levantarme?', html: `<p>Stel jezelf één vraag: <b>staat er al een vervoegd werkwoord vóór</b> (tengo que, quiero, voy a, puedo, necesito, antes de)?</p>
+<ul><li><b>Nee</b>: je vervoegt het werkwoord zelf, en het voornaamwoord staat <b>vóór</b>: <i><b>Me levanto</b> a las seis. <b>Me despierto</b> a las siete.</i></li>
+<li><b>Ja</b>: dan komt de <b>infinitief</b>, en het voornaamwoord <b>plakt erachter</b>: <i>Tengo que <b>levantarme</b> temprano. Quiero <b>acostarme</b> a las diez.</i></li></ul>
+<div class="table-wrap"><table class="gtable"><tr><th>wie</th><th>vervoegd</th><th>na tengo que / quiero</th></tr><tr><td>yo</td><td><b>me</b> levanto</td><td>levantar<b>me</b></td></tr><tr><td>tú</td><td><b>te</b> levantas</td><td>levantar<b>te</b></td></tr><tr><td>él / ella / usted</td><td><b>se</b> levanta</td><td>levantar<b>se</b></td></tr><tr><td>nosotros</td><td><b>nos</b> levantamos</td><td>levantar<b>nos</b></td></tr></table></div>
+<p>🧠 Ezelsbruggetje: <b>yo → me, altijd</b>. Het «-se» van levantar<b>se</b> in het woordenboek wordt het woordje van de persoon: ik sta op → levantar<b>me</b>. Nooit <s>tengo que levantarse</s> als jij het bent.</p>
+<p>Het voornaamwoord mag ook helemaal vooraan: <i>Me tengo que levantar temprano</i> is ook goed. Maar nooit ertussen: <s>tengo que me levantar</s>.</p>
+<p>⚠️ Uitzondering: <b>despertarse</b> en <b>acostarse</b> veranderen hun klinker in de vervoegde vorm: <i>me desp<b>ie</b>rto, me ac<b>ue</b>sto</i>, maar de infinitief blijft gewoon: <i>despertarme, acostarme</i>. Reden: de klinker verandert alleen als de klemtoon op de stam valt (des-PIER-to); in de infinitief ligt de klemtoon achteraan (des-per-TAR-me).</p>
+<p>⚠️ Uitzondering: na <b>tengo que</b> komt altijd de onveranderde infinitief, ook bij stamwisselaars: <i>tengo que <b>empezar</b></i>, nooit <s>empiezar</s>. Reden: de infinitief wordt nooit vervoegd; alleen <i>tengo</i> laat zien wie het doet.</p>` }
   });
 })(window.SPT);

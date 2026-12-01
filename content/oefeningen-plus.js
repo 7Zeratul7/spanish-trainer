@@ -855,4 +855,210 @@
     ],
     say: [['Vivo en Medellín.', 'Ik woon in Medellín.'], ['Perdón, ¿dónde está el baño?', 'Pardon, waar is de wc?']]
   });
+
+  /* ---------- Lupe-rapport 1 dec, tiende ronde: telkens een ándere aanpak ----------
+     klokkijken → beslisregel in twee vragen bovenaan a1-05 + gerichte tip; presente → minitabel en contrastparen tú ↔ usted;
+     al lado del → één blok met twee gaten; hay/está → vraagwoord koppelen (woordtegels en dicteezinnen);
+     wederkerend → kiezen tussen vervoegd (me levanto) en infinitief (tengo que levantarme). */
+  S.reworked = S.reworked.concat([
+    { tag: 'time', unit: 'a1-05', v: '1.117.0', date: '2026-12-01T22:30:00Z', what: 'ANDERE AANPAK klokkijken: beslisregel in twee vragen bovenaan a1-05 (is het uur 1? → es la / a la, anders son las / a las; :15 y cuarto, :30 y media, :45 menos cuarto), ezelsbruggetje «las = meer dan één uur», 13 oefeningen' },
+    { ids: ['x|a1-05|7', 'x|a1-05|18'], v: '1.117.0', date: '2026-12-01T22:30:00Z', what: 'gerichte tip bij «Es las…», «y cuarto» in plaats van «y media» en «a la» bij meer uren' },
+    { tag: 'pres-regular', unit: 'a1-05', v: '1.117.0', date: '2026-12-01T22:30:00Z', what: 'ANDERE AANPAK: minitabel -ar/-er/-ir met usted = vorm van hij/zij, 10 contrastparen tú ↔ usted (en -emos ↔ -imos), -ir met nosotros, gerichte tip bij de tú-vorm na usted' },
+    { ids: ['x|a1-05|24', 'x|a1-05|22', 'x|a1-05|5', 'c|vivir|pres'], v: '1.117.0', date: '2026-12-01T22:30:00Z', what: 'gerichte tip bij hablas/vives na usted en bij de verkeerde persoon; beslisregel vivir: -imos bij nosotros' },
+    { tag: 'contractions', unit: 'a1-04', v: '1.117.0', date: '2026-12-01T22:30:00Z', what: 'ANDERE AANPAK: «al lado del» als één blok (eerste gat al, tweede gat del), zinnen met twee gaten, blok kiezen en typen' },
+    { ids: ['x|a1-04|14', 'x|a1-04|5'], v: '1.117.0', date: '2026-12-01T22:30:00Z', what: 'gerichte tip: begin van het blok = al lado, einde = del + ding' },
+    { tag: 'hay-estar', unit: 'a1-04', v: '1.117.0', date: '2026-12-01T22:30:00Z', what: 'ANDERE AANPAK: vraagwoord koppelen (¿Qué hay…? / ¿Hay un…? ↔ ¿Dónde está…?) met woordtegels, dictee- en vertaalzinnen naast elkaar' },
+    { ids: ['x|a1-04|39', 'x|a1-04|18'], v: '1.117.0', date: '2026-12-01T22:30:00Z', what: 'gerichte tip bij «¿Qué está…?» en «¿Dónde hay…?»' },
+    { tag: 'reflexive', unit: 'a1-08', v: '1.117.0', date: '2026-12-01T22:30:00Z', what: 'ANDERE AANPAK: beslisregel «staat er al een vervoegd werkwoord vóór?» → me levanto of levantarme, kiezen en typen, stamwisseling als uitzondering met reden' },
+    { tag: 'obligation', unit: 'a2-06', v: '1.117.0', date: '2026-12-01T22:30:00Z', what: 'tener que + infinitief (ook wederkerend: levantarte, cuidarse), «tengo que empezar» (niet empiezar)' }
+  ]);
+  // een bestaande oefening opzoeken op haar tekst (zo blijft de nummering van je voortgang ongemoeid)
+  const find = (unit, key, t) => { const e = S.C.get(unit).ex.find(x => (!t || x.t === t) && (x.q === key || x.s === key || x.nl === key)); if (!e) throw new Error('Lupe 1 dec: oefening niet gevonden: ' + key); return e; };
+
+  /* 🕒 klokkijken */
+  const TIME_FB = [
+    { has: ['es las'], tip: '<b>Es</b> hoort alleen bij <b>één</b> uur (es la una). Bij twee uur en later is het meervoud: <b>son las</b> tres. Ezelsbruggetje: <b>las = meer dan één uur → son las</b>.' },
+    { has: ['son las una', 'a las una', 'es la uno', 'es las uno'], tip: '⚠️ Uitzondering: één uur is enkelvoud: <b>es la una</b>, <b>a la una</b>. Reden: una is één (uur), dus werkwoord en lidwoord in het enkelvoud.' },
+    { has: ['a la', 'son la'], not: ['a la una', 'es la una'], tip: 'Bij meer dan één uur is het meervoud: <b>a las</b> siete, <b>son las</b> seis. Alleen bij één uur zeg je a la / es la.' },
+    { has: ['las dos y media', 'las cuatro y media'], tip: 'Het Spaans telt vanaf het uur dat geweest is: 13:30 = <i>la una y media</i>, 15:30 = <i>las tres y media</i> (in het Nederlands half twee en half vier).' },
+    { has: ['y cuarto', 'y media', 'menos cuarto'], tip: 'Kijk naar de minuten: <b>:15 = y cuarto</b> (kwart over) · <b>:30 = y media</b> (half) · <b>:45 = menos cuarto</b> (kwart voor het volgende uur).' }
+  ];
+  Object.assign(find('a1-05', 'Hoe laat is het? 15:30'), { fb: TIME_FB, x: 'Twee vragen: is het uur 1? Nee (3) → son las. Minuten :30 → y media. Dus: Son las tres y media (half vier).' });
+  Object.assign(find('a1-05', '«Hoe laat begint de les?» — De les begint om één uur:'), { fb: TIME_FB });
+  S.C.get('a1-05').grammar.unshift(
+    { t: 'Beslisregel: hoe laat is het?', es: '¿Es la una o son las…?',
+      html: `<p>Stel jezelf twee vragen, in deze volgorde:</p>
+<p><b>1. Is het uur 1?</b> Dan <b>Es la una</b>. Anders: <b>Son las …</b> Bij «om» geldt hetzelfde: <b>a la una</b>, anders <b>a las …</b></p>
+<p><b>2. Hoeveel minuten?</b> <b>:15 = y cuarto</b> · <b>:30 = y media</b> · <b>:45 = menos cuarto</b> (van het volgende uur), of gewoon <i>y cuarenta y cinco</i>.</p>
+<p>🧠 <b>Ezelsbruggetje:</b> <b>las = meer dan één uur → son las / a las</b>.</p>
+<p>⚠️ Let op: <i>Son las tres y media</i> = 15:30 = <b>half vier</b>. Het Spaans telt vanaf het uur dat geweest is.</p>
+<p>⚠️ Uitzondering: alleen bij één uur is het enkelvoud (<i>es la una, a la una</i>). Reden: <i>una</i> is één uur, dus werkwoord en lidwoord in het enkelvoud.</p>`,
+      table: [['klok', 'Spaans', 'Nederlands'], ['13:30', 'Es la una y media.', 'Het is half twee.'], ['15:30', 'Son las tres y media.', 'Het is half vier.'], ['19:15', 'Son las siete y cuarto.', 'Het is kwart over zeven.'], ['om 6:15', 'Me levanto a las seis y cuarto.', 'Ik sta om kwart over zes op.'], ['om 10:00', 'La clase empieza a las diez.', 'De les begint om tien uur.']],
+      sum: '¿Es la una? Si no: son las… / a las…' },
+    { t: 'Minitabel: welke uitgang bij welke persoon?', es: 'Usted = la forma de él / ella',
+      html: `<p>Kijk eerst <b>wie</b> het doet. De regel die het vaakst misgaat: <b>usted = zelfde vorm als hij/zij</b>, dus <b>zonder -s</b>. De -s hoort alleen bij <i>tú</i>.</p>
+<p><i>¿Hablas inglés?</i> (jij) ↔ <i>¿Habla usted inglés?</i> (u) · <i>¿Dónde vives?</i> (jij) ↔ <i>¿Dónde vive usted?</i> (u)</p>
+<p>-er en -ir gaan hetzelfde, behalve bij <b>nosotros</b>: <i>comemos</i> maar <i>viv<b>i</b>mos, escrib<b>i</b>mos</i>.</p>
+<p>⚠️ Uitzondering: <i>usted</i> betekent «u» maar vervoegt als «hij/zij». Reden: usted komt van <i>vuestra merced</i> («uwe genade»), waar je in de derde persoon over sprak. Daarom ook <i>ustedes</i> → <i>ellos</i>-vorm: <i>ustedes viven</i>.</p>`,
+      table: [['wie', '-ar (hablar)', '-er (comer)', '-ir (vivir)'], ['yo', 'hablo', 'como', 'vivo'], ['tú', 'hablas', 'comes', 'vives'], ['él / ella / usted', 'habla', 'come', 'vive'], ['nosotros', 'hablamos', 'comemos', 'vivimos'], ['ellos / ustedes', 'hablan', 'comen', 'viven']],
+      sum: 'Usted habla, usted vive: sin -s.' }
+  );
+  /* 👤 presente: de tú-vorm na usted, en -imos bij -ir */
+  const TU_FB = (tu, ok) => [{ has: tu, tip: '<b>' + tu + '</b> is de vorm van <i>tú</i> (met -s). <b>Usted</b> krijgt de vorm van hij/zij, zonder -s: <b>' + ok + '</b>.' }];
+  const IR_FB = [{ has: ['vivemos', 'escribemos', 'abremos', 'recibemos'], tip: '-ir-werkwoorden krijgen bij nosotros <b>-imos</b> (de i van de infinitief): viv<b>i</b>mos, escrib<b>i</b>mos. Alleen -er heeft -emos.' }];
+  Object.assign(find('a1-05', '¿___ usted inglés?'), { fb: TU_FB('hablas', 'habla') });
+  Object.assign(find('a1-05', '¿Dónde ___ usted?'), { fb: TU_FB('vives', 'vive') });
+  Object.assign(find('a1-05', 'Mis padres ___ a las ocho.'), { fb: [{ has: ['ceno', 'cenas', 'cena', 'cenamos'], tip: '<i>Mis padres</i> = <b>ellos</b> (meer personen) → <b>-an</b>: cenan.' }], nl: 'Mijn ouders eten om acht uur (avondeten).' });
+
+  X('a1-05', {
+    ex: [
+      // 🕒 klokkijken: eerst kiezen met de regel, dan zelf typen
+      { t: 'mc', q: 'Hoe laat is het? 13:30', o: ['Es la una y media.', 'Son las una y media.', 'Es las una y media.'], x: 'Vraag 1: het uur is 1 → es la una. Vraag 2: :30 → y media. In het Nederlands: half twee.', fb: TIME_FB, tag: 'time' },
+      { t: 'mc', q: 'Hoe laat is het? 19:15', o: ['Son las siete y cuarto.', 'Es las siete y cuarto.', 'Son las siete y media.'], x: 'Het uur is niet 1 → son las. :15 → y cuarto.', fb: TIME_FB, tag: 'time' },
+      { t: 'cloze', s: 'Me levanto ___ seis y cuarto.', a: ['a las'], o: ['a las', 'a la', 'las'], nl: 'Ik sta om kwart over zes op.', x: 'Om + meer dan één uur → a las.', fb: TIME_FB, tag: 'time' },
+      { t: 'cloze', s: 'La clase empieza a ___ diez.', a: ['las'], o: ['las', 'la', 'los'], nl: 'De les begint om tien uur.', x: 'Las = meer dan één uur: a las diez.', tag: 'time' },
+      { t: 'cloze', s: 'La reunión es ___ una.', a: ['a la'], o: ['a la', 'a las', 'la'], nl: 'De vergadering is om één uur.', x: '⚠️ Uitzondering: één uur → a la una (enkelvoud). Reden: una is één uur.', tag: 'time' },
+      { t: 'cloze', s: '___ las ocho menos cuarto.', a: ['Son'], o: ['Son', 'Es', 'Están'], nl: 'Het is kwart voor acht.', x: 'Las ocho = meer dan één uur → son. Menos cuarto = kwart vóór.', tag: 'time' },
+      { t: 'cloze', s: '___ la una y cuarto.', a: ['Es'], o: ['Es', 'Son'], nl: 'Het is kwart over één.', x: '⚠️ Uitzondering: bij één uur es la una. Reden: una is één uur, dus enkelvoud.', tag: 'time' },
+      { t: 'cloze', s: 'Son las tres y ___.', h: ':30', a: ['media'], nl: 'Het is half vier.', x: ':30 = y media. Son las tres y media = 15:30 = half vier.', fb: TIME_FB, tag: 'time' },
+      { t: 'cloze', s: 'Son las nueve ___ cuarto.', h: '8:45', a: ['menos'], nl: 'Het is kwart voor negen.', x: ':45 = menos cuarto van het volgende uur: las nueve menos cuarto.', tag: 'time' },
+      { t: 'tr', nl: 'Het is half twee.', a: ['Es la una y media.'], x: 'Half twee = 13:30. Het uur is 1 → es la una; :30 → y media.', fb: TIME_FB, tag: 'time' },
+      { t: 'tr', nl: 'Het is kwart over drie.', a: ['Son las tres y cuarto.'], fb: TIME_FB, tag: 'time' },
+      { t: 'tr', nl: 'Het is kwart voor negen.', a: ['Son las nueve menos cuarto.', 'Son las ocho y cuarenta y cinco.', 'Es cuarto para las nueve.', 'Son cuarto para las nueve.', 'Es un cuarto para las nueve.'], x: 'Menos cuarto, of gewoon y cuarenta y cinco. In Mexico en Midden-Amerika hoor je ook: cuarto para las nueve.', fb: TIME_FB, tag: 'time' },
+      { t: 'tr', nl: 'Ik eet om zeven uur.', a: ['Como a las siete.', 'Ceno a las siete.', 'Yo como a las siete.', 'Yo ceno a las siete.', 'A las siete como.', 'A las siete ceno.'], x: 'Om zeven uur = a las siete (meer dan één uur → las).', fb: TIME_FB, tag: 'time' },
+      // 👤 contrastparen: kies tussen de tú-vorm en de usted-vorm
+      { t: 'cloze', s: '¿___ usted español?', h: 'hablar', a: ['Habla'], o: ['Habla', 'Hablas'], nl: 'Spreekt u Spaans?', x: 'Usted = vorm van hij/zij, zonder -s: habla.', tag: 'pres-regular' },
+      { t: 'cloze', s: '¿___ tú español?', h: 'hablar', a: ['Hablas'], o: ['Hablas', 'Habla'], nl: 'Spreek jij Spaans?', x: 'Tú krijgt de -s: hablas.', tag: 'pres-regular' },
+      { t: 'cloze', s: '¿Dónde ___ tú?', h: 'vivir', a: ['vives'], o: ['vives', 'vive'], nl: 'Waar woon jij?', x: 'Tú → vives (met -s). Usted → vive.', tag: 'pres-regular' },
+      { t: 'cloze', s: 'Usted ___ mucho, ¿no?', h: 'trabajar', a: ['trabaja'], o: ['trabaja', 'trabajas'], nl: 'U werkt veel, toch?', x: 'Usted = vorm van hij/zij: trabaja.', tag: 'pres-regular' },
+      { t: 'cloze', s: '¿Usted ___ café o té?', h: 'tomar', a: ['toma'], o: ['toma', 'tomas'], nl: 'Drinkt u koffie of thee?', x: 'Usted → toma (zonder -s).', tag: 'pres-regular' },
+      { t: 'cloze', s: 'Yo ___ a las siete.', h: 'desayunar', a: ['desayuno'], o: ['desayuno', 'desayuna'], nl: 'Ik ontbijt om zeven uur.', x: 'Yo → -o: desayuno. Desayuna is hij/zij/u.', tag: 'pres-regular' },
+      { t: 'cloze', s: 'Yo ___ un correo.', h: 'escribir', a: ['escribo'], o: ['escribo', 'escribe'], nl: 'Ik schrijf een e-mail.', x: 'Yo → -o: escribo.', tag: 'pres-regular' },
+      { t: 'cloze', s: 'Nosotros ___ en Lima.', h: 'vivir', a: ['vivimos'], o: ['vivimos', 'vivemos'], nl: 'Wij wonen in Lima.', x: '-ir bij nosotros → -imos: vivimos. «Vivemos» bestaat niet.', fb: IR_FB, tag: 'pres-regular' },
+      { t: 'cloze', s: 'Nosotros ___ muchos mensajes.', h: 'escribir', a: ['escribimos'], o: ['escribimos', 'escribemos'], nl: 'Wij schrijven veel berichten.', x: '-ir bij nosotros → -imos: escribimos.', fb: IR_FB, tag: 'pres-regular' },
+      { t: 'cloze', s: 'Mis abuelos ___ a las siete.', h: 'cenar', a: ['cenan'], o: ['cenan', 'cena'], nl: 'Mijn opa en oma eten om zeven uur (avondeten).', x: 'Mis abuelos = ellos → -an: cenan.', tag: 'pres-regular' },
+      // daarna zelf typen
+      { t: 'cloze', s: '¿___ usted con tarjeta?', h: 'pagar', a: ['Paga'], nl: 'Betaalt u met de kaart?', fb: TU_FB('pagas', 'paga'), tag: 'pres-regular' },
+      { t: 'cloze', s: 'Nosotros ___ en Guadalajara.', h: 'vivir', a: ['vivimos'], nl: 'Wij wonen in Guadalajara.', fb: IR_FB, tag: 'pres-regular' },
+      { t: 'cloze', s: 'Yo ___ un mensaje a mi hermana.', h: 'escribir', a: ['escribo'], nl: 'Ik schrijf een bericht aan mijn zus.', fb: [{ has: ['escribe', 'escribes'], tip: 'Yo → altijd <b>-o</b>: escribo.' }], tag: 'pres-regular' },
+      { t: 'cloze', s: 'Ustedes ___ en un restaurante.', h: 'comer', a: ['comen'], nl: 'Jullie eten in een restaurant.', x: 'Ustedes = vorm van ellos: comen.', fb: [{ has: ['comemos', 'comes', 'come'], tip: '<b>Ustedes</b> krijgt de vorm van ellos: <b>-en</b> → comen.' }], tag: 'pres-regular' },
+      { t: 'tr', nl: 'Waar woont u?', a: ['¿Dónde vive usted?', '¿Dónde vive?', '¿Usted dónde vive?'], fb: TU_FB('vives', 'vive'), tag: 'pres-regular' },
+      { t: 'tr', nl: 'Spreekt u Spaans?', a: ['¿Habla usted español?', '¿Habla español?', '¿Usted habla español?'], fb: TU_FB('hablas', 'habla'), tag: 'pres-regular' },
+      { t: 'order', s: '¿Dónde vive usted?', nl: 'Waar woont u?', tag: 'pres-regular' },
+      { t: 'order', s: 'Nosotros vivimos en Lima.', nl: 'Wij wonen in Lima.', tag: 'pres-regular' }
+    ],
+    say: [['Son las tres y media.', 'Het is half vier.'], ['Es la una y media.', 'Het is half twee.'], ['¿Habla usted español?', 'Spreekt u Spaans?']]
+  });
+
+  /* 🧱 al lado del als één blok · ❓ ¿Qué hay…? ↔ ¿Dónde está…? */
+  const LADO_FB = [
+    { has: ['del lado'], tip: 'Het blok begint altijd met <b>al lado</b>. <i>Del</i> komt pas aan het einde: al lado <b>del</b> banco.' },
+    { has: ['al lado al'], tip: 'Tweede gat = het einde, «van de bank»: <b>del</b>. Eerste gat al, tweede gat del.' },
+    { has: ['a lado'], tip: 'Het begin is <b>al</b> lado: a + el lado (lado is mannelijk).' },
+    { has: ['al lado de el'], tip: 'De + el plak je aan elkaar: al lado <b>del</b>.' },
+    { has: ['al lado de'], not: ['al lado del', 'al lado de la', 'al lado de los', 'al lado de las'], tip: 'Na <i>al lado de</i> volgt hier <i>el</i>, dus plakken: al lado <b>del</b>.' }
+  ];
+  Object.assign(find('a1-04', 'La panadería está ___ lado del banco.'), { fb: [{ has: ['del', 'a el'], tip: 'Eerste gat = het <b>begin</b> van het blok: <b>al</b> lado. <i>Del</i> staat al aan het einde (del banco).' }] });
+  Object.assign(find('a1-04', 'La farmacia está al lado ___ banco.'), { fb: [{ has: ['al'], not: ['del'], tip: 'Tweede gat = het <b>einde</b>: van de bank = <b>del</b> banco. <i>Al</i> staat al vooraan (al lado).' }, { has: ['de el'], tip: 'De + el plak je: <b>del</b>.' }] });
+  const HAY_Q_FB = [
+    { has: ['que esta', 'que es', 'que estan'], tip: '<b>¿Qué…?</b> vraagt wát er is → <b>hay</b>: ¿Qué hay para ver aquí? Está hoort bij <b>¿Dónde…?</b> (wáár iets is).' },
+    { has: ['donde hay'], tip: '<b>¿Dónde…?</b> vraagt wáár iets is → <b>está</b>: ¿Dónde está la parada? <i>Hay</i> hoort bij ¿Qué hay…? en ¿Hay un…?' },
+    { has: ['esta un', 'esta una', 'es un', 'es una'], tip: '«Is er een…?» = <b>¿Hay un / una…?</b>' }
+  ];
+  Object.assign(find('a1-04', 'Wat is er hier te zien?', 'tr'), { fb: HAY_Q_FB, x: '¿Qué…? (wat is er?) → hay. ¿Dónde…? (waar is het?) → está.' });
+  Object.assign(find('a1-04', 'Pardon, waar is de bushalte?', 'tr'), { fb: HAY_Q_FB });
+  X('a1-04', {
+    grammar: [
+      { t: 'Al lado del: één blok met twee gaten', es: 'Al lado del banco',
+        html: `<p>Leer <b>al lado del</b> als één blok, niet als losse keuzes:</p>
+<p>🧱 <b>al lado</b> = het <b>begin</b>: a + el lado (het woord <i>lado</i> is mannelijk).<br>🧱 <b>del banco</b> = het <b>einde</b>: van de bank.</p>
+<p>🧠 <b>Ezelsbruggetje: eerste gat = al, tweede gat = del.</b> <i>La panadería está <b>al</b> lado <b>del</b> banco.</i></p>
+<p>Is het ding vrouwelijk, dan verandert alleen het einde: <i>al lado <b>de la</b> iglesia</i>. Het begin blijft altijd <b>al lado</b>.</p>`,
+        table: [['begin (altijd)', 'einde', 'voorbeeld'], ['al lado', 'del + el-woord', 'al lado del parque'], ['al lado', 'de la + la-woord', 'al lado de la plaza'], ['al lado', 'de los / de las', 'al lado de los baños']],
+        ex: [['El museo está al lado del parque.', 'Het museum is naast het park.'], ['El hotel está al lado de la plaza.', 'Het hotel is naast het plein.']],
+        sum: 'Primer hueco: al. Segundo hueco: del.' },
+      { t: '¿Qué hay…? of ¿Dónde está…?', es: 'La pregunta decide',
+        html: `<p>In een vraag beslist het <b>vraagwoord</b>:</p>
+<p>❓ <b>¿Qué hay…?</b> (wát is er?) en <b>¿Hay un / una…?</b> (is er een…?) → <b>hay</b>.</p>
+<p>📍 <b>¿Dónde está…?</b> (wáár is het?) → <b>está</b>, met <i>el / la</i> erachter.</p>
+<p>🧠 <b>Ezelsbruggetje:</b> <b>wat → hay, waar → está</b>. Zeg ze steeds als paar: <i>¿Qué hay en el centro? — ¿Dónde está el centro?</i></p>`,
+        table: [['hay (wat / is er?)', 'está (waar?)'], ['¿Qué hay para ver aquí?', '¿Dónde está el museo?'], ['¿Qué hay en el centro?', '¿Dónde está la parada de bus?'], ['Disculpe, ¿hay un banco cerca?', '¿Dónde está el banco?'], ['¿Qué hay de comer?', '¿Dónde está el restaurante?']],
+        sum: '¿Qué? → hay. ¿Dónde? → está.' }
+    ],
+    ex: [
+      // 🧱 al lado del: twee gaten, één blok
+      { t: 'mc', q: 'Welke twee woordjes passen? «La panadería está ___ lado ___ banco.» (De bakkerij is naast de bank.)', o: ['al … del', 'del … al', 'al … al', 'a … de'], x: 'Eerste gat = begin van het blok: al lado. Tweede gat = einde: del banco.', tag: 'contractions' },
+      { t: 'mc', q: 'Welke twee woordjes passen? «El museo está ___ lado ___ parque.» (Het museum is naast het park.)', o: ['al … del', 'del … al', 'del … del', 'a … de el'], x: 'Al lado (begin) + del parque (einde).', tag: 'contractions' },
+      { t: 'mc', q: 'Welke twee woordjes passen? «El hotel está ___ lado ___ la plaza.» (Het hotel is naast het plein.)', o: ['al … de', 'al … del', 'del … de', 'a … del'], x: 'Begin blijft al lado. La plaza is vrouwelijk: de la, niets plakken.', tag: 'contractions' },
+      { t: 'cloze', s: 'El hotel está ___ lado de la plaza.', a: ['al'], o: ['al', 'del', 'a la'], nl: 'Het hotel is naast het plein.', x: 'Het begin is altijd al lado, ook als er de la volgt.', fb: LADO_FB, tag: 'contractions' },
+      { t: 'cloze', s: 'La farmacia está al lado de ___ iglesia.', a: ['la'], o: ['la', 'el', 'del'], nl: 'De apotheek is naast de kerk.', x: 'La iglesia is vrouwelijk → de la. Alleen el plakt.', tag: 'contractions' },
+      { t: 'cloze', s: 'El banco está al lado ___ mercado.', a: ['del'], o: ['del', 'de el', 'al'], nl: 'De bank is naast de markt.', x: 'Einde van het blok: de + el mercado = del mercado.', fb: LADO_FB, tag: 'contractions' },
+      { t: 'cloze', s: 'La escuela está ___ cine.', h: 'naast', a: ['al lado del'], o: ['al lado del', 'del lado al', 'al lado de el'], nl: 'De school is naast de bioscoop.', x: 'Het hele blok: al lado del cine.', fb: LADO_FB, tag: 'contractions' },
+      { t: 'cloze', s: 'El café está ___ hospital.', h: 'naast', a: ['al lado del'], nl: 'Het café is naast het ziekenhuis.', x: 'Al lado (begin) + del hospital (einde).', fb: LADO_FB, tag: 'contractions' },
+      { t: 'cloze', s: 'La tienda está ___ estación.', h: 'naast', a: ['al lado de la'], nl: 'De winkel is naast het station.', x: 'La estación is vrouwelijk: al lado de la estación.', fb: LADO_FB, tag: 'contractions' },
+      { t: 'order', s: 'El museo está al lado del parque.', nl: 'Het museum is naast het park.', tag: 'contractions' },
+      { t: 'tr', nl: 'Het museum is naast het park.', a: ['El museo está al lado del parque.'], fb: LADO_FB, tag: 'contractions' },
+      // ❓ ¿Qué hay…? ↔ ¿Dónde está…? als paar
+      { t: 'order', s: '¿Qué hay para ver aquí?', nl: 'Wat is er hier te zien?', tag: 'hay-estar' },
+      { t: 'order', s: '¿Dónde está la parada de bus?', nl: 'Waar is de bushalte?', tag: 'hay-estar' },
+      { t: 'order', s: '¿Qué hay en el centro?', nl: 'Wat is er in het centrum?', tag: 'hay-estar' },
+      { t: 'order', s: 'Disculpe, ¿hay un banco cerca?', nl: 'Pardon, is er een bank in de buurt?', tag: 'hay-estar' },
+      { t: 'order', s: '¿Qué hay de comer?', nl: 'Wat is er te eten?', tag: 'hay-estar' },
+      { t: 'cloze', s: '¿Qué ___ en el centro?', a: ['hay'], o: ['hay', 'está', 'es'], nl: 'Wat is er in het centrum?', x: '¿Qué…? → hay.', fb: HAY_Q_FB, tag: 'hay-estar' },
+      { t: 'cloze', s: '¿Dónde ___ el museo?', a: ['está'], o: ['está', 'hay', 'es'], nl: 'Waar is het museum?', x: '¿Dónde…? → está.', fb: HAY_Q_FB, tag: 'hay-estar' },
+      { t: 'cloze', s: '¿Qué ___ de comer?', a: ['hay'], o: ['hay', 'está'], nl: 'Wat is er te eten?', x: '¿Qué…? → hay.', fb: HAY_Q_FB, tag: 'hay-estar' },
+      { t: 'cloze', s: 'Disculpe, ¿___ un banco cerca?', a: ['hay'], o: ['hay', 'está'], nl: 'Pardon, is er een bank in de buurt?', x: '«Is er een…?» = ¿hay un…?', fb: HAY_Q_FB, tag: 'hay-estar' },
+      { t: 'tr', nl: 'Wat is er in het centrum?', a: ['¿Qué hay en el centro?'], fb: HAY_Q_FB, tag: 'hay-estar' },
+      { t: 'tr', nl: 'Wat is er te eten?', a: ['¿Qué hay de comer?', '¿Qué hay para comer?'], fb: HAY_Q_FB, tag: 'hay-estar' },
+      { t: 'tr', nl: 'Pardon, is er een bank in de buurt?', a: ['Disculpe, ¿hay un banco cerca?', 'Disculpe, ¿hay un banco por aquí?', 'Disculpe, ¿hay un banco aquí cerca?', 'Perdón, ¿hay un banco cerca?', 'Perdón, ¿hay un banco por aquí?', 'Disculpa, ¿hay un banco cerca?'], fb: HAY_Q_FB, tag: 'hay-estar' },
+      { t: 'tr', nl: 'Waar is het museum?', a: ['¿Dónde está el museo?', '¿Dónde queda el museo?'], fb: HAY_Q_FB, tag: 'hay-estar' }
+    ],
+    say: [['La panadería está al lado del banco.', 'De bakkerij is naast de bank.'], ['¿Qué hay para ver aquí?', 'Wat is er hier te zien?'], ['¿Dónde está la parada de bus?', 'Waar is de bushalte?'], ['¿Qué hay de comer?', 'Wat is er te eten?']]
+  });
+
+  /* 🛏️ wederkerend: vervoegd (me levanto) of infinitief (tengo que levantarme)? */
+  const INF_FB = (inf, conj) => [
+    { has: ['que me ' + inf.replace(/(me|te|se)$/, ''), 'me ' + inf.replace(/(me|te|se)$/, '')], tip: 'Nooit ertussen: <s>tengo que me …</s>. Plak het voornaamwoord áchter de infinitief: <b>' + inf + '</b> (of helemaal vooraan: me tengo que …).' },
+    { has: conj, tip: 'Er staat al een vervoegd werkwoord vóór (tengo que / quiero). Dan komt de <b>infinitief</b> met het voornaamwoord erachter: <b>' + inf + '</b>.' },
+    { has: inf.replace(/(me|te|se)$/, ''), not: inf, tip: 'Je mist het wederkerende stukje. Ik → <b>me</b>, en in de infinitief plak je het erachter: <b>' + inf + '</b>.' },
+    { has: ['acuestarme', 'despiertarme'], tip: '⚠️ Uitzondering: de klinker verandert alleen in de vervoegde vorm (me acuesto). De infinitief blijft: <b>acostarme, despertarme</b>. Reden: de klemtoon ligt dan achteraan.' }
+  ];
+  const CONJ_FB = (conj, inf) => [
+    { has: 'me ' + inf.replace(/me$/, ''), tip: 'Hier staat géén tengo que / quiero vóór, dus geen infinitief: vervoeg zelf. Yo → -o: <b>' + conj + '</b>.' },
+    { has: inf, tip: 'Hier staat géén tengo que / quiero vóór: jij doet het zelf (yo), dus vervoegen met <b>me</b> vooraan: <b>' + conj + '</b>.' },
+    { has: conj.replace(/^me /, ''), not: conj, tip: 'Vergeet het wederkerende stukje niet: yo → <b>me</b>. ' + conj + '.' }
+  ];
+  X('a1-08', {
+    grammar: [
+      { t: 'Beslisregel: me levanto of levantarme?', es: '¿Me levanto o tengo que levantarme?',
+        html: `<p>Stel één vraag: <b>staat er al een vervoegd werkwoord vóór</b> (tengo que, quiero, voy a, puedo)?</p>
+<p>❌ <b>Nee</b> → vervoeg zelf, <i>me</i> staat vóór: <i><b>Me levanto</b> a las seis.</i></p>
+<p>✅ <b>Ja</b> → infinitief, <i>me</i> plakt erachter: <i>Tengo que <b>levantarme</b> temprano.</i></p>
+<p>🧠 <b>Ezelsbruggetje:</b> <b>yo → me</b>, altijd. Het <i>-se</i> uit het woordenboek (levantar<b>se</b>) wordt het woordje van de persoon: levantar<b>me</b>. Mag ook helemaal vooraan (<i>me tengo que levantar</i>), maar nooit ertussen: <s>tengo que me levantar</s>.</p>
+<p>⚠️ Uitzondering: <i>despertarse</i> en <i>acostarse</i> veranderen hun klinker alleen in de vervoegde vorm: <i>me desp<b>ie</b>rto, me ac<b>ue</b>sto</i>, maar <i>despertarme, acostarme</i>. Reden: de klinker verandert alleen als de klemtoon op de stam valt; in de infinitief ligt hij achteraan. Zo ook <i>tengo que empezar</i>, nooit <s>empiezar</s>.</p>`,
+        table: [['geen werkwoord ervoor', 'tengo que / quiero ervoor'], ['Me levanto a las seis.', 'Tengo que levantarme temprano.'], ['Me acuesto a las diez.', 'Quiero acostarme a las diez.'], ['Me despierto a las siete.', 'Voy a despertarme a las siete.']],
+        sum: '¿Hay otro verbo antes? → levantarme. ¿No? → me levanto.' }
+    ],
+    ex: [
+      { t: 'cloze', s: 'El lunes tengo que ___ a las cinco.', a: ['levantarme'], o: ['levantarme', 'me levanto', 'levantar'], nl: 'Maandag moet ik om vijf uur opstaan.', x: 'Tengo que staat al vóór → infinitief + me: levantarme.', fb: INF_FB('levantarme', 'me levanto'), tag: 'reflexive' },
+      { t: 'cloze', s: 'Normalmente ___ a las siete.', a: ['me levanto'], o: ['me levanto', 'levantarme', 'me levantar'], nl: 'Normaal sta ik om zeven uur op.', x: 'Geen ander werkwoord ervoor → zelf vervoegen: me levanto.', fb: CONJ_FB('me levanto', 'levantarme'), tag: 'reflexive' },
+      { t: 'cloze', s: 'Esta noche quiero ___ temprano.', a: ['acostarme'], o: ['acostarme', 'me acuesto', 'acuestarme'], nl: 'Vanavond wil ik vroeg naar bed.', x: 'Quiero staat al vóór → acostarme (de infinitief verandert niet: geen ue).', fb: INF_FB('acostarme', 'me acuesto'), tag: 'reflexive' },
+      { t: 'cloze', s: 'Voy a ___ ahora.', a: ['bañarme'], o: ['bañarme', 'me baño', 'bañarse'], nl: 'Ik ga nu douchen.', x: 'Voy a + infinitief, en yo → me: bañarme. «Bañarse» is de woordenboekvorm, niet voor ik.', fb: INF_FB('bañarme', 'me baño'), tag: 'reflexive' },
+      { t: 'cloze', s: 'Mañana tengo que ___ temprano.', h: 'levantarse', a: ['levantarme'], nl: 'Morgen moet ik vroeg opstaan.', x: 'Tengo que + infinitief, me erachter: levantarme.', fb: INF_FB('levantarme', 'me levanto'), tag: 'reflexive' },
+      { t: 'cloze', s: 'Todos los días yo ___ a las seis.', h: 'levantarse', a: ['me levanto'], nl: 'Elke dag sta ik om zes uur op.', x: 'Geen ander werkwoord ervoor → me levanto.', fb: CONJ_FB('me levanto', 'levantarme'), tag: 'reflexive' },
+      { t: 'cloze', s: 'Quiero ___ a las diez.', h: 'acostarse', a: ['acostarme'], nl: 'Ik wil om tien uur naar bed gaan.', fb: INF_FB('acostarme', 'me acuesto'), tag: 'reflexive' },
+      { t: 'cloze', s: 'Me ___ a las siete.', h: 'despertarse', a: ['despierto'], nl: 'Ik word om zeven uur wakker.', uitz: 'Despertarse is een stamwisselaar: me desp<b>ie</b>rto. Reden: de klemtoon valt op de stam (des-PIER-to); in de infinitief (despertarme) niet.', fb: [{ has: ['desperto', 'despierta', 'despertar'], tip: '⚠️ Uitzondering: e → <b>ie</b> als de klemtoon op de stam valt: me <b>despierto</b>. Yo → -o.' }], tag: 'reflexive' },
+      { t: 'tr', nl: 'Morgen moet ik vroeg opstaan.', a: ['Mañana tengo que levantarme temprano.', 'Mañana me tengo que levantar temprano.', 'Tengo que levantarme temprano mañana.', 'Mañana tengo que levantarme pronto.'], x: 'Tengo que levantarme (of: me tengo que levantar).', fb: INF_FB('levantarme', 'me levanto'), tag: 'reflexive' },
+      { t: 'tr', nl: 'Ik wil om tien uur naar bed gaan.', a: ['Quiero acostarme a las diez.', 'Me quiero acostar a las diez.'], fb: INF_FB('acostarme', 'me acuesto'), tag: 'reflexive' },
+      { t: 'order', s: 'Mañana tengo que levantarme temprano.', nl: 'Morgen moet ik vroeg opstaan.', tag: 'reflexive' }
+    ],
+    say: [['Mañana tengo que levantarme temprano.', 'Morgen moet ik vroeg opstaan.'], ['Todos los días me levanto a las seis.', 'Elke dag sta ik om zes uur op.']]
+  });
+  X('a2-06', { ex: [
+    { t: 'cloze', s: 'Tengo que ___ ahora.', h: 'empezar', a: ['empezar'], nl: 'Ik moet nu beginnen.', x: 'Na tengo que komt de infinitief, onveranderd: empezar.', uitz: 'Empezar is een stamwisselaar (emp<b>ie</b>zo), maar na <i>tengo que</i> blijft de infinitief gewoon <b>empezar</b>. Reden: alleen <i>tengo</i> wordt vervoegd.', fb: [{ has: ['empiezar', 'empiezo', 'empieza'], tip: 'Na <i>tengo que</i> blijft het werkwoord onveranderd: <b>empezar</b>. De ie komt alleen in vervoegde vormen (empiezo).' }], tag: 'obligation' },
+    { t: 'cloze', s: 'Mañana tienes que ___ temprano.', h: 'levantarse', a: ['levantarte'], nl: 'Morgen moet je vroeg opstaan.', x: 'Tú → te, achter de infinitief: levantarte.', fb: [{ has: ['levantarse', 'levantarme'], tip: 'Het voornaamwoord past bij wie het doet: tú → <b>te</b>: levantar<b>te</b>.' }, { has: ['te levantas'], tip: 'Na tienes que komt de infinitief: <b>levantarte</b>.' }], tag: 'obligation' },
+    { t: 'cloze', s: 'Usted tiene que ___ mucho.', h: 'cuidarse', a: ['cuidarse'], nl: 'U moet goed op uzelf passen.', x: 'Usted → se, achter de infinitief: cuidarse.', tag: 'obligation' },
+    { t: 'tr', nl: 'Ik moet nu beginnen.', a: ['Tengo que empezar ahora.', 'Ahora tengo que empezar.'], fb: [{ has: ['empiezar', 'empiezo'], tip: 'Na tengo que blijft het werkwoord onveranderd: <b>empezar</b>.' }], tag: 'obligation' },
+    { t: 'tr', nl: 'Ik moet om zes uur opstaan.', a: ['Tengo que levantarme a las seis.', 'Me tengo que levantar a las seis.'], fb: INF_FB('levantarme', 'me levanto'), tag: 'obligation' }
+  ] });
 })(window.SPT);
