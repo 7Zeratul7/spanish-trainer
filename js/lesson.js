@@ -838,20 +838,99 @@
       kbTip.classList.toggle('show', !!ex);
       return cands;
     }
+    // de zin = de tegels in de antwoordrij, in de volgorde waarin ze daar staan (ook na slepen)
+    const sync = () => { chosen.length = 0; [...line.children].forEach(t => { const x = tiles.find(y => y.t === t); if (x) chosen.push(x.o); }); ctx.can(chosen.length === words.length); };
     function move(x) {
       // een woord in de zin zetten: meteen uitspreken (zoals bij Duolingo); terugleggen blijft stil
-      if (x.t.parentNode === pool) { line.append(x.t); chosen.push(x.o); Speech.sayTile(x.o.w); } else { pool.append(x.t); chosen.splice(chosen.indexOf(x.o), 1); }
-      buf = ''; paint();
-      ctx.can(chosen.length === words.length);
+      if (x.t.parentNode === pool) { line.append(x.t); Speech.sayTile(x.o.w); } else pool.append(x.t);
+      buf = ''; paint(); sync();
+    }
+    /* Slepen (pointer events, werkt met vinger op iPad/iPhone én met muis): een tegel uit de woordbank
+       direct tussen de woorden in de zin zetten, of een geplaatste tegel naar een andere plek schuiven.
+       Tikken zonder te slepen blijft gewoon werken. Een tegel uit de zin naar buiten slepen legt hem terug in de woordbank. */
+    let drag = null, noClick = false;
+    const caret = h('i', { class: 'tile-caret', 'aria-hidden': 'true' });
+    ctx.onLeave(() => { if (drag) { drag.off(); if (drag.ghost) drag.ghost.remove(); caret.remove(); drag = null; } });
+    function slotBefore(px, py, skip) {
+      // eerste tegel in de zin waar de vinger vóór staat (regel voor regel, links naar rechts)
+      for (const t of line.children) {
+        if (t === skip || t === caret) continue;
+        const r = t.getBoundingClientRect();
+        if (py < r.top - 4) return t;
+        if (py <= r.bottom + 4 && px < r.left + r.width / 2) return t;
+      }
+      return null;
+    }
+    function overLine(px, py) {
+      const r = line.getBoundingClientRect();
+      return px >= r.left - 24 && px <= r.right + 24 && py >= r.top - 36 && py <= r.bottom + 28;
+    }
+    function dragStart(x, e) {
+      if (ctx.answered() || e.button > 0) return;
+      drag = { x, id: e.pointerId, sx: e.clientX, sy: e.clientY, on: false, from: x.t.parentNode, next: x.t.nextSibling };
+      // op document luisteren: de tegel verhuist tijdens het slepen in de DOM, dus element-capture zou wegvallen
+      const up = ev => dragEnd(ev), cancel = ev => dragEnd(ev, true);
+      const off = () => { document.removeEventListener('pointermove', dragMove); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel); };
+      drag.off = off;
+      document.addEventListener('pointermove', dragMove, { passive: false });
+      document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cancel);
+    }
+    function dragMove(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.on) {
+        if (Math.hypot(dx, dy) < 8) return;
+        drag.on = true; buf = ''; paint();
+        const r = drag.x.t.getBoundingClientRect();
+        drag.ox = drag.sx - r.left; drag.oy = drag.sy - r.top;
+        // met een vinger: tegel bóven de vinger tonen, zodat je het invoegstreepje eronder blijft zien
+        if (e.pointerType !== 'mouse') { drag.ox = r.width / 2; drag.oy = r.height + 18; }
+        drag.ghost = drag.x.t.cloneNode(true);
+        drag.ghost.className = 'tile tile-ghost';
+        drag.ghost.style.width = r.width + 'px';
+        document.body.append(drag.ghost);
+        drag.x.t.classList.add('drag-src');
+      }
+      e.preventDefault();
+      drag.ghost.style.transform = 'translate(' + (e.clientX - drag.ox) + 'px,' + (e.clientY - drag.oy) + 'px)';
+      /* een streepje laat zien waar de tegel terechtkomt; de rij zelf blijft stil staan,
+         zodat de plek onder je vinger niet wegschuift terwijl je sleept */
+      const t = drag.x.t;
+      drag.inLine = overLine(e.clientX, e.clientY);
+      line.classList.toggle('drop', drag.inLine);
+      if (!drag.inLine) { caret.remove(); return; }
+      drag.before = slotBefore(e.clientX, e.clientY, t);
+      const lr = line.getBoundingClientRect(), rest = [...line.children].filter(c => c !== t && c !== caret);
+      let cx, cy, ch;
+      if (drag.before) { const r = drag.before.getBoundingClientRect(); cx = r.left - 4; cy = r.top; ch = r.height; }
+      else if (rest.length) { const r = rest[rest.length - 1].getBoundingClientRect(); cx = r.right + 3; cy = r.top; ch = r.height; }
+      else { cx = lr.left; cy = lr.top + 8; ch = 44; }
+      caret.style.cssText = 'left:' + (cx - lr.left - 1.5) + 'px;top:' + (cy - lr.top) + 'px;height:' + ch + 'px';
+      if (caret.parentNode !== line) line.append(caret);
+    }
+    function dragEnd(e, cancel) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null; d.off();
+      if (!d.on) return;
+      d.ghost.remove(); caret.remove(); d.x.t.classList.remove('drag-src'); line.classList.remove('drop');
+      noClick = true; setTimeout(() => { noClick = false; }, 60);
+      const t = d.x.t;
+      if (!cancel && !ctx.answered()) {
+        if (d.inLine) { if (d.before !== t) line.insertBefore(t, d.before || null); if (d.from === pool) Speech.sayTile(d.x.o.w); }
+        else if (d.from === line) pool.append(t); // uit de zin gesleept: terug naar de woordbank
+      }
+      if (t.parentNode !== d.from || t.nextSibling !== d.next) Sound.tap();
+      sync();
     }
     order.forEach(o => {
       const t = h('button', { class: 'tile', type: 'button', lang: 'es' }, o.w);
       const x = { o, t, key: fold(o.w) };
       tiles.push(x);
       t.onclick = () => {
-        if (ctx.answered()) return;
+        if (ctx.answered() || noClick) return;
         Sound.tap(); move(x);
       };
+      t.addEventListener('pointerdown', e => dragStart(x, e));
       pool.append(t);
     });
     ctx.keys = (k, e) => {

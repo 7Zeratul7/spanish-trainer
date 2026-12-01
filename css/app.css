@@ -361,6 +361,12 @@ body.ask-fab-on #lesson .ls-txt { padding-right: 58px; } /* Lupe-knop bedekt de 
 .tile.typed { border-color: var(--teal); background: var(--teal-soft); }
 .tile .tl-hit { color: var(--teal); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .tile.dim { opacity: .4; } .tile.picked { transform: scale(1.06); }
+.order .tile { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.tile.drag-src { opacity: .3; border-style: dashed; box-shadow: none; }
+.tile-ghost { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; margin: 0; box-shadow: 0 10px 24px rgba(0,0,0,.25); border-color: var(--teal); cursor: grabbing; transition: none; }
+.tiles.line { position: relative; }
+.tiles.line.drop { border-color: var(--teal); }
+.tile-caret { position: absolute; width: 4px; box-shadow: 0 0 0 3px var(--teal-soft); border-radius: 2px; background: var(--teal); pointer-events: none; }
 .order-kb { margin-top: 1rem; }
 @media (hover: none) and (pointer: coarse) { .order-kb:not(.show) { display: none; } }
 .order-kb.show { color: var(--teal); font-weight: 600; }
