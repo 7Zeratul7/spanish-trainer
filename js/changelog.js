@@ -5,7 +5,7 @@
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
   { v: '1.115.0', date: '2026-12-01',
-    nl: ['Twaalf nieuwe beslisregels met ezelsbruggetje en uitzonderingen (mét reden) voor de vaakst geoefende onderwerpen: un/el, bijvoeglijk naamwoord laten passen, stamwisselaars, lo/le, he comido of comí, gebiedende wijs, ¡No hables!, más…que / tan…como, quiero que, creo que / no creo que, cuando + subjuntivo en si-zinnen. Ze verschijnen bij 🔁 Hardnekkig → 📐 Beslisregel.'],
+    nl: ['🧩 Woordtegels verslepen: bij «Zet de zin in de juiste volgorde» kun je een tegel nu ook slepen. Sleep een woord uit de woordbank direct tussen twee woorden in de zin, of schuif een geplaatste tegel naar een andere plek. Een streepje laat zien waar hij terechtkomt; sleep je een tegel uit de zin, dan gaat hij terug naar de woordbank. Tikken werkt zoals altijd.'],
     es: [] },
   { v: '1.114.0', date: '2026-11-30',
     nl: ['🧩 Woordtegels spreken: tik je bij «Zet de zin in de juiste volgorde» een woord aan, dan hoor je het meteen uitgesproken (zoals bij Duolingo). Werkt in alle cursussen; uitzetten kan in Instellingen.'],
