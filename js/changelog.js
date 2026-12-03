@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.118.0', date: '2026-12-03',
+    nl: ['🔢 Zeg het hardop: zeg je een tijd of getal en maakt de spraakherkenning er cijfers van (bv. «Son las tres 3:30»), dan leest de app die nu als woorden («tres y media»). Werkt voor tijden (y cuarto, menos cuarto, cuarto para las…, a.m./p.m.), getallen, procenten, bedragen en jaartallen, in elke cursus.'],
+    es: [] },
   { v: '1.117.0', date: '2026-12-01',
     nl: ['Tiende ronde voorstellen van Lupe, steeds met een ándere aanpak: 🕒 klokkijken krijgt een beslisregel in twee vragen bovenaan Mi día (is het uur 1? → es la una, anders son las / a las; :15 y cuarto, :30 y media, :45 menos cuarto) met een gerichte tip bij «Es las…».', '👤 Presente: minitabel -ar/-er/-ir met de regel «usted = zelfde vorm als hij/zij» en contrastparen waarin je kiest tussen de tú-vorm en de usted-vorm, plus -ir met nosotros (vivimos, escribimos).', '🧱 «al lado del» als één blok: eerste gat al, tweede gat del, met zinnen met twee gaten. ❓ ¿Qué hay…? en ¿Dónde está…? naast elkaar als woordtegels en dicteezinnen.', '🛏️ Me levanto of levantarme? Nieuwe beslisregel en oefeningen voor tener que / quiero + wederkerende infinitief (en tengo que empezar, niet empiezar). Uitzonderingen staan er steeds bij, met de reden.'],
     es: [] },
