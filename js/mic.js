@@ -186,7 +186,7 @@
     W.onProgress.push(() => { if (status.isConnected) show(); });
     dl.onclick = () => { W.warm().then(show, e => { status.textContent = '⚠️ Downloaden lukte niet: ' + (e && e.message || e); }); show(); };
     const sel = h('select', { class: 'input', onchange: e => { s.micEngine = e.target.value; S.Store.save(); show(); changed && changed(); } },
-      [['auto', 'Automatisch (aanbevolen: ' + (ios ? 'op dit apparaat' : 'van de browser') + ')'], ['whisper', 'Op dit apparaat (opnemen en zelf omzetten)'], ['browser', 'Van de browser (' + (ios ? 'Safari/Edge' : 'Chrome/Edge/Safari') + ')']]
+      [['auto', 'Automatisch (aanbevolen)'], ['whisper', 'Op dit apparaat (Whisper)'], ['browser', 'Van de browser (' + (ios ? 'Safari/Edge' : 'Chrome/Edge/Safari') + ')']]
         .map(([v, l]) => h('option', { value: v, selected: (s.micEngine || 'auto') === v ? true : null }, l)));
     show();
     return h('div', { class: 'mic-engine' },
