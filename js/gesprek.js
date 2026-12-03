@@ -96,7 +96,7 @@
     ctx.keys = k => { const n = +k; if (n >= 1 && n <= btns.length) btns[n - 1].click(); };
     // 🎙️ ook hardop antwoorden: de app kiest de optie die het meest lijkt op wat je zei
     if (Speech.canListen()) {
-      const live = S.Mic.live();
+      const live = S.Mic.live(); Speech.warmMic();
       const status = h('div', { class: 'muted small center' }, L('Of tik op de microfoon en zeg je antwoord hardop', 'O toca el micrófono y di tu respuesta en voz alta'));
       const mic = h('button', { class: 'mic', type: 'button', 'aria-label': 'Start opnemen' }, '🎙️');
       let tries = 0;

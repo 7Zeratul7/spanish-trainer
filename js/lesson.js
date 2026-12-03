@@ -542,7 +542,7 @@
     }
     function myTurn(l) {
       return new Promise(resolve => {
-        role.resolve = resolve;
+        role.resolve = resolve; Speech.warmMic();
         let tries = 0;
         const status = h('div', { class: 'small muted' }, 'Jouw beurt: tik op 🎙️ en zeg het in het Spaans.');
         const finish = score => { role.resolve = null; l._extra.innerHTML = ''; if (score !== null) l._extra.append(h('div', { class: 'small rp-score' + (score >= 75 ? ' good' : '') }, (score >= 75 ? '✅ ' : '〰️ ') + score + '%')); resolve(score); };
@@ -778,6 +778,7 @@
     if (Speech.canListen()) {
       const mic = h('button', { class: 'mic', type: 'button', 'aria-label': 'Start opnemen' }, '🎙️');
       const status = h('div', { class: 'muted small center' }, 'Tik op de microfoon en spreek de zin uit');
+      Speech.warmMic(); // spraakherkenning op het apparaat alvast klaarzetten
       mic.onclick = async () => {
         if (mic.classList.contains('rec')) { live.state('stopping'); Speech.stopListening(); return; }
         Speech.stop(); mic.classList.add('rec'); status.textContent = ''; live.start();
