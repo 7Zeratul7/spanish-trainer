@@ -134,7 +134,7 @@
       panel.start();
       try {
         const alts = await Speech.listen(panel.hooks());
-        const best = alts.map(a => [a, S.check.similarity(a, PHRASE)]).sort((a, b) => b[1] - a[1])[0];
+        const best = alts.map(a => [a, S.check.spoken(a, PHRASE).score]).sort((a, b) => b[1] - a[1])[0];
         panel.done(best[0]);
         const pct = Math.round(best[1] * 100);
         recOut.textContent = pct >= 60 ? '✅ Alles werkt! Hij verstond je (' + pct + '% gelijk). Je kunt nu met Lupe praten en spreekoefeningen doen.'

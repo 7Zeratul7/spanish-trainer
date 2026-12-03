@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, setTimeout, clearTimeout });
 ctx.window = ctx; ctx.globalThis = ctx;
-for (const f of ['js/core.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'js/hint.js']) {
+for (const f of ['js/core.js', 'js/getallen.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'js/hint.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 const S = ctx.SPT;
@@ -1991,6 +1991,31 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
 { // geen oude accountnaam meer hard in de app
   const upd = fs.readFileSync(path.join(root, 'js/update.js'), 'utf8');
   ok(/OWNER = '7Zeratul7'/.test(upd) && /OWNERS = \['7zeratul7', 'markbus7'\]/.test(upd), 'accountnaam: wekelijkse update gebruikt 7Zeratul7 (en herkent de oude naam)');
+}
+/* ---------- 🔢 uitspraakcheck: getallen en tijden in herkende spraak (Mark 3 dec) ---------- */
+{
+  const G = S.Getallen, sp = (h, e, l) => S.check.spoken(h, e, l).score;
+  ok(sp('Son las tres 3:30', 'Son las tres y media.', 'es') === 1, 'spraak: «Son las tres 3:30» (dubbel uur) = Son las tres y media');
+  ok(sp('Son las 3:30', 'Son las tres y media.', 'es') === 1, 'spraak: 3:30 = tres y media');
+  ok(sp('Son las 3:15', 'Son las tres y cuarto.', 'es') === 1 && sp('Son las 2:45', 'Son las tres menos cuarto.', 'es') === 1 && sp('Son las 3:00', 'Son las tres en punto.', 'es') === 1, 'spraak: y cuarto, menos cuarto, en punto');
+  ok(sp('Es cuarto para las 3', 'Es cuarto para las tres.', 'es') === 1 && sp('Son 15 para las 3', 'Son quince para las tres.', 'es') === 1, 'spraak: Latijns-Amerikaans «cuarto para las tres»');
+  ok(sp('Es la 1:15', 'Es la una y cuarto.', 'es') === 1 && sp('Son las 8:00 p.m.', 'Son las ocho de la noche.', 'es') === 1 && sp('a las 7 a.m.', 'a las siete de la mañana', 'es') === 1, 'spraak: la una, a.m./p.m.');
+  ok(sp('Tengo 21 años', 'Tengo veintiún años.', 'es') === 1 && sp('Cuesta 250 pesos', 'Cuesta doscientos cincuenta pesos.', 'es') === 1 && sp('Somos 2', 'Somos dos.', 'es') === 1 && sp('Tengo una hermana y 1 hermano', 'Tengo una hermana y un hermano.', 'es') === 1, 'spraak: cijfers als Spaanse woorden (un/una/veintiún)');
+  ok(sp('El 50 % de la gente', 'El cincuenta por ciento de la gente.', 'es') === 1 && sp('Cuesta $20', 'Cuesta veinte dólares.', 'es') === 1 && sp('Nací en 1994', 'Nací en mil novecientos noventa y cuatro.', 'es') === 1, 'spraak: procent, bedrag, jaartal');
+  ok(sp('Tengo tres 3 hermanos', 'Tengo tres hermanos.', 'es') === 1, 'spraak: getal dubbel herkend («tres 3») telt één keer');
+  // een ander getal telt niet beter dan wanneer je dat getal als woord had gezegd
+  ok(sp('Son las 4:30', 'Son las tres y media.', 'es') === S.check.similarity('Son las cuatro y media', 'Son las tres y media.') && sp('Tengo 30 años', 'Tengo veintiún años.', 'es') < 0.75, 'spraak: een ander getal blijft fout');
+  ok(sp('It is 3:30', 'It is half past three.', 'en') === 1 && sp('It is 3:30', 'It is three thirty.', 'en') === 1 && sp("It's 2:45", "It's a quarter to three.", 'en') === 1 && sp('I was born in 1990', 'I was born in nineteen ninety.', 'en') === 1, 'spraak Engels: half past, three thirty, quarter to, jaartal');
+  ok(sp('Het is 3:30', 'Het is half vier.', 'nl') === 1 && sp('Het is half 4', 'Het is half vier.', 'nl') === 1 && sp('Het is 3:20', 'Het is tien voor half vier.', 'nl') === 1 && sp('Ik ben 22', 'Ik ben tweeëntwintig.', 'nl') === 1, 'spraak Nederlands: half vier, tien voor half, tweeëntwintig');
+  ok(sp('Es ist 3:30 Uhr', 'Es ist halb vier.', 'de') === 1 && sp('Es ist 3:15', 'Es ist Viertel nach drei.', 'de') === 1 && sp('Ich bin 21', 'Ich bin einundzwanzig.', 'de') === 1 && sp('Es ist 1 Uhr', 'Es ist ein Uhr.', 'de') === 1, 'spraak Duits: halb vier, Viertel nach, einundzwanzig, ein Uhr');
+  ok(sp('Il est 3h30', 'Il est trois heures et demie.', 'fr') === 1 && sp('Il est 15:45', 'Il est seize heures moins le quart.', 'fr') === 1 && sp('Il a 80 ans', 'Il a quatre-vingts ans.', 'fr') === 1 && sp('J\'ai 71 ans', 'J\'ai soixante et onze ans.', 'fr') === 1, 'spraak Frans: et demie, moins le quart, quatre-vingts, soixante et onze');
+  ok(sp("Saat 3'te geliyorum", 'Saat üçte geliyorum.', 'tr') === 1 && sp('Saat 3.30', 'Saat üç buçuk.', 'tr') === 1 && sp('Saat 3:15', 'Saat üçü çeyrek geçiyor.', 'tr') === 1 && sp('Saat 4:45', 'Saat beşe çeyrek var.', 'tr') === 1, 'spraak Turks: üçte, buçuk, çeyrek geçiyor/var');
+  ok(sp('Hola, ¿cómo estás?', 'Hola, ¿cómo estás?', 'es') === 1 && S.check.spoken('Hola', 'Hola', 'es').text === 'Hola', 'spraak: zin zonder getallen blijft gewoon');
+  ok(G.words(1, 'es').includes('una') && G.words(100, 'es')[0] === 'cien' && G.words(101, 'es')[0] === 'ciento uno' && G.words(21000, 'es')[0] === 'veintiún mil' && G.words(1000000, 'es')[0] === 'un millón', 'getallen: Spaanse woorden');
+  const lesson = fs.readFileSync(path.join(root, 'js/lesson.js'), 'utf8'), gs = fs.readFileSync(path.join(root, 'js/gesprek.js'), 'utf8');
+  ok((lesson.match(/S\.check\.spoken\(/g) || []).length >= 2 && /S\.check\.spoken\(/.test(gs) && !/alts\.map\(a => \[a, S\.check\.similarity/.test(lesson), 'spraak: Zeg het hardop, rollenspel en oefengesprek gebruiken S.check.spoken');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  ok(html.indexOf('js/getallen.js') > html.indexOf('js/core.js') && html.indexOf('js/getallen.js') < html.indexOf('js/lesson.js') && sw.includes("'js/getallen.js'"), 'getallen.js in index.html (na core.js) en sw.js');
 }
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
 process.exit(fails ? 1 : 0);
