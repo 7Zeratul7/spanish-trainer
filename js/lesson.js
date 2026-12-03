@@ -553,7 +553,7 @@
           try {
             const alts = await Speech.listen(live.hooks({ expect: l._es }));
             mic.classList.remove('rec'); tries++; live.hide();
-            const best = alts.map(a => [a, S.check.similarity(a, l._es)]).sort((a, b) => b[1] - a[1])[0];
+            const best = alts.map(a => [a, S.check.spoken(a, l._es).score]).sort((a, b) => b[1] - a[1])[0];
             const score = Math.round(best[1] * 100);
             if (best[1] >= 0.75 || tries >= 3) { S.Store.skill('speak', best[1] >= 0.75); if (best[1] >= 0.75) Sound.good(); else Sound.bad(); finish(score); }
             else { Sound.bad(); status.textContent = `Ik hoorde «${best[0]}» (${score}%). Probeer het nog eens (${tries}/3).`; }
@@ -785,7 +785,7 @@
         try {
           const alts = await Speech.listen(live.hooks({ expect: it.text }));
           mic.classList.remove('rec'); tries++; live.hide();
-          const best = alts.map(a => [a, S.check.similarity(a, it.text)]).sort((a, b) => b[1] - a[1])[0];
+          const best = alts.map(a => [a, S.check.spoken(a, it.text).score]).sort((a, b) => b[1] - a[1])[0];
           heard.innerHTML = ''; heard.append(h('div', { class: 'small muted' }, 'Ik hoorde:'), h('div', { class: 'es' }, '«' + best[0] + '»'));
           const score = Math.round(best[1] * 100);
           if (best[1] >= 0.75) { status.textContent = ''; ctx.submit({ ok: true, user: best[0], expected: it.text, speakScore: score }); }

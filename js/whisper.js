@@ -127,7 +127,8 @@
                meer stilte eromheen: Whisper verstaat korte zinnetjes dan soms net anders (bijv. «que es» ↔ «qué hora es»).
                Dat is geen voorzeggen: het model krijgt de zin niet te zien, alleen dezelfde opname nog een keer. */
             const want = [].concat(opt.expect || []).filter(Boolean);
-            const best = a => Math.max(0, ...want.map(w => S.check.similarity(a, w)));
+            const sc = (a, w) => S.check.spoken ? S.check.spoken(a, w).score : S.check.similarity(a, w); // zelfde maat als de oefening (getallen/tijden als woorden)
+            const best = a => Math.max(0, ...want.map(w => sc(a, w)));
             if (want.length && !(alts.length && best(alts[0]) >= 0.75)) {
               const t2 = await this.transcribe(cut(1.0, 1.0));
               Speech.mlog('2e keer: «' + t2 + '»');

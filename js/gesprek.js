@@ -107,7 +107,7 @@
           const alts = await Speech.listen(live.hooks({ expect: it.opts.map(o => o[0]) }));
           mic.classList.remove('rec'); live.hide(); tries++;
           let best = null;
-          alts.forEach(a => it.opts.forEach((o, i) => { const s = S.check.similarity(a, o[0]); if (!best || s > best.s) best = { s, i, a }; }));
+          alts.forEach(a => it.opts.forEach((o, i) => { const s = S.check.spoken(a, o[0]).score; if (!best || s > best.s) best = { s, i, a }; }));
           if (best && best.s >= 0.6) { mic.remove(); status.remove(); choose(best.i, best.a); }
           else { status.textContent = L('Dat herkende ik niet goed', 'No te entendí bien') + (best ? ': «' + best.a + '»' : '') + '. ' + (tries >= 2 ? L('Kies je antwoord hierboven.', 'Elige tu respuesta arriba.') : L('Probeer het nog eens.', 'Inténtalo otra vez.')); Sound.bad(); }
         } catch (e) { mic.classList.remove('rec'); live.fail(e); }
