@@ -2,11 +2,15 @@
    niet hapert terwijl hij luistert. Het model wordt één keer gedownload en daarna door de browser bewaard.
    Berichten in:  { type: 'load', model }  |  { type: 'run', id, audio: Float32Array (16 kHz, mono), lang }
    Berichten uit: { type: 'progress', p (0–1) } | { type: 'ready', ms } | { type: 'result', id, text, ms } | { type: 'error', id?, message } */
-import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+import { pipeline, env } from '../vendor/transformers/transformers.min.js'; // Transformers.js 3.8.1 (npm), lokaal
 
-env.allowLocalModels = false;
-env.useBrowserCache = true;
-try { env.backends.onnx.wasm.proxy = false; } catch (e) { /* */ }
+// Alles van het eigen adres: het model staat in models/ (zie .github/workflows/spraakmodel.yml), de rekenmotor in vendor/.
+// De service worker bewaart het (eigen cache die een update overleeft), dus het werkt daarna ook offline.
+env.allowRemoteModels = false;
+env.allowLocalModels = true;
+env.localModelPath = new URL('../models/', import.meta.url).href;
+env.useBrowserCache = false;
+try { env.backends.onnx.wasm.wasmPaths = new URL('../vendor/transformers/', import.meta.url).href; env.backends.onnx.wasm.proxy = false; } catch (e) { /* */ }
 
 const LANG = { es: 'spanish', en: 'english', nl: 'dutch', fr: 'french', de: 'german', tr: 'turkish' };
 let asr = null, loading = null, loadedModel = null;

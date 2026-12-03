@@ -140,7 +140,7 @@
       recBtn.textContent = '■ Klaar met praten'; recBtn.classList.add('rec');
       panel.start();
       try {
-        const alts = await Speech.listen(panel.hooks());
+        const alts = await Speech.listen(panel.hooks({ expect: PHRASE }));
         const best = alts.map(a => [a, S.check.similarity(a, PHRASE)]).sort((a, b) => b[1] - a[1])[0];
         panel.done(best[0]);
         const pct = Math.round(best[1] * 100);

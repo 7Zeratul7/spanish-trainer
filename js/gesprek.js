@@ -104,7 +104,7 @@
         if (mic.classList.contains('rec')) { live.state('stopping'); Speech.stopListening(); return; }
         Speech.stop(); mic.classList.add('rec'); status.textContent = ''; live.start();
         try {
-          const alts = await Speech.listen(live.hooks());
+          const alts = await Speech.listen(live.hooks({ expect: it.opts.map(o => o[0]) }));
           mic.classList.remove('rec'); live.hide(); tries++;
           let best = null;
           alts.forEach(a => it.opts.forEach((o, i) => { const s = S.check.similarity(a, o[0]); if (!best || s > best.s) best = { s, i, a }; }));

@@ -6,9 +6,6 @@ on:
   workflow_dispatch:
     inputs:
       models: { description: 'modellen (komma)', default: 'onnx-community/whisper-base' }
-  push:
-    branches: ['claude/**']
-    paths: ['.github/workflows/spraakmodel.yml']
 permissions:
   contents: write
 jobs:
@@ -22,7 +19,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q "huggingface_hub>=0.24"
       - name: Downloaden
-        env: { MODELS: "${{ github.event.inputs.models || 'onnx-community/whisper-tiny,onnx-community/whisper-base' }}" }
+        env: { MODELS: "${{ github.event.inputs.models || 'onnx-community/whisper-base' }}" }
         run: |
           python - <<'PY'
           import os

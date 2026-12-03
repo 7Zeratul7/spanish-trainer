@@ -14,8 +14,10 @@ const PORT = 8000 + Math.floor(Math.random() * 900);
 // Sleutel van de opname van een zin (zelfde als in de app)
 const c = vm.createContext({ console, setTimeout, clearTimeout }); c.window = c; c.globalThis = c;
 vm.runInContext(fs.readFileSync(path.join(root, 'js/core.js'), 'utf8'), c);
-const SENTS = ['¿Cómo te llamas?', '¿Dónde está el baño?', 'Tengo dos hermanos.', 'Me gusta el café.', 'Soy de Holanda.', '¿Qué hora es?']
-  .map(t => ({ t, f: path.join(root, 'audio', c.SPT.Speech.clipKey(t) + '.mp3') })).filter(x => fs.existsSync(x.f));
+const SENTS = [...(process.env.REPEAT ? Array(+process.env.REPEAT).fill(0) : [0])].flatMap(() => ['¿Cómo te llamas?', '¿Dónde está el baño?', 'Tengo dos hermanos.', 'Me gusta el café.', 'Soy de Holanda.', '¿Qué hora es?'])
+  .map(t => ({ t, f: path.join(root, 'audio', c.SPT.Speech.clipKey(t) + '.mp3') })).filter(x => fs.existsSync(x.f) && (!process.env.ONLY || x.t.includes(process.env.ONLY)));
+// tegenproef: een héél andere zin zeggen mag niet goed gerekend worden (ook niet na de tweede luisterbeurt)
+if (SENTS.length > 2 && !process.env.ONLY) SENTS.push({ t: SENTS[0].t, f: SENTS[2].f, neg: true });
 if (!SENTS.length) { console.log('geen opnames gevonden'); process.exit(1); }
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wh-'));
@@ -47,20 +49,20 @@ const MOCK_WORKER = `self.onmessage = ({ data }) => {
         if (MOCK) await page.route('**/js/whisper-worker.js*', r => r.fulfill({ contentType: 'text/javascript', body: MOCK_WORKER }));
         await page.goto(`http://localhost:${PORT}/index.html`);
         await page.waitForFunction(() => window.SPT && SPT.Whisper && SPT.Store && SPT.Store.state);
-        const res = await page.evaluate(async model => {
+        const res = await page.evaluate(async ([model, expect]) => {
           const W = SPT.Whisper; if (model !== 'mock') W.MODEL = model;
           SPT.Store.state.settings.micEngine = 'whisper';
           const t0 = performance.now(); await W.warm(); const load = Math.round(performance.now() - t0);
           const states = []; const t1 = performance.now();
           try {
-            const alts = await SPT.Speech.listen({ onState: s => states.push(s) });
+            const alts = await SPT.Speech.listen({ onState: s => states.push(s), expect });
             return { ok: true, alts, load, total: Math.round(performance.now() - t1), states: states.join('>'), log: SPT.Speech.micLogText() };
           } catch (e) { return { ok: false, err: e.code + ' ' + e.message, load, states: states.join('>'), log: SPT.Speech.micLogText() }; }
-        }, model);
+        }, [model, s.t]);
         const sim = res.ok ? await page.evaluate(([a, b]) => SPT.check.similarity(a, b), [res.alts[0], s.t]) : 0;
-        const good = res.ok && (MOCK || sim >= 0.75);
+        const good = s.neg ? !res.ok || sim < 0.75 : res.ok && (MOCK || sim >= 0.75);
         if (!good) fails++;
-        console.log(`${good ? '✓' : '✗'} [${model.split('/').pop()}] «${s.t}» → ${res.ok ? '«' + res.alts[0] + '» (' + Math.round(sim * 100) + '%)' : res.err}  · laden ${res.load} ms · opname+omzetten ${res.total || '-'} ms · ${res.states}`);
+        console.log(`${good ? '✓' : '✗'} ${s.neg ? '(tegenproef) ' : ''}[${model.split('/').pop()}] «${s.t}» → ${res.ok ? '«' + res.alts[0] + '» (' + Math.round(sim * 100) + '%)' : res.err}  · laden ${res.load} ms · opname+omzetten ${res.total || '-'} ms · ${res.states}`);
         if (!good || process.env.LOG) console.log(res.log.replace(/^/gm, '    '));
         await browser.close();
       }

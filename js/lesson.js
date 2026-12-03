@@ -551,7 +551,7 @@
           if (mic.classList.contains('rec')) { live.state('stopping'); Speech.stopListening(); return; }
           mic.classList.add('rec'); status.textContent = ''; live.start();
           try {
-            const alts = await Speech.listen(live.hooks());
+            const alts = await Speech.listen(live.hooks({ expect: l._es }));
             mic.classList.remove('rec'); tries++; live.hide();
             const best = alts.map(a => [a, S.check.similarity(a, l._es)]).sort((a, b) => b[1] - a[1])[0];
             const score = Math.round(best[1] * 100);
@@ -783,7 +783,7 @@
         if (mic.classList.contains('rec')) { live.state('stopping'); Speech.stopListening(); return; }
         Speech.stop(); mic.classList.add('rec'); status.textContent = ''; live.start();
         try {
-          const alts = await Speech.listen(live.hooks());
+          const alts = await Speech.listen(live.hooks({ expect: it.text }));
           mic.classList.remove('rec'); tries++; live.hide();
           const best = alts.map(a => [a, S.check.similarity(a, it.text)]).sort((a, b) => b[1] - a[1])[0];
           heard.innerHTML = ''; heard.append(h('div', { class: 'small muted' }, 'Ik hoorde:'), h('div', { class: 'es' }, '«' + best[0] + '»'));

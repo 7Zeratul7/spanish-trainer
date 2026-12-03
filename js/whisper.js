@@ -103,11 +103,17 @@
           const rate = ctx.sampleRate;
           close();
           if (speechAt < 0) { this.log('geen spraak gehoord (piek ' + peak.toFixed(3) + ')'); return reject(Speech.micError(peak < 0.004 ? 'no-audio' : 'no-speech')); }
-          // samenvoegen, stilte vooraf wegknippen (0,3 s marge) en naar 16 kHz
+          // samenvoegen, stilte vooraf wegknippen (0,5 s marge) en naar 16 kHz
           const all = new Float32Array(total); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
-          const from = Math.max(0, speechAt - Math.round(rate * 0.3));
-          const to = Math.min(all.length, lastLoud + Math.round(rate * 0.6));
-          const audio = this.resample(all.subarray(from, Math.max(from + 1, to)), rate, 16000);
+          const cut = (pre, post) => {
+            const from = Math.max(0, speechAt - Math.round(rate * pre)), to = Math.min(all.length, lastLoud + Math.round(rate * post));
+            const y = this.resample(all.subarray(from, Math.max(from + 1, to)), rate, 16000);
+            // zacht ingesproken? even op een gewoon niveau brengen (we zetten de automatische versterking van de microfoon uit)
+            let pk = 0; for (let i = 0; i < y.length; i++) pk = Math.max(pk, Math.abs(y[i]));
+            if (pk > 0.01 && pk < 0.5) { const g = Math.min(8, 0.7 / pk); for (let i = 0; i < y.length; i++) y[i] *= g; }
+            return y;
+          };
+          const audio = cut(0.5, 0.8);
           this.log('opname ' + (audio.length / 16000).toFixed(1) + ' s');
           state('thinking');
           try {
@@ -116,9 +122,21 @@
             state('thinking');
             const text = await this.transcribe(audio);
             Speech.mlog('klaar: «' + text + '»');
-            if (this.junk(text)) return reject(Speech.micError('no-speech'));
-            try { opt.onInterim && opt.onInterim(text); } catch (e) { /* */ }
-            resolve([text]);
+            const alts = this.junk(text) ? [] : [text];
+            /* Weet de oefening welke zin je moest zeggen en lijkt het er niet op? Dan nog één keer luisteren met iets
+               meer stilte eromheen: Whisper verstaat korte zinnetjes dan soms net anders (bijv. «que es» ↔ «qué hora es»).
+               Dat is geen voorzeggen: het model krijgt de zin niet te zien, alleen dezelfde opname nog een keer. */
+            const want = [].concat(opt.expect || []).filter(Boolean);
+            const best = a => Math.max(0, ...want.map(w => S.check.similarity(a, w)));
+            if (want.length && !(alts.length && best(alts[0]) >= 0.75)) {
+              const t2 = await this.transcribe(cut(1.0, 1.0));
+              Speech.mlog('2e keer: «' + t2 + '»');
+              if (!this.junk(t2) && !alts.includes(t2)) alts.push(t2);
+            }
+            if (!alts.length) return reject(Speech.micError('no-speech'));
+            alts.sort((x, y) => best(y) - best(x));
+            try { opt.onInterim && opt.onInterim(alts[0]); } catch (e) { /* */ }
+            resolve(alts);
           } catch (e) {
             reject(Speech.micError(navigator.onLine === false && !this.cached() ? 'whisper-offline' : 'whisper-failed', e && e.message));
           }
@@ -130,7 +148,8 @@
         this.rec = rec;
         Speech.mlog('opnemen (op dit apparaat)');
         state('starting');
-        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(st => {
+        navigator.mediaDevices.getUserMedia(/* ruwe microfoon: ruisonderdrukking en echo-filter vervormen de stem en Whisper verstaat hem dan slechter (getest) */
+          { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }).then(st => {
           stream = st;
           if (done) { close(); return; }
           if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
