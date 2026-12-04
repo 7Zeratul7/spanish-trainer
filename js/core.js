@@ -750,7 +750,21 @@
       speechSynthesis.addEventListener ? speechSynthesis.addEventListener('voiceschanged', load) : (speechSynthesis.onvoiceschanged = load);
     },
     canSpeak() { return 'speechSynthesis' in window || !!this.clips; },
-    canListen() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); },
+    canListen() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition) || !!(S.Whisper && S.Whisper.supported()); },
+    /* Welke spraakherkenning? 'whisper' = zelf opnemen en op het apparaat omzetten (js/whisper.js), 'browser' = de
+       spraakdienst van de browser. Automatisch: op iPhone/iPad Whisper (Safari's dienst blijft daar na één beurt vaak doof,
+       WebKit-fout 321436), elders de browser. Lukt Whisper niet (te oud apparaat), dan terug naar de browser. */
+    engine() {
+      const W = S.Whisper, R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const want = (Store.state && Store.state.settings && Store.state.settings.micEngine) || 'auto';
+      const can = !!(W && W.supported() && !W.broken);
+      if (!R) return can ? 'whisper' : 'browser';
+      if (want === 'browser' || !can) return 'browser';
+      if (want === 'whisper') return 'whisper';
+      return this.isIOS() ? 'whisper' : 'browser';
+    },
+    /* Spreekoefening in beeld: alvast de spraakherkenning klaarzetten (alleen als het model al eens gedownload is). */
+    warmMic() { try { if (this.engine() === 'whisper' && S.Whisper.cached()) S.Whisper.warm(); } catch (e) { /* */ } },
     /* Kwaliteit van een apparaatstem: iOS/macOS hebben 'compact' (robotachtig), 'verbeterd' (enhanced) en 'premium';
        Edge heeft 'Online (Natural)'-stemmen. Hoe beter, hoe natuurlijker. */
     quality(v) {
@@ -915,6 +929,13 @@
     /* Eén keer stil opnieuw proberen: op iPad startte de tweede herkenning soms 'doof' (hij luisterde, maar hoorde
        niets en stopte meteen), omdat het geluidskanaal nog op afspelen stond na het tikgeluidje of een opname. */
     listen(opt = {}) {
+      if (this.engine() === 'whisper') {
+        return S.Whisper.listen(opt).catch(err => {
+          // Kon het model niet laden en is er nog nooit iets herkend? Dan voortaan de spraakdienst van de browser.
+          if (err && err.code === 'whisper-failed' && !S.Whisper.ready && !S.Whisper.cached()) { S.Whisper.broken = true; this.mlog('Whisper werkt hier niet → browser'); }
+          throw err;
+        });
+      }
       return this._listen(opt).catch(err => {
         if (!err || !err.quiet || opt._retried) throw err;
         this.retries = (this.retries || 0) + 1; this.mlog('dove start → nog een keer');
@@ -1094,10 +1115,10 @@
         setTimeout(() => end('(tijd om)'), 3000);
       });
     },
-    stopListening() { if (this._soft) this._soft(); else { try { if (this._rec) this._rec.stop(); } catch (e) { /* */ } } },
+    stopListening() { if (S.Whisper && S.Whisper.isRecording()) return S.Whisper.stop(); if (this._soft) this._soft(); else { try { if (this._rec) this._rec.stop(); } catch (e) { /* */ } } },
     /* Meteen loslaten (bijv. als de app naar de achtergrond gaat of je de les verlaat). */
-    abortListening() { if (this._kill) this._kill(); },
-    isListening() { return !!this._rec; },
+    abortListening() { if (S.Whisper) S.Whisper.abort(); if (this._kill) this._kill(); },
+    isListening() { return !!this._rec || !!(S.Whisper && S.Whisper.isRecording()); },
     /* iPad/iPhone (iPadOS doet zich voor als Mac, maar heeft een touchscreen) en 'op beginscherm gezet' */
     isIOS() { const n = window.navigator || {}, ua = n.userAgent || ''; return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && n.maxTouchPoints > 1); },
     isStandalone() { try { return !!((window.navigator && window.navigator.standalone) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; } },
@@ -1120,7 +1141,10 @@
         'start-timeout': ['De microfoon start niet.', ios ? 'Sluit de app helemaal af (veeg hem omhoog in de appkiezer) en open hem opnieuw. Controleer ook of Dicteren aan staat: Instellingen › Algemeen › Toetsenbord › Dicteer.' : 'Laad de pagina opnieuw en probeer het nog eens.'],
         'aborted': ['Het luisteren is afgebroken.', 'Tik opnieuw op de microfoon.'],
         'bad-grammar': ['Spraakherkenning gaf een fout.', 'Probeer het opnieuw.'],
-        'start-failed': ['De microfoon kon niet starten.', 'Probeer het opnieuw. ' + (detail || '')]
+        'start-failed': ['De microfoon kon niet starten.', 'Probeer het opnieuw. ' + (detail || '')],
+        'no-audio': ['De microfoon vangt geen geluid op.', 'Gebruikt een andere app de microfoon (FaceTime, een opname), zit er een hoes voor of is er een koptelefoon aangesloten? Probeer het daarna opnieuw.'],
+        'whisper-offline': ['De spraakherkenning is nog niet gedownload.', 'De eerste keer moet de app de spraakherkenning (±' + ((S.Whisper && S.Whisper.MB) || 80) + ' MB) downloaden. Maak verbinding met wifi en probeer opnieuw.'],
+        'whisper-failed': ['De spraakherkenning op dit apparaat lukte niet.', 'Probeer het opnieuw. Blijft het misgaan, kies dan in Instellingen › Microfoontest bij «Spraakherkenning» voor «Van de browser». ' + (detail ? '(' + detail + ')' : '')]
       };
       const [msg, help] = M[code] || ['Spraakherkenning: ' + code, 'Probeer het opnieuw, of doe de microfoontest in Instellingen.'];
       const err = new Error(msg); err.code = code; err.help = help;

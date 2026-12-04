@@ -9,7 +9,9 @@
     listening: 'Ik luister… spreek nu (in het Spaans)',
     sound: 'Ik hoor geluid…',
     speech: 'Ik hoor je! Ga door…',
-    stopping: 'Even afronden…'
+    stopping: 'Even afronden…',
+    thinking: '🧠 Even luisteren wat je zei…',
+    loading: '⬇️ Spraakherkenning klaarzetten…'
   };
 
   /* Paneel dat laat zien dat de microfoon luistert, wat er tot nu toe herkend is, en wat je moet doen als het misgaat.
@@ -22,11 +24,16 @@
     const tip = h('div', { class: 'mic-tip small muted' }, opt.tip || 'Klaar met praten? Tik nog eens op 🎙️, of wacht even: na een korte stilte gaat hij vanzelf verder.');
     const el = h('div', { class: 'mic-live', role: 'status', 'aria-live': 'polite', hidden: true }, h('div', { class: 'mic-row' }, wave, label), text, tip, help);
     let bumpT = null;
-    const set = s => {
+    const set = (s, x) => {
       el.hidden = false; el.className = 'mic-live st-' + s;
       label.textContent = STATE_TXT[s] || '';
-      tip.hidden = s === 'starting';
+      // eerste keer: het model wordt gedownload (eenmalig), laat zien hoe ver
+      if (s === 'loading') label.textContent = (S.Whisper && S.Whisper.cached() ? '⬇️ Spraakherkenning laden… ' : '⬇️ Spraakherkenning downloaden (eenmalig, ±' + S.Whisper.MB + ' MB)… ') + Math.round((x || 0) * 100) + '%';
+      tip.hidden = s === 'starting' || s === 'thinking' || s === 'loading';
     };
+    // downloadvoortgang bijwerken zolang we wachten
+    const onProg = p => { if (el.classList.contains('st-loading')) set('loading', p); };
+    if (S.Whisper) S.Whisper.onProgress.push(onProg);
     const api = {
       el,
       start() { text.textContent = ''; help.innerHTML = ''; set('starting'); },
@@ -50,7 +57,7 @@
         help.append(logBox());
       },
       hide() { el.hidden = true; },
-      hooks(extra = {}) { return Object.assign({ onState: set, onInterim: t => api.interim(t) }, extra); }
+      hooks(extra = {}) { return Object.assign({ onState: set, onInterim: t => api.interim(t), onLevel: lv => { el.style.setProperty('--lvl', lv.toFixed(2)); if (lv > 0.15) { el.classList.add('bump'); clearTimeout(bumpT); bumpT = setTimeout(() => el.classList.remove('bump'), 200); } } }, extra); }
     };
     return api;
   }
@@ -70,7 +77,7 @@
     const dev = Speech.isIOS() ? (/iPhone|iPod/.test(ua) ? 'iPhone' : 'iPad') : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'computer';
     const br = /CriOS|Chrome/.test(ua) && !/Edg/.test(ua) ? 'Chrome' : /Edg/.test(ua) ? 'Edge' : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'browser';
     return [dev + ' · ' + br + (Speech.isStandalone() ? ' · vanaf beginscherm' : ''),
-      'spraakherkenning ' + (Speech.canListen() ? '✅ beschikbaar' : '❌ niet beschikbaar'),
+      'spraakherkenning ' + (Speech.canListen() ? '✅ ' + (Speech.engine() === 'whisper' ? 'op dit apparaat' : 'van de browser') : '❌ niet beschikbaar'),
       'microfoon ' + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? '✅' : '❓')].join(' · ');
   }
 
@@ -133,7 +140,7 @@
       recBtn.textContent = '■ Klaar met praten'; recBtn.classList.add('rec');
       panel.start();
       try {
-        const alts = await Speech.listen(panel.hooks());
+        const alts = await Speech.listen(panel.hooks({ expect: PHRASE }));
         const best = alts.map(a => [a, S.check.spoken(a, PHRASE).score]).sort((a, b) => b[1] - a[1])[0];
         panel.done(best[0]);
         const pct = Math.round(best[1] * 100);
@@ -143,9 +150,11 @@
       recBtn.textContent = '2️⃣ Herkent hij mijn Spaans?'; recBtn.classList.remove('rec');
     };
 
+    const env = h('p', { class: 'small mic-env' }, envLine());
     const card = h('div', { class: 'card form mic-test', id: 'mic-test' },
+      engineChoice(() => { env.textContent = envLine(); }),
       h('p', { class: 'small muted' }, 'Praat je met Lupe of doe je een spreekoefening en gebeurt er niets? Met deze test zie je waar het zit.'),
-      h('p', { class: 'small mic-env' }, envLine()),
+      env,
       levelBtn, meter, levelOut,
       recBtn, panel.el, recOut, logBox(),
       h('details', { class: 'small' }, h('summary', null, 'Werkt het niet op je iPad of iPhone?'),
@@ -157,6 +166,33 @@
           h('li', null, 'Gebruik je de app vanaf het beginscherm en blijft het stil? Open hem dan eens in Safari zelf.'),
           h('li', null, 'Sluit daarna de app helemaal af (omhoog vegen) en open hem opnieuw.'))));
     return card;
+  }
+
+  /* Keuze: spraakherkenning op dit apparaat (Whisper) of van de browser. Op iPhone/iPad werkt die van de browser slecht. */
+  function engineChoice(changed) {
+    const W = S.Whisper;
+    if (!W || !W.supported() || !(window.SpeechRecognition || window.webkitSpeechRecognition)) return null;
+    const s = S.Store.state.settings, ios = Speech.isIOS();
+    const status = h('p', { class: 'small' });
+    const dl = h('button', { class: 'btn ghost small', type: 'button' }, '⬇️ Nu downloaden (±' + W.MB + ' MB)');
+    const show = () => {
+      const on = Speech.engine() === 'whisper';
+      dl.hidden = !on || W.ready || W.cached();
+      status.textContent = !on ? '' : W.ready ? '✅ Spraakherkenning op dit apparaat staat klaar.'
+        : W.cached() ? '✅ Gedownload. Werkt ook zonder internet.'
+          : W.loadP ? '⬇️ Downloaden… ' + Math.round(W.progress * 100) + '%'
+            : 'ℹ️ De eerste keer downloadt de app de spraakherkenning (±' + W.MB + ' MB, eenmalig). Doe dat liefst via wifi.';
+    };
+    W.onProgress.push(() => { if (status.isConnected) show(); });
+    dl.onclick = () => { W.warm().then(show, e => { status.textContent = '⚠️ Downloaden lukte niet: ' + (e && e.message || e); }); show(); };
+    const sel = h('select', { class: 'input', onchange: e => { s.micEngine = e.target.value; S.Store.save(); show(); changed && changed(); } },
+      [['auto', 'Automatisch (aanbevolen)'], ['whisper', 'Op dit apparaat (Whisper)'], ['browser', 'Van de browser (' + (ios ? 'Safari/Edge' : 'Chrome/Edge/Safari') + ')']]
+        .map(([v, l]) => h('option', { value: v, selected: (s.micEngine || 'auto') === v ? true : null }, l)));
+    show();
+    return h('div', { class: 'mic-engine' },
+      h('label', { class: 'field' }, h('span', null, 'Spraakherkenning'), sel),
+      h('p', { class: 'small muted' }, 'Op dit apparaat: de app neemt op en zet je stem zelf om naar tekst (Whisper). Betrouwbaarder op iPad en iPhone, waar de spraakherkenning van de browser na de eerste keer vaak niets meer hoort. Na het praten duurt het een tel voordat je het resultaat ziet.'),
+      status, dl);
   }
 
   S.Mic = { logBox, live, testCard };

@@ -96,7 +96,7 @@
     ctx.keys = k => { const n = +k; if (n >= 1 && n <= btns.length) btns[n - 1].click(); };
     // 🎙️ ook hardop antwoorden: de app kiest de optie die het meest lijkt op wat je zei
     if (Speech.canListen()) {
-      const live = S.Mic.live();
+      const live = S.Mic.live(); Speech.warmMic();
       const status = h('div', { class: 'muted small center' }, L('Of tik op de microfoon en zeg je antwoord hardop', 'O toca el micrófono y di tu respuesta en voz alta'));
       const mic = h('button', { class: 'mic', type: 'button', 'aria-label': 'Start opnemen' }, '🎙️');
       let tries = 0;
@@ -104,7 +104,7 @@
         if (mic.classList.contains('rec')) { live.state('stopping'); Speech.stopListening(); return; }
         Speech.stop(); mic.classList.add('rec'); status.textContent = ''; live.start();
         try {
-          const alts = await Speech.listen(live.hooks());
+          const alts = await Speech.listen(live.hooks({ expect: it.opts.map(o => o[0]) }));
           mic.classList.remove('rec'); live.hide(); tries++;
           let best = null;
           alts.forEach(a => it.opts.forEach((o, i) => { const s = S.check.spoken(a, o[0]).score; if (!best || s > best.s) best = { s, i, a }; }));

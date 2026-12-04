@@ -935,6 +935,8 @@ h3.sub { font-family: var(--font); font-size: .95rem; font-weight: 700; margin: 
 .mic-wave i:nth-child(4) { animation-delay: .36s !important; } .mic-wave i:nth-child(5) { animation-delay: .48s !important; }
 @keyframes micwave { 0%, 100% { height: 6px; } 50% { height: 22px; } }
 .mic-live.st-starting .mic-wave i { animation: micwave 2s ease-in-out infinite; opacity: .5; }
+.mic-live.st-thinking, .mic-live.st-loading { border-color: var(--teal); }
+.mic-live.st-thinking .mic-wave i, .mic-live.st-loading .mic-wave i { background: var(--teal); animation: micwave 1s ease-in-out infinite; }
 .mic-live.st-done { border-color: var(--ok); }
 .mic-live.st-done .mic-wave, .mic-live.st-error .mic-wave { display: none; }
 .mic-live.st-error { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--card)); }

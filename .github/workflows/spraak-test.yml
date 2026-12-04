@@ -1,0 +1,21 @@
+# Test van de spraakherkenning op het apparaat (js/whisper.js): echte Spaanse opnames via een nep-microfoon in Chromium,
+# omgezet met het echte Whisper-model. Draait vanzelf als die bestanden veranderen, of met de hand.
+name: Spraakherkenning testen
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['js/whisper.js', 'js/whisper-worker.js', 'models/**', 'vendor/**', 'tests/whisper-e2e.js', '.github/workflows/spraak-test.yml']
+permissions:
+  contents: read
+jobs:
+  whisper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node tests/whisper-e2e.js
