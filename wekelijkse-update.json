@@ -1,0 +1,183 @@
+{
+  "versie": 1,
+  "keuze": "ik",
+  "bijgewerkt": "2026-12-04T04:45:00.590Z",
+  "app": "1.118.0",
+  "ik": [
+    {
+      "cursus": "es-nl",
+      "laatst": "2026-12-03",
+      "nu": "a1-05",
+      "zwak": [
+        {
+          "tag": "reflexive",
+          "label": "wederkerende werkwoorden",
+          "pct": 0,
+          "n": 4,
+          "fouten30": 4
+        },
+        {
+          "tag": "stem-change",
+          "label": "stamwisselaars",
+          "pct": 0,
+          "n": 2,
+          "fouten30": 2
+        },
+        {
+          "tag": "time",
+          "label": "klokkijken",
+          "pct": 46,
+          "n": 28,
+          "fouten30": 15
+        },
+        {
+          "tag": "contractions",
+          "label": "al / del",
+          "pct": 51,
+          "n": 106,
+          "fouten30": 38
+        },
+        {
+          "tag": "hay-estar",
+          "label": "hay vs. estar",
+          "pct": 67,
+          "n": 107,
+          "fouten30": 18
+        },
+        {
+          "tag": "ser-estar",
+          "label": "ser vs. estar",
+          "pct": 44,
+          "n": 9,
+          "fouten30": 5
+        },
+        {
+          "tag": "pres-regular",
+          "label": "presente regelmatig",
+          "pct": 71,
+          "n": 49,
+          "fouten30": 14
+        },
+        {
+          "tag": "conj",
+          "label": "vervoegen",
+          "pct": 72,
+          "n": 151,
+          "fouten30": 26
+        },
+        {
+          "tag": "gender",
+          "label": "mannelijk/vrouwelijk",
+          "pct": 65,
+          "n": 40,
+          "fouten30": 7
+        },
+        {
+          "tag": "numbers",
+          "label": "getallen",
+          "pct": 60,
+          "n": 35,
+          "fouten30": 4
+        },
+        {
+          "tag": "prepositions",
+          "label": "voorzetsels",
+          "pct": 74,
+          "n": 19,
+          "fouten30": 4
+        },
+        {
+          "tag": "articles",
+          "label": "lidwoorden",
+          "pct": 69,
+          "n": 29,
+          "fouten30": 2
+        }
+      ],
+      "kaarten": [
+        {
+          "id": "c|llamarse|pres",
+          "fout": 15
+        },
+        {
+          "id": "x|a1-04|14",
+          "fout": 13
+        },
+        {
+          "id": "c|estar|pres",
+          "fout": 13
+        },
+        {
+          "id": "x|a1-04|18",
+          "fout": 7
+        },
+        {
+          "id": "c|ser|pres",
+          "fout": 6
+        },
+        {
+          "id": "x|a1-02|17",
+          "fout": 5
+        },
+        {
+          "id": "w|a1-02|39",
+          "fout": 4
+        },
+        {
+          "id": "x|a1-03|18",
+          "fout": 4
+        },
+        {
+          "id": "w|a1-04|35",
+          "fout": 4
+        },
+        {
+          "id": "x|a1-04|5",
+          "fout": 4
+        },
+        {
+          "id": "x|a1-05|7",
+          "fout": 4
+        },
+        {
+          "id": "w|a1-01|24",
+          "fout": 3
+        },
+        {
+          "id": "x|a1-01|15",
+          "fout": 3
+        },
+        {
+          "id": "w|a1-02|19",
+          "fout": 3
+        },
+        {
+          "id": "x|a1-02|8",
+          "fout": 3
+        }
+      ]
+    },
+    {
+      "cursus": "nl-es",
+      "laatst": "2026-11-29",
+      "nu": "nl-a1-01",
+      "zwak": [],
+      "kaarten": []
+    },
+    {
+      "cursus": "tr-nl",
+      "laatst": null,
+      "nu": null,
+      "zwak": [],
+      "kaarten": []
+    },
+    {
+      "cursus": "en-nl",
+      "laatst": "2026-11-22",
+      "nu": "en-b2-01",
+      "zwak": [],
+      "kaarten": []
+    }
+  ],
+  "anderen": null
+}
