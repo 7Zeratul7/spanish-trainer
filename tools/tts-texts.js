@@ -285,7 +285,13 @@ for (const course of Object.keys(OTHER)) {
     placeDialog(p, ns, [vf, vm_], base, OTHER[course], ns + ':X');
   }
 }
-const list = [...out.values()];
+/* Klanknabootsingen zonder klinker (Mmm, Hmm, Brr …) spelt de stem als letters: die laten we weg (Speech.spoken).
+   De sleutel (Speech.key) gaat al over de uitgesproken vorm; blijft er niets over, dan geen opname. */
+const list = [...out.values()].filter(x => {
+  const said = S.Speech.spoken(x.say || x.text);
+  if (said !== (x.say || x.text)) x.say = said;
+  return /\p{L}/u.test(said);
+});
 if (process.argv.includes('--stats')) {
   const chars = list.reduce((s, x) => s + x.text.length, 0);
   console.error(list.length + ' teksten, ' + chars + ' tekens, ' + new Set(list.map(x => x.voice)).size + ' stemmen');
