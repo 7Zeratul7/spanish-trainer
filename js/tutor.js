@@ -302,6 +302,15 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
     },
     voiceOn: '¡Perfecto! Ahora te hablo en voz alta.',
     voiceTest: '¡Hola! Soy Lupe. ¿Te gusta mi voz?',
+    /* 💬 Oefengesprek met AI als regisseur: de AI kiest één van deze vaste (ingesproken) reacties (S.AI.REACTS). */
+    react: {
+      perfect: { es: '¡Perfecto! Así se dice.', nl: 'Perfect, zo zeg je het!' },
+      natural: { es: '¡Qué natural! Suenas como alguien de aquí.', nl: 'Wat natuurlijk! Je klinkt als iemand van hier.' },
+      detail: { es: 'Se entiende muy bien. Solo falta un detallito.', nl: 'Dat is goed te begrijpen. Er ontbreekt alleen een klein detail.' },
+      almost: { es: 'Casi. Mira cómo se dice mejor.', nl: 'Bijna. Kijk hoe je het beter zegt.' },
+      formal: { es: 'Está bien, pero aquí suena mejor algo más formal.', nl: 'Dat kan, maar hier klinkt iets beleefders beter.' },
+      offtopic: { es: 'Eso no contesta lo que te dijeron. ¿Lo intentas otra vez?', nl: 'Dat is geen antwoord op wat er gezegd werd. Probeer je het nog eens?' },
+    },
     /* Alle vaste zinnen die Lupe kan zeggen, voor het inspreken (tools/tts-texts.js). units: [{ title, level, grammar }] */
     every(units = []) {
       const out = new Set(), add = x => { x = loc(x); if (x && x.es) out.add(x.es); else if (typeof x === 'string') out.add(x); };
@@ -315,6 +324,7 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
       for (let n = 3; n <= STREAK_MAX + 1; n++) streakEs(n).forEach(add);
       for (let n = 1; n <= 40; n++) add(L.streak(n));
       add(L.welcome); add(L.review); add(L.voiceOn); add(L.voiceTest);
+      Object.values(L.react).forEach(add);
       [{ passed: false }, { unitDone: 1 }, { total: 0 }, ...[100, 95, 80, 10].map(pct => ({ pct, total: 1, mistakes: 1 }))].forEach(c => add(L.summary(c)));
       [{ up: 1 }, { down: 1 }, { first: 1 }, ...['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(level => ({ level }))].forEach(c => add(L.result(c)));
       add(L.profile({ days: 0 })); add(L.profile({ days: 1, words: 5 }));
@@ -378,6 +388,12 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
     '¡Plan del día completado! ¡Qué padre!': 'Daily plan complete! Awesome!',
     '¡Lo lograste! Estoy muy orgullosa de ti.': 'You did it! I’m so proud of you.',
     '¡Perfecto! Ahora te hablo en voz alta.': 'Perfect! Now I’ll talk to you out loud.',
+    '¡Perfecto! Así se dice.': 'Perfect! That’s exactly how you say it.',
+    '¡Qué natural! Suenas como alguien de aquí.': 'So natural! You sound like a local.',
+    'Se entiende muy bien. Solo falta un detallito.': 'I understand you perfectly. Just one small detail.',
+    'Casi. Mira cómo se dice mejor.': 'Almost. Look how to say it better.',
+    'Está bien, pero aquí suena mejor algo más formal.': 'That’s fine, but something more polite sounds better here.',
+    'Eso no contesta lo que te dijeron. ¿Lo intentas otra vez?': 'That doesn’t answer what they said. Want to try again?',
     '¡Hola! Soy Lupe. ¿Te gusta mi voz?': 'Hi! I’m Lupe. Do you like my voice?',
     '¡Platiquemos! Así veo en qué te puedo ayudar.': 'Let’s chat! That way I can see how I can help you.',
     '¡Vas mejorando! Cometes menos errores que antes.': 'You’re getting better! You make fewer mistakes than before.',
@@ -434,6 +450,12 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
     '¡Plan del día completado! ¡Qué padre!': 'Tagesplan geschafft! Toll!',
     '¡Lo lograste! Estoy muy orgullosa de ti.': 'Du hast es geschafft! Ich bin sehr stolz auf dich.',
     '¡Perfecto! Ahora te hablo en voz alta.': 'Perfekt! Jetzt spreche ich laut mit dir.',
+    '¡Perfecto! Así se dice.': 'Perfekt! Genau so sagt man das.',
+    '¡Qué natural! Suenas como alguien de aquí.': 'Wie natürlich! Du klingst wie jemand von hier.',
+    'Se entiende muy bien. Solo falta un detallito.': 'Das versteht man gut. Nur eine Kleinigkeit fehlt noch.',
+    'Casi. Mira cómo se dice mejor.': 'Fast. Schau mal, wie man es besser sagt.',
+    'Está bien, pero aquí suena mejor algo más formal.': 'Das geht, aber hier klingt etwas Höflicheres besser.',
+    'Eso no contesta lo que te dijeron. ¿Lo intentas otra vez?': 'Das passt nicht zu dem, was gesagt wurde. Versuchst du es noch mal?',
     '¡Hola! Soy Lupe. ¿Te gusta mi voz?': 'Hallo! Ich bin Lupe. Gefällt dir meine Stimme?',
     '¡Platiquemos! Así veo en qué te puedo ayudar.': 'Lass uns reden! So sehe ich, wobei ich dir helfen kann.',
     '¡Vas mejorando! Cometes menos errores que antes.': 'Du wirst besser! Du machst weniger Fehler als früher.',
@@ -490,6 +512,12 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
     '¡Plan del día completado! ¡Qué padre!': 'Programme du jour terminé ! Génial !',
     '¡Lo lograste! Estoy muy orgullosa de ti.': 'Tu as réussi ! Je suis très fière de toi.',
     '¡Perfecto! Ahora te hablo en voz alta.': 'Parfait ! Maintenant, je te parle à voix haute.',
+    '¡Perfecto! Así se dice.': 'Parfait ! C’est exactement comme ça qu’on le dit.',
+    '¡Qué natural! Suenas como alguien de aquí.': 'Très naturel ! On dirait quelqu’un d’ici.',
+    'Se entiende muy bien. Solo falta un detallito.': 'On te comprend très bien. Il manque juste un petit détail.',
+    'Casi. Mira cómo se dice mejor.': 'Presque. Regarde comment on le dit mieux.',
+    'Está bien, pero aquí suena mejor algo más formal.': 'C’est correct, mais ici, un peu plus poli, c’est mieux.',
+    'Eso no contesta lo que te dijeron. ¿Lo intentas otra vez?': 'Ça ne répond pas à ce qu’on t’a dit. Tu réessaies ?',
     '¡Hola! Soy Lupe. ¿Te gusta mi voz?': 'Salut ! Je suis Lupe. Tu aimes ma voix ?',
     '¡Platiquemos! Así veo en qué te puedo ayudar.': 'Discutons ! Comme ça, je vois comment je peux t’aider.',
     '¡Vas mejorando! Cometes menos errores que antes.': 'Tu t’améliores ! Tu fais moins d’erreurs qu’avant.',
@@ -546,6 +574,12 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
     '¡Plan del día completado! ¡Qué padre!': 'Günün planı tamam! Harika!',
     '¡Lo lograste! Estoy muy orgullosa de ti.': 'Başardın! Seninle gurur duyuyorum.',
     '¡Perfecto! Ahora te hablo en voz alta.': 'Mükemmel! Artık seninle sesli konuşuyorum.',
+    '¡Perfecto! Así se dice.': 'Mükemmel! Tam da böyle söylenir.',
+    '¡Qué natural! Suenas como alguien de aquí.': 'Çok doğal! Buralı biri gibi konuşuyorsun.',
+    'Se entiende muy bien. Solo falta un detallito.': 'Çok iyi anlaşılıyor. Sadece küçük bir ayrıntı eksik.',
+    'Casi. Mira cómo se dice mejor.': 'Neredeyse. Bak, nasıl daha iyi söylenir.',
+    'Está bien, pero aquí suena mejor algo más formal.': 'Olur, ama burada biraz daha kibar söylemek daha iyi.',
+    'Eso no contesta lo que te dijeron. ¿Lo intentas otra vez?': 'Bu, sana söylenene cevap değil. Bir daha dener misin?',
     '¡Hola! Soy Lupe. ¿Te gusta mi voz?': 'Merhaba! Ben Lupe. Sesimi beğendin mi?',
     '¡Platiquemos! Así veo en qué te puedo ayudar.': 'Hadi konuşalım! Böylece sana nasıl yardım edebileceğimi görürüm.',
     '¡Vas mejorando! Cometes menos errores que antes.': 'Gittikçe iyi oluyorsun! Eskisinden daha az hata yapıyorsun.',

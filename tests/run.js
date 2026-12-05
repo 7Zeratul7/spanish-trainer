@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, setTimeout, clearTimeout });
 ctx.window = ctx; ctx.globalThis = ctx;
-for (const f of ['js/core.js', 'js/getallen.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'js/hint.js']) {
+for (const f of ['js/core.js', 'js/getallen.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/stemlive.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'js/hint.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 const S = ctx.SPT;
@@ -308,7 +308,17 @@ ok(S.C.unitsOf('B1').length === 10, 'B1 heeft 10 units');
     });
     ok(!bad.length, 'opnames: dialoogstem past bij de spreker' + (bad.length ? ' (' + bad.slice(0, 3).join('; ') + ')' : ''));
   }
-  ok(list.some(x => x.ns === 'en-es') && list.some(x => x.ns === 'nl-es') && list.filter(x => x.ns && !x.ns.startsWith('lupe') && x.ns !== 'ch').every(x => x.lv.every(l => l.startsWith(x.ns + ':'))), 'opnames: Engels en Nederlands met eigen naamruimte en niveaus');
+  { // 💬 oefengesprekken: wat de ander zegt is ingesproken (naamruimte gs), en Lupes vaste reacties voor de AI-regisseur ook
+    const c = vm.createContext({ console, setTimeout, clearTimeout }); c.window = c; c.globalThis = c; c.self = c;
+    const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]).filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));
+    for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+    const K = c.SPT, gs = new Set(list.filter(x => x.ns === 'gs').map(x => x.k)), miss = [];
+    Object.values(K.GESPREKKEN || {}).forEach(g => [...g.turns.map(t => t[0]), g.end[0]].forEach(t => { if (!gs.has(K.Speech.clipKey(t, 'gs'))) miss.push(t); }));
+    ok(Object.keys(K.GESPREKKEN || {}).length > 50 && !miss.length, 'opnames: elke zin van de ander in een oefengesprek' + (miss.length ? ' (' + miss.length + ': ' + miss.slice(0, 2).join('; ') + ')' : ''));
+    const lupe = new Set(list.filter(x => x.ns === 'lupe-girl').map(x => x.k));
+    ok(Object.values(K.Tutor.lines.react).every(l => lupe.has(K.Speech.clipKey(l.es, 'lupe-girl'))), 'opnames: Lupes reacties bij een eigen antwoord (regisseur)');
+  }
+  ok(list.some(x => x.ns === 'en-es') && list.some(x => x.ns === 'nl-es') && list.filter(x => x.ns && !x.ns.startsWith('lupe') && x.ns !== 'ch' && x.ns !== 'gs').every(x => x.lv.every(l => l.startsWith(x.ns + ':'))), 'opnames: Engels en Nederlands met eigen naamruimte en niveaus');
   ok(!miss.size, 'opnames: ' + miss.size + ' teksten ontbreken, bv. ' + [...miss].slice(0, 5).join(' | '));
   // Profe Lupe: vaste zinnen zijn in beide stemvarianten ingesproken, ook die met een getal
   const L = S.Tutor.lines, lupeMiss = [];
@@ -2029,6 +2039,23 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   ok(html.indexOf('js/getallen.js') > html.indexOf('js/core.js') && html.indexOf('js/getallen.js') < html.indexOf('js/lesson.js') && sw.includes("'js/getallen.js'"), 'getallen.js in index.html (na core.js) en sw.js');
 }
+/* ---------- 🗣️ natuurlijke stem live (js/stemlive.js) ---------- */
+{
+  const N = S.Neural;
+  ok(!!N, 'stemlive: S.Neural bestaat');
+  if (N) {
+    const g = N.voiceFor({ liveNs: 'lupe-girl', lang: 'es' }), w = N.voiceFor({ liveNs: 'lupe-woman', lang: 'es' }), d = N.voiceFor({ lang: 'es' });
+    ok(g.voice === 'es-MX-DaliaNeural' && g.pitch === '+30Hz' && g.rate === '+6%' && w.voice === g.voice && w.pitch === '+0Hz' && d.pitch === '+0Hz', 'stemlive: Lupe = Dalia, meisje hoger (zelfde als de opnames)');
+    ok(N.voiceFor({ lang: 'de' }).voice === 'de-DE-KatjaNeural' && N.voiceFor({ liveNs: 'lupe-girl', lang: 'fr' }).voice === 'fr-FR-EloiseNeural', 'stemlive: stem per taal');
+    ok(N.voiceFor({ lang: 'es', slow: 1 }).rate === '-38%', 'stemlive: 🐢 langzamer');
+    const x = N.ssml('a < b & "c"', g);
+    ok(x.includes('a &lt; b &amp; &quot;c&quot;') && x.includes("name='es-MX-DaliaNeural'") && x.includes("xml:lang='es-MX'"), 'stemlive: SSML met escapes');
+    ok(!N.enabled(), 'stemlive: zonder sleutel uit');
+  }
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  ok(html.includes('js/stemlive.js') && sw.includes("'js/stemlive.js'") && fs.existsSync(path.join(root, 'vendor/azure-speech/speech-sdk.min.js')), 'stemlive: in index.html, sw.js en SDK lokaal');
+}
+
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
 process.exit(fails ? 1 : 0);
 })();
