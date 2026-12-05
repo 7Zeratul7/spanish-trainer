@@ -655,6 +655,18 @@ Object.entries(S.conj.TENSES).forEach(([k, T]) => ok(T.nl && T.tip, 'tijd ' + k 
 Object.keys(S.conj.TENSES).forEach(t => S.conj.personsFor(t).forEach(p => ok(S.conj.personNl(t, p), 'geen Nederlandse persoon voor ' + t + '/' + p)));
 ok(!S.conj.PERSONS.some(p => /vosotros/.test(p)), 'vosotros hoort niet in Latijns-Amerikaans Spaans');
 
+/* ---------- klanknabootsingen (Mmm, Hmm, Brr) worden niet als letters voorgelezen ---------- */
+{
+  const sp = t => S.Speech.spoken(t);
+  ok(sp('Mmm… no mucho. No bailo muy bien.') === 'No mucho. No bailo muy bien.', 'Mmm weg: ' + sp('Mmm… no mucho. No bailo muy bien.'));
+  ok(sp('Con mucho gusto. Mmm, ¡está riquísimo!') === 'Con mucho gusto. ¡Está riquísimo!', 'Mmm midden in de zin');
+  ok(sp('¡Brr! ¿Siempre hace tanto frío?') === '¿Siempre hace tanto frío?', 'Brr weg');
+  ok(sp('Mmm…') === '' && sp('Hola, ¿cómo estás?') === 'Hola, ¿cómo estás?', 'alleen Mmm / gewone zin');
+  ok(sp('Uf… Resulta que llegué tarde.') === 'Uf… Resulta que llegué tarde.' && sp('suenan como «sh»') === 'suenan como «sh»', 'Uf en «sh» blijven');
+  ok(S.Speech.key('Mmm… no mucho.') === S.Speech.key('No mucho.'), 'opname van de uitgesproken vorm');
+  ok(/R\.listen[\s\S]{0,900}Speech\.spoken\(full\)/.test(fs.readFileSync(path.join(root, 'js/lesson.js'), 'utf8')), 'dictee: Mmm hoeft niet getypt');
+}
+
 /* ---------- per woord vergelijken (zinsvertaling: alleen foute woorden opnieuw) ---------- */
 {
   const P = S.check.parts;

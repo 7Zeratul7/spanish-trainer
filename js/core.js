@@ -679,8 +679,20 @@
     /* Opnames: vaste lesstof is vooraf ingesproken (audio/<sleutel>.mp3, zie tools/). Anders de stem van het apparaat. */
     clips: null, levels: null, el: null,
     clean(t) { return String(t).normalize('NFC').replace(/\s*\/\s*/g, ', ').replace(/\s+/g, ' ').trim(); },
+    /* Klanknabootsingen zonder klinker (Mmm, Hmm, Pff, Shh, Brr, Psst) kunnen stemmen niet uitspreken: die spellen ze als
+       letters («eme eme eme»). Ze worden dus niet voorgelezen (opname én apparaatstem) en tellen in een dictee niet mee.
+       Wat overblijft begint weer met een hoofdletter: «Mmm… no mucho.» → «No mucho.». Klanken met een klinker (Ay, Uf, Eh) blijven. */
+    MUTE: /(^|[^\p{L}])¡?(?:m{2,}h*|mh+|h+m+|pf{2,}|sh{2,}|ps+t|br{2,})(?!\p{L})\s*[!.,;…]*\s*/giu,
+    spoken(t) {
+      const s = String(t == null ? '' : t);
+      if (!this.MUTE.test(s)) return s;
+      this.MUTE.lastIndex = 0;
+      return s.replace(this.MUTE, (m, pre) => pre + '\u0001')
+        .replace(/(^|[|.!?…]\s*)\u0001([¡¿«"]?)(\p{Ll})/gu, (m, pre, q, c) => pre + q + c.toUpperCase())
+        .replace(/\u0001/g, '').replace(/\s+([,.;!?…])/g, '$1').replace(/\s+/g, ' ').trim();
+    },
     key(t) {
-      const s = this.clean(t).toLowerCase();
+      const s = this.clean(this.spoken(t)).toLowerCase();
       let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
       for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
       h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
@@ -813,7 +825,7 @@
     onTalk: null, _talkId: 0,
     _talk(on, text) { try { this.onTalk && this.onTalk(on, text); } catch (e) { /* */ } },
     say(text, opt = {}) {
-      if (!text) return Promise.resolve();
+      if (!text || !/\p{L}/u.test(this.spoken(text))) return Promise.resolve(); // alleen «Mmm…»: niets om voor te lezen
       /* iPhone/iPad: na een spreekoefening laten we de herkenning vanzelf uitlopen (nooit stop/abort, zie _listen).
          Zolang die nog niet echt klaar is, staat de microfoon open en zet iOS al het afspelen zachter (opnemen-en-afspelen).
          Daardoor klonk een luisteroefening vlak na een spreekoefening zachter dan een dialoog of tekst.
@@ -901,7 +913,7 @@
         try {
           speechSynthesis.cancel();
           // geen emoji's, opmaak of pijltjes voorlezen (de stem zegt anders 'zwaaiende hand')
-          const parts = this.chunks(String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/[*_#`>→]+/g, ' '));
+          const parts = this.chunks(this.spoken(String(text)).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/[*_#`>→]+/g, ' '));
           if (!parts.length) return res();
           const v = this.voice(opt);
           this.mlog('♪ apparaatstem'); this.session('playback');
