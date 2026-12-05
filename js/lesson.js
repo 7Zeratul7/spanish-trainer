@@ -721,9 +721,13 @@
   };
 
   R.listen = (it, ctx) => {
-    setTimeout(() => Speech.say(it.text), 300);
     // Herkansing van een dictee met fouten: de woorden die je goed had staan er al, alleen de foute zijn vakjes
     let part = S.check.partsUsable(it.keep) ? partialInput(it.keep, ctx) : null;
+    // «Mmm…», «Hmm», «Brr» hoor je niet (de stem slaat ze over, Speech.spoken): die hoef je ook niet te typen (mag wel).
+    const full = it.text, said = Speech.spoken(full);
+    if (said !== full && /\p{L}/u.test(said)) it = Object.assign({}, it, { text: said });
+    const answers = it.text === full ? [full] : [it.text, full];
+    setTimeout(() => Speech.say(it.text), 300);
     let inp = part ? null : textInput('Typ wat je hoort…');
     const field = () => part || inp;
     const help = typeHelp({ focus: o => field().focus(o), set disabled(v) { field().disabled = v; } }, ctx, () => it.text,
@@ -754,9 +758,9 @@
       help.done();
       const user = (part ? part.value() : inp.value).trim(); field().disabled = true; const hinted = help.hints();
       if (part) { part.mark(user, [it.text]); const w = wrap.querySelector('.p-whole'); if (w) w.remove(); }
-      const r = S.check.check(user, [it.text]);
+      const r = S.check.check(user, answers);
       if (r.ok) return { ok: true, user, expected: it.text, warn: r.warn, nl: it.nl, hinted };
-      const sim = S.check.similarity(user, it.text);
+      const sim = Math.max(...answers.map(a => S.check.similarity(user, a)));
       if (sim >= 0.88) return { ok: true, user, expected: it.text, warn: 'typo', nl: it.nl, hinted };
       // per woord: wat had je al goed? (groen/rood in de feedback, en bij de herkansing alvast ingevuld)
       return { ok: false, user, expected: it.text, nl: it.nl, hinted, parts: S.check.parts(user, [it.text]) };
