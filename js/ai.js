@@ -274,6 +274,34 @@ Reply with JSON: {"correct": true|false, "feedback": "max 2 short sentences in $
     return j;
   }
 
+  /* 💬 Oefengesprek met de AI als regisseur (js/gesprek.js): de leerling zegt of typt een eigen antwoord.
+     De AI schrijft zelf geen nieuwe tekst voor de docent: ze kiest welke voorbereide optie het dichtst bij het antwoord ligt
+     en welke vaste (ingesproken) reactie van de docent past. Alleen de verbeterde zin en de uitleg zijn nieuw. */
+  const REACTS = ['perfect', 'natural', 'detail', 'almost', 'formal', 'offtopic'];
+  async function checkChat({ who, scene, npc, opts, user }) {
+    const p = learnerProfile();
+    const sys = `${baseRules(p)}\nYou direct a scripted practice conversation. You never write new lines for the other character: you only judge the learner's reply and pick from fixed choices. Reply ONLY with a JSON object.`;
+    const list = opts.map((o, i) => `${i}: "${o[0]}"${o[1].charAt(0) === '✗' ? ' (WRONG/awkward: ' + o[1].slice(1).trim() + ')' : ' (good)'}`).join('\n');
+    const prompt = `${scene ? 'Scene: ' + scene + '\n' : ''}${who} says: "${npc}"
+Prepared replies:
+${list}
+The learner replied (own words${/[^\x00-\x7f]/.test(user) ? '' : ', maybe without accents'}): "${user}"
+Decide:
+- "pick": index of the GOOD prepared reply closest in meaning to what the learner said, so the conversation can go on from there; -1 if nothing fits.
+- "ok": true if the learner's reply is understandable, fits the conversation and has no real grammar mistake${CO().target === 'es' ? ' (Latin American Spanish: ustedes, never vosotros)' : ''}. Missing accents or capitals alone still count as ok.
+- "react": the tutor's spoken reaction, one of: "perfect" (correct and complete), "natural" (correct and sounds very natural), "detail" (understandable, one small mistake), "almost" (clear mistake, but you see what was meant), "formal" (correct but too informal or too blunt for this situation), "offtopic" (does not answer what was said).
+- "fixed": the learner's own sentence corrected and natural in ${TL()}, keeping their idea (same text if already perfect).
+- "why": max 2 short sentences in ${NL() === 'Spanish' ? 'Latin American Spanish' : NL()} on what was good or exactly what to change. If it is an exception to a rule, call it an exception and give the reason.
+JSON: {"pick": number, "ok": boolean, "react": string, "fixed": string, "why": string}`;
+    const text = await ask({ system: sys, prompt, maxTokens: 500 });
+    const j = parseJSON(text);
+    if (!j || typeof j.ok !== 'boolean') throw new Error('Onverwacht antwoord van de AI.');
+    if (!REACTS.includes(j.react)) j.react = j.ok ? 'perfect' : 'almost';
+    j.pick = Number.isInteger(j.pick) && j.pick >= 0 && j.pick < opts.length && opts[j.pick][1].charAt(0) !== '✗' ? j.pick : -1;
+    if (j.ok && j.pick < 0) j.react = 'offtopic', j.ok = false; // past niet in het voorbereide gesprek: nog een keer
+    return j;
+  }
+
   async function test() {
     const t = await ask({ system: 'Reply with exactly: ¡Hola!', prompt: 'Di hola.', maxTokens: 50 });
     return t.trim();
@@ -283,5 +311,5 @@ Reply with JSON: {"correct": true|false, "feedback": "max 2 short sentences in $
      zodat je ziet hoe het is zonder AI. De sleutel blijft bewaard. Per apparaat, niet gesynchroniseerd. */
   function off() { try { return localStorage.getItem('spt.aioff') === '1'; } catch (e) { return false; } }
   function setOff(v) { try { if (v) localStorage.setItem('spt.aioff', '1'); else localStorage.removeItem('spt.aioff'); } catch (e) { /* */ } }
-  S.AI = { MODELS, off, setOff, hasKey: () => !!key(), enabled: () => !!key() && !off(), stream, ask, roleplaySystem, askSystem, writingSystem, checkTranslation, checkGap, test, learnerProfile };
+  S.AI = { MODELS, off, setOff, hasKey: () => !!key(), enabled: () => !!key() && !off(), stream, ask, roleplaySystem, askSystem, writingSystem, checkTranslation, checkGap, checkChat, REACTS, test, learnerProfile };
 })(window.SPT);

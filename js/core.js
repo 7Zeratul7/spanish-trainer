@@ -712,18 +712,18 @@
           if (ok) return res();
           // Lukt het niet via de offline-opslag (service worker), probeer het bestand dan nog één keer rechtstreeks.
           // Niet bij NotAllowedError: dan weigert de browser afspelen zonder tik en helpt opnieuw proberen niet.
-          if (!direct && !(err && err.name === 'NotAllowedError')) return this.playClip(text, opt, true).then(res, rej);
+          if (!direct && !opt._src && !(err && err.name === 'NotAllowedError')) return this.playClip(text, opt, true).then(res, rej);
           rej();
         };
         this._end = end; // stop() rondt het lopende fragment af
         this.mlog('♪ opname'); this.session('playback');
-        a.src = 'audio/' + this.clipKey(text, this.nsOf(opt.clipNs)) + '.mp3' + (direct ? '?direct=1' : '');
+        a.src = opt._src || 'audio/' + this.clipKey(text, this.nsOf(opt.clipNs)) + '.mp3' + (direct ? '?direct=1' : ''); // _src: live ingesproken (js/stemlive.js)
         a.preservesPitch = true; a.webkitPreservesPitch = true;
         // Op normale snelheid speelt de opname onbewerkt af: versnellen of vertragen met behoud van toonhoogte
         // klinkt in Safari/WebKit metalig en robotachtig. Alleen de 🐢-knop vertraagt (dat is dan de bedoeling).
         a.defaultPlaybackRate = a.playbackRate = this.slowFactor(opt.slow, true);
         a.onended = () => end(true);
-        a.onerror = () => { this.clipError = 'laden mislukt (code ' + (a.error ? a.error.code : '?') + (direct ? ', ook rechtstreeks' : '') + ')'; end(false); };
+        a.onerror = () => { if (opt._src) return end(false); this.clipError = 'laden mislukt (code ' + (a.error ? a.error.code : '?') + (direct ? ', ook rechtstreeks' : '') + ')'; end(false); };
         const p = a.play(); if (p && p.catch) p.catch(e => { if (e && e.name !== 'AbortError') { err = e; this.clipError = e.name + ': ' + e.message; } end(e && e.name === 'AbortError'); });
         setTimeout(() => end(true), 60000);
       });
@@ -832,11 +832,12 @@
       const pending = !this.clips && this.clipsLoaded && Store.state.settings.clips !== false && !opt.noClip;
       // Lupe: eerst haar eigen opname; is die er niet, dan de gewone opname van de lesstof (zonder naamruimte).
       // tijdens een oefening van «Op reis» klinkt alles met de stem van dat land (als die opname er is)
+      if (opt.liveNs === undefined) opt = Object.assign({}, opt, { liveNs: opt.clipNs || '' }); // voor de live stem: wie spreekt (Lupe?)
       if (opt.clipNs === undefined && this.placeNs) opt = Object.assign({}, opt, { clipNs: this.placeNs });
       if (opt.clipNs && !pending && !this.hasClip(text, opt.clipNs)) opt = Object.assign({}, opt, { clipNs: undefined });
       const p = this.hasClip(text, opt.clipNs) || pending
-        ? (this._halt(), this.playClip(text, opt).then(() => { this.last = { src: 'clip' }; }, () => { if (!pending) this.clipFailed(); else this.last = { src: 'device' }; return this.speak(text, opt, true); }))
-        : this.speak(text, opt);
+        ? (this._halt(), this.playClip(text, opt).then(() => { this.last = { src: 'clip' }; }, () => { if (!pending) this.clipFailed(); else this.last = { src: 'device' }; return this.speakLive(text, opt, true); }))
+        : this.speakLive(text, opt);
       return p.then(() => { if (this._talkId === id) this._talk(false); });
     },
     /* Woordtegel («Zet de zin in de juiste volgorde»): het woord zonder leestekens eromheen («¿Dónde» → «Dónde», «familia.» → «familia»).
@@ -916,6 +917,19 @@
           });
           setTimeout(res, Math.max(15000, String(text).length * 110));
         } catch (e) { res(); }
+      });
+    },
+    /* Niet ingesproken tekst: met een Azure-sleutel live met een natuurlijke stem (js/stemlive.js), anders (of als dat
+       niet lukt) de apparaatstem. */
+    speakLive(text, opt = {}, afterClip) {
+      const N = S.Neural;
+      if (!N || !N.enabled() || typeof Audio !== 'function') return this.speak(text, opt, afterClip);
+      try { speechSynthesis.cancel(); } catch (e) { /* */ }
+      const t = this._talkId, g = this._gapId;
+      return N.speak(text, opt, () => this._talkId === t && this._gapId === g).catch(() => {
+        if (this._talkId !== t || this._gapId !== g) return;
+        this.last = { src: 'device', err: 'live mislukt' };
+        return this.speak(text, opt, true);
       });
     },
     /* stop(): alles stil, ook een invulzin die nog bezig is. _halt(): alleen het lopende geluid (intern, tussen stukken). */

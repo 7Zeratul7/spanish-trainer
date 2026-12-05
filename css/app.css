@@ -1921,6 +1921,14 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .gs-out { display: flex; flex-direction: column; gap: .35rem; }
 .gs-ok { color: var(--ok, #1f8a4c); }
 .gs-why { background: var(--bad-soft, #fdecea); border-radius: 12px; padding: .55rem .75rem; line-height: 1.45; }
+.gs-own { display: flex; flex-direction: column; gap: .3rem; }
+.gs-own .row { display: flex; gap: .5rem; }
+.gs-own .input { flex: 1; min-width: 0; font-size: 1rem; }
+.gs-own p { margin: 0; }
+.gs-ai { display: flex; flex-direction: column; gap: .45rem; background: var(--teal-soft); border-radius: 12px; padding: .6rem .8rem; line-height: 1.45; }
+.gs-lupe { display: flex; align-items: center; gap: .55rem; }
+.gs-lupe-es { font-weight: 700; }
+.gs-fixed { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
 .sc-alt { display: block; margin-top: .45rem; }
 /* Schakelaar «Wekelijkse update: alleen ik / iedereen» (js/update.js) */
 .upd-box { display: flex; flex-direction: column; gap: .55rem; }

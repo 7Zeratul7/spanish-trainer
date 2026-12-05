@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.120.0', date: '2026-12-05',
+    nl: ['🎬 Oefengesprekken: met de AI-docent aan kun je ook je eigen antwoord typen of zeggen. Lupe kiest dan hoe het gesprek verdergaat, reageert met een ingesproken zin en laat zien hoe je het beter zegt.', '🎧 Wat de ander zegt in een oefengesprek is nu ingesproken met natuurlijke stemmen, net als de dialogen.', '🗣️ Natuurlijke stem voor Lupe (optioneel): met een gratis Azure-sleutel (Instellingen) spreekt ze ook haar AI-antwoorden live in met haar eigen stem, in plaats van de robotstem van het apparaat.'],
+    es: [] },
   { v: '1.119.0', date: '2026-12-03',
     nl: ['🎙️ Zeg het hardop werkt nu veel betrouwbaarder op iPad en iPhone: de app neemt je stem zelf op en zet hem op het apparaat om naar tekst (Whisper), in plaats van de spraakherkenning van Safari, die na de eerste keer vaak niets meer hoorde. De eerste keer laadt de app de spraakherkenning eenmalig (±80 MB); daarna werkt hij ook zonder internet.', 'Na het praten zie je «Even luisteren wat je zei…». Verstaat hij een zinnetje net niet, dan luistert hij nog een keer naar dezelfde opname voordat het als fout telt.', 'Kiezen kan in Instellingen › Microfoontest › Spraakherkenning (automatisch, op dit apparaat of van de browser).'],
     es: [] },

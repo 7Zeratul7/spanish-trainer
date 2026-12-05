@@ -53,6 +53,13 @@ function mood(es) {
   if (/[¿?]/.test(es)) return { pitch: '+3Hz' };
   return {};
 }
+
+/* 💬 Oefengesprekken (S.GESPREKKEN, js/gesprek.js): wat de ander zegt, met een stem die bij die persoon past.
+   Spaans in naamruimte 'gs' (stem van het land van de unit of van «Op reis»), andere cursussen in hun eigen naamruimte.
+   De goede antwoorden van de leerling (zonder {me}) ook, want die worden na het kiezen voorgelezen. */
+const GS_FEMALE = /^(doña|ña|la|una|señora|sra\.?|mamá|mama|abuela|tía|de verkoopster|mevrouw|tante|madame|mme|mamie|tantie|ta cheffe|une|frau|die|eine|oma|kommissarin|miss|mrs\.?|ms\.?|ate|coach (amy|dana)|komiser nevin)\b|(hanım|teyze|nine|hoca)$|^(camila|valentina|juliana|daniela|lucía|mariana|yokasta|natalia|ximena|francisca|fernanda|andrea|laura|catalina|rocío|valeria|wara|mariela|suyapa|yesenia|ana|sofía|mayelín|marisela|jessica|megan|ashley|linda|karen|lauren|hannah|lotte|anouk|femke|sanne|emma|fleur|lisa|merel|mila|emily|sarah|kayla|olivia|jen|zoe|darlene|sandra|maureen|wanjiru|shazza|mere|camille|léa|nadia|manon|aïssatou|inès|émilie|fatou|nathalie|chloé|sophie|geneviève|jade|élodie|hélène|martine|laure|sandrine|valérie|clémence|agnès|isabelle|margaux|ginette|lena|anna|sabine|miriam|julia|clara|katrin|jana|lea|petra|zeynep|selin|burcu|pınar|gül|ece|ceren|defne|ayla|flor)\b/i;
+const gsFemale = (who, es) => GS_FEMALE.test(String(who).trim()) || (es && !/^(el|un|don)\b/i.test(who) && !isMale(who));
+const gsGood = o => !(typeof o[1] === 'string' && o[1].charAt(0) === '✗') && !/\{me\}/.test(o[0]);
 let LV = 'X'; // niveau van de unit die nu wordt doorlopen (voor 'offline downloaden per niveau'); X = overig
 function add(text, voice = DEF) {
   if (!text || !/[a-záéíóúñü]/i.test(text)) return;
@@ -184,6 +191,17 @@ const LUPE_DE = { girl: { voice: 'de-DE-KatjaNeural', pitch: '+30Hz', rate: '+6%
 const LUPE_FR = { girl: { voice: 'fr-FR-EloiseNeural', pitch: '+0Hz', rate: '+0%' }, woman: { voice: 'fr-FR-VivienneMultilingualNeural', pitch: '+0Hz', rate: '+0%' } };
 const LUPE_TR = { girl: { voice: 'tr-TR-EmelNeural', pitch: '+30Hz', rate: '+6%' }, woman: { voice: 'tr-TR-EmelNeural', pitch: '+0Hz', rate: '+0%' } };
 const LUPE_BY = { es: LUPE, en: LUPE_EN, de: LUPE_DE, fr: LUPE_FR, tr: LUPE_TR };
+// 💬 oefengesprekken (Spaans)
+for (const [id, g] of Object.entries(S.GESPREKKEN || {})) {
+  const u = S.C.all().find(x => x.id === id);
+  LV = u ? u.level : 'X';
+  const m = /^pais-es-(\w\w)$/.exec(id);
+  const c = m ? m[1].toUpperCase() : u && (country(u.dialogue && u.dialogue.place) || country(u.reading && u.reading.place));
+  const [vf, vm_] = VOICES[c] || VOICES.MX, voice = gsFemale(g.who, true) ? vf : vm_;
+  const npc = es => { const k = S.Speech.clipKey(es, 'gs'); if (!out.has(k)) out.set(k, Object.assign({ k, ns: 'gs', text: S.Speech.clean(es), voice, lv: [LV] }, mood(es))); };
+  g.turns.forEach(([es, , opts]) => { npc(es); opts.filter(gsGood).forEach(o => add(o[0])); });
+  npc(g.end[0]);
+}
 for (const es of S.Tutor.lines.every(S.C.all())) for (const [v, o] of Object.entries(LUPE)) {
   const ns = 'lupe-' + v, k = S.Speech.clipKey(es, ns);
   if (!out.has(k)) out.set(k, { k, ns, text: S.Speech.clean(es), voice: o.voice, pitch: o.pitch, rate: o.rate, lv: ['X'] });
@@ -217,6 +235,8 @@ for (const [course, [vf, vm_]] of Object.entries(OTHER)) {
     (u.say || []).forEach(([t]) => put(t));
     if (u.task && u.task.model) put(u.task.model);
     u.dialogue.lines.forEach(l => tiles(l[1], put));
+    const g = S.GESPREKKEN && S.GESPREKKEN[u.id];
+    if (g) { const v = gsFemale(g.who, S.course.target === 'es') ? vf : vm_; g.turns.forEach(([t, , opts]) => { put(t, v); opts.filter(gsGood).forEach(o => put(o[0])); }); put(g.end[0], v); }
     u.ex.forEach(e => {
       if (e.t === 'order') { put(e.s); tiles(e.s, put); }
       if (e.t === 'tr') { put(e.a[0]); tiles(e.a[0], put); }
@@ -283,6 +303,9 @@ for (const course of Object.keys(OTHER)) {
     (p.sounds || []).forEach(([, , t, , neu], i) => { put(t, i % 2 ? vm_ : vf); put(neu || t, base[0], null, S.course.ns); });
     p.words.forEach(([t, , , said]) => put(t, vf, said));
     placeDialog(p, ns, [vf, vm_], base, OTHER[course], ns + ':X');
+    // 💬 vast oefengesprek van dit land (stem van het land; jouw antwoorden in de naamruimte van de cursus)
+    const g = (S.GESPREKKEN || {})['pais-' + meta.target + '-' + p.id];
+    if (g) { const v = gsFemale(g.who, meta.target === 'es') ? vf : vm_; g.turns.forEach(([t, , opts]) => { put(t, v); opts.filter(gsGood).forEach(o => put(o[0], base[0], null, S.course.ns)); }); put(g.end[0], v); }
   }
 }
 const list = [...out.values()];

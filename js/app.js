@@ -2236,6 +2236,7 @@
       label('API-sleutel', keyIn), label('Model', modelSel),
       h('div', { class: 'row gap' }, h('button', { class: 'btn ghost', type: 'button', onclick: async () => { set('aiKey', keyIn.value.trim()); testOut.textContent = 'Testen…'; try { const t = await S.AI.test(); testOut.textContent = '✅ Werkt: ' + t; } catch (e) { testOut.textContent = '⚠️ ' + e.message; } } }, 'Test verbinding'), testOut),
       s.aiKey ? h('button', { class: 'btn link', type: 'button', onclick: () => { set('aiKey', ''); render(); } }, 'Sleutel verwijderen') : null)));
+    if (S.Neural) wrap.append(section('🗣️ Natuurlijke stem voor ' + S.Tutor.name + ' (optioneel)', neuralCard()));
     wrap.append(section('☁️ Synchroniseren (optioneel)', syncCard()));
     wrap.append(section('Lessen', h('div', { class: 'card form' },
       toggle('Alle units ontgrendelen', 'Vrij door de stof bladeren, zonder volgorde.', s.unlockAll, v => set('unlockAll', v)),
@@ -2803,6 +2804,31 @@
     }
     draw();
     return h('div', { class: 'card form' }, note, rows);
+  }
+  /* 🗣️ Azure-sleutel voor de live natuurlijke stem (js/stemlive.js). Alleen op dit apparaat. */
+  function neuralCard() {
+    const N = S.Neural, has = !!N.key();
+    const keyIn = h('input', { class: 'input', type: 'password', placeholder: 'Azure Speech-sleutel (KEY 1)', value: N.key(), autocomplete: 'off', onchange: () => N.set(keyIn.value, regSel.value) });
+    const regSel = h('select', { class: 'input', onchange: () => N.set(keyIn.value, regSel.value) }, N.REGIONS.map(([v, l]) => h('option', { value: v, selected: N.region() === v ? true : null }, l)));
+    const out = h('span', { class: 'small' });
+    const used = N.usage();
+    return h('div', { class: 'card form' },
+      h('p', { class: 'small muted' }, 'Vaste zinnen en lesstof zijn al ingesproken. Wat ' + S.Tutor.name + ' zelf bedenkt (antwoorden van de AI-docent, de verbeterde versie van jouw zin) leest je apparaat voor, en dat klinkt vaak robotachtig. Met een gratis sleutel van Microsoft Azure spreekt de app die tekst live in, met dezelfde natuurlijke stem als haar opnames.'),
+      h('ol', { class: 'small steps-list' },
+        h('li', null, 'Open ', h('a', { href: 'https://portal.azure.com/#create/Microsoft.CognitiveServicesSpeechServices', target: '_blank', rel: 'noopener' }, 'deze link naar Azure'), ' en log in met een Microsoft-account (of maak een gratis Azure-account aan; Azure vraagt dan een creditcard ter controle).'),
+        h('li', null, 'Kies bij ', h('b', null, 'Region'), ' «West Europe» en bij ', h('b', null, 'Pricing tier'), ' «Free F0». Geef een naam, tik op «Review + create» en dan «Create».'),
+        h('li', null, 'Open de nieuwe resource, ga naar ', h('b', null, 'Keys and Endpoint'), ' en kopieer ', h('b', null, 'KEY 1'), '.'),
+        h('li', null, 'Plak hem hieronder, kies dezelfde regio en tik op «Test de stem».')),
+      h('p', { class: 'small' }, '💶 De laag Free F0 kost niets: 500.000 tekens per maand. Is dat op, dan stopt hij tot de volgende maand (geen kosten) en hoor je de apparaatstem.'),
+      h('p', { class: 'small muted' }, '🔒 De sleutel blijft alleen op dit apparaat en gaat rechtstreeks naar Microsoft. Hij komt niet in back-ups of synchronisatie.'),
+      has ? toggle('Natuurlijke stem gebruiken', N.off() ? '⏸ Uit: je hoort de apparaatstem. De sleutel blijft bewaard.' : 'Zet uit om tekens te sparen. De sleutel blijft bewaard.', !N.off(), v => { N.setOff(!v); render(); }) : null,
+      label('Sleutel', keyIn), label('Regio', regSel),
+      h('div', { class: 'row gap' }, h('button', { class: 'btn ghost', type: 'button', onclick: async () => {
+        N.set(keyIn.value, regSel.value); out.textContent = 'Testen…';
+        try { const how = await N.test(); out.textContent = '✅ Werkt (' + how + '). ' + S.Tutor.name + ' praat nu met een natuurlijke stem.'; } catch (e) { out.textContent = '⚠️ ' + e.message; }
+      } }, '🔊 Test de stem'), out),
+      has ? h('p', { class: 'small muted' }, 'Deze maand op dit apparaat: ' + used.toLocaleString(S.LOC) + ' van ' + N.FREE.toLocaleString(S.LOC) + ' gratis tekens.') : null,
+      has ? h('button', { class: 'btn link', type: 'button', onclick: () => { N.set('', ''); render(); } }, 'Sleutel verwijderen') : null);
   }
   function label(t, el) { return h('label', { class: 'field' }, h('span', null, t), el); }
   function toggle(t, sub, val, fn) {

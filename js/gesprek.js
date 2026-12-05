@@ -22,6 +22,21 @@
   const bad = o => typeof o[1] === 'string' && o[1].charAt(0) === '✗';
   const why = o => o[1].replace(/^✗\s*/, '');
 
+  /* Wat de ander zegt is ingesproken (tools/tts-texts.js): Spaans in naamruimte 'gs', «Op reis» met de stem van het land. */
+  function sayNpc(t) {
+    const ns = [Speech.placeNs, S.course.ns ? null : 'gs'].find(n => n && Speech.hasClip(t, n));
+    return Speech.say(t, ns ? { clipNs: ns } : {});
+  }
+  /* De vaste reactie van de docent die de AI kiest (S.Tutor.lines.react): ingesproken, met haar eigen stem. */
+  function lupeReact(id) {
+    const T = S.Tutor, line = T && T.lines.react && T.lines.react[id];
+    if (!line) return null;
+    const l = T.loc(line);
+    if (S.Store.state.settings.tutorVoice !== false) T.say(l.es, l.lang || 'es');
+    return h('div', { class: 'gs-lupe' }, T.avatar ? T.avatar(40, 'mini') : null,
+      h('div', null, h('div', { class: 'gs-lupe-es', lang: l.lang || 'es' }, l.es), l.nl && S.course.ui === 'nl' ? h('div', { class: 'small muted' }, l.nl) : null));
+  }
+
   function get(u) { const id = typeof u === 'string' ? u : u && u.id; return id && data()[id] || null; }
   function has(u) { return !!get(u); }
 
@@ -66,7 +81,7 @@
     it.hist.forEach(([npc, mine]) => log.append(npcBubble(it.who, npc, null, { speak: false }), meBubble(mine)));
     log.append(npcBubble(it.who, it.npc, it.tr, { showTr: !!it.end }));
     wrap.append(log);
-    setTimeout(() => { Speech.say(it.npc); const last = log.lastChild; if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest' }); }, 250);
+    setTimeout(() => { sayNpc(it.npc); const last = log.lastChild; if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest' }); }, 250);
     if (it.end) {
       wrap.append(h('p', { class: 'small muted gs-done' }, L('👏 Goed gedaan! Zeg nu twee van jouw zinnen nog een keer hardop.', '👏 ¡Bien hecho! Ahora di otra vez en voz alta dos de tus frases.')));
       ctx.free();
@@ -78,20 +93,57 @@
     opts.append(...btns);
     wrap.append(opts);
     const firstGood = it.opts.find(o => !bad(o));
-    function choose(i, heard) {
+    /* own: { text, fixed, why, react } = eigen antwoord dat de AI goedkeurde (regisseur); het gesprek gaat verder vanaf optie i. */
+    function choose(i, heard, own) {
       if (ctx.answered()) return;
       const o = it.opts[i], ok = !bad(o);
       btns.forEach((b, j) => { b.disabled = true; if (!bad(it.opts[j])) b.classList.add('right'); });
       if (!ok) btns[i].classList.add('wrong');
       const said = ok ? o : firstGood;
-      log.append(meBubble(said[0]));
+      log.append(meBubble(own ? own.text : said[0]));
       out.innerHTML = '';
-      if (heard) out.append(h('div', { class: 'small muted' }, L('Ik hoorde: ', 'Escuché: '), h('span', { lang: TL() }, '«' + heard + '»')));
-      if (ok) out.append(h('div', { class: 'gs-ok small', 'data-notr': '' }, '✓ ', said[1]));
+      if (heard && !own) out.append(h('div', { class: 'small muted' }, L('Ik hoorde: ', 'Escuché: '), h('span', { lang: TL() }, '«' + heard + '»')));
+      if (own) out.append(ownCard(own, o));
+      else if (ok) out.append(h('div', { class: 'gs-ok small', 'data-notr': '' }, '✓ ', said[1]));
       else out.append(h('div', { class: 'gs-why', 'data-notr': '' }, h('b', null, '✗ '), why(o)));
-      const m = wrap.querySelector('.gs-mic'); if (m) m.remove();
-      Speech.say(said[0]);
-      ctx.submit({ ok, user: o[0], expected: firstGood[0], silent: ok, why: ok ? '' : why(o) });
+      wrap.querySelectorAll('.gs-mic,.gs-own').forEach(m => m.remove());
+      if (!own) Speech.say(said[0]);
+      ctx.submit({ ok, user: own ? own.text : o[0], expected: firstGood[0], silent: ok, why: ok ? '' : why(o) });
+    }
+    /* Uitleg bij een eigen antwoord: Lupes (ingesproken) reactie, je zin verbeterd en wat de AI erover zegt. */
+    function ownCard(r, o) {
+      const box = h('div', { class: 'gs-ai' });
+      const react = lupeReact(r.react); if (react) box.append(react);
+      const same = S.check && S.check.norm ? S.check.norm(r.fixed || '') === S.check.norm(r.text) : (r.fixed || '').trim() === r.text.trim();
+      if (r.fixed && !same) box.append(h('div', { class: 'gs-fixed' }, h('span', { class: 'small muted', 'data-notr': '' }, L('Beter: ', 'Mejor: ')), h('b', { lang: TL() }, r.fixed), S.Lesson.speakBtn(r.fixed)));
+      if (r.why) box.append(h('div', { class: 'small', 'data-notr': '' }, r.why));
+      if (o && r.ok) box.append(h('div', { class: 'small muted', 'data-notr': '' }, L('Het gesprek gaat verder alsof je zei: ', 'La conversación sigue como si dijeras: '), h('span', { lang: TL() }, '«' + o[0] + '»')));
+      return box;
+    }
+    /* 🎬 AI als regisseur: een eigen antwoord (getypt of gezegd) laat de AI beoordelen. Ze kiest de voorbereide optie
+       die erbij past en een vaste reactie van de docent; past het niet, dan mag je het nog een keer proberen. */
+    let asking = false;
+    async function judge(text, heard) {
+      text = String(text || '').trim();
+      if (!text || asking || ctx.answered()) return;
+      asking = true; out.innerHTML = ''; out.append(h('div', { class: 'small muted gs-wait' }, L('Lupe luistert…', 'Lupe escucha…')));
+      try {
+        const r = await S.AI.checkChat({ who: it.who, scene: it.scene || '', npc: it.npc, opts: it.opts, user: text });
+        r.text = text;
+        if (ctx.answered()) return;
+        if (r.ok && r.pick >= 0) { choose(r.pick, heard, r); return; }
+        out.innerHTML = '';
+        out.append(ownCard(r, null), h('div', { class: 'small muted' }, L('Probeer het nog eens, of kies een antwoord hierboven.', 'Inténtalo otra vez o elige una respuesta arriba.')));
+      } catch (e) {
+        out.innerHTML = ''; out.append(h('div', { class: 'small warn' }, '⚠️ ' + e.message + ' ' + L('Kies je antwoord hierboven.', 'Elige tu respuesta arriba.')));
+      } finally { asking = false; }
+    }
+    const aiOn = !!(S.AI && S.AI.enabled && S.AI.enabled());
+    if (aiOn) {
+      const inp = h('input', { class: 'input', type: 'text', lang: TL(), autocomplete: 'off', autocapitalize: 'sentences', spellcheck: 'false', placeholder: L('Of typ je eigen antwoord…', 'O escribe tu propia respuesta…'),
+        onkeydown: e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); judge(inp.value); } } });
+      wrap.append(h('div', { class: 'gs-own' }, h('div', { class: 'row gap' }, inp, h('button', { class: 'btn', type: 'button', onclick: () => judge(inp.value) }, L('Zeg het', 'Decir'))),
+        h('p', { class: 'small muted' }, L('🎬 Lupe kiest hoe het gesprek verdergaat op basis van wat jij zegt.', '🎬 Lupe decide cómo sigue la conversación según lo que dices.'))));
     }
     ctx.keys = k => { const n = +k; if (n >= 1 && n <= btns.length) btns[n - 1].click(); };
     // 🎙️ ook hardop antwoorden: de app kiest de optie die het meest lijkt op wat je zei
@@ -108,7 +160,9 @@
           mic.classList.remove('rec'); live.hide(); tries++;
           let best = null;
           alts.forEach(a => it.opts.forEach((o, i) => { const s = S.check.spoken(a, o[0]).score; if (!best || s > best.s) best = { s, i, a }; }));
-          if (best && best.s >= 0.6) { mic.remove(); status.remove(); choose(best.i, best.a); }
+          // met AI: alleen een (bijna) letterlijke optie direct kiezen; iets anders beoordeelt de AI (regisseur)
+          if (best && best.s >= (aiOn ? 0.85 : 0.6)) { mic.remove(); status.remove(); choose(best.i, best.a); }
+          else if (aiOn && alts[0]) { status.textContent = ''; judge(alts[0], alts[0]); }
           else { status.textContent = L('Dat herkende ik niet goed', 'No te entendí bien') + (best ? ': «' + best.a + '»' : '') + '. ' + (tries >= 2 ? L('Kies je antwoord hierboven.', 'Elige tu respuesta arriba.') : L('Probeer het nog eens.', 'Inténtalo otra vez.')); Sound.bad(); }
         } catch (e) { mic.classList.remove('rec'); live.fail(e); }
       };
