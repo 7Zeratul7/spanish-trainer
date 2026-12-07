@@ -1,13 +1,13 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-04T04:45:00.590Z",
-  "app": "1.118.0",
+  "bijgewerkt": "2026-12-07T04:14:11.763Z",
+  "app": "1.120.0",
   "ik": [
     {
       "cursus": "es-nl",
-      "laatst": "2026-12-03",
-      "nu": "a1-05",
+      "laatst": "2026-12-06",
+      "nu": "a1-06",
       "zwak": [
         {
           "tag": "reflexive",
@@ -24,74 +24,74 @@
           "fouten30": 2
         },
         {
-          "tag": "time",
-          "label": "klokkijken",
-          "pct": 46,
-          "n": 28,
-          "fouten30": 15
+          "tag": "obligation",
+          "label": "tener que / hay que / deber",
+          "pct": 0,
+          "n": 2,
+          "fouten30": 2
         },
         {
           "tag": "contractions",
           "label": "al / del",
-          "pct": 51,
-          "n": 106,
-          "fouten30": 38
+          "pct": 52,
+          "n": 109,
+          "fouten30": 30
         },
         {
-          "tag": "hay-estar",
-          "label": "hay vs. estar",
-          "pct": 67,
-          "n": 107,
-          "fouten30": 18
+          "tag": "time",
+          "label": "klokkijken",
+          "pct": 55,
+          "n": 42,
+          "fouten30": 19
         },
         {
           "tag": "ser-estar",
           "label": "ser vs. estar",
-          "pct": 44,
-          "n": 9,
-          "fouten30": 5
-        },
-        {
-          "tag": "pres-regular",
-          "label": "presente regelmatig",
-          "pct": 71,
-          "n": 49,
-          "fouten30": 14
-        },
-        {
-          "tag": "conj",
-          "label": "vervoegen",
-          "pct": 72,
-          "n": 151,
-          "fouten30": 26
-        },
-        {
-          "tag": "gender",
-          "label": "mannelijk/vrouwelijk",
-          "pct": 65,
-          "n": 40,
-          "fouten30": 7
-        },
-        {
-          "tag": "numbers",
-          "label": "getallen",
-          "pct": 60,
-          "n": 35,
-          "fouten30": 4
-        },
-        {
-          "tag": "prepositions",
-          "label": "voorzetsels",
-          "pct": 74,
-          "n": 19,
-          "fouten30": 4
+          "pct": 40,
+          "n": 10,
+          "fouten30": 6
         },
         {
           "tag": "articles",
           "label": "lidwoorden",
-          "pct": 69,
-          "n": 29,
-          "fouten30": 2
+          "pct": 64,
+          "n": 47,
+          "fouten30": 9
+        },
+        {
+          "tag": "conj",
+          "label": "vervoegen",
+          "pct": 73,
+          "n": 182,
+          "fouten30": 23
+        },
+        {
+          "tag": "pres-regular",
+          "label": "presente regelmatig",
+          "pct": 78,
+          "n": 74,
+          "fouten30": 16
+        },
+        {
+          "tag": "gustar",
+          "label": "gustar e.d.",
+          "pct": 71,
+          "n": 28,
+          "fouten30": 8
+        },
+        {
+          "tag": "hay-estar",
+          "label": "hay vs. estar",
+          "pct": 70,
+          "n": 115,
+          "fouten30": 6
+        },
+        {
+          "tag": "gender",
+          "label": "mannelijk/vrouwelijk",
+          "pct": 66,
+          "n": 41,
+          "fouten30": 4
         }
       ],
       "kaarten": [
@@ -120,7 +120,15 @@
           "fout": 5
         },
         {
+          "id": "x|a1-05|7",
+          "fout": 5
+        },
+        {
           "id": "w|a1-02|39",
+          "fout": 4
+        },
+        {
+          "id": "w|a1-03|32",
           "fout": 4
         },
         {
@@ -136,23 +144,15 @@
           "fout": 4
         },
         {
-          "id": "x|a1-05|7",
-          "fout": 4
-        },
-        {
           "id": "w|a1-01|24",
           "fout": 3
         },
         {
-          "id": "x|a1-01|15",
+          "id": "w|a1-01|40",
           "fout": 3
         },
         {
-          "id": "w|a1-02|19",
-          "fout": 3
-        },
-        {
-          "id": "x|a1-02|8",
+          "id": "w|a1-02|21",
           "fout": 3
         }
       ]
