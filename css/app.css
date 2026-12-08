@@ -1992,3 +1992,32 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .mt-rbar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
 .mt-rarrow { font-weight: 800; color: var(--muted); }
 .mt-rnote { margin: 0; line-height: 1.45; }
+
+/* 📺 Kijken en luisteren (js/kijken.js) */
+.kk-levels .kk-lvchip { gap: .35rem; min-width: 3.6rem; justify-content: center; padding: .4rem .8rem; font-size: .92rem; }
+.kk-levels .kk-lvchip small { font-weight: 600; opacity: .7; }
+.kk-levels .kk-lvchip[disabled] { opacity: .4; cursor: default; }
+.kk-types { margin-bottom: .2rem; }
+.kk-lvtxt { margin: .8rem 0 .5rem; }
+.kk-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 760px) { .kk-list { grid-template-columns: 1fr 1fr; } .kk-list .kk-lvtxt { grid-column: 1 / -1; } }
+.kk-item { display: flex; flex-direction: column; gap: .5rem; margin: 0; }
+.kk-item.seen { opacity: .78; }
+.kk-top { display: flex; align-items: flex-start; gap: .7rem; }
+.kk-ic { font-size: 1.6rem; line-height: 1.1; flex: none; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 12px; background: var(--bg2); }
+.kk-name { display: block; font-size: 1.05rem; line-height: 1.3; }
+.kk-meta { margin-top: .1rem; line-height: 1.45; }
+.kk-land { white-space: nowrap; }
+.kk-land .kk-flag, .kk-land .kk-globe { vertical-align: -2px; margin-right: .15rem; }
+.kk-flag { width: 20px; height: 15px; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.kk-globe { font-size: 1rem; line-height: 1; }
+.kk-lv { flex: none; font-weight: 800; padding: .15rem .5rem; border-radius: 999px; background: var(--bg2); color: var(--ink2); white-space: nowrap; }
+.kk-txt { margin: 0; line-height: 1.5; color: var(--ink2); flex: 1; }
+.kk-acts { align-items: center; }
+.kk-acts .btn { text-decoration: none; }
+.kk-seen.on { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.kk-how { margin-top: 16px; }
+.kk-how summary { cursor: pointer; }
+.kk-tips { margin: .6rem 0 0; padding-left: 1.2rem; line-height: 1.5; }
+.kk-tips li { margin-bottom: .35rem; }
+.kk-note { margin-top: .6rem; }

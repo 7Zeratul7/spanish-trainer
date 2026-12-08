@@ -264,6 +264,7 @@
       days: {}, xp: 0, streak: { cur: 0, best: 0, last: null }, current: null, badges: [], done: {},
       tests: [], games: {}, fast: 0, myWords: {},
       lupe: { log: [], n: 0 }, // fouten uit gesprekken met Lupe (js/mistakes.js)
+      kijk: {}, // 📺 Kijken en luisteren: wat je hebt bekeken ('<taal>:<id>' = tijdstip, js/kijken.js)
       places: {}, // uitbreiding «Op reis»: voortgang per land (js/mundo.js)
       partial: {}, // zinnen met fouten: welke woorden al goed waren (sleutel = srsId)
       paused: { t: 0, data: null } // onderbroken oefening, om later verder te gaan
@@ -426,6 +427,7 @@
     out.badgeAt = Object.assign({}, O.badgeAt || {}, N.badgeAt || {});
     for (const id in O.badgeAt || {}) if (N.badgeAt && N.badgeAt[id]) out.badgeAt[id] = Math.min(N.badgeAt[id], O.badgeAt[id]);
     out.done = Object.assign({}, O.done || {}, N.done || {});
+    out.kijk = Object.assign({}, O.kijk || {}, N.kijk || {}); // 📺 bekeken: wat op één apparaat is afgevinkt blijft afgevinkt
     // tellers voor badges: de hoogste van beide apparaten
     for (const f of ['games', 'ai']) { const v = Math.max((N.done || {})[f] || 0, (O.done || {})[f] || 0); if (v) out.done[f] = v; }
     // niveautests: alle uitslagen van beide apparaten (op tijdstip), oudste eerst
