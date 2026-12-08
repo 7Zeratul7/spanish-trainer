@@ -2083,6 +2083,41 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(html.includes('js/stemlive.js') && sw.includes("'js/stemlive.js'") && fs.existsSync(path.join(root, 'vendor/azure-speech/speech-sdk.min.js')), 'stemlive: in index.html, sw.js en SDK lokaal');
 }
 
+{ // 📺 Kijken en luisteren: lijsten per doeltaal, links en niveaus (content/kijken.js, js/kijken.js)
+  const c = vm.createContext({ console, setTimeout, clearTimeout }); c.window = c; c.globalThis = c; c.self = c;
+  for (const f of ['js/core.js', 'js/curriculum.js', 'content/kijken.js', 'js/kijken.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  const K = c.SPT, KJ = K.Kijken, LV = KJ.LV, types = KJ.TYPES.map(t => t[0]);
+  const targets = new Set(Object.values(K.COURSES).map(x => x.target));
+  const uiEs = new Set(Object.values(K.COURSES).filter(x => x.ui === 'es').map(x => x.target));
+  targets.forEach(tl => ok(KJ.list(tl).length > 0, 'kijken: lijst voor doeltaal ' + tl));
+  Object.entries(K.KIJKEN).forEach(([tl, items]) => {
+    const ids = new Set();
+    items.forEach(x => {
+      const w = 'kijken ' + tl + ':' + x.id;
+      ok(x.id && !ids.has(x.id), w + ': unieke id'); ids.add(x.id);
+      ok(Array.isArray(x.lv) && x.lv.length && x.lv.every(l => LV.includes(l)), w + ': geldige niveaus');
+      ok(x.lv.every((l, i) => !i || LV.indexOf(l) === LV.indexOf(x.lv[i - 1]) + 1), w + ': niveaus aaneengesloten en op volgorde');
+      ok(types.includes(x.type), w + ': soort');
+      ok(/^https:\/\/[^\s]+$/.test(x.url) && !/[?&]q=|\/(search|zoeken)\b/.test(x.url), w + ': vaste https-link (geen zoekpagina)');
+      ok(x.land === 'latam' || fs.existsSync(path.join(root, 'icons/vlaggen/' + x.land + '.png')), w + ': vlag');
+      ok(x.name && x.nl && x.nl.length > 30, w + ': naam en uitleg');
+      if (uiEs.has(tl)) ok(x.es && x.es.length > 30, w + ': Spaanse uitleg (cursus met Spaanse uitleg)');
+    });
+  });
+  // Spaans (Marks hoofdcursus): elk niveau minstens 3 tips, en meer Latijns-Amerika dan iets anders
+  LV.forEach(l => ok(KJ.forLevel(l, 'es').length >= 3, 'kijken es: minstens 3 tips op ' + l));
+  ok(K.KIJKEN.es.every(x => x.land !== 'es'), 'kijken es: geen materiaal uit Spanje (Latijns-Amerikaans Spaans)');
+  ok(K.KIJKEN.es.some(x => x.type === 'podcast') && K.KIJKEN.es.some(x => x.type === 'serie') && K.KIJKEN.es.some(x => x.type === 'film'), 'kijken es: video, series, films en podcasts');
+  ok(KJ.forLevel('A1', 'es', 'yt').every(x => x.type === 'yt'), 'kijken: filter op soort');
+  // bekeken: aan/uit en samenvoegen bij synchroniseren
+  const x0 = K.KIJKEN.es[0];
+  ok(!KJ.seen(x0, 'es') && KJ.toggle(x0, 'es') === true && KJ.seen(x0, 'es') && KJ.toggle(x0, 'es') === false, 'kijken: bekeken aan en uit');
+  const m = K.Store.mergeStates({ updated: 2, kijk: { 'es:a': 1 } }, { updated: 1, kijk: { 'es:b': 2 } });
+  ok(m.kijk['es:a'] && m.kijk['es:b'], 'kijken: bekeken samengevoegd bij synchroniseren');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  ok(html.indexOf('content/kijken.js') > 0 && html.indexOf('content/kijken.js') < html.indexOf('js/kijken.js') && html.indexOf('js/kijken.js') < html.indexOf('js/app.js'), 'kijken: volgorde in index.html');
+}
+
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
 process.exit(fails ? 1 : 0);
 })();
