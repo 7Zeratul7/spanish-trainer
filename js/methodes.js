@@ -48,6 +48,12 @@
       wanneer: 'Kan bij elk onderwerp met minstens 3 oefeningen en bij elke werkwoordstijd. De vijf dagen moeten binnen tien dagen vallen.',
       bron: 'Spreidingseffect (Ebbinghaus; Cepeda e.a., 2006)'
     },
+    beeld: {
+      hoe: ['Je ziet een getekend plaatje: een klok met de tijd eronder, of een straatje met een roze speld bij een gebouw.', 'Je zegt (kiest of typt) wat je ziet: «Son las cuatro menos cuarto», «Está al lado del banco», «Va al mercado». Steeds met een korte uitleg erbij als het misgaat.'],
+      waarom: 'Een vorm die je alleen als regel kent, blijft abstract. Koppel je hem aan een beeld (deze klok, dít straatje), dan heeft je geheugen twee sporen: woorden én plaatje. Dat heet dubbele codering. Bovendien moet je eerst kijken wat er staat (een el-woord of een la-woord, het uur vóór of na) en dat dwingt je precies de beslissing te nemen die steeds misgaat.',
+      wanneer: 'Kan bij klokkijken en bij al / del, in cursussen met Spaans als doeltaal. Bij gewone klokkijkvragen met een tijd erin staat de klok voortaan ook getekend.',
+      bron: 'Dubbele codering (Paivio, 1971) · multimediaal leren (Mayer, 2009)'
+    },
     lupe: {
       hoe: ['Lupe krijgt te horen wat je steeds fout doet en wat al geprobeerd is.', 'Je docent legt het op een andere manier uit dan in de les: met één ezelsbruggetje, twee contrastvoorbeelden en uitzonderingen duidelijk benoemd. Daarna volgen drie korte vragen, één voor één.'],
       waarom: 'Soms past een uitleg gewoon niet bij hoe jij denkt. Een andere uitleg, met andere voorbeelden, kan dan ineens «klik» geven. In een gesprek kun je ook doorvragen («waarom niet …?»), en zelf uitleggen waarom iets zo is helpt je het beter te begrijpen.',
@@ -94,6 +100,12 @@
       waarom: 'Es uno de los efectos mejor estudiados de la ciencia del aprendizaje: lo que practicas repartido en varios días lo recuerdas mucho más tiempo que lo que estudias de golpe. Entre un día y otro olvidas un poco, y el esfuerzo de recordarlo otra vez fortalece la memoria.',
       wanneer: 'Se puede con cualquier tema que tenga por lo menos 3 ejercicios y con cualquier tiempo verbal. Los cinco días tienen que caer dentro de diez días.',
       bron: 'Efecto de espaciado (Ebbinghaus; Cepeda y otros, 2006)'
+    },
+    beeld: {
+      hoe: ['Ves un dibujo: un reloj con la hora debajo, o una calle con un alfiler rosa en un edificio.', 'Dices (eliges o escribes) lo que ves: «Son las cuatro menos cuarto», «Está al lado del banco», «Va al mercado». Siempre con una explicación corta si te equivocas.'],
+      waarom: 'Una forma que solo conoces como regla se queda abstracta. Si la unes a una imagen (este reloj, esta calle), tu memoria tiene dos caminos: palabras e imagen. Eso se llama codificación dual. Además primero tienes que mirar qué hay (una palabra con el o con la, la hora antes o después), y eso te obliga a tomar justo la decisión que siempre sale mal.',
+      wanneer: 'Se puede con la hora y con al / del, en cursos donde aprendes español. En las preguntas normales sobre la hora con una hora escrita, ahora también sale el reloj dibujado.',
+      bron: 'Codificación dual (Paivio, 1971) · aprendizaje multimedia (Mayer, 2009)'
     },
     lupe: {
       hoe: ['Lupe se entera de qué fallas una y otra vez y qué ya se probó.', 'Tu profe te lo explica de otra manera que en la lección: con un truco para recordar, dos ejemplos de contraste y las excepciones nombradas claramente. Luego vienen tres preguntas cortas, una por una.'],
