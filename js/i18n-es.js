@@ -6,9 +6,9 @@
   if (!S.i18n) return;
   S.i18n.add({
     "Annuleren": "Cancelar",
-    "Kijken en luisteren": "Ver y escuchar",
-    "series, vlogs, podcasts": "series, vlogs, pódcasts",
-    "Echte taal per niveau om te leren verstaan, geen lesvideo’s": "Idioma real por nivel para aprender a entender, no videos de clase",
+    "Video’s kijken": "Ver videos",
+    "per niveau, in de app": "por nivel, en la app",
+    "Video’s om te leren verstaan, geen lesvideo’s": "Videos para aprender a entender, no videos de clase",
     "Leermethodes": "Métodos de estudio",
     "Begrepen": "Entendido",
     "Overslaan": "Saltar",
