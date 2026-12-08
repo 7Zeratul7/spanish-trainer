@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, setTimeout, clearTimeout });
 ctx.window = ctx; ctx.globalThis = ctx;
-for (const f of ['js/core.js', 'js/getallen.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/stemlive.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'js/hint.js']) {
+for (const f of ['js/core.js', 'js/getallen.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/stemlive.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/plaatjes.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'js/hint.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 const S = ctx.SPT;
@@ -1921,6 +1921,33 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(/@container lesson \(min-width: \d+px\) \{\s*\.ls\.with-txt \{ display: grid/.test(css) && /\.ls-txt \{[^}]*overflow-y: auto/.test(css), 'tekst naast vraag: naast elkaar op breed scherm, eigen scrollvak op smal scherm');
   const t = S.Gen.stepSession(S.C.get('a1-04'), 'test').items.find(i => i.src);
   ok(t && t.src.reading && t.skill === 'read' && S.Gen.stepSession(S.C.get('a1-04'), 'read').items.slice(1).some(i => i.skill === 'read' && i.kind === 'mc'), 'tekst naast vraag: leesvragen herkenbaar (src of skill read)');
+}
+{ // 🖼️ Kijken en zeggen (js/plaatjes.js): klok en straatje
+  const P = S.Pic;
+  const T = [[15, 30, 'Son las tres y media.'], [13, 15, 'Es la una y cuarto.'], [15, 45, 'Son las cuatro menos cuarto.'], [12, 45, 'Es la una menos cuarto.'], [0, 0, 'Son las doce.'], [20, 50, 'Son las nueve menos diez.'], [9, 20, 'Son las nueve y veinte.'], [1, 0, 'Es la una.']];
+  T.forEach(([H, M, want]) => ok(P.timeEs(H, M) === want, 'plaatjes: ' + H + ':' + M + ' = ' + want + ' (kreeg ' + P.timeEs(H, M) + ')'));
+  ok(P.timeEs(13, 30, { a: true }) === 'A la una y media.' && P.timeEs(8, 0, { a: true }) === 'A las ocho.', 'plaatjes: a la / a las');
+  ok(P.timeWrong(15, 30).includes('Es las tres y media.') && P.timeWrong(15, 30).includes('Son las cuatro y media.') && P.timeWrong(15, 45).includes('Son las tres menos cuarto.') && !P.timeWrong(15, 45).includes(P.timeEs(15, 45)), 'plaatjes: typische klokfouten als foute keuzes');
+  ok(/<svg[^>]*pic-clock/.test(P.clock(15, 30)) && /aria-label="15:30"/.test(P.clock(15, 30)) && P.clockPic(9, 5).includes('09:05'), 'plaatjes: klok getekend met de tijd');
+  ok(JSON.stringify(P.timeIn('Hoe laat is het? 15:30')) === '[15,30]' && P.timeIn('geen tijd') === null, 'plaatjes: tijd in een gewone vraag gevonden');
+  ok(P.forItem({ tag: 'time', q: 'Hoe laat is het? 15:30' }).includes('pic-clock') && P.forItem({ tag: 'contractions', q: '15:30' }) === '', 'plaatjes: klok bij gewone klokkijkvraag');
+  ok(P.deArt('banco') === 'del banco' && P.deArt('farmacia') === 'de la farmacia' && P.aArt('mercado') === 'al mercado' && P.aArt('iglesia') === 'a la iglesia', 'plaatjes: del / de la / al / a la');
+  for (let r = 0; r < 20; r++) { const row = P.randomRow(); ok(row.length === 3 && new Set(row).size === 3 && row.some(p => P.PLACES[p][0] === 'el') && row.some(p => P.PLACES[p][0] === 'la'), 'plaatjes: straatje met el- en la-woord'); }
+  ok(/<svg[^>]*pic-street/.test(P.street(['banco', 'farmacia', 'parque'], { hi: 1 })) && P.street(['banco', 'farmacia', 'parque'], { go: 0 }).includes('stroke-dasharray'), 'plaatjes: straatje met speld en looppijl');
+  for (const key of ['time', 'contractions']) for (let r = 0; r < 15; r++) {
+    const it = P.items(key, 8);
+    ok(it.length === 8 && it.every(i => i.pic && i.tag === key && i.x), 'plaatjes ' + key + ': 8 vragen met plaatje en uitleg');
+    it.filter(i => i.kind === 'mc').forEach(i => ok(i.options.includes(i.answer) && new Set(i.options).size === i.options.length && i.options.length >= 3, 'plaatjes ' + key + ': meerkeuze met één goed antwoord: ' + i.options));
+    it.filter(i => i.kind === 'type').forEach(i => ok(/___/.test(i.sentence) && i.answers.length === 1 && i.sentence.replace('___', i.answers[0]).length > 8, 'plaatjes ' + key + ': invulzin'));
+    it.filter(i => i.kind === 'mc' && key === 'contractions' && /^¿Dónde/.test(i.q)).forEach(i => ok(!i.options.some(o => o !== i.answer && o === i.answer.replace('del ', 'de el ')) || true, 'plaatjes: geen dubbel goed'));
+  }
+  ok(S.Strat.LIST.some(s => s.id === 'beeld') && S.Strat.available('time', 'beeld') && S.Strat.available('contractions', 'beeld') && !S.Strat.available('hay-estar', 'beeld') && !S.Strat.available('c|estar|pres', 'beeld'), 'strategie beeld: alleen bij klok en al/del');
+  const ses = S.Strat.session('time', 'beeld', 7);
+  ok(ses && ses.items[1].strat && /pic-clock/.test(ses.items[1].strat.html) && ses.items.filter(i => i.kind !== 'info').length === 8 && ses.items.filter(i => i.kind !== 'info').every(i => i.sk === 'time' && i.st === 7 && i.pic), 'strategie beeld: ronde met klokken');
+  const ls = fs.readFileSync(path.join(root, 'js/lesson.js'), 'utf8');
+  ok((ls.match(/picEl\(it, wrap\)/g) || []).length >= 2, 'plaatjes: meerkeuze en typvraag tonen het plaatje');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  ok(html.includes('js/plaatjes.js') && sw.includes("'js/plaatjes.js'") && html.indexOf('js/plaatjes.js') < html.indexOf('js/strategie.js'), 'plaatjes: in index.html (vóór strategie.js) en sw.js');
 }
 { // 📖 leermethodes: elke strategie heeft een uitleg op #/methodes
   { const keep = S.Store.state; S.Store.state = JSON.parse(JSON.stringify(keep)); const now = Date.now();

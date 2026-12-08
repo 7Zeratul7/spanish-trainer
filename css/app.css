@@ -2021,3 +2021,15 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .kk-tips { margin: .6rem 0 0; padding-left: 1.2rem; line-height: 1.5; }
 .kk-tips li { margin-bottom: .35rem; }
 .kk-note { margin-top: .6rem; }
+
+/* 🖼️ Kijken en zeggen (js/plaatjes.js): getekende klok en straatje bij een vraag */
+.q-pic { display: flex; justify-content: center; margin: .35rem 0 .7rem; }
+.pic { display: flex; flex-direction: column; align-items: center; gap: .25rem; max-width: 100%; }
+.pic-time svg { width: clamp(108px, 30vw, 150px); height: auto; filter: drop-shadow(0 2px 3px rgba(0,0,0,.08)); }
+.pic-dig { font: 700 1.05rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; padding: .28rem .6rem; border-radius: 8px; background: var(--bg2); color: var(--ink); border: 1px solid var(--line); }
+.pic-street-w { width: 100%; }
+.pic-street { width: 100%; max-width: 420px; height: auto; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.pic-row { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; margin: .5rem 0 .2rem; }
+.pic-row svg { width: 92px; height: auto; }
+.pic-cap { text-align: center; }
+@media (max-width: 420px) { .pic-time svg { width: 112px; } }

@@ -1,0 +1,259 @@
+/* 🖼️ Kijken en zeggen (S.Pic): getekende plaatjes bij vragen.
+   - Een klok (Talavera-rand, roze middenknop zoals Lupe) bij klokkijken: «¿Qué hora es?».
+   - Een straatje met gebouwen bij al / del: «¿Dónde está la farmacia?» → Está al lado del banco.
+   Wordt gebruikt door de leerstrategie «Kijken en zeggen» (js/strategie.js, id 'beeld') en tekent ook een klok bij
+   gewone klokkijk-oefeningen met een tijd erin (js/lesson.js). Alles is SVG als tekst, zonder DOM: getest in tests/run.js.
+   Alleen voor cursussen met Spaans als doeltaal (es-nl, en-es). */
+(function (S) {
+  'use strict';
+  const NUM = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'];
+  const MIN = { 5: 'cinco', 10: 'diez', 20: 'veinte', 25: 'veinticinco' };
+  const MINUTES = [0, 15, 30, 45, 0, 15, 30, 45, 10, 20, 40, 50]; // kwartieren vaker: daar gaat het het meest mis
+  const h12 = H => { const x = ((H % 12) + 12) % 12; return x === 0 ? 12 : x; };
+  const pad = n => (n < 10 ? '0' : '') + n;
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const L = (nl, es) => (S.course && S.course.ui === 'es' ? es : nl);
+  /** Uitleg bij een fout wordt als gewone tekst getoond: tags eruit, regelafbreking wordt een spatie. */
+  const plain = s => String(s).replace(/<br>/g, '  ').replace(/<[^>]+>/g, '');
+  const on = () => !!(S.course && S.course.target === 'es');
+
+  /* ---------- 🕒 klok ---------- */
+  /** Uur (in woorden) en minutendeel zoals je het zegt: 15:45 → { hh: 4, rest: ' menos cuarto' }. */
+  function parts(H, M) {
+    if (M === 0) return { hh: h12(H), rest: '' };
+    if (M === 15) return { hh: h12(H), rest: ' y cuarto' };
+    if (M === 30) return { hh: h12(H), rest: ' y media' };
+    if (M === 45) return { hh: h12(H + 1), rest: ' menos cuarto' };
+    if (M < 30) return { hh: h12(H), rest: ' y ' + MIN[M] };
+    return { hh: h12(H + 1), rest: ' menos ' + MIN[60 - M] };
+  }
+  /** «Son las tres y media.» · «Es la una y cuarto.» · met a: true «A las tres y media.» */
+  function timeEs(H, M, opt = {}) {
+    const p = parts(H, M), one = p.hh === 1;
+    return (opt.a ? (one ? 'A la ' : 'A las ') : (one ? 'Es la ' : 'Son las ')) + NUM[p.hh] + p.rest + '.';
+  }
+  /** Waarom het zo is, in twee stappen (dezelfde beslisregel als bovenaan Mi día). */
+  function timeWhy(H, M) {
+    const p = parts(H, M), one = p.hh === 1;
+    const s1 = one ? L('Het uur is 1 → <b>es la</b> (⚠️ uitzondering: enkelvoud, want <i>una</i> is één uur).', 'La hora es 1 → <b>es la</b> (⚠️ excepción: singular, porque <i>una</i> es una sola hora).')
+      : L('Het uur is ' + p.hh + ', niet 1 → <b>son las</b>.', 'La hora es ' + p.hh + ', no 1 → <b>son las</b>.');
+    const s2 = M === 0 ? L('Precies op het uur: niets erachter.', 'En punto: nada más.')
+      : M === 30 ? L(':30 → <b>y media</b>, en je telt vanaf het uur dat geweest is: ' + pad(H) + ':30 = <i>' + NUM[p.hh] + ' y media</i> (in het Nederlands half ' + NUM_NL[h12(H + 1)] + ').', ':30 → <b>y media</b>, contando desde la hora que ya pasó.')
+        : M > 30 ? L(':' + M + ' → <b>menos ' + (M === 45 ? 'cuarto' : MIN[60 - M]) + '</b> van het <b>vólgende</b> uur: ' + NUM[p.hh] + '.', ':' + M + ' → <b>menos ' + (M === 45 ? 'cuarto' : MIN[60 - M]) + '</b> de la hora <b>siguiente</b>: ' + NUM[p.hh] + '.')
+          : L(':' + pad(M) + ' → <b>' + p.rest.trim() + '</b>.', ':' + pad(M) + ' → <b>' + p.rest.trim() + '</b>.');
+    return '1. ' + s1 + '<br>2. ' + s2;
+  }
+  const NUM_NL = ['', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien', 'elf', 'twaalf'];
+  /** Typische fouten als foute keuzes: es/son verwisseld, het verkeerde uur bij menos/y media, kwart en half door elkaar. */
+  function timeWrong(H, M) {
+    const p = parts(H, M), one = p.hh === 1, good = timeEs(H, M), out = new Set();
+    const say = (hh, rest) => (hh === 1 ? 'Es la ' : 'Son las ') + NUM[hh] + rest + '.';
+    out.add((one ? 'Son las ' : 'Es las ') + NUM[p.hh] + p.rest + '.'); // de klassieke fout: Es las tres… / Son las una…
+    if (M > 30) out.add(say(h12(H), p.rest)); // menos … bij het verkeerde uur
+    if (M === 30) out.add(say(h12(H + 1), p.rest)); // «half vier» = cuatro y media (fout)
+    const alt = { ' y cuarto': [' y media', ' menos cuarto'], ' y media': [' y cuarto', ' menos cuarto'], ' menos cuarto': [' y cuarto', ' y media'], '': [' y media', ' y cuarto'] }[p.rest];
+    if (alt) alt.forEach(r => out.add(say(p.hh, r)));
+    else if (M < 30) { out.add(say(p.hh, ' menos ' + MIN[M])); out.add(say(h12(H + 1), ' menos ' + MIN[M])); }
+    else { out.add(say(h12(H), ' y ' + MIN[60 - M])); out.add(say(p.hh, ' y ' + MIN[60 - M])); }
+    out.delete(good);
+    return [...out];
+  }
+  /** Een willekeurig tijdstip (overdag en 's avonds), met vaker 1 uur erbij omdat es la una de uitzondering is. */
+  function randomTime() {
+    const H = Math.random() < 0.2 ? rnd([1, 13]) : rnd([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22]);
+    let M = rnd(MINUTES);
+    if (M === 45 && h12(H + 1) === 1 && Math.random() < 0.5) M = 30;
+    return [H, M];
+  }
+
+  /** De klok zelf. Uur in 24-uursnotatie; overdag een zonnetje, 's avonds een maantje op de wijzerplaat. */
+  function clock(H, M, opt = {}) {
+    const size = opt.size || 132, cx = 60, cy = 60;
+    const ha = ((H % 12) + M / 60) * 30, ma = M * 6;
+    const at = (deg, r) => [cx + r * Math.sin(deg * Math.PI / 180), cy - r * Math.cos(deg * Math.PI / 180)].map(v => Math.round(v * 10) / 10);
+    let s = '<svg class="pic-clock" viewBox="0 0 120 120" width="' + size + '" height="' + size + '" role="img" aria-label="' + pad(H) + ':' + pad(M) + '">';
+    s += '<circle cx="60" cy="62" r="57" fill="#000" opacity=".12"/>';
+    s += '<circle cx="60" cy="60" r="57" fill="#1f4f9e"/><circle cx="60" cy="60" r="57" fill="none" stroke="#173a78" stroke-width="2"/>';
+    for (let i = 0; i < 24; i++) { const [x, y] = at(i * 15, 53.5); s += '<circle cx="' + x + '" cy="' + y + '" r="' + (i % 2 ? 1.6 : 2.4) + '" fill="' + (i % 2 ? '#f6c945' : '#fff') + '"/>'; }
+    s += '<circle cx="60" cy="60" r="49" fill="#fff8ea" stroke="#3a78d6" stroke-width="1.5"/>';
+    for (let i = 0; i < 60; i++) { if (i % 5) { const [x1, y1] = at(i * 6, 46), [x2, y2] = at(i * 6, 44.5); s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#9fb3d6" stroke-width=".8"/>'; } }
+    for (let i = 0; i < 12; i++) { const [x1, y1] = at(i * 30, 46), [x2, y2] = at(i * 30, 41.5); s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#173a78" stroke-width="2.2" stroke-linecap="round"/>'; }
+    [[12, 0], [3, 90], [6, 180], [9, 270]].forEach(([n, d]) => { const [x, y] = at(d, 34); s += '<text x="' + x + '" y="' + (y + 4.2) + '" text-anchor="middle" font-size="12" font-weight="700" font-family="Georgia,serif" fill="#173a78">' + n + '</text>'; });
+    const day = H >= 7 && H < 19;
+    s += day ? '<g transform="translate(60 81)"><circle r="4.2" fill="#f6c945"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map(d => '<line x1="0" y1="-6" x2="0" y2="-8" stroke="#f0a020" stroke-width="1.4" stroke-linecap="round" transform="rotate(' + d + ')"/>').join('') + '</g>'
+      : '<path d="M63 76a6 6 0 1 0 0 10 4.6 4.6 0 1 1 0-10z" fill="#6b7fb8"/>';
+    const [hx, hy] = at(ha, 25), [mx, my] = at(ma, 38), [tx, ty] = at(ma + 180, 7);
+    s += '<line x1="60" y1="60" x2="' + hx + '" y2="' + hy + '" stroke="#173a78" stroke-width="5" stroke-linecap="round"/>';
+    s += '<line x1="' + tx + '" y1="' + ty + '" x2="' + mx + '" y2="' + my + '" stroke="#e2557f" stroke-width="2.6" stroke-linecap="round"/>';
+    s += '<circle cx="60" cy="60" r="4" fill="#f08ab0" stroke="#173a78" stroke-width="1.2"/>';
+    return s + '</svg>';
+  }
+  /** Klok + digitale tijd eronder (de vraag is hoe je het zegt, niet of je een wijzerklok kunt lezen). */
+  function clockPic(H, M) {
+    return '<div class="pic pic-time">' + clock(H, M) + '<div class="pic-dig">' + pad(H) + ':' + pad(M) + '</div></div>';
+  }
+  /** Tijd in een gewone oefening (bv. «Hoe laat is het? 15:30»): [H, M] of null. */
+  function timeIn(text) {
+    const m = String(text || '').match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/);
+    return m ? [+m[1], +m[2]] : null;
+  }
+
+  /* ---------- 🏘️ straatje ---------- */
+  // [id, lidwoord, kleur gevel, kleur rand, tekst op het bord]
+  const PLACES = {
+    banco: ['el', '#cfd9e8', '#5f7aa6', 'BANCO'], museo: ['el', '#efe3c8', '#a88a52', 'MUSEO'], mercado: ['el', '#f6d7a7', '#c7792b', 'MERCADO'],
+    hospital: ['el', '#f3f4f7', '#c44545', 'HOSPITAL'], parque: ['el', '', '', ''], restaurante: ['el', '#f4c9b5', '#b5543b', 'RESTAURANTE'],
+    farmacia: ['la', '#d9efdf', '#2e8b57', 'FARMACIA'], 'panadería': ['la', '#f9d9a8', '#c27a2c', 'PANADERÍA'], iglesia: ['la', '#f7e7a8', '#c79a2a', ''],
+    tienda: ['la', '#f6cfe0', '#c0507f', 'TIENDA']
+  };
+  const NL = { banco: 'de bank', museo: 'het museum', mercado: 'de markt', hospital: 'het ziekenhuis', parque: 'het park', restaurante: 'het restaurant', farmacia: 'de apotheek', 'panadería': 'de bakkerij', iglesia: 'de kerk', tienda: 'de winkel' };
+  const art = p => PLACES[p][0];
+  const withArt = p => art(p) + ' ' + p;
+  /** al lado + de + lidwoord: del banco / de la farmacia. */
+  const deArt = p => (art(p) === 'el' ? 'del ' : 'de la ') + p;
+  const aArt = p => (art(p) === 'el' ? 'al ' : 'a la ') + p;
+
+  function building(p, x) {
+    const [, wall, trim, sign] = PLACES[p];
+    let s = '<g transform="translate(' + x + ' 0)">';
+    if (p === 'parque') { // bomen, bankje en lantaarn in plaats van een gebouw
+      s += '<rect x="4" y="112" width="92" height="10" rx="3" fill="#8fcf7a"/>';
+      s += '<rect x="22" y="78" width="6" height="36" fill="#7a5233"/><circle cx="25" cy="66" r="20" fill="#4f9d4a"/><circle cx="16" cy="72" r="12" fill="#5fb35a"/><circle cx="34" cy="58" r="11" fill="#6cc066"/>';
+      s += '<rect x="68" y="86" width="5" height="28" fill="#7a5233"/><circle cx="70" cy="76" r="15" fill="#3f8f45"/><circle cx="80" cy="82" r="9" fill="#58a957"/>';
+      s += '<rect x="38" y="100" width="26" height="4" rx="1.5" fill="#b07a45"/><rect x="40" y="104" width="2.5" height="8" fill="#7a5233"/><rect x="59" y="104" width="2.5" height="8" fill="#7a5233"/>';
+      s += '<circle cx="31" cy="64" r="2" fill="#f08ab0"/><circle cx="20" cy="70" r="2" fill="#f6c945"/><circle cx="76" cy="72" r="2" fill="#f08ab0"/>';
+      return s + '</g>';
+    }
+    const tall = p === 'hospital' || p === 'museo' ? 26 : p === 'iglesia' ? 34 : 38;
+    s += '<rect x="8" y="' + tall + '" width="84" height="' + (122 - tall) + '" rx="2" fill="' + wall + '" stroke="' + trim + '" stroke-width="2"/>';
+    if (p === 'iglesia') { // kerk met klokkentoren en kruis
+      s += '<rect x="36" y="8" width="28" height="30" fill="' + wall + '" stroke="' + trim + '" stroke-width="2"/><path d="M33 10 L50 -4 L67 10z" fill="' + trim + '"/>';
+      s += '<line x1="50" y1="-12" x2="50" y2="-3" stroke="' + trim + '" stroke-width="2"/><line x1="46" y1="-8.5" x2="54" y2="-8.5" stroke="' + trim + '" stroke-width="2"/>';
+      s += '<path d="M44 34 v-12 a6 6 0 0 1 12 0 v12z" fill="#5b4a2e"/><circle cx="50" cy="26" r="3" fill="#f6c945"/>';
+      s += '<circle cx="50" cy="56" r="8" fill="#3a78d6" stroke="' + trim + '" stroke-width="2"/><path d="M50 49v14M43 56h14" stroke="#f6c945" stroke-width="1.4"/>';
+    } else if (p === 'museo') { // fronton met zuilen
+      s += '<path d="M4 28 L50 6 L96 28z" fill="' + wall + '" stroke="' + trim + '" stroke-width="2"/>';
+      [18, 34, 66, 82].forEach(cx => { s += '<rect x="' + (cx - 3) + '" y="44" width="6" height="58" fill="#fffaf0" stroke="' + trim + '" stroke-width="1"/>'; });
+    } else if (p === 'hospital') {
+      s += '<rect x="40" y="10" width="20" height="16" rx="2" fill="#fff" stroke="' + trim + '" stroke-width="1.6"/><path d="M50 13v10M45 18h10" stroke="' + trim + '" stroke-width="3"/>';
+    } else { // vlakke gevel met sierrand (koloniaal)
+      s += '<rect x="5" y="' + (tall - 6) + '" width="90" height="7" rx="2" fill="' + trim + '"/>';
+    }
+    if (sign) {
+      const fs = sign.length > 8 ? 8.5 : 10;
+      s += '<rect x="14" y="' + (tall + 6) + '" width="72" height="15" rx="3" fill="#fffaf0" stroke="' + trim + '" stroke-width="1.5"/>';
+      s += '<text x="50" y="' + (tall + 17) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" font-family="Verdana,sans-serif" fill="' + trim + '" letter-spacing=".3">' + sign + '</text>';
+    }
+    // embleem per soort
+    const ey = tall + 34;
+    if (p === 'banco') s += '<circle cx="50" cy="' + ey + '" r="8" fill="#f6c945" stroke="#b58a1a" stroke-width="1.5"/><text x="50" y="' + (ey + 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5a00" font-family="Verdana,sans-serif">$</text>';
+    if (p === 'farmacia') s += '<path d="M46 ' + (ey - 9) + 'h8v5h5v8h-5v5h-8v-5h-5v-8h5z" fill="#2e8b57"/>';
+    if (p === 'panadería') s += '<ellipse cx="50" cy="' + ey + '" rx="11" ry="7" fill="#e9a35a"/><path d="M41 ' + ey + 'q9-8 18 0M43 ' + (ey + 3) + 'q7-6 14 0" stroke="#fff3dc" stroke-width="1.6" fill="none"/>';
+    if (p === 'mercado') s += '<circle cx="40" cy="' + ey + '" r="5" fill="#e2412f"/><circle cx="50" cy="' + (ey + 1) + '" r="5" fill="#f6a623"/><circle cx="60" cy="' + ey + '" r="5" fill="#7cc04b"/>';
+    if (p === 'restaurante') s += '<path d="M44 ' + (ey - 8) + 'v16M41 ' + (ey - 8) + 'v6q3 3 6 0v-6M56 ' + (ey - 8) + 'q5 4 0 10v6" stroke="#b5543b" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+    if (p === 'tienda') s += '<path d="M42 ' + (ey - 4) + 'h16l-2 12h-12z" fill="#c0507f"/><path d="M45 ' + (ey - 4) + 'q5-8 10 0" stroke="#c0507f" stroke-width="1.6" fill="none"/>';
+    // luifel bij winkels
+    if (['mercado', 'panadería', 'tienda', 'restaurante', 'farmacia'].includes(p)) {
+      for (let i = 0; i < 7; i++) s += '<path d="M' + (12 + i * 11) + ' ' + (tall + 52) + 'h11v7a5.5 5.5 0 0 1-11 0z" fill="' + (i % 2 ? '#fff' : trim) + '"/>';
+    }
+    // ramen en deur
+    if (p !== 'iglesia') s += '<rect x="16" y="98" width="14" height="14" rx="2" fill="#bfe0f5" stroke="' + trim + '" stroke-width="1.2"/><rect x="70" y="98" width="14" height="14" rx="2" fill="#bfe0f5" stroke="' + trim + '" stroke-width="1.2"/>';
+    s += '<path d="M42 122 v-18 a8 8 0 0 1 16 0 v18z" fill="#7a5233" stroke="' + trim + '" stroke-width="1.2"/><circle cx="54" cy="114" r="1.2" fill="#f6c945"/>';
+    return s + '</g>';
+  }
+  /** Het straatje: drie plekken naast elkaar. hi = plek met de speld (de plek waar de vraag over gaat), go = plek waar iemand naartoe loopt. */
+  function street(row, opt = {}) {
+    const W = 110 * row.length + 10;
+    let s = '<svg class="pic-street" viewBox="0 -36 ' + W + ' 210" role="img" aria-label="' + row.map(withArt).join(', ') + '">';
+    s += '<rect x="0" y="-36" width="' + W + '" height="158" fill="#dff1fb"/><circle cx="' + (W - 24) + '" cy="4" r="10" fill="#f6c945" opacity=".9"/>';
+    s += '<rect x="0" y="122" width="' + W + '" height="30" fill="#d8cbb4"/><rect x="0" y="152" width="' + W + '" height="22" fill="#9aa0a8"/>';
+    for (let x = 6; x < W; x += 26) s += '<rect x="' + x + '" y="162" width="13" height="2.4" rx="1" fill="#fff"/>';
+    row.forEach((p, i) => { s += building(p, 10 + i * 110); });
+    row.forEach((p, i) => { s += '<text x="' + (60 + i * 110) + '" y="141" text-anchor="middle" font-size="11" font-weight="700" font-family="Verdana,sans-serif" fill="#5b4a2e" lang="es">' + withArt(p) + '</text>'; });
+    if (opt.hi != null) { // roze kaartspeld met vraagteken
+      const x = 60 + opt.hi * 110, y = opt.hi === row.indexOf('iglesia') ? -34 : row[opt.hi] === 'museo' || row[opt.hi] === 'hospital' ? -6 : 6;
+      s += '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 22 C-9 10 -12 5 -12 0 a12 12 0 0 1 24 0 c0 5 -3 10 -12 22z" fill="#e2557f" stroke="#fff" stroke-width="2"/><text x="0" y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Verdana,sans-serif">?</text></g>';
+    }
+    if (opt.go != null) { // poppetje met pijl naar de plek
+      const from = opt.go === 0 ? W - 22 : 18, to = 60 + opt.go * 110, dir = to > from ? 1 : -1;
+      s += '<g transform="translate(' + from + ' 128)"><circle cx="0" cy="-26" r="5" fill="#f1c7a0"/><path d="M-4 -30 a5 5 0 0 1 9 -1" fill="#4a3426"/><rect x="-5" y="-21" width="10" height="13" rx="3" fill="#3a78d6"/><path d="M-3 -8 l-3 9M3 -8 l3 9" stroke="#173a78" stroke-width="2.6" stroke-linecap="round"/></g>';
+      s += '<path d="M' + (from + dir * 12) + ' 118 L' + (to - dir * 14) + ' 118" stroke="#e2557f" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round"/><path d="M' + (to - dir * 14) + ' 112 l' + dir * 9 + ' 6 l' + -dir * 9 + ' 6z" fill="#e2557f"/>';
+    }
+    return s + '</svg>';
+  }
+  const streetPic = (row, opt) => '<div class="pic pic-street-w">' + street(row, opt) + '</div>';
+  /** Drie verschillende plekken, minstens één el-woord en één la-woord. */
+  function randomRow() {
+    const els = Object.keys(PLACES).filter(p => art(p) === 'el'), las = Object.keys(PLACES).filter(p => art(p) === 'la');
+    const pick = shuffle(els).slice(0, 1).concat(shuffle(las).slice(0, 1));
+    const rest = shuffle(Object.keys(PLACES).filter(p => !pick.includes(p)))[0];
+    return shuffle(pick.concat(rest));
+  }
+
+  /* ---------- vragen ---------- */
+  const tl = (nl, es) => L(nl, es);
+  function timeItems(n = 8) {
+    const items = [], seen = new Set();
+    while (items.length < n) {
+      const [H, M] = randomTime(), k = H + ':' + M; if (seen.has(k)) continue; seen.add(k);
+      const good = timeEs(H, M), wrong = timeWrong(H, M), x = plain(timeWhy(H, M));
+      const i = items.length;
+      if (i % 4 === 3) { // zelf typen: het uur (bij menos/media het lastige uur) of es/son
+        const p = parts(H, M);
+        const word = M > 30 || Math.random() < 0.5 ? NUM[p.hh] : (p.hh === 1 ? 'Es' : 'Son');
+        const sentence = word === NUM[p.hh] ? good.replace(new RegExp('\\b' + word + '\\b'), '___') : good.replace(/^(Es|Son)\b/, '___');
+        items.push({ kind: 'type', sentence, answers: [word], pic: clockPic(H, M), tag: 'time', x, skill: 'grammar', speakAnswer: true, picKind: 'time' });
+      } else {
+        items.push({ kind: 'mc', q: '¿Qué hora es?', pic: clockPic(H, M), options: shuffle([good].concat(shuffle(wrong).slice(0, 2))), answer: good, tag: 'time', x, skill: 'grammar', speakAnswer: true, picKind: 'time' });
+      }
+    }
+    return items;
+  }
+  function placeItems(n = 8) {
+    const items = [];
+    for (let i = 0; items.length < n && i < 40; i++) {
+      const row = randomRow(), kind = items.length % 4;
+      if (kind === 3) { // iemand loopt ergens naartoe: al / a la
+        const gi = Math.floor(Math.random() * 3), p = row[gi], name = ['Sofía', 'Mateo', 'Lucía', 'Diego'][items.length % 4];
+        const good = 'Va ' + aArt(p) + '.', wrongs = [...new Set(['Va a el ' + p + '.', 'Va ' + (art(p) === 'el' ? 'a la ' : 'al ') + p + '.', 'Va ' + deArt(p) + '.'])].filter(w => w !== good);
+        items.push({ kind: 'mc', q: '¿Adónde va ' + name + '?', pic: streetPic(row, { go: gi }), options: shuffle([good].concat(wrongs.slice(0, 2))), answer: good, tag: 'contractions', skill: 'grammar', speakAnswer: true, picKind: 'place',
+          x: plain(art(p) === 'el' ? L('a + el = <b>al</b>: ', 'a + el = <b>al</b>: ') + '<i>Va al ' + p + '.</i>' : L('Bij <i>la</i> plak je niets: <b>a la</b> ', 'Con <i>la</i> no se junta nada: <b>a la</b> ') + p + '.') });
+        continue;
+      }
+      const hi = 1, p = row[hi], nb = row[Math.random() < 0.5 ? 0 : 2], far = Object.keys(PLACES).find(x => !row.includes(x));
+      const q = '¿Dónde está ' + withArt(p) + '?';
+      const x = plain(L('<b>al lado</b> staat vooraan (a + el lado = al). Aan het eind kijk je naar het woord: ', '<b>al lado</b> va al principio (a + el lado = al). Al final miras la palabra: ') + '<i>' + withArt(nb) + '</i> → ' + (art(nb) === 'el' ? L('de + el = <b>del</b> ', 'de + el = <b>del</b> ') : '<b>de la</b> ') + nb + '.');
+      if (kind === 2) { // zelf typen: het stukje na «al lado»
+        items.push({ kind: 'type', sentence: 'Está al lado ___ ' + nb + '.', answers: [art(nb) === 'el' ? 'del' : 'de la'], pic: streetPic(row, { hi }), nl: q, tag: 'contractions', skill: 'grammar', speakAnswer: true, x, picKind: 'place' });
+        continue;
+      }
+      const good = 'Está al lado ' + deArt(nb) + '.';
+      const wrongs = [...new Set(['Está al lado de el ' + nb + '.', 'Está a lado ' + deArt(nb) + '.', 'Está al lado ' + (art(nb) === 'el' ? 'de la ' : 'del ') + nb + '.', 'Está al lado ' + deArt(far) + '.'])].filter(w => w !== good);
+      // altijd één keuze met een plek die er níet naast staat: je moet echt naar het plaatje kijken
+      const opts = [good, wrongs[wrongs.length - 1]].concat(shuffle(wrongs.slice(0, -1)).slice(0, 1));
+      items.push({ kind: 'mc', q, pic: streetPic(row, { hi }), options: shuffle(opts), answer: good, tag: 'contractions', skill: 'grammar', speakAnswer: true, x, picKind: 'place' });
+    }
+    return items;
+  }
+  const MAKERS = { time: timeItems, contractions: placeItems };
+  /** Kan «Kijken en zeggen» bij dit onderwerp? */
+  const has = key => on() && !!MAKERS[key];
+  function items(key, n) { return has(key) ? MAKERS[key](n) : []; }
+  /** Uitlegkaart vóór de ronde. */
+  function intro(key) {
+    if (key === 'time') return tl('<p>Je ziet een klok met de tijd eronder. Zeg wat je ziet, steeds in twee stappen:</p><p><b>1.</b> Is het uur 1? Dan <b>es la una</b>, anders <b>son las …</b><br><b>2.</b> Hoeveel minuten? :15 <b>y cuarto</b> · :30 <b>y media</b> · :45 <b>menos cuarto</b> van het vólgende uur.</p><p>🇲🇽 In Mexico hoor je ook <i>cuarto para las cuatro</i> (kwart voor vier).</p>',
+      '<p>Ves un reloj con la hora debajo. Di lo que ves, siempre en dos pasos:</p><p><b>1.</b> ¿La hora es 1? Entonces <b>es la una</b>, si no <b>son las …</b><br><b>2.</b> ¿Cuántos minutos? :15 <b>y cuarto</b> · :30 <b>y media</b> · :45 <b>menos cuarto</b> de la hora siguiente.</p><p>🇲🇽 En México también se dice <i>cuarto para las cuatro</i>.</p>') + '<div class="pic-row">' + clock(15, 30, { size: 96 }) + clock(13, 15, { size: 96 }) + clock(15, 45, { size: 96 }) + '</div><p class="small muted pic-cap" lang="es">Son las tres y media · Es la una y cuarto · Son las cuatro menos cuarto</p>';
+    if (key === 'contractions') return tl('<p>Je ziet een straatje. De roze speld staat bij de plek waar de vraag over gaat. Kijk wat ernaast staat en let op het woordje ervoor:</p><p><i>el</i> banco → al lado <b>del</b> banco (de + el = del)<br><i>la</i> farmacia → al lado <b>de la</b> farmacia (niets plakken)</p><p>Loopt er iemand ergens heen? Dan: <i>Va <b>al</b> mercado</i> (a + el = al) · <i>Va <b>a la</b> iglesia</i>.</p>',
+      '<p>Ves una calle. El alfiler rosa está en el lugar de la pregunta. Mira qué hay al lado y fíjate en la palabrita de antes:</p><p><i>el</i> banco → al lado <b>del</b> banco (de + el = del)<br><i>la</i> farmacia → al lado <b>de la</b> farmacia (nada se junta)</p><p>¿Alguien va a algún lugar? Entonces: <i>Va <b>al</b> mercado</i> (a + el = al) · <i>Va <b>a la</b> iglesia</i>.</p>') + streetPic(['banco', 'farmacia', 'parque'], { hi: 1 });
+    return '';
+  }
+  /** Plaatje bij een gewone oefening: een klok bij klokkijken als er een tijd in de vraag staat. */
+  function forItem(it) {
+    if (!on() || !it || it.pic || it.tag !== 'time') return '';
+    const t = timeIn([it.q, it.prompt, it.nl, it.audio ? '' : ''].filter(Boolean).join(' '));
+    return t ? clockPic(t[0], t[1]) : '';
+  }
+
+  S.Pic = { has, items, intro, forItem, clock, clockPic, street, streetPic, timeEs, timeWrong, timeWhy, timeIn, parts, randomRow, deArt, aArt, PLACES, NL };
+})(window.SPT);

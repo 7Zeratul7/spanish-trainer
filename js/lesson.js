@@ -626,6 +626,7 @@
     const wrap = h('div', { class: 'mc' });
     if (head) wrap.append(h('div', { class: 'instr' }, head));
     if (it.q && !qKey) wrap.append(h('div', { class: 'question' }, it.q));
+    picEl(it, wrap);
     if (it.audio) {
       setTimeout(() => Speech.say(it.audio), 250);
       wrap.append(h('div', { class: 'row gap center' }, speakBtn(it.audio, { big: true }), speakBtn(it.audio, { slow: true })));
@@ -637,7 +638,7 @@
     if (it.sentence) { sent = sentenceEl(it.sentence); wrap.append(h('div', { class: 'sent-row' }, sent, gapSpeak(it, sent, ctx))); }
     if (it.h) wrap.append(h('div', { class: 'hint' }, '(' + it.h + ')'));
     if (it.nl && it.sentence) wrap.append(h('div', { class: 'nl-hint' }, it.nl));
-    const opts = h('div', { class: 'options' + (it.options.some(o => o.length > 28) ? ' one-col' : '') });
+    const opts = h('div', { class: 'options' + (it.pic || it.options.some(o => o.length > 28) ? ' one-col' : '') });
     const btns = it.options.map((o, i) => h('button', { class: 'opt', type: 'button', 'data-k': i + 1, onclick: () => choose(o, btns[i]) }, h('span', { class: 'k' }, i + 1), h('span', { lang: 'es' }, o)));
     opts.append(...btns); wrap.append(opts);
     function choose(o, b) {
@@ -652,6 +653,12 @@
     ctx.auto();
     return wrap;
   };
+
+  /* 🖼️ Getekend plaatje bij de vraag (js/plaatjes.js): klok of straatje uit «Kijken en zeggen», of een klok bij een gewone klokkijkvraag. */
+  function picEl(it, wrap) {
+    const pic = it.pic || (S.Pic ? S.Pic.forItem(it) : '');
+    if (pic) wrap.append(h('div', { class: 'q-pic', 'aria-hidden': it.pic ? null : 'true', html: pic }));
+  }
 
   /* 🗺️ Vraag naar een regiowoord: meteen zien in welk land ze het zo zeggen (Mark kende «hermana», niet «ñaña»). */
   function regioChip(it, wrap) {
@@ -669,6 +676,7 @@
     const wrap = h('div', { class: 'type' });
     wrap.append(h('div', { class: 'instr' }, it.sentence ? T('fill') : it.conj ? T('conj') : (qKey ? T(qKey) : T('type'))));
     let sent = null;
+    picEl(it, wrap);
     if (it.conj) { const c = conjCard(it, ctx); sent = c.frame; wrap.append(c.el); }
     else if (it.prompt) { wrap.append(h('div', { class: 'prompt' }, it.prompt)); regioChip(it, wrap); }
     if (it.mainOnly) wrap.append(h('div', { class: 'p-note' }, it.translate ? '🔁 Je eigen zin was ook goed. Typ nu de zin zoals hij in de les staat.' : '🔁 Je eigen antwoord was ook goed. Typ nu het woord zoals het in de les staat.'));

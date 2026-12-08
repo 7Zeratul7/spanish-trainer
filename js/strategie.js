@@ -29,6 +29,7 @@
     { id: 'bouw', icon: '🧱', name: 'Zelf zinnen maken', what: 'Zonder keuzes: zinnen bouwen en zelf typen. Wat je zelf maakt, onthoud je beter.', es: ['Arma tus propias frases', 'Sin opciones: armas las frases y las escribes tú. Lo que haces tú mismo lo recuerdas mejor.'] },
     { id: 'dictee', icon: '🎧', name: 'Dictee', what: 'Luisteren en opschrijven. Je hoort het patroon in hele zinnen in plaats van het in te vullen.', es: ['Dictado', 'Escuchar y escribir. Oyes el patrón en frases completas en lugar de solo llenar un espacio.'] },
     { id: 'spreid', icon: '🗓️', name: 'Elke dag een beetje', what: 'Vijf dagen 3 vragen per dag, in plaats van één lange ronde. Kort en vaak blijft beter hangen.', es: ['Un poco cada día', 'Cinco días, 3 preguntas al día, en lugar de una ronda larga. Poco y seguido se queda mejor.'] },
+    { id: 'beeld', icon: '🖼️', name: 'Kijken en zeggen', what: 'Je ziet een tekening (een klok, een straatje) en zegt wat je ziet. Zo koppel je de vorm aan een beeld in plaats van aan een regel.', es: ['Mira y di', 'Ves un dibujo (un reloj, una calle) y dices lo que ves. Así unes la forma a una imagen en lugar de a una regla.'] },
     { id: 'lupe', icon: '💬', name: 'Lupe legt het anders uit', what: 'Je docent legt het op een andere manier uit dan in de les en stelt je een paar vragen.', es: ['Lupe te lo explica de otra forma', 'Tu profe te lo explica de otra manera que en la lección y te hace unas preguntas.'] }
   ];
   const byId = id => LIST.find(x => x.id === id);
@@ -336,6 +337,10 @@
       const bad = new Set(myMistakes(key).ex.map(e => e.id));
       const first = U.shuffle(P.filter(x => bad.has('x|' + x.u.id + '|' + x.i))), other = U.shuffle(P.filter(x => !first.includes(x)));
       return { cards: [], items: first.concat(other).slice(0, 3).map(norm).filter(Boolean) };
+    },
+    beeld(key) { // 🖼️ getekende klok of straatje (js/plaatjes.js); alleen bij onderwerpen waar een plaatje bij bestaat
+      if (!S.Pic || isConj(key) || !S.Pic.has(key)) return null;
+      return { cards: [card('🖼️', L('Kijk en zeg wat je ziet', 'Mira y di lo que ves'), S.Pic.intro(key))], items: S.Pic.items(key, 8) };
     },
     lupe() { return S.AI && S.AI.enabled && S.AI.enabled() ? { cards: [], items: [], chat: true } : null; }
   };
