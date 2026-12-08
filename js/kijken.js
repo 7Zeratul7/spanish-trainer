@@ -1,8 +1,9 @@
-/* 📺 Kijken en luisteren (#/kijken, #/kijken/B1): echt materiaal in de doeltaal om te leren verstaan, per CEFR-niveau.
-   Mark (2026-12-08): «een sectie met links naar video's enz. per niveau om te kijken om te leren», «niet les videos»:
-   dus series, films, vlogs, kinderprogramma's en podcasts, geen uitlegvideo's. Lijsten: content/kijken.js (S.KIJKEN[taal]).
-   Taalonafhankelijk: de doeltaal van de cursus kiest de lijst; schermteksten in het Nederlands of Spaans (cursussen en-es, nl-es).
-   «Bekeken» staat in Store.state.kijk['<taal>:<id>'] = tijdstip (samengevoegd bij synchroniseren). */
+/* 📺 Video's in het Spaans (#/kijken, #/kijken/B1): losse video's per CEFR-niveau, afgespeeld in de app (YouTube zonder cookies).
+   Mark (2026-12-08): eerst «links naar video's enz. per niveau om te kijken», daarna: «niet les videos», «de hele sectie
+   alleen naar videos om te kijken in het spaans», geen links naar kanalen of streamingdiensten. Lijsten: content/kijken.js.
+   Na het kijken: «Hoeveel begreep je?» (1 = weinig, 2 = de helft, 3 = bijna alles). Dat telt als bekeken en geeft niveau-advies.
+   Opslag: Store.state.kijk['<taal>:<id>'] = { t: tijdstip, r: 1–3 } (een getal = oud formaat «bekeken», v1.121.0).
+   Taalonafhankelijk: de doeltaal van de cursus kiest de lijst; schermteksten Nederlands of Spaans (cursussen en-es, nl-es). */
 (function (S) {
   'use strict';
   const U = S.U, h = U && U.h;
@@ -11,111 +12,125 @@
   const L = (nl, es) => (ES ? es : nl);
   const target = () => (S.course && S.course.target) || 'es';
   const LV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-  const TYPES = [
-    ['yt', '📺', 'YouTube', 'YouTube', 'YouTube', 'YouTube'],
-    ['serie', '🍿', 'Series', 'Series', 'serie', 'serie'],
-    ['film', '🎬', 'Films', 'Películas', 'film', 'película'],
-    ['podcast', '🎧', 'Podcasts', 'Pódcasts', 'podcast', 'pódcast']
-  ];
-  const typeOf = id => TYPES.find(t => t[0] === id) || TYPES[0];
+  const RATE = [[1, '😕', 'Weinig', 'Poco'], [2, '🙂', 'De helft', 'La mitad'], [3, '😄', 'Bijna alles', 'Casi todo']];
   const LAND = {
     latam: ['Latijns-Amerika', 'Latinoamérica'], mx: ['Mexico', 'México'], co: ['Colombia', 'Colombia'], ar: ['Argentinië', 'Argentina'],
     ec: ['Ecuador', 'Ecuador'], pe: ['Peru', 'Perú'], cl: ['Chili', 'Chile'], us: ['Verenigde Staten', 'Estados Unidos'], gb: ['Verenigd Koninkrijk', 'Reino Unido'],
-    nl: ['Nederland', 'Países Bajos'], be: ['België', 'Bélgica'], fr: ['Frankrijk', 'Francia'], de: ['Duitsland', 'Alemania'], tr: ['Turkije', 'Turquía']
+    nl: ['Nederland', 'Países Bajos'], fr: ['Frankrijk', 'Francia'], de: ['Duitsland', 'Alemania'], tr: ['Turkije', 'Turquía']
   };
   const landName = c => (LAND[c] ? LAND[c][ES ? 1 : 0] : c);
 
   /* ---------- gegevens (zonder DOM, getest in tests/run.js) ---------- */
   function list(tl = target()) { return (S.KIJKEN && S.KIJKEN[tl]) || []; }
-  function forLevel(lvl, tl = target(), type = '') { return list(tl).filter(x => x.lv.includes(lvl) && (!type || x.type === type)); }
+  function forLevel(lvl, tl = target()) { return list(tl).filter(x => x.lv.includes(lvl)); }
   const key = (x, tl = target()) => tl + ':' + x.id;
   const kijk = () => st().kijk || (st().kijk = {});
-  const seen = (x, tl) => !!kijk()[key(x, tl)];
-  function toggle(x, tl) {
-    const k = key(x, tl), m = kijk();
-    if (m[k]) delete m[k]; else m[k] = Date.now();
+  function get(x, tl) { const v = kijk()[key(x, tl)]; return v == null ? null : typeof v === 'number' ? { t: v, r: 0 } : v; }
+  const seen = (x, tl) => !!get(x, tl);
+  /** Hoeveel je begreep (1–3) bewaren; dezelfde knop nog eens = weer weg. Geeft de nieuwe waarde terug (0 = niets). */
+  function rate(x, r, tl) {
+    const k = key(x, tl), m = kijk(), cur = get(x, tl);
+    if (cur && cur.r === r) delete m[k]; else m[k] = { t: Date.now(), r };
     S.Store.save();
-    return !!m[k];
+    return m[k] ? r : 0;
   }
-  const text = x => (ES ? x.es || x.nl : x.nl);
-  /** Niveau om mee te openen: je huidige niveau (zoals op je profiel), anders het laagste met materiaal. */
+  /** Advies per niveau: na 2 video's «bijna alles» → hoger; na 2 «weinig» → lager. */
+  function advice(lvl, tl = target()) {
+    const rs = forLevel(lvl, tl).map(x => get(x, tl)).filter(v => v && v.r).map(v => v.r);
+    const i = LV.indexOf(lvl);
+    if (rs.filter(r => r === 3).length >= 2 && i < LV.length - 1 && forLevel(LV[i + 1], tl).length) return { dir: 1, lvl: LV[i + 1] };
+    if (rs.filter(r => r === 1).length >= 2 && i > 0 && forLevel(LV[i - 1], tl).length) return { dir: -1, lvl: LV[i - 1] };
+    return null;
+  }
+  /** Niveau om mee te openen: je huidige niveau (zoals op je profiel), anders het laagste met video's. */
   function startLevel() {
     let lvl = 'A1';
     try { if (S.P && S.P.estimate) lvl = S.P.estimate().lvl || 'A1'; } catch (e) { /* negeer */ }
     if (forLevel(lvl).length) return lvl;
     return LV.find(l => forLevel(l).length) || 'A1';
   }
+  /** Speler zonder cookies; ondertitels standaard uit (Mark: anders lees je mee in plaats van te luisteren). */
+  const embed = x => 'https://www.youtube-nocookie.com/embed/' + x.yt + '?rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&cc_load_policy=0&hl=' + target();
+  const thumb = x => 'https://i.ytimg.com/vi/' + x.yt + '/hqdefault.jpg';
 
   /* ---------- weergave ---------- */
   function flag(c) {
     if (c === 'latam') return h('span', { class: 'kk-globe', 'aria-hidden': 'true' }, '🌎');
     return h('img', { class: 'kk-flag', src: 'icons/vlaggen/' + c + '.png', alt: '', width: 20, height: 15, loading: 'lazy', decoding: 'async' });
   }
-  function card(x, tl) {
-    const T = typeOf(x.type);
-    const btn = h('button', { class: 'btn ghost small kk-seen' + (seen(x, tl) ? ' on' : ''), type: 'button', 'aria-pressed': String(seen(x, tl)) });
-    const paint = () => { const on = seen(x, tl); btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? L('✓ Bekeken', '✓ Visto') : L('Bekeken?', '¿Visto?'); };
-    btn.onclick = () => { toggle(x, tl); paint(); };
+  function card(x, tl, onRate) {
+    const art = h('article', { class: 'card kk-item' + (seen(x, tl) ? ' seen' : ''), id: 'kk-' + x.id });
+    const media = h('button', { class: 'kk-media', type: 'button', 'aria-label': L('Speel af: ', 'Reproducir: ') + x.t },
+      h('img', { class: 'kk-thumb', src: thumb(x), alt: '', loading: 'lazy', decoding: 'async', onerror: e => { e.target.remove(); } }),
+      h('span', { class: 'kk-play', 'aria-hidden': 'true' }, '▶'),
+      x.min ? h('span', { class: 'kk-min' }, '±' + x.min + ' min') : null);
+    media.onclick = () => {
+      const fr = h('iframe', { class: 'kk-frame', src: embed(x) + '&autoplay=1', title: x.t, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' });
+      media.replaceWith(h('div', { class: 'kk-media kk-playing' }, fr));
+    };
+    const rates = h('div', { class: 'kk-rate' });
+    const paint = () => {
+      const v = get(x, tl); rates.innerHTML = '';
+      art.classList.toggle('seen', !!v);
+      rates.append(h('span', { class: 'small muted kk-rq' }, v ? L('✓ Bekeken · zoveel begreep je:', '✓ Visto · entendiste:') : L('Gekeken? Hoeveel begreep je?', '¿Lo viste? ¿Cuánto entendiste?')));
+      RATE.forEach(([r, ic, nl, es]) => rates.append(h('button', { class: 'chip toggle kk-r' + (v && v.r === r ? ' on' : ''), type: 'button', 'aria-pressed': String(!!(v && v.r === r)),
+        onclick: () => { rate(x, r, tl); paint(); if (onRate) onRate(); } }, ic + ' ' + (ES ? es : nl))));
+    };
     paint();
-    return h('article', { class: 'card kk-item' + (seen(x, tl) ? ' seen' : ''), id: 'kk-' + x.id },
-      h('div', { class: 'kk-top' },
-        h('span', { class: 'kk-ic', 'aria-hidden': 'true' }, T[1]),
-        h('div', { class: 'grow' },
-          h('b', { class: 'kk-name', lang: tl }, x.name),
-          h('div', { class: 'kk-meta small muted' },
-            h('span', { class: 'kk-land' }, flag(x.land), landName(x.land)),
-            h('span', null, ' · ' + (ES ? T[5] : T[4]) + (x.waar ? ' · ' + x.waar : '') + (x.kids ? L(' · voor kinderen', ' · para niños') : '')))),
-        h('span', { class: 'kk-lv small' }, x.lv.length > 1 ? x.lv[0] + '–' + x.lv[x.lv.length - 1] : x.lv[0])),
-      h('p', { class: 'kk-txt' }, text(x)),
-      h('div', { class: 'row gap wrap kk-acts' },
-        h('a', { class: 'btn primary small kk-open', href: x.url, target: '_blank', rel: 'noopener noreferrer' }, L('Openen ↗', 'Abrir ↗')),
-        btn));
+    art.append(media,
+      h('div', { class: 'kk-body' },
+        h('b', { class: 'kk-name', lang: tl }, x.t),
+        h('div', { class: 'kk-meta small muted' }, h('span', { class: 'kk-land' }, flag(x.land), landName(x.land)), ' · ', h('span', { class: 'kk-lv' }, x.lv.length > 1 ? x.lv[0] + '–' + x.lv[x.lv.length - 1] : x.lv[0])),
+        h('p', { class: 'kk-txt' }, ES ? x.es || x.nl : x.nl),
+        rates));
+    return art;
   }
   function page(arg) {
     const tl = target();
     const wrap = h('div', { class: 'page kk-page' });
     const back = h('a', { class: 'back', href: '#/practica', onclick: e => { if (history.length > 1) { e.preventDefault(); history.back(); } } }, L('← Terug', '← Volver'));
     const lang = S.course && S.course.name ? (ES ? S.course.name.es : S.course.name.nl) : '';
-    wrap.append(back, h('h1', null, L('📺 Kijken en luisteren', '📺 Ver y escuchar')),
-      h('p', { class: 'muted' }, L('Echt ' + lang + ' om naar te kijken en te luisteren: series, films, vlogs en podcasts, geen lesvideo’s. Zo leer je het ' + lang + ' verstaan zoals mensen het echt praten. Kies je niveau.',
-        lang.charAt(0).toUpperCase() + lang.slice(1) + ' de verdad para ver y escuchar: series, películas, vlogs y pódcasts, no videos de clase. Así aprendes a entender el ' + lang + ' como se habla de verdad. Elige tu nivel.')));
-    if (!list(tl).length) { wrap.append(h('div', { class: 'card' }, h('p', null, L('Voor deze cursus staat er nog niets klaar.', 'Para este curso todavía no hay nada.')))); return wrap; }
-    let lvl = LV.includes(arg) ? arg : startLevel(), type = '';
+    wrap.append(back, h('h1', null, L('📺 Video’s in het ' + lang, '📺 Videos en ' + lang)),
+      h('p', { class: 'muted' }, L('Kijk en luister: geen les, gewoon ' + lang + '. Je hoeft niet alles te snappen, volg het verhaal. Kies je niveau en tik op een video.',
+        'Mira y escucha: no es una clase, solo ' + lang + '. No tienes que entender todo, sigue la historia. Elige tu nivel y toca un video.')));
+    if (!list(tl).length) { wrap.append(h('div', { class: 'card' }, h('p', null, L('Voor deze cursus staan er nog geen video’s klaar.', 'Para este curso todavía no hay videos.')))); return wrap; }
+    let lvl = LV.includes(arg) ? arg : startLevel();
     const lvBar = h('nav', { class: 'chips wrap kk-levels', 'aria-label': L('Niveau', 'Nivel') });
-    const typeBar = h('nav', { class: 'chips wrap kk-types', 'aria-label': L('Soort', 'Tipo') });
+    const tip = h('div', { class: 'kk-advice' });
     const out = h('div', { class: 'kk-list' });
+    const go = l => { lvl = l; history.replaceState(null, '', '#/kijken/' + l); draw(); window.scrollTo(0, 0); };
+    const drawTip = () => {
+      tip.innerHTML = '';
+      const a = advice(lvl, tl); if (!a) return;
+      tip.append(h('div', { class: 'card kk-tip' }, h('span', { class: 'kk-tip-ic', 'aria-hidden': 'true' }, a.dir > 0 ? '🚀' : '🌱'),
+        h('div', { class: 'grow' }, a.dir > 0 ? L('Je begrijpt de video’s op ' + lvl + ' bijna helemaal. Probeer ' + a.lvl + '!', 'Entiendes casi todo en ' + lvl + '. ¡Prueba ' + a.lvl + '!')
+          : L('Op ' + lvl + ' begreep je nog weinig. Dat is normaal: kijk eerst wat video’s op ' + a.lvl + '.', 'En ' + lvl + ' entendiste poco. Es normal: mira primero videos de ' + a.lvl + '.')),
+        h('button', { class: 'btn small primary', type: 'button', onclick: () => go(a.lvl) }, a.lvl)));
+    };
     const draw = () => {
-      lvBar.innerHTML = ''; typeBar.innerHTML = ''; out.innerHTML = '';
+      lvBar.innerHTML = ''; out.innerHTML = '';
       LV.forEach(l => {
         const n = forLevel(l, tl).length;
         lvBar.append(h('button', { class: 'chip toggle kk-lvchip' + (l === lvl ? ' on' : '') + (n ? '' : ' dim'), type: 'button', 'aria-pressed': String(l === lvl), disabled: n ? null : true,
-          onclick: () => { lvl = l; type = ''; history.replaceState(null, '', '#/kijken/' + l); draw(); } }, h('b', null, l), h('small', null, ' ' + n)));
+          onclick: () => go(l) }, h('b', null, l), h('small', null, ' ' + n)));
       });
-      const here = forLevel(lvl, tl);
-      const types = TYPES.filter(t => here.some(x => x.type === t[0]));
-      if (types.length > 1) {
-        typeBar.append(h('button', { class: 'chip toggle' + (type ? '' : ' on'), type: 'button', onclick: () => { type = ''; draw(); } }, L('Alles', 'Todo')));
-        types.forEach(t => typeBar.append(h('button', { class: 'chip toggle' + (type === t[0] ? ' on' : ''), type: 'button', onclick: () => { type = t[0]; draw(); } }, t[1] + ' ' + (ES ? t[3] : t[2]))));
-      }
-      const L0 = S.C && S.C.level ? S.C.level(lvl) : null;
+      const here = forLevel(lvl, tl), L0 = S.C && S.C.level ? S.C.level(lvl) : null;
       out.append(h('p', { class: 'small muted kk-lvtxt' }, lvl + (L0 ? ' · ' + (ES ? L0.es : L0.name) : '') + ' · ' +
-        (ES ? here.length + (here.length === 1 ? ' recomendación' : ' recomendaciones') : U.plural(here.length, 'tip', 'tips'))));
-      here.filter(x => !type || x.type === type).forEach(x => out.append(card(x, tl)));
+        (ES ? here.length + (here.length === 1 ? ' video' : ' videos') : U.plural(here.length, 'video', 'video’s'))));
+      here.forEach(x => out.append(card(x, tl, drawTip)));
+      drawTip();
     };
     draw();
-    wrap.append(lvBar, typeBar, out,
+    wrap.append(lvBar, tip, out,
       h('details', { class: 'card kk-how' },
         h('summary', null, h('b', null, L('💡 Zo haal je er het meeste uit', '💡 Cómo sacarle más provecho'))),
         h('ul', { class: 'kk-tips' },
-          h('li', null, L('Kies iets wat je leuk vindt en waarvan je ongeveer de helft snapt. Te moeilijk? Ga een niveau lager.', 'Elige algo que te guste y de lo que entiendas más o menos la mitad. ¿Muy difícil? Baja un nivel.')),
-          h('li', null, L('Zet ondertitels in de doeltaal aan, niet in het Nederlands. Zo koppel je klank aan woord.', 'Pon los subtítulos en el idioma que aprendes, no en español. Así unes el sonido con la palabra.')),
-          h('li', null, L('Niet elk woord vertalen: volg het verhaal. Kijk een stukje gerust twee keer.', 'No traduzcas cada palabra: sigue la historia. Puedes ver una parte dos veces.')),
-          h('li', null, L('Liever elke dag 15 minuten dan één keer per week twee uur.', 'Mejor 15 minutos cada día que dos horas una vez por semana.')),
-          tl === 'es' ? h('li', null, 'Bij films en series: zet de audio op «Español (Latinoamérica)». «Español (España)» is Spaans uit Spanje, met vosotros.') : null)),
-      h('p', { class: 'small muted kk-note' }, L('Links gaan naar andere websites en apps. Het aanbod van Netflix en Disney+ verschilt per land en kan veranderen.',
-        'Los enlaces llevan a otras webs y apps. La oferta de Netflix y Disney+ cambia según el país y con el tiempo.')));
+          h('li', null, L('Laat de ondertitels uit: luisteren is de oefening. Snap je de helft? Dan zit je goed.', 'Deja los subtítulos apagados: escuchar es el ejercicio. ¿Entiendes la mitad? Vas bien.')),
+          h('li', null, L('Niet elk woord vertalen: volg het verhaal. Een stukje twee keer kijken mag altijd.', 'No traduzcas cada palabra: sigue la historia. Siempre puedes ver una parte dos veces.')),
+          h('li', null, L('Liever elke dag één korte video dan één keer per week een uur.', 'Mejor un video corto cada día que una hora una vez por semana.')))),
+      h('p', { class: 'small muted kk-note' }, L('De video’s komen van YouTube en spelen hier in de app af.', 'Los videos son de YouTube y se reproducen aquí en la app.')));
     return wrap;
   }
 
-  S.Kijken = { LV, TYPES, list, forLevel, seen, toggle, startLevel, page };
+  S.Kijken = { LV, list, forLevel, get, seen, rate, advice, startLevel, embed, page };
 })(window.SPT);

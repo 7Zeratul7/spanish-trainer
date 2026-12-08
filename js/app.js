@@ -1183,7 +1183,7 @@
       S.Games.GAMES.map(g => quick(g.id, g.es, g.nl + ' · ±' + g.min + ' min', () => S.Games.start(g.id), null, g.tip)),
       quick('🗂️', 'Alle spellen', 'kies je woorden', () => { location.hash = '#/juegos'; }, null, 'Kies eerst uit welke unit de woorden komen'))));
     wrap.append(section('Meer', h('div', { class: 'quick' },
-      S.Kijken && S.Kijken.list().length ? quick('📺', 'Kijken en luisteren', 'series, vlogs, podcasts', () => { location.hash = '#/kijken'; }, null, 'Echte taal per niveau om te leren verstaan, geen lesvideo’s') : null,
+      S.Kijken && S.Kijken.list().length ? quick('📺', 'Video’s kijken', 'per niveau, in de app', () => { location.hash = '#/kijken'; }, null, 'Video’s om te leren verstaan, geen lesvideo’s') : null,
       S.Begrippen && S.Begrippen.enabled() ? quick('📖', 'Grammatica\u00ADbegrippen', S.Begrippen.list().length + ' begrippen uitgelegd', () => { location.hash = '#/begrippen'; }, null, 'Wat is een lidwoord, een onderwerp of een bijvoeglijk naamwoord?') : null,
       quick('📚', 'Woordenboek', 'zoeken + eigen woorden', () => { location.hash = '#/woorden'; }, null, 'Zoek een woord op of voeg je eigen woorden toe'),
       quick('⚡', 'Woordensprint', '2 min of zelf kiezen', () => { location.hash = '#/woordtoets'; }, null, 'Zoveel mogelijk woorden op tijd, of test nieuwe woorden'),
