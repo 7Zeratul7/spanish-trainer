@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.124.0', date: '2026-12-08',
+    nl: ['📺 Video’s kijken is er nu ook voor Engels, Frans, Duits, Turks en Nederlands: echte video’s in de taal die je leert, per niveau, in de app afgespeeld zonder ondertitels.'],
+    es: ['📺 Ver videos ahora también está en inglés, francés, alemán, turco y neerlandés: videos de verdad en el idioma que aprendes, por nivel, sin subtítulos.'] },
   { v: '1.123.0', date: '2026-12-08',
     nl: ['📺 Video’s kijken (Oefenen › Meer) is vernieuwd: nu echte Spaanse video’s per niveau die je meteen in de app afspeelt, zonder ondertitels, in plaats van links naar kanalen en streamingdiensten. Na een video tik je aan hoeveel je begreep; begrijp je bijna alles, dan raadt de app een hoger niveau aan.'],
     es: ['📺 Ver videos (Práctica › Más) es nuevo: ahora hay videos de verdad por nivel que se reproducen aquí en la app, sin subtítulos, en vez de enlaces a canales y plataformas. Después de un video marcas cuánto entendiste; si entiendes casi todo, la app te recomienda subir de nivel.'] },
