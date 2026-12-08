@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.121.0', date: '2026-12-08',
+    nl: ['📺 Nieuw: Kijken en luisteren (Oefenen › Meer). Per niveau A1–C2 tips om echt Spaans te leren verstaan: YouTube-kanalen, series, films en podcasts uit Mexico, Colombia, Argentinië en meer, met vlaggetje en een link. Vink af wat je hebt bekeken.'],
+    es: ['📺 Nuevo: Ver y escuchar (Práctica › Más). Por nivel, de A1 a C2, recomendaciones para aprender a entender el idioma de verdad: canales de YouTube, series, películas y pódcasts, con banderita y enlace. Marca lo que ya viste.'] },
   { v: '1.120.0', date: '2026-12-05',
     nl: ['🎬 Oefengesprekken: met de AI-docent aan kun je ook je eigen antwoord typen of zeggen. Lupe kiest dan hoe het gesprek verdergaat, reageert met een ingesproken zin en laat zien hoe je het beter zegt.', '🎧 Wat de ander zegt in een oefengesprek is nu ingesproken met natuurlijke stemmen, net als de dialogen.', '🗣️ Natuurlijke stem voor Lupe (optioneel): met een gratis Azure-sleutel (Instellingen) spreekt ze ook haar AI-antwoorden live in met haar eigen stem, in plaats van de robotstem van het apparaat.'],
     es: [] },
