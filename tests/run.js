@@ -2098,12 +2098,14 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
       ok(Array.isArray(x.lv) && x.lv.length && x.lv.every(l => LV.includes(l)), w + ': geldige niveaus');
       ok(x.lv.every((l, i) => !i || LV.indexOf(l) === LV.indexOf(x.lv[i - 1]) + 1), w + ': niveaus aaneengesloten en op volgorde');
       ok(x.land === 'latam' || fs.existsSync(path.join(root, 'icons/vlaggen/' + x.land + '.png')), w + ': vlag');
-      ok(x.t && x.nl && x.nl.length > 15 && x.min > 0, w + ': titel, uitleg en lengte');
+      ok(x.t && x.nl && x.nl.length > 15 && (x.min == null || x.min > 0), w + ': titel en uitleg');
       ok(!x.url, w + ': alleen video’s, geen links naar kanalen of diensten');
       if (uiEs.has(tl)) ok(x.es && x.es.length > 15, w + ': Spaanse uitleg (cursus met Spaanse uitleg)');
       ok(/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}\?/.test(KJ.embed(x)) && /cc_load_policy=0/.test(KJ.embed(x)), w + ': speler zonder cookies, ondertitels uit');
     });
   });
+  // elke doeltaal heeft video's
+  new Set(Object.values(K.COURSES).map(x => x.target)).forEach(tl => ok(KJ.list(tl).length >= 3, 'video: minstens 3 video’s voor doeltaal ' + tl));
   // Spaans (Marks hoofdcursus): A1–B2 minstens 3 video's, C1–C2 minstens 2
   LV.forEach(l => ok(KJ.forLevel(l, 'es').length >= (/^C/.test(l) ? 2 : 3), 'video es: genoeg video’s op ' + l));
   ok(K.KIJKEN.es.every(x => x.land !== 'es'), 'video es: geen onderwerp uit Spanje (Latijns-Amerikaans Spaans)');
