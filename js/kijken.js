@@ -110,13 +110,17 @@
     const draw = () => {
       lvBar.innerHTML = ''; out.innerHTML = '';
       LV.forEach(l => {
-        const n = forLevel(l, tl).length;
+        const n = forLevel(l, tl).length + (S.Verhaal ? S.Verhaal.forLevel(l, tl).length : 0);
         lvBar.append(h('button', { class: 'chip toggle kk-lvchip' + (l === lvl ? ' on' : '') + (n ? '' : ' dim'), type: 'button', 'aria-pressed': String(l === lvl), disabled: n ? null : true,
           onclick: () => go(l) }, h('b', null, l), h('small', null, ' ' + n)));
       });
       const here = forLevel(lvl, tl), L0 = S.C && S.C.level ? S.C.level(lvl) : null;
       out.append(h('p', { class: 'small muted kk-lvtxt' }, lvl + (L0 ? ' · ' + (ES ? L0.es : L0.name) : '') + ' · ' +
         (ES ? here.length + (here.length === 1 ? ' video' : ' videos') : U.plural(here.length, 'video', 'video’s'))));
+      const vv = S.Verhaal ? S.Verhaal.forLevel(lvl, tl) : [];
+      if (vv.length) out.append(h('p', { class: 'small muted kk-lvtxt vv-intro' }, L('🎬 Eigen verhalen met de personages uit de app, met vragen achteraf:', '🎬 Historias con los personajes de la app, con preguntas al final:')));
+      vv.forEach(v => out.append(S.Verhaal.card(v, tl)));
+      if (vv.length && here.length) out.append(h('p', { class: 'small muted kk-lvtxt' }, L('📺 Echte video’s van YouTube:', '📺 Videos de verdad de YouTube:')));
       here.forEach(x => out.append(card(x, tl, drawTip)));
       drawTip();
     };
