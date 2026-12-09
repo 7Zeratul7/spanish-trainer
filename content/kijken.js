@@ -1,6 +1,7 @@
 /* 📺 Video's in het Spaans: losse video's om te kijken en zo te leren verstaan, per CEFR-niveau, afgespeeld in de app.
    Mark (2026-12-08): «de hele sectie alleen naar video's om te kijken in het Spaans», geen links naar kanalen, Netflix
-   of vergelijkingssites, en geen lesvideo's. Per doeltaal een lijst in S.KIJKEN[taal]. Velden:
+   of vergelijkingssites, en geen lesvideo's. Mark (2026-12-09): ook geen video's die voor taalleerders gemaakt zijn
+   (Dreaming Spanish, «Spanish story for beginners», Slow French e.d.): alleen echte filmpjes om te kijken en te luisteren. Per doeltaal een lijst in S.KIJKEN[taal]. Velden:
    - id: vast en uniek binnen de taal (voortgang staat onder taal + id; nooit hernoemen)
    - yt: YouTube-video-id (gecontroleerd via een openbare bron met titel en niveau; nooit verzinnen)
    - lv: niveaus waarvoor de video past, aaneengesloten, bv. ['A2', 'B1']
@@ -11,39 +12,45 @@
   'use strict';
   S.KIJKEN = {
     es: [
-      // A1: superbeginner, met tekeningen en gebaren
-      { id: 'fast-things', yt: 'HUH85APB9PM', lv: ['A1'], land: 'latam', t: 'Fast Things - Superbeginner Spanish',
-        nl: 'Dreaming Spanish voor echte beginners: snelle dingen, uitgelegd met tekeningen en gebaren. Langzaam en helemaal in het Spaans.' },
-      { id: 'vecinos', yt: 'vY7dgXmfqoY', lv: ['A1', 'A2'], min: 9, land: 'latam', story: true, t: 'Spanish story for beginners | My neighbors',
-        nl: 'Een kort verhaal over de buren, verteld in eenvoudig Spaans met plaatjes.' },
-      { id: 'pablo-1', yt: '0NwfzTYryqk', lv: ['A1', 'A2'], min: 10, land: 'latam', story: true, t: 'Spanish story for beginners | Part 1 | Pablo’s drawing',
-        nl: 'Deel 1 van een verhaal over Pablo en zijn tekening, in eenvoudig Spaans.' },
-      // A2: verhalen en dagelijks leven
-      { id: 'comida-mx', yt: '43b0VChp2Oo', lv: ['A2'], land: 'mx', t: 'Our Favorite Mexican Food - Beginner Spanish',
-        nl: 'Dreaming Spanish over hun favoriete Mexicaanse eten. Je hoort veel woorden die je kent uit je lessen over eten.' },
-      { id: 'llorona', yt: 'tKcmOuITBI4', lv: ['A2', 'B1'], min: 6, land: 'mx', story: true, t: 'Legend of La Llorona - Beginner Spanish',
-        nl: 'De Mexicaanse legende van La Llorona, de huilende vrouw, eenvoudig verteld.' },
-      { id: 'buena-gente-1', yt: 'LtCorVH5ukU', lv: ['A2', 'B1'], min: 7, land: 'latam', story: true, t: 'Buena Gente S1 E1',
-        nl: 'Aflevering 1 van Buena Gente, een korte serie met gewone gesprekken en een verhaal dat doorloopt.' },
-      { id: 'buena-gente-2', yt: 'lTDFYd8OhS8', lv: ['A2', 'B1'], min: 7, land: 'latam', story: true, t: 'Buena Gente S1 E2',
-        nl: 'Aflevering 2 van Buena Gente. Kijk eerst aflevering 1.' },
-      { id: 'buena-gente-3', yt: '4UZ0FYAxn0s', lv: ['A2', 'B1'], min: 4, land: 'latam', story: true, t: 'Buena Gente S1 E3',
-        nl: 'Aflevering 3 van Buena Gente.' },
-      // B1: echte gesprekken en verschillende accenten
-      { id: 'estereotipos-mx', yt: 'l6P_PKyVtIM', lv: ['B1'], min: 13, land: 'mx', t: '8 Weird Stereotypes About Mexicans That Are Actually TRUE!',
-        nl: 'In het Spaans: acht vooroordelen over Mexicanen en welke eigenlijk kloppen. Veel Mexicaanse gewoontes.' },
-      { id: 'acentos', yt: 'zTGSmhtL34Q', lv: ['B1', 'B2'], min: 22, land: 'latam', t: 'España vs México vs Argentina vs Guatemala: Vocabulario',
-        nl: 'Woorden uit Mexico, Argentinië, Guatemala en Spanje naast elkaar. Let op: de woorden uit Spanje gebruik je in Latijns-Amerika niet.' },
-      // B2: een onderwerp in het Spaans (geen les)
+      // A1–A2: Plaza Sésamo, de Mexicaanse Sesamstraat (tv voor kleine kinderen, geen taalles)
+      { id: 'ps-avion', yt: '4o-ZVLnra2o', lv: ['A1', 'A2'], land: 'mx', t: 'Plaza Sésamo: ¿Elmo y Lola podrán ayudar a que el avión vuele?',
+        nl: 'Plaza Sésamo, de Mexicaanse Sesamstraat: Elmo en Lola proberen een vliegtuigje te laten vliegen. Duidelijk en vrolijk Spaans.' },
+      { id: 'ps-concurso', yt: 'bJu2gGRvDmc', lv: ['A1', 'A2'], land: 'mx', t: 'Plaza Sésamo: ¿Abelardo podrá ganar el concurso de su programa favorito?',
+        nl: 'Abelardo (de Mexicaanse Pino) doet mee aan een wedstrijd van zijn lievelingsprogramma.' },
+      { id: 'ps-manzanas', yt: 'V-evBMpUDbg', lv: ['A1', 'A2'], land: 'mx', t: 'Plaza Sésamo: ¿Quién se comió las manzanas de Abelardo?',
+        nl: 'Wie heeft de appels van Abelardo opgegeten? Een klein mysterie in Plaza Sésamo.' },
+      { id: 'ps-benito', yt: 'hquPtgXMug4', lv: ['A1', 'A2'], land: 'mx', t: 'Plaza Sésamo: ¡El reportero Abelardo conoce la casa de Benito!',
+        nl: 'Abelardo is verslaggever en gaat op bezoek bij Benito thuis.' },
+      { id: 'ps-bolivia', yt: 'pfaFa5YJomM', lv: ['A1', 'A2'], land: 'bo', t: 'Plaza Sésamo: ¡Lola viaja a Bolivia! ¿Qué descubrirá?',
+        nl: 'Lola reist naar Bolivia en ontdekt wat daar te zien is.' },
+      // A2–B1: koken op een ranch in Michoacán (echte YouTube-kookvideo's, rustig gesproken)
+      { id: 'rancho-carnitas-pollo', yt: '5rmw1WKAJ8Q', lv: ['A2', 'B1'], land: 'mx', t: 'Pollo a las Carnitas | Hoy Las Hicimos Con Mi Hijo El Chino',
+        nl: 'De mi rancho a tu cocina: doña Ángela kookt buiten op haar ranch in Michoacán, samen met haar zoon. Rustig, alledaags Mexicaans Spaans.' },
+      { id: 'rancho-carnitas', yt: 'TW00J77CoEI', lv: ['A2', 'B1'], land: 'mx', t: 'Carnitas Auténticas de Michoacán',
+        nl: 'Doña Ángela maakt echte carnitas uit Michoacán. Je ziet steeds wat ze doet terwijl ze praat, dus je kunt goed meevolgen.' },
+      { id: 'rancho-enchiladas', yt: 'Z1c4c3LLwe4', lv: ['A2', 'B1'], land: 'mx', t: 'Enchiladas Placeras Michoacanas',
+        nl: 'Doña Ángela maakt enchiladas placeras, een gerecht van de markt in Michoacán.' },
+      // B1–B2: Kipatla, Mexicaanse kinderserie (gespeeld, echte gesprekken)
+      { id: 'kipatla-tere', yt: 'RBGLW-84kRA', lv: ['B1', 'B2'], land: 'mx', story: true, t: 'Kipatla – Tere, de sueños y aspiradoras',
+        nl: 'Kipatla is een Mexicaanse tv-serie over kinderen in een dorp. Gewone gesprekken thuis en op school, gespeeld door kinderen en volwassenen. Deze aflevering gaat over Tere en haar dromen.' },
+      { id: 'kipatla-yaro', yt: 'tbTGa-JZXKo', lv: ['B1', 'B2'], land: 'mx', story: true, t: 'Kipatla – Ndaku para Yaro',
+        nl: 'Kipatla: een aflevering over Yaro, gespeeld in alledaags Mexicaans Spaans.' },
+      { id: 'kipatla-elda', yt: 'AJUtKkpPMO0', lv: ['B1', 'B2'], land: 'mx', story: true, t: 'Kipatla – Elda la niña nueva',
+        nl: 'Kipatla: Elda is het nieuwe meisje in de klas.' },
+      { id: 'kipatla-aurelia', yt: '5sxbIQ1wh1c', lv: ['B1', 'B2'], land: 'mx', story: true, t: 'Kipatla – Aurelia y los colores',
+        nl: 'Kipatla: een aflevering over Aurelia en de kleuren.' },
+      // B2–C1: een onderwerp in het Spaans (geen taalles)
       { id: 'aztecas-mayas', yt: '9yc4JIMcZQg', lv: ['B2', 'C1'], min: 5, land: 'mx', t: '¿Qué diferencia a los aztecas de los mayas?',
         nl: 'Korte video over het verschil tussen de Azteken en de Maya’s.' },
       { id: 'origen-espanol', yt: 'N1a0RhutJtg', lv: ['B2', 'C1'], min: 5, land: 'latam', t: '¿De dónde surgió el idioma español?',
-        nl: 'Waar komt het Spaans vandaan? Een snelle uitleg in het Spaans over de geschiedenis van je nieuwe taal.' },
-      // C1–C2: snel, veel informatie
+        nl: 'Waar komt het Spaans vandaan? Een snelle video in het Spaans over de geschiedenis van de taal.' },
+      // C1–C2: snel, veel informatie of humor
       { id: 'historia-mx', yt: 'LPyYTHrFdyU', lv: ['C1', 'C2'], min: 10, land: 'mx', t: 'La historia de México en 10 minutos',
         nl: 'De hele geschiedenis van Mexico in tien minuten. Snel en vol namen en jaartallen.' },
       { id: 'historia-ar', yt: 'zhLBGsHw9fQ', lv: ['C1', 'C2'], min: 14, land: 'ar', t: 'La historia argentina en 14 minutos',
-        nl: 'De geschiedenis van Argentinië in veertien minuten, snel verteld.' }
+        nl: 'De geschiedenis van Argentinië in veertien minuten, snel verteld.' },
+      { id: 'german-indirectas', yt: '0MZ774hfLuU', lv: ['C1', 'C2'], min: 8, land: 'cl', t: 'Indirectas | Hola Soy Germán',
+        nl: 'De Chileense youtuber Germán Garmendia over hints die niemand begrijpt. Heel snel, veel grapjes en Chileense spreektaal.' }
     ],
 
     /* ---------- Engels (en-nl, en-es) ---------- */
@@ -54,9 +61,12 @@
       { id: 'sesame-travel', yt: 'JqMyPTKbolw', lv: ['A1', 'A2'], land: 'us', t: 'Sesame Street: Elmo’s Travel Songs & Games (full episode)',
         nl: 'Een hele aflevering Sesame Street met Elmo: liedjes en spelletjes over reizen, in Amerikaans Engels.',
         es: 'Un episodio completo de Plaza Sésamo en inglés con Elmo: canciones y juegos sobre viajar, en inglés americano.' },
-      { id: 'stressful-week', yt: 'Y1IE3qV2Ar4', lv: ['A2', 'B1'], story: true, land: 'us', t: 'Beginner English Story: A Stressful Week (A2–B1)',
-        nl: 'Een verhaal over een drukke week, langzaam verteld voor leerders.',
-        es: 'Una historia sobre una semana estresante, contada despacio para estudiantes.' }
+      { id: 'kz-asteroid', yt: 'dKm7T13X7n4', lv: ['B2', 'C1'], land: 'world', t: 'Can Humanity Stop A Planet-Killing Asteroid?',
+        nl: 'Kurzgesagt: kan de mensheid een planetoïde tegenhouden? Een getekende video met een snelle, duidelijke verteller.',
+        es: 'Kurzgesagt: ¿puede la humanidad detener un asteroide? Un video animado con un narrador rápido y claro.' },
+      { id: 'kz-loophole', yt: 'VMm-U2pHrXE', lv: ['C1', 'C2'], land: 'world', t: 'We Found a Loophole to Survive the End of the Universe',
+        nl: 'Kurzgesagt over een manier om het einde van het heelal te overleven. Veel moeilijke woorden, hoog tempo.',
+        es: 'Kurzgesagt sobre una forma de sobrevivir al fin del universo. Mucho vocabulario difícil y ritmo rápido.' }
     ],
 
     /* ---------- Nederlands (nl-es: Nederlands voor Spaanstaligen) ---------- */
@@ -78,8 +88,6 @@
         nl: 'Peppa Pig in het Frans over fruit: korte zinnen en woorden die je meteen ziet.' },
       { id: 'peppa-fr', yt: 'ocpDy9NWrxc', lv: ['A1', 'A2'], land: 'fr', t: 'Peppa Pig Français',
         nl: 'Meer Peppa Pig in het Frans: eenvoudige gesprekken in een gezin.' },
-      { id: 'transport-paris', yt: 'Kw6SlbImmkY', lv: ['A2', 'B1'], land: 'fr', t: 'Public Transport in Paris in Slow French',
-        nl: 'Langzaam Frans over metro, bus en trein in Parijs.' },
       { id: 'cps-ferme', yt: 'QdWrfTy0qO0', lv: ['B1', 'B2'], land: 'fr', t: 'C’est pas sorcier – Une journée à la ferme',
         nl: 'C’est pas sorcier, het bekende Franse kennisprogramma: een dag op de boerderij.' },
       { id: 'cps-chocolat', yt: 'jWTtmChsBn0', lv: ['B1', 'B2'], land: 'fr', t: 'C’est pas sorcier – Cacao et chocolat',
@@ -108,14 +116,18 @@
 
     /* ---------- Turks (tr-nl) ---------- */
     tr: [
-      { id: 'tr-super', yt: '_kR5vGY0ric', lv: ['A1'], land: 'tr', t: 'Turkish for Super-Beginners // Basic Turkish Vocabulary 4',
-        nl: 'Turks voor echte beginners, met plaatjes in plaats van vertalingen.' },
       { id: 'pepee-balerin', yt: 'jzj7yuZ9-9Y', lv: ['A1', 'A2'], land: 'tr', t: 'Pepee – Balerin Duduu',
         nl: 'Pepee, een bekende Turkse tekenfilm voor kleine kinderen: eenvoudig en duidelijk Turks.' },
       { id: 'pepee-oyun', yt: 'F75jP8DGFfg', lv: ['A1', 'A2'], land: 'tr', t: 'Pepee – Yaşasın Oyun Oynamak',
         nl: 'Pepee over buiten spelen.' },
       { id: 'pepee-deniz', yt: '-zOVJjAgBus', lv: ['A1', 'A2'], land: 'tr', t: 'Pepee – Denizde Yüzmek 2',
-        nl: 'Pepee gaat zwemmen in de zee.' }
+        nl: 'Pepee gaat zwemmen in de zee.' },
+      { id: 'rafadan-17', yt: 'pKcmxBPV1hc', lv: ['A2', 'B1'], land: 'tr', t: 'Rafadan Tayfa 17. Bölüm (Grup Rafadan)',
+        nl: 'Rafadan Tayfa, een populaire Turkse tekenfilm over een groep kinderen in een buurt in Istanbul. Deze aflevering heet «Grup Rafadan».' },
+      { id: 'rafadan-91', yt: 'hCme5YDCDG4', lv: ['A2', 'B1'], land: 'tr', t: 'Rafadan Tayfa 91. Bölüm Sağlık Muhafızları',
+        nl: 'Rafadan Tayfa: de kinderen worden «gezondheidsbewakers».' },
+      { id: 'evrim-ahlak', yt: 'RPMMdqQ31fU', lv: ['C1', 'C2'], land: 'tr', t: 'Ahlakın Temeli ve Evrimsel Kökenleri',
+        nl: 'Evrim Ağacı, een Turks wetenschapskanaal, over waar moraal vandaan komt. Lange zinnen en veel vaktaal.' }
     ]
   };
 })(window.SPT);

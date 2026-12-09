@@ -2097,7 +2097,7 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
       ok(/^[A-Za-z0-9_-]{11}$/.test(x.yt) && !yts.has(x.yt), w + ': geldige, unieke YouTube-id'); yts.add(x.yt);
       ok(Array.isArray(x.lv) && x.lv.length && x.lv.every(l => LV.includes(l)), w + ': geldige niveaus');
       ok(x.lv.every((l, i) => !i || LV.indexOf(l) === LV.indexOf(x.lv[i - 1]) + 1), w + ': niveaus aaneengesloten en op volgorde');
-      ok(x.land === 'latam' || fs.existsSync(path.join(root, 'icons/vlaggen/' + x.land + '.png')), w + ': vlag');
+      ok(x.land === 'latam' || x.land === 'world' || fs.existsSync(path.join(root, 'icons/vlaggen/' + x.land + '.png')), w + ': vlag');
       ok(x.t && x.nl && x.nl.length > 15 && (x.min == null || x.min > 0), w + ': titel en uitleg');
       ok(!x.url, w + ': alleen video’s, geen links naar kanalen of diensten');
       if (uiEs.has(tl)) ok(x.es && x.es.length > 15, w + ': Spaanse uitleg (cursus met Spaanse uitleg)');
@@ -2109,6 +2109,9 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   // Spaans (Marks hoofdcursus): A1–B2 minstens 3 video's, C1–C2 minstens 2
   LV.forEach(l => ok(KJ.forLevel(l, 'es').length >= (/^C/.test(l) ? 2 : 3), 'video es: genoeg video’s op ' + l));
   ok(K.KIJKEN.es.every(x => x.land !== 'es'), 'video es: geen onderwerp uit Spanje (Latijns-Amerikaans Spaans)');
+  // Mark (2026-12-09): alleen echte filmpjes om te kijken en luisteren, niets wat voor taalleerders gemaakt is
+  Object.entries(K.KIJKEN).forEach(([tl, items]) => items.forEach(x => ok(!/beginner|superbeginner|learn|slow (french|german|spanish)|for (super-)?beginners|dreaming spanish|easy (spanish|german|french|dutch)/i.test(x.t), 'video ' + tl + ':' + x.id + ': geen video voor taalleerders')));
+  ok(KJ.LV.every(l => KJ.list('es').some(x => x.lv.includes(l))) && KJ.list('es').length >= 15, 'video es: minstens 15 echte filmpjes over alle niveaus');
   // hoeveel begreep je: aan/uit, oud formaat, advies
   const es = K.KIJKEN.es, a2 = KJ.forLevel('A2', 'es');
   ok(!KJ.seen(es[0], 'es') && KJ.rate(es[0], 2, 'es') === 2 && KJ.get(es[0], 'es').r === 2 && KJ.rate(es[0], 2, 'es') === 0 && !KJ.seen(es[0], 'es'), 'video: begrepen aan en uit');
