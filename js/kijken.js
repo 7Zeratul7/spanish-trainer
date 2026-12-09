@@ -14,7 +14,7 @@
   const LV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const RATE = [[1, '😕', 'Weinig', 'Poco'], [2, '🙂', 'De helft', 'La mitad'], [3, '😄', 'Bijna alles', 'Casi todo']];
   const LAND = {
-    latam: ['Latijns-Amerika', 'Latinoamérica'], mx: ['Mexico', 'México'], co: ['Colombia', 'Colombia'], ar: ['Argentinië', 'Argentina'],
+    latam: ['Latijns-Amerika', 'Latinoamérica'], world: ['Wereld', 'Mundo'], bo: ['Bolivia', 'Bolivia'], mx: ['Mexico', 'México'], co: ['Colombia', 'Colombia'], ar: ['Argentinië', 'Argentina'],
     ec: ['Ecuador', 'Ecuador'], pe: ['Peru', 'Perú'], cl: ['Chili', 'Chile'], us: ['Verenigde Staten', 'Estados Unidos'], gb: ['Verenigd Koninkrijk', 'Reino Unido'],
     nl: ['Nederland', 'Países Bajos'], fr: ['Frankrijk', 'Francia'], de: ['Duitsland', 'Alemania'], tr: ['Turkije', 'Turquía']
   };
@@ -55,7 +55,7 @@
 
   /* ---------- weergave ---------- */
   function flag(c) {
-    if (c === 'latam') return h('span', { class: 'kk-globe', 'aria-hidden': 'true' }, '🌎');
+    if (c === 'latam' || c === 'world') return h('span', { class: 'kk-globe', 'aria-hidden': 'true' }, c === 'world' ? '🌍' : '🌎');
     return h('img', { class: 'kk-flag', src: 'icons/vlaggen/' + c + '.png', alt: '', width: 20, height: 15, loading: 'lazy', decoding: 'async' });
   }
   function card(x, tl, onRate) {
