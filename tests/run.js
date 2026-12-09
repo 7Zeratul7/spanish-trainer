@@ -2140,14 +2140,16 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
       ok(Array.isArray(v.lv) && v.lv.length && v.lv.every((l, i) => LVS.includes(l) && (!i || LVS.indexOf(l) === LVS.indexOf(v.lv[i - 1]) + 1)), w + ': niveaus');
       ok(v.t && v.nl && v.place && V.BG.includes(v.bg), w + ': titel, uitleg, plaats en achtergrond');
       if (uiEs.has(tl)) ok(v.es && v.q.every(q => q.qes && q.oes && q.oes.length === q.o.length), w + ': Spaanse uitleg en vragen (cursus met Spaanse uitleg)');
-      ok(v.cast.length >= 2 && v.cast.length <= 3 && v.cast.every(id => K.Cast.get(id) && K.Cast.get(id).voice), w + ': personages bestaan en hebben een stem');
+      ok(v.cast.length >= 2 && v.cast.length <= 3 && v.cast.every(id => K.Cast.get(id) && V.voiceOf(v, id) && V.voiceOf(v, id).v), w + ': personages bestaan en hebben een stem');
+      if (tl !== 'es') ok(v.cast.every(id => v.voices && v.voices[id] && V.voiceOf(v, id).v.startsWith(tl + '-') && v.names && v.names[id]) && (!v.nv || v.nv.startsWith(tl + '-')), w + ': stemmen en namen in de doeltaal (de cast spreekt anders Spaans)');
       const used = new Set(v.lines.map(l => l[0]));
       ok(v.lines.length >= 10 && v.lines.every(([who, t]) => (who === 'nar' || v.cast.includes(who)) && t && t.length > 3), w + ': regels van de cast of de verteller');
       ok(v.cast.every(id => used.has(id)), w + ': iedereen op het toneel zegt iets');
-      const voices = v.cast.map(id => K.Cast.get(id).voice);
+      const voices = v.cast.map(id => V.voiceOf(v, id));
       ok(!used.has('nar') || (v.nv && voices.every(x => x.v !== v.nv)), w + ': verteller heeft een eigen stem');
       ok(voices.every((x, i) => voices.every((y, j) => i === j || x.v !== y.v || Math.abs((x.pitch || 0) - (y.pitch || 0)) >= 6)), w + ': personages klinken verschillend');
       ok(v.q.length >= 4, w + ': minstens 4 vragen');
+      if (uiEs.has(tl)) v.q.forEach((q, i) => ok(new Set(q.oes).size === q.oes.length && JSON.stringify(V.options(Object.assign({}, v), i).map(x => x.ok)) === JSON.stringify(V.options(v, i).map(x => x.ok)), w + ' vraag ' + (i + 1) + ': Spaanse antwoorden'));
       v.q.forEach((q, i) => {
         ok(q.q && q.o.length >= 3 && new Set(q.o).size === q.o.length, w + ' vraag ' + (i + 1) + ': vraag en verschillende antwoorden');
         ok(Array.isArray(q.at) && q.at[0] >= 0 && q.at[0] <= q.at[1] && q.at[1] < v.lines.length && q.at[1] - q.at[0] <= 3, w + ' vraag ' + (i + 1) + ': stukje om opnieuw te luisteren (max 4 regels)');
@@ -2158,7 +2160,8 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
     });
   });
   ok(V.clock(83000) === '1:23' && V.clock(5000) === '0:05', 'verhaal: klok');
-  // Spaans (Marks hoofdcursus): A1–B1 minstens 2 verhalen
+  // elke doeltaal heeft verhalen; Spaans (Marks hoofdcursus): A1–B1 minstens 2 verhalen
+  new Set(Object.values(K.COURSES).map(x => x.target)).forEach(tl => ok(V.list(tl).length >= 2, 'verhaal: minstens 2 verhalen voor doeltaal ' + tl));
   ['A1', 'A2', 'B1'].forEach(l => ok(V.forLevel(l, 'es').length >= 2, 'verhaal es: minstens 2 verhalen op ' + l));
   K.Store.state.kijk = {};
   const v0 = V.list('es')[0];

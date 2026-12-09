@@ -312,8 +312,8 @@ for (const course of Object.keys(OTHER)) {
    Naamruimte 'vv' (Verhaal.NS), voor elke doeltaal dezelfde; de app speelt ze af in js/verhaal.js. */
 Object.entries(S.VERHALEN || {}).forEach(([tl, items]) => items.forEach(v => v.lines.forEach(([who, t]) => {
   const k = S.Speech.clipKey(t, 'vv'); if (out.has(k)) return;
-  const c = who === 'nar' ? null : S.Cast.get(who), cv = c && c.voice, sign = n => (n >= 0 ? '+' : '') + (n || 0);
-  out.set(k, { k, ns: 'vv', text: S.Speech.clean(t), voice: cv ? cv.v : v.nv, pitch: sign(cv && cv.pitch) + 'Hz', rate: sign(cv && cv.rate) + '%', lv: ['vv:' + tl + ':' + v.lv[0]] });
+  const cv = S.Verhaal.voiceOf(v, who), sign = n => (n >= 0 ? '+' : '') + (n || 0);
+  out.set(k, { k, ns: 'vv', text: S.Speech.clean(t), voice: cv.v, pitch: sign(cv && cv.pitch) + 'Hz', rate: sign(cv && cv.rate) + '%', lv: ['vv:' + tl + ':' + v.lv[0]] });
 })));
 /* Klanknabootsingen zonder klinker (Mmm, Hmm, Brr …) spelt de stem als letters: die laten we weg (Speech.spoken).
    De sleutel (Speech.key) gaat al over de uitgesproken vorm; blijft er niets over, dan geen opname. */

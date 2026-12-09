@@ -38,12 +38,20 @@
   const clock = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   /** Antwoorden in vaste, maar gehusselde volgorde (zelfde verhaal = zelfde volgorde). Geeft [{t, ok}]. */
   function options(v, qi) {
-    const q = v.q[qi], o = q.o.map((t, i) => ({ t, ok: i === 0 }));
+    const q = v.q[qi], o = ((ES && q.oes) || q.o).map((t, i) => ({ t, ok: i === 0 }));
     let seed = 0; for (const c of v.id + qi) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
     for (let i = o.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) >>> 0; const j = seed % (i + 1); [o[i], o[j]] = [o[j], o[i]]; }
     return o;
   }
   const qText = (q, f) => (ES && q[f + 'es']) || q[f];
+  /** Naam en stem van een spreker: per verhaal te overschrijven (names, voices), want de cast heeft Spaanse stemmen. */
+  const nameOf = (v, who) => who === 'nar' ? L('Verteller', 'Narrador') : (v.names && v.names[who]) || (S.Cast.get(who) || { name: who }).name;
+  function voiceOf(v, who) {
+    if (who === 'nar') return { v: v.nv, pitch: 0, rate: 0 };
+    const o = v.voices && v.voices[who];
+    if (o) return typeof o === 'string' ? { v: o, pitch: 0, rate: 0 } : Object.assign({ pitch: 0, rate: 0 }, o);
+    const c = S.Cast && S.Cast.get(who); return c && c.voice;
+  }
 
   /* ---------- achtergronden (320×180) ---------- */
   const sky = (a, b) => `<defs><linearGradient id="vvsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="180" fill="url(#vvsky)"/>`;
@@ -75,6 +83,13 @@
       `<rect y="110" width="320" height="70" fill="#f3f1f7"/><path d="M0 110L40 132 70 118 110 140 150 114 200 126 240 112 280 130 320 114V110Z" fill="#9b7fb0" opacity=".25"/>` +
       `<circle cx="250" cy="124" r="20" fill="#ffe08a" opacity=".35"/>` +
       [[20, 150], [90, 166], [170, 150], [260, 168], [300, 146]].map(([x, y]) => `<path d="M${x - 14} ${y}l14 -6 14 6 -14 6Z" fill="none" stroke="#d8d2e2" stroke-width="1.5"/>`).join(''),
+    cafe: () => sky('#fff1e0', '#ffe4c4') +
+      `<rect y="124" width="320" height="56" fill="#b5835a"/><path d="M0 124h320" stroke="#8a5a3c" stroke-width="3"/>` +
+      `<rect x="18" y="26" width="96" height="62" rx="6" fill="#bfe3f7" stroke="#fff" stroke-width="5"/><path d="M66 26v62" stroke="#fff" stroke-width="4"/>` +
+      `<rect x="136" y="22" width="78" height="50" rx="4" fill="#2d3a33"/><path d="M146 36h40M146 46h52M146 56h34" stroke="#f4f1e8" stroke-width="3" stroke-linecap="round"/>` +
+      `<rect x="228" y="86" width="92" height="40" fill="#e8344e"/><rect x="224" y="80" width="96" height="8" rx="3" fill="#f4f1e8"/>` +
+      `<circle cx="252" cy="72" r="8" fill="#fff"/><path d="M246 66h12" stroke="#c9483b" stroke-width="3"/><rect x="276" y="62" width="10" height="18" rx="2" fill="#ffd23f"/>` +
+      `<path d="M30 14h100" stroke="#8a5a3c" stroke-width="2"/>` + [44, 80, 116].map(x => `<path d="M${x} 14v8" stroke="#8a5a3c" stroke-width="2"/><circle cx="${x}" cy="24" r="4" fill="#ffd23f"/>`).join(''),
     oficina: () => sky('#eef1f6', '#e2e7ef') +
       `<rect y="128" width="320" height="52" fill="#b9c0cc"/>` +
       `<rect x="20" y="24" width="110" height="70" fill="#9fd3f0" stroke="#fff" stroke-width="5"/><path d="M20 70Q75 56 130 70V94H20Z" fill="#3a78d6" opacity=".7"/><circle cx="104" cy="44" r="9" fill="#ffd23f"/>` +
@@ -175,7 +190,7 @@
     const resultBox = h('div', { class: 'vv-result' });
     const textBox = h('details', { class: 'card vv-text', hidden: true },
       h('summary', null, h('b', null, L('📜 Lees de tekst', '📜 Lee el texto'))),
-      h('ol', { class: 'vv-lines', lang: tl }, v.lines.map(([who, text]) => h('li', null, h('b', null, who === 'nar' ? L('Verteller', 'Narrador') : (S.Cast.get(who) || { name: who }).name), ': ', text))));
+      h('ol', { class: 'vv-lines', lang: tl }, v.lines.map(([who, text]) => h('li', null, h('b', null, nameOf(v, who)), ': ', text))));
     const finish = () => {
       if (answers.some(a => a == null)) return;
       const good = answers.filter(Boolean).length, r = saveScore(v, good, v.q.length, tl);
@@ -224,5 +239,5 @@
     return wrap;
   }
 
-  S.Verhaal = { NS, list, forLevel, get, key, result, saveScore, startAt, estMs, clock, options, card, page, BG: Object.keys(BG) };
+  S.Verhaal = { NS, list, forLevel, get, key, result, saveScore, startAt, estMs, clock, options, nameOf, voiceOf, card, page, BG: Object.keys(BG) };
 })(window.SPT);
