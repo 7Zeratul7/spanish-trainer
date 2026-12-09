@@ -8,7 +8,8 @@
    - place: vlag + plaats; bg: achtergrond (js/verhaal.js BG); cast: personages op het toneel (id's uit js/cast.js)
    - nv: stem van de verteller (moet anders zijn dan de stemmen van de personages)
    - lines: [wie, tekst]; wie = een cast-id of 'nar' (verteller). Opnames: naamruimte 'vv' (tools/tts-texts.js)
-   - q: vragen in de uitleg-taal; o[0] is het goede antwoord (de app husselt); at: [eerste, laatste] regel waar het antwoord zit
+   - names / voices: andere naam en stem per personage (verplicht buiten het Spaans: de cast heeft Spaanse stemmen)
+   - q: vragen in de uitleg-taal (qes/oes erbij bij cursussen met Spaanse uitleg); o[0] is het goede antwoord (de app husselt); at: [eerste, laatste] regel waar het antwoord zit
      (de knop «Luister dit stukje nog eens» speelt precies die regels). Antwoorden alleen uit wat er gezegd wordt. */
 (function (S) {
   'use strict';
@@ -205,6 +206,295 @@
           { q: 'Hoe maakt doña Flor het verlies goed?', o: ['Met toeristen die betalen voor een rondleiding', 'Met een lening van de bank', 'Door haar koffie duurder te verkopen'], at: [9, 11] },
           { q: 'Hoe beschrijft Carlos zijn vader?', o: ['Koppig', 'Lui', 'Verlegen'], at: [12, 12] }
         ] }
+    ],
+
+    /* ---------- Engels (en-nl, en-es): vragen in het Nederlands én Spaans ---------- */
+    en: [
+      { id: 'diner', lv: ['A1'], t: 'Breakfast at the diner', place: '🇺🇸 Chicago', bg: 'cafe', cast: ['ana', 'mesero'], nv: 'en-US-AriaNeural',
+        names: { ana: 'Emma', mesero: 'Jake' }, voices: { ana: 'en-US-JennyNeural', mesero: 'en-US-GuyNeural' },
+        nl: 'Emma ontbijt in een Amerikaanse diner. Let op wat ze bestelt en wat ze betaalt.',
+        es: 'Emma desayuna en un diner de Estados Unidos. Pon atención a lo que pide y a lo que paga.',
+        lines: [
+          ['nar', 'It’s Sunday morning in Chicago. Emma is very hungry.'],
+          ['mesero', 'Good morning! Table for one?'],
+          ['ana', 'Yes, please. Can I sit by the window?'],
+          ['mesero', 'Sure. Here’s the menu. Coffee?'],
+          ['ana', 'No coffee, thanks. Orange juice, please.'],
+          ['mesero', 'Are you ready to order?'],
+          ['ana', 'Yes. Pancakes with blueberries, please. And two eggs.'],
+          ['mesero', 'How do you want your eggs?'],
+          ['ana', 'Scrambled, please.'],
+          ['mesero', 'Sorry, we don’t have blueberries today. Is banana okay?'],
+          ['ana', 'Banana is fine.'],
+          ['mesero', 'Here you go. Is everything okay?'],
+          ['ana', 'It’s delicious! Can I have the check, please?'],
+          ['mesero', 'That’s fourteen dollars.'],
+          ['ana', 'Here’s twenty. Keep the change!']
+        ],
+        q: [
+          { q: 'Waar wil Emma zitten?', o: ['Bij het raam', 'Aan de bar', 'Buiten'], qes: '¿Dónde quiere sentarse Emma?', oes: ['Junto a la ventana', 'En la barra', 'Afuera'], at: [2, 2] },
+          { q: 'Wat drinkt Emma?', o: ['Sinaasappelsap', 'Koffie', 'Thee'], qes: '¿Qué toma Emma?', oes: ['Jugo de naranja', 'Café', 'Té'], at: [3, 4] },
+          { q: 'Hoe wil Emma haar eieren?', o: ['Roerei', 'Gebakken', 'Gekookt'], qes: '¿Cómo quiere Emma sus huevos?', oes: ['Revueltos', 'Estrellados', 'Cocidos'], at: [7, 8] },
+          { q: 'Wat komt er op de pannenkoeken?', o: ['Banaan', 'Bosbessen', 'Aardbeien'], qes: '¿Qué llevan los hot cakes?', oes: ['Plátano', 'Arándanos', 'Fresas'], at: [9, 10] },
+          { q: 'Hoeveel fooi geeft Emma?', o: ['Zes dollar', 'Veertien dollar', 'Twee dollar'], qes: '¿Cuánta propina deja Emma?', oes: ['Seis dólares', 'Catorce dólares', 'Dos dólares'], at: [13, 14] }
+        ] },
+      { id: 'weekend', lv: ['A2'], t: 'How was your weekend?', place: '🇺🇸 Denver', bg: 'oficina', cast: ['ana-lucia', 'daniel'], nv: 'en-US-AriaNeural',
+        names: { 'ana-lucia': 'Olivia', daniel: 'Ryan' }, voices: { 'ana-lucia': 'en-US-JennyNeural', daniel: 'en-US-GuyNeural' },
+        nl: 'Maandagochtend op kantoor: Olivia en Ryan vertellen over hun weekend. Veel verleden tijd.',
+        es: 'Lunes en la oficina: Olivia y Ryan cuentan su fin de semana. Mucho pasado simple.',
+        lines: [
+          ['nar', 'It’s Monday morning. Olivia and Ryan work at the same office in Denver.'],
+          ['ana-lucia', 'Hi Ryan! How was your weekend?'],
+          ['daniel', 'Great, thanks. I went camping in the mountains with my brother.'],
+          ['ana-lucia', 'Camping? In November? Wasn’t it cold?'],
+          ['daniel', 'Very cold! At night it was minus five degrees. But we had good sleeping bags.'],
+          ['ana-lucia', 'Did you see any animals?'],
+          ['daniel', 'Yes, we saw a moose near the lake. It was huge!'],
+          ['ana-lucia', 'Wow. I just stayed home and watched movies.'],
+          ['daniel', 'That sounds nice too. Which movies?'],
+          ['ana-lucia', 'Old Christmas movies. My sister made popcorn, and we watched four in a row.'],
+          ['daniel', 'Four! You didn’t go outside at all?'],
+          ['ana-lucia', 'Only once, to walk the dog. It was raining.'],
+          ['daniel', 'Well, next time come camping with us.'],
+          ['ana-lucia', 'Maybe in summer!']
+        ],
+        q: [
+          { q: 'Met wie ging Ryan kamperen?', o: ['Met zijn broer', 'Met zijn vader', 'Met Olivia'], qes: '¿Con quién fue Ryan a acampar?', oes: ['Con su hermano', 'Con su papá', 'Con Olivia'], at: [2, 2] },
+          { q: 'Hoe koud was het ’s nachts?', o: ['Min vijf graden', 'Vijf graden', 'Min vijftien graden'], qes: '¿Qué tanto frío hizo en la noche?', oes: ['Cinco grados bajo cero', 'Cinco grados', 'Quince grados bajo cero'], at: [3, 4] },
+          { q: 'Welk dier zagen ze bij het meer?', o: ['Een eland', 'Een beer', 'Een hert'], qes: '¿Qué animal vieron cerca del lago?', oes: ['Un alce', 'Un oso', 'Un venado'], at: [5, 6] },
+          { q: 'Hoeveel films keek Olivia achter elkaar?', o: ['Vier', 'Twee', 'Veertien'], qes: '¿Cuántas películas vio Olivia seguidas?', oes: ['Cuatro', 'Dos', 'Catorce'], at: [9, 9] },
+          { q: 'Waarom ging Olivia één keer naar buiten?', o: ['Om de hond uit te laten', 'Om popcorn te kopen', 'Om te sporten'], qes: '¿Por qué salió Olivia una vez?', oes: ['Para pasear al perro', 'Para comprar palomitas', 'Para hacer ejercicio'], at: [10, 11] }
+        ] }
+    ],
+
+    /* ---------- Frans (fr-nl) ---------- */
+    fr: [
+      { id: 'marche', lv: ['A1'], t: 'Au marché', place: '🇫🇷 Lyon', bg: 'mercado', cast: ['sofia', 'diego'], nv: 'fr-FR-VivienneMultilingualNeural',
+        names: { sofia: 'Claire', diego: 'Hugo' }, voices: { sofia: 'fr-FR-DeniseNeural', diego: 'fr-FR-HenriNeural' },
+        nl: 'Claire doet boodschappen bij de fruitkraam van Hugo. Let op de getallen en de prijs.',
+        lines: [
+          ['nar', 'C’est samedi matin à Lyon. Claire va au marché. Hugo vend des fruits et des légumes.'],
+          ['diego', 'Bonjour madame ! Qu’est-ce que je vous donne ?'],
+          ['sofia', 'Bonjour ! Je voudrais six pommes, s’il vous plaît.'],
+          ['diego', 'Voilà. Elles sont très bonnes cette semaine. Et avec ça ?'],
+          ['sofia', 'Un melon et un kilo de tomates.'],
+          ['diego', 'Désolé, je n’ai plus de melons. Il fait trop froid.'],
+          ['sofia', 'Pas de problème. Alors, des fraises ?'],
+          ['diego', 'Oui, j’ai des fraises. C’est pour un gâteau ?'],
+          ['sofia', 'Oui, c’est l’anniversaire de ma fille. Elle a sept ans demain.'],
+          ['diego', 'Joyeux anniversaire à elle ! Je vous offre des framboises pour le gâteau.'],
+          ['sofia', 'Oh, merci beaucoup ! Ça fait combien ?'],
+          ['diego', 'Ça fait douze euros cinquante.'],
+          ['sofia', 'Voilà vingt euros.'],
+          ['diego', 'Et sept euros cinquante de monnaie. Bonne journée !'],
+          ['nar', 'Claire rentre à la maison. Mais elle a oublié ses tomates sur le stand !']
+        ],
+        q: [
+          { q: 'Hoeveel appels koopt Claire?', o: ['Zes', 'Twee', 'Tien'], at: [2, 2] },
+          { q: 'Waarom heeft Hugo geen meloenen?', o: ['Het is te koud', 'Ze zijn te duur', 'Hij heeft ze allemaal verkocht aan een restaurant'], at: [4, 5] },
+          { q: 'Hoe oud wordt de dochter van Claire morgen?', o: ['Zeven', 'Zes', 'Elf'], at: [8, 8] },
+          { q: 'Wat krijgt Claire gratis?', o: ['Frambozen', 'Aardbeien', 'Een meloen'], at: [9, 9] },
+          { q: 'Hoeveel wisselgeld krijgt Claire?', o: ['7,50 euro', '2,50 euro', '12,50 euro'], at: [11, 13] },
+          { q: 'Wat is Claire vergeten?', o: ['Haar tomaten', 'Haar portemonnee', 'De aardbeien'], at: [14, 14] }
+        ] },
+      { id: 'train', lv: ['A2'], t: 'Le train est en retard', place: '🇫🇷 Bordeaux', bg: 'calle', cast: ['sofia', 'diego'], nv: 'fr-FR-VivienneMultilingualNeural',
+        names: { sofia: 'Claire', diego: 'Hugo' }, voices: { sofia: 'fr-FR-DeniseNeural', diego: 'fr-FR-HenriNeural' },
+        nl: 'Claire belt Hugo vanuit de trein: ze heeft vertraging. Tijden, eten en een klein drama met een croissant.',
+        lines: [
+          ['nar', 'Hugo attend Claire à la gare de Bordeaux. Le train de Paris devait arriver à quinze heures.'],
+          ['sofia', 'Allô, Hugo ? C’est Claire. Mon train a du retard.'],
+          ['diego', 'Encore ? Combien de temps ?'],
+          ['sofia', 'Quarante minutes. Il y a eu un problème technique.'],
+          ['diego', 'D’accord. Alors je vais boire un café en face de la gare.'],
+          ['sofia', 'Bonne idée. Tu peux m’acheter un croissant ? Je n’ai rien mangé depuis ce matin.'],
+          ['diego', 'Bien sûr. Tu veux aussi quelque chose à boire ?'],
+          ['sofia', 'Un jus d’orange, s’il te plaît. Pas de café, j’en ai déjà bu trois.'],
+          ['diego', 'Trois cafés ! Tu ne vas pas dormir ce soir.'],
+          ['sofia', 'C’est vrai… Ah, encore une chose : j’ai une grosse valise.'],
+          ['diego', 'Pas de souci, je suis venu en voiture. Elle est garée au parking B.'],
+          ['sofia', 'Parfait. À tout à l’heure !'],
+          ['nar', 'Finalement, le train arrive à seize heures moins le quart. Claire a très faim… mais Hugo a mangé le croissant.']
+        ],
+        q: [
+          { q: 'Hoe laat moest de trein aankomen?', o: ['Om drie uur ’s middags', 'Om vier uur', 'Om twee uur'], at: [0, 0] },
+          { q: 'Hoeveel vertraging heeft de trein?', o: ['Veertig minuten', 'Veertien minuten', 'Een uur'], at: [2, 3] },
+          { q: 'Wat wil Claire drinken?', o: ['Sinaasappelsap', 'Koffie', 'Water'], at: [6, 7] },
+          { q: 'Waarom is het handig dat Hugo met de auto is?', o: ['Claire heeft een grote koffer', 'Het regent', 'Het station is ver van huis'], at: [9, 10] },
+          { q: 'Wat is er met de croissant gebeurd?', o: ['Hugo heeft hem opgegeten', 'Claire heeft hem in de trein gegeten', 'Hij was uitverkocht'], at: [12, 12] }
+        ] }
+    ],
+
+    /* ---------- Duits (de-nl) ---------- */
+    de: [
+      { id: 'nachbar', lv: ['A1'], t: 'Der neue Nachbar', place: '🇩🇪 Hamburg', bg: 'casa', cast: ['lucia', 'mateo'], nv: 'de-AT-IngridNeural',
+        names: { lucia: 'Lena', mateo: 'Jonas' }, voices: { lucia: 'de-DE-KatjaNeural', mateo: 'de-DE-ConradNeural' },
+        nl: 'Lena is net verhuisd naar Hamburg. Haar bovenbuurman Jonas komt kennismaken.',
+        lines: [
+          ['nar', 'Lena wohnt seit gestern in Hamburg. Es klingelt an der Tür.'],
+          ['mateo', 'Hallo! Ich bin Jonas, Ihr Nachbar von oben.'],
+          ['lucia', 'Hallo, ich bin Lena. Freut mich!'],
+          ['mateo', 'Wollen wir uns duzen? Ich habe einen Kuchen für dich. Apfelkuchen.'],
+          ['lucia', 'Oh, wie nett! Danke schön. Komm doch rein.'],
+          ['mateo', 'Woher kommst du?'],
+          ['lucia', 'Aus München. Ich arbeite jetzt hier als Ärztin im Krankenhaus.'],
+          ['mateo', 'Toll! Ich bin Lehrer. Meine Schule ist gleich um die Ecke.'],
+          ['lucia', 'Wo kann ich hier gut einkaufen?'],
+          ['mateo', 'Der Supermarkt ist in der Bahnhofstraße. Und am Samstag gibt es einen Markt auf dem Platz.'],
+          ['lucia', 'Super. Was ist das für ein Geräusch?'],
+          ['mateo', 'Das ist Bruno, mein Hund. Er ist sehr laut, aber lieb.'],
+          ['lucia', 'Ich mag Hunde! Als Kind hatte ich auch einen.'],
+          ['mateo', 'Dann komm morgen um sechs mit uns in den Park.'],
+          ['lucia', 'Gern! Bis morgen!']
+        ],
+        q: [
+          { q: 'Sinds wanneer woont Lena in Hamburg?', o: ['Sinds gisteren', 'Sinds een week', 'Sinds een jaar'], at: [0, 0] },
+          { q: 'Wat neemt Jonas mee?', o: ['Appeltaart', 'Bloemen', 'Een fles wijn'], at: [3, 3] },
+          { q: 'Wat is Lena van beroep?', o: ['Arts', 'Lerares', 'Verpleegkundige'], at: [6, 6] },
+          { q: 'Waar is de supermarkt?', o: ['In de Bahnhofstraße', 'Op het plein', 'Om de hoek bij de school'], at: [9, 9] },
+          { q: 'Wie is Bruno?', o: ['De hond van Jonas', 'De broer van Jonas', 'Een andere buurman'], at: [10, 11] },
+          { q: 'Hoe laat gaan ze morgen naar het park?', o: ['Om zes uur', 'Om zeven uur', 'Om vijf uur'], at: [13, 13] }
+        ] },
+      { id: 'rucksack', lv: ['A2'], t: 'Im Fundbüro', place: '🇩🇪 Berlin', bg: 'oficina', cast: ['diego', 'sofia'], nv: 'de-AT-IngridNeural',
+        names: { diego: 'Max', sofia: 'Frau Becker' }, voices: { diego: 'de-DE-ConradNeural', sofia: 'de-DE-KatjaNeural' },
+        nl: 'Max is zijn rugzak kwijt in de trein en gaat naar het bureau voor gevonden voorwerpen.',
+        lines: [
+          ['nar', 'Max ist mit dem Zug nach Berlin gefahren. Jetzt steht er im Fundbüro.'],
+          ['sofia', 'Guten Tag. Wie kann ich Ihnen helfen?'],
+          ['diego', 'Guten Tag. Ich habe heute Morgen meinen Rucksack im Zug vergessen.'],
+          ['sofia', 'Welcher Zug war das?'],
+          ['diego', 'Der ICE aus Köln. Er ist um zehn nach neun in Berlin angekommen.'],
+          ['sofia', 'Wie sieht der Rucksack aus?'],
+          ['diego', 'Er ist blau und ziemlich groß. Vorne ist ein kleiner gelber Stern.'],
+          ['sofia', 'Und was war drin?'],
+          ['diego', 'Mein Laptop, ein Buch und eine Jacke. Zum Glück habe ich mein Handy und meinen Ausweis in der Hosentasche.'],
+          ['sofia', 'Einen Moment, bitte. Ist das Ihr Rucksack?'],
+          ['diego', 'Nein, der ist schwarz. Meiner ist blau.'],
+          ['sofia', 'Dann füllen Sie bitte dieses Formular aus. Wir rufen Sie an, wenn wir ihn finden.'],
+          ['diego', 'Wie lange dauert das normalerweise?'],
+          ['sofia', 'Meistens zwei oder drei Tage.'],
+          ['nar', 'Am nächsten Morgen klingelt das Telefon. Der Rucksack ist da, aber die Jacke fehlt.']
+        ],
+        q: [
+          { q: 'Waar heeft Max zijn rugzak laten liggen?', o: ['In de trein', 'In een café', 'Op het perron'], at: [2, 2] },
+          { q: 'Hoe laat kwam de trein aan in Berlijn?', o: ['Om tien over negen', 'Om tien voor negen', 'Om negen uur'], at: [4, 4] },
+          { q: 'Hoe herken je de rugzak?', o: ['Blauw en groot, met een geel sterretje', 'Zwart, met een rode streep', 'Blauw en klein, met zijn naam erop'], at: [6, 6] },
+          { q: 'Wat zat er gelukkig níet in de rugzak?', o: ['Zijn telefoon en identiteitskaart', 'Zijn laptop', 'Zijn jas'], at: [8, 8] },
+          { q: 'Hoe lang duurt het meestal?', o: ['Twee of drie dagen', 'Een week', 'Een paar uur'], at: [12, 13] },
+          { q: 'Wat ontbreekt er als de rugzak terug is?', o: ['De jas', 'De laptop', 'Het boek'], at: [14, 14] }
+        ] }
+    ],
+
+    /* ---------- Turks (tr-nl) ---------- */
+    tr: [
+      { id: 'pazar', lv: ['A1'], t: 'Pazarda', place: '🇹🇷 İstanbul', bg: 'mercado', cast: ['paola', 'tio-beto'],
+        names: { paola: 'Ayşe', 'tio-beto': 'Mehmet' }, voices: { paola: 'tr-TR-EmelNeural', 'tio-beto': 'tr-TR-AhmetNeural' },
+        nl: 'Ayşe doet boodschappen bij de groentekraam van Mehmet. Let op de prijzen.',
+        lines: [
+          ['tio-beto', 'Buyurun abla, ne istersiniz?'],
+          ['paola', 'Merhaba. Domatesler kaç lira?'],
+          ['tio-beto', 'Kilosu otuz lira. Çok taze, bu sabah geldi.'],
+          ['paola', 'İki kilo domates lütfen. Bir de salatalık var mı?'],
+          ['tio-beto', 'Var tabii. Kaç tane?'],
+          ['paola', 'Üç tane. Peynir de satıyor musunuz?'],
+          ['tio-beto', 'Hayır, peynir yok. Köşedeki dükkânda var.'],
+          ['paola', 'Tamam. Kahvaltı için zeytin de lazım.'],
+          ['tio-beto', 'Zeytin de o dükkânda var.'],
+          ['paola', 'Teşekkürler. Ne kadar oldu?'],
+          ['tio-beto', 'Domates altmış, salatalık on beş. Toplam yetmiş beş lira.'],
+          ['paola', 'Buyurun, yüz lira.'],
+          ['tio-beto', 'Yirmi beş lira para üstü. Afiyet olsun!']
+        ],
+        q: [
+          { q: 'Hoeveel kost een kilo tomaten?', o: ['30 lira', '13 lira', '60 lira'], at: [1, 2] },
+          { q: 'Hoeveel komkommers koopt Ayşe?', o: ['Drie', 'Twee', 'Vijf'], at: [4, 5] },
+          { q: 'Waar kan Ayşe kaas kopen?', o: ['In de winkel op de hoek', 'Bij Mehmet', 'Nergens, er is geen kaas'], at: [5, 6] },
+          { q: 'Waarvoor heeft Ayşe olijven nodig?', o: ['Voor het ontbijt', 'Voor een salade', 'Voor een feest'], at: [7, 7] },
+          { q: 'Hoeveel wisselgeld krijgt Ayşe?', o: ['25 lira', '75 lira', '15 lira'], at: [10, 12] }
+        ] },
+      { id: 'kedi', lv: ['A2'], t: 'Kayıp kedi', place: '🇹🇷 İzmir', bg: 'calle', cast: ['lupita', 'josue'],
+        names: { lupita: 'Zeynep', josue: 'Can' }, voices: { lupita: 'tr-TR-EmelNeural', josue: 'tr-TR-AhmetNeural' },
+        nl: 'De kat van Zeynep is weg. Samen met Can zoekt ze in de buurt.',
+        lines: [
+          ['lupita', 'Can, kedimi gördün mü? Adı Pamuk, beyaz bir kedi.'],
+          ['josue', 'Hayır, görmedim. Ne zaman kayboldu?'],
+          ['lupita', 'Dün akşam. Pencere açıktı, dışarı çıktı.'],
+          ['josue', 'Merak etme, birlikte arayalım. Parka baktın mı?'],
+          ['lupita', 'Evet, sabah parka gittim ama orada yoktu.'],
+          ['josue', 'Belki fırının arkasındadır. Kediler orada çok oturuyor, çünkü orası sıcak.'],
+          ['lupita', 'İyi fikir! Hadi gidelim.'],
+          ['josue', 'Bak, şurada bir şey var. Beyaz ama çok küçük.'],
+          ['lupita', 'O Pamuk değil, o bir kuş!'],
+          ['josue', 'Dur, bir ses var. Çatıda!'],
+          ['lupita', 'Pamuk! Orada ne yapıyorsun?'],
+          ['josue', 'Galiba inemiyor. Komşudan merdiven isteyelim.'],
+          ['lupita', 'Tamam. Sonra sana çay ısmarlıyorum, söz!']
+        ],
+        q: [
+          { q: 'Hoe heet de kat en welke kleur heeft hij?', o: ['Pamuk, wit', 'Pamuk, zwart', 'Can, wit'], at: [0, 0] },
+          { q: 'Hoe is de kat ontsnapt?', o: ['Het raam stond open', 'De deur stond open', 'Hij liep mee naar het park'], at: [1, 2] },
+          { q: 'Waarom zitten katten graag achter de bakkerij?', o: ['Het is daar warm', 'Er is daar eten', 'Het is daar rustig'], at: [5, 5] },
+          { q: 'Wat zien ze eerst?', o: ['Een vogel', 'Een kleine hond', 'Een andere kat'], at: [7, 8] },
+          { q: 'Waar zit Pamuk?', o: ['Op het dak', 'In het park', 'Achter de bakkerij'], at: [9, 10] },
+          { q: 'Hoe bedankt Zeynep Can?', o: ['Ze trakteert hem op thee', 'Ze geeft hem geld', 'Ze kookt voor hem'], at: [12, 12] }
+        ] }
+    ],
+
+    /* ---------- Nederlands (nl-es): uitleg en vragen in het Spaans ---------- */
+    nl: [
+      { id: 'fiets', lv: ['A1'], t: 'Een lekke band', place: '🇳🇱 Utrecht', bg: 'calle', cast: ['sofia', 'mateo'], nv: 'nl-NL-FennaNeural',
+        names: { sofia: 'Sanne', mateo: 'Daan' }, voices: { sofia: 'nl-NL-ColetteNeural', mateo: 'nl-NL-MaartenNeural' },
+        nl: 'Sanne heeft een lekke band en moet naar haar werk. Buurman Daan helpt.',
+        es: 'La bici de Sanne tiene una llanta ponchada y tiene que ir al trabajo. Su vecino Daan la ayuda.',
+        lines: [
+          ['nar', 'Het is maandagochtend in Utrecht. Sanne moet om negen uur op haar werk zijn.'],
+          ['sofia', 'O nee! Mijn fiets heeft een lekke band.'],
+          ['mateo', 'Goedemorgen, buurvrouw! Wat is er?'],
+          ['sofia', 'Mijn band is lek, en ik moet om negen uur op mijn werk zijn.'],
+          ['mateo', 'Neem mijn fiets maar. Ik werk vandaag thuis.'],
+          ['sofia', 'Echt? Wat lief! Waar staat hij?'],
+          ['mateo', 'In de schuur. Het is de groene fiets. De sleutel zit in het slot.'],
+          ['sofia', 'Dank je wel! Ik breng hem vanavond om zes uur terug.'],
+          ['mateo', 'Geen probleem. Pas op, de remmen zijn een beetje slap.'],
+          ['sofia', 'Oké, ik fiets rustig. En mijn fiets?'],
+          ['mateo', 'Die maak ik vanmiddag wel. Ik heb plakspullen.'],
+          ['sofia', 'Dan neem ik vanavond appeltaart voor je mee.'],
+          ['mateo', 'Afgesproken!']
+        ],
+        q: [
+          { q: 'Wat is er mis met de fiets van Sanne?', o: ['Een lekke band', 'Kapotte remmen', 'Hij is gestolen'], qes: '¿Qué tiene la bici de Sanne?', oes: ['Una llanta ponchada', 'Los frenos rotos', 'Se la robaron'], at: [1, 1] },
+          { q: 'Waarom kan Daan zijn fiets uitlenen?', o: ['Hij werkt vandaag thuis', 'Hij heeft twee fietsen', 'Hij gaat met de auto'], qes: '¿Por qué puede Daan prestar su bici?', oes: ['Hoy trabaja en casa', 'Tiene dos bicis', 'Va en carro'], at: [4, 4] },
+          { q: 'Welke kleur heeft de fiets van Daan?', o: ['Groen', 'Blauw', 'Zwart'], qes: '¿De qué color es la bici de Daan?', oes: ['Verde', 'Azul', 'Negra'], at: [6, 6] },
+          { q: 'Wanneer brengt Sanne de fiets terug?', o: ['Vanavond om zes uur', 'Morgenochtend', 'Om negen uur'], qes: '¿Cuándo devuelve Sanne la bici?', oes: ['Hoy a las seis de la tarde', 'Mañana en la mañana', 'A las nueve'], at: [7, 7] },
+          { q: 'Waar moet Sanne op letten?', o: ['De remmen zijn slap', 'De bel doet het niet', 'Het licht is kapot'], qes: '¿Qué debe tener en cuenta Sanne?', oes: ['Los frenos están flojos', 'El timbre no funciona', 'La luz no sirve'], at: [8, 8] },
+          { q: 'Wat neemt Sanne vanavond mee?', o: ['Appeltaart', 'Bloemen', 'Plakspullen'], qes: '¿Qué le va a llevar Sanne esta noche?', oes: ['Pay de manzana', 'Flores', 'Parches para la llanta'], at: [10, 11] }
+        ] },
+      { id: 'huisarts', lv: ['A2'], t: 'Bij de huisarts', place: '🇳🇱 Amsterdam', bg: 'oficina', cast: ['daniel', 'doctora'], nv: 'nl-NL-FennaNeural',
+        names: { daniel: 'Tim', doctora: 'Dokter Visser' }, voices: { daniel: 'nl-NL-MaartenNeural', doctora: 'nl-NL-ColetteNeural' },
+        nl: 'Tim is al dagen ziek en gaat naar de huisarts.',
+        es: 'Tim lleva días enfermo y va al médico de cabecera.',
+        lines: [
+          ['nar', 'Tim voelt zich al drie dagen niet lekker. Vandaag gaat hij naar de huisarts.'],
+          ['doctora', 'Goedemiddag, Tim. Ga zitten. Wat kan ik voor je doen?'],
+          ['daniel', 'Ik heb keelpijn en hoofdpijn. En ik ben heel moe.'],
+          ['doctora', 'Sinds wanneer heb je die klachten?'],
+          ['daniel', 'Sinds zaterdag. Vrijdag was ik nog op een feestje.'],
+          ['doctora', 'Heb je ook koorts?'],
+          ['daniel', 'Gisteren had ik achtendertig en een half.'],
+          ['doctora', 'Even kijken. Doe je mond maar open. Ja, je keel is erg rood.'],
+          ['doctora', 'Het is waarschijnlijk een virus. Dan helpen antibiotica niet.'],
+          ['daniel', 'Wat moet ik dan doen?'],
+          ['doctora', 'Veel water drinken, goed slapen en paracetamol nemen als het nodig is.'],
+          ['daniel', 'Mag ik morgen naar mijn werk?'],
+          ['doctora', 'Liever niet. Blijf tot donderdag thuis. Is het dan niet beter, bel me dan.']
+        ],
+        q: [
+          { q: 'Wat zijn de klachten van Tim?', o: ['Keelpijn, hoofdpijn en moeheid', 'Buikpijn en koorts', 'Rugpijn'], qes: '¿Qué síntomas tiene Tim?', oes: ['Dolor de garganta, dolor de cabeza y cansancio', 'Dolor de estómago y fiebre', 'Dolor de espalda'], at: [2, 2] },
+          { q: 'Sinds wanneer is Tim ziek?', o: ['Sinds zaterdag', 'Sinds vrijdag', 'Sinds gisteren'], qes: '¿Desde cuándo está enfermo Tim?', oes: ['Desde el sábado', 'Desde el viernes', 'Desde ayer'], at: [3, 4] },
+          { q: 'Hoe hoog was de koorts gisteren?', o: ['38,5 graden', '39 graden', '37,5 graden'], qes: '¿Cuánta fiebre tenía ayer?', oes: ['38,5 grados', '39 grados', '37,5 grados'], at: [5, 6] },
+          { q: 'Waarom krijgt Tim geen antibiotica?', o: ['Het is waarschijnlijk een virus', 'Hij is allergisch', 'Hij is bijna beter'], qes: '¿Por qué no le dan antibióticos?', oes: ['Probablemente es un virus', 'Es alérgico', 'Ya casi está bien'], at: [8, 8] },
+          { q: 'Tot wanneer moet Tim thuisblijven?', o: ['Tot donderdag', 'Tot morgen', 'Tot maandag'], qes: '¿Hasta cuándo debe quedarse en casa?', oes: ['Hasta el jueves', 'Hasta mañana', 'Hasta el lunes'], at: [11, 12] }
+        ] }
     ]
+
   };
 })(window.SPT = window.SPT || {});
