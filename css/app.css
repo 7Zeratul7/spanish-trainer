@@ -2032,6 +2032,46 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .kk-tips li { margin-bottom: .35rem; }
 .kk-note { margin-top: .6rem; }
 
+/* 🎬 Videoverhalen (js/verhaal.js): toneel met achtergrond en personages, zonder ondertitels, vragen eronder */
+.vv-stage { position: relative; width: 100%; max-width: 760px; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); background: #fde6cf; margin: 12px 0 8px; }
+.vv-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vv-cast { position: absolute; left: 0; right: 0; bottom: 4%; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 6%; }
+.vv-stage .vv-actor { width: 26%; max-width: 190px; transition: transform .25s, opacity .25s; }
+.vv-stage .vv-actor svg { width: 100%; height: auto; display: block; }
+.vv-stage.speaking .vv-actor:not(.talking) { opacity: .7; transform: scale(.94); }
+.vv-stage .vv-actor.talking { transform: scale(1.06); }
+.vv-cast.n3 .vv-actor { width: 22%; }
+.vv-nar { position: absolute; left: 12px; top: 10px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;
+  background: rgba(255,255,255,.85); box-shadow: 0 2px 8px rgba(0,0,0,.15); opacity: 0; transition: opacity .2s; }
+.vv-nar.on { opacity: 1; animation: cast-bob .5s infinite ease-in-out; }
+.vv-bar { display: flex; gap: 3px; max-width: 760px; margin: 4px 0 10px; }
+.vv-seg { flex: 1; height: 10px; border: 0; padding: 0; border-radius: 4px; background: var(--line); cursor: pointer; }
+.vv-seg.done { background: var(--accent); opacity: .55; }
+.vv-seg.cur { background: var(--accent); }
+.vv-seg.part { box-shadow: inset 0 0 0 2px var(--accent); }
+.vv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.vv-time { margin-left: auto; font-variant-numeric: tabular-nums; }
+.vv-hint { margin: .5rem 0 0; }
+.vv-questions { margin-top: 22px; max-width: 760px; }
+.vv-q { margin: 0 0 12px; }
+.vv-qt { display: block; margin-bottom: .55rem; line-height: 1.35; }
+.vv-opts { display: grid; gap: .45rem; }
+.vv-opt { text-align: left; }
+.vv-fb { margin: .5rem 0 .2rem; font-weight: 700; }
+.vv-fb.ok { color: var(--ok); } .vv-fb.bad { color: var(--bad); }
+.vv-replay { margin-top: .35rem; }
+.vv-done { display: flex; align-items: center; gap: .8rem; }
+.vv-done-ic { font-size: 2rem; }
+.vv-done p { margin: .2rem 0 0; }
+.vv-text summary { cursor: pointer; }
+.vv-lines { margin: .6rem 0 0; padding-left: 1.4rem; line-height: 1.55; }
+.vv-thumb { position: absolute; inset: 0; display: block; }
+.vv-thumb .vv-actor { width: 24%; max-width: 120px; }
+.vv-thumb .vv-actor svg { width: 100%; height: auto; display: block; }
+.vv-badge { position: absolute; right: 8px; top: 8px; padding: .15rem .5rem; border-radius: 999px; background: rgba(0,0,0,.65); color: #fff; font-size: .78rem; font-weight: 700; }
+.vv-score { margin: 0; color: var(--ok); font-weight: 700; }
+.vv-item .btn { align-self: flex-start; margin-top: .3rem; }
+
 /* 🖼️ Kijken en zeggen (js/plaatjes.js): getekende klok en straatje bij een vraag */
 .q-pic { display: flex; justify-content: center; margin: .35rem 0 .7rem; }
 .pic { display: flex; flex-direction: column; align-items: center; gap: .25rem; max-width: 100%; }

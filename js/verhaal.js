@@ -1,0 +1,228 @@
+/* 🎬 Videoverhalen (#/verhaal/<id>): eigen getekende verhalen met de vaste personages en echte stemmen, zonder ondertitels,
+   met vragen achteraf. Inhoud: content/videoverhalen.js (S.VERHALEN[taal]). Ze staan in 📺 Video's kijken, per niveau.
+   Mark (2026-12-09): vragen waarvoor je «delen goed moet luisteren». Daarom heeft elke vraag een knop
+   «Luister dit stukje nog eens» die precies de regels met het antwoord afspeelt, plus een tijdstip («rond 0:40»).
+   Opslag: Store.state.kijk['<taal>:vv-<id>'] = { t, r, q: beste aantal goed, n: aantal vragen }.
+   Ondertitels zijn er bewust niet; de tekst kun je pas lezen nadat je alle vragen hebt beantwoord. */
+(function (S) {
+  'use strict';
+  const U = S.U, h = U && U.h;
+  const st = () => S.Store.state;
+  const ES = !!(S.course && S.course.ui === 'es');
+  const L = (nl, es) => (ES ? es : nl);
+  const target = () => (S.course && S.course.target) || 'es';
+  const NS = 'vv';
+
+  /* ---------- gegevens (zonder DOM, getest in tests/run.js) ---------- */
+  function list(tl = target()) { return (S.VERHALEN && S.VERHALEN[tl]) || []; }
+  function forLevel(lvl, tl = target()) { return list(tl).filter(x => x.lv.includes(lvl)); }
+  function get(id, tl = target()) { return list(tl).find(x => x.id === id) || null; }
+  const key = (v, tl = target()) => tl + ':vv-' + v.id;
+  const kijk = () => st().kijk || (st().kijk = {});
+  function result(v, tl) { const r = kijk()[key(v, tl)]; return r && typeof r === 'object' ? r : null; }
+  /** Uitslag van de vragen bewaren; het beste resultaat blijft staan. */
+  function saveScore(v, good, n, tl) {
+    const k = key(v, tl), cur = result(v, tl) || {};
+    kijk()[k] = Object.assign({}, cur, { t: Date.now(), q: Math.max(cur.q || 0, good), n });
+    S.Store.save();
+    return kijk()[k];
+  }
+  /** Geschatte duur van een regel in ms (±14 tekens per seconde plus een korte pauze), voor «rond 0:40» vóór het afspelen. */
+  const estMs = t => Math.round(String(t).length / 14 * 1000) + 500;
+  /** Tijdstip (ms) waarop regel i begint: gemeten als je het verhaal hebt afgespeeld, anders geschat. */
+  function startAt(v, i, measured) {
+    if (measured && measured[i] != null) return measured[i];
+    let ms = 0; for (let j = 0; j < i; j++) ms += estMs(v.lines[j][1]);
+    return ms;
+  }
+  const clock = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  /** Antwoorden in vaste, maar gehusselde volgorde (zelfde verhaal = zelfde volgorde). Geeft [{t, ok}]. */
+  function options(v, qi) {
+    const q = v.q[qi], o = q.o.map((t, i) => ({ t, ok: i === 0 }));
+    let seed = 0; for (const c of v.id + qi) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+    for (let i = o.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) >>> 0; const j = seed % (i + 1); [o[i], o[j]] = [o[j], o[i]]; }
+    return o;
+  }
+  const qText = (q, f) => (ES && q[f + 'es']) || q[f];
+
+  /* ---------- achtergronden (320×180) ---------- */
+  const sky = (a, b) => `<defs><linearGradient id="vvsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="180" fill="url(#vvsky)"/>`;
+  const BG = {
+    mercado: () => sky('#ffd9a8', '#ffeccf') +
+      `<rect y="128" width="320" height="52" fill="#d9a066"/>` +
+      [0, 1, 2, 3].map(i => { const x = 8 + i * 80, c = ['#e8344e', '#2fa79a', '#f28c1b', '#9a6ad8'][i];
+        return `<rect x="${x}" y="70" width="70" height="62" fill="#a8693c"/><path d="M${x - 4} 70L${x + 4} 48H${x + 66}L${x + 74} 70Z" fill="${c}"/>` +
+          `<path d="M${x - 4} 70h78" stroke="#fff" stroke-width="3" stroke-dasharray="8 8"/>` +
+          [0, 1, 2, 3, 4].map(k => `<circle cx="${x + 9 + k * 13}" cy="${86 + (k % 2) * 4}" r="6" fill="${['#ffb703', '#e63946', '#2a9d8f', '#f4a261', '#90be6d'][(k + i) % 5]}"/>`).join(''); }).join('') +
+      `<path d="M0 40Q40 30 80 40T160 40T240 40T320 40" stroke="#e8344e" stroke-width="2" fill="none"/>` +
+      [20, 60, 100, 140, 180, 220, 260, 300].map((x, i) => `<path d="M${x - 8} ${39 + (i % 2)}h16l-3 12h-10Z" fill="${['#f0789f', '#ffd23f', '#3a78d6', '#3a9d5d'][i % 4]}"/>`).join(''),
+    casa: () => sky('#fff3e2', '#fde6cf') +
+      `<rect y="132" width="320" height="48" fill="#c98b5a"/><path d="M0 132h320" stroke="#a8693c" stroke-width="3"/>` +
+      `<rect x="30" y="34" width="70" height="56" rx="4" fill="#bde3f4" stroke="#fff" stroke-width="5"/><path d="M65 34v56M30 62h70" stroke="#fff" stroke-width="4"/>` +
+      `<rect x="130" y="40" width="34" height="26" fill="#f0789f" stroke="#7a4a2c" stroke-width="3"/><rect x="172" y="46" width="26" height="20" fill="#3a9d5d" stroke="#7a4a2c" stroke-width="3"/>` +
+      `<rect x="214" y="96" width="92" height="36" rx="10" fill="#2fa79a"/><rect x="220" y="80" width="80" height="24" rx="10" fill="#3dbdb0"/><rect x="226" y="128" width="8" height="8" fill="#7a4a2c"/><rect x="286" y="128" width="8" height="8" fill="#7a4a2c"/>` +
+      `<path d="M14 132V96h20v36" fill="#7a4a2c"/><circle cx="24" cy="88" r="13" fill="#3a9d5d"/>`,
+    calle: () => sky('#cfe8ff', '#eef6ff') +
+      `<rect y="140" width="320" height="40" fill="#9aa0a8"/><rect y="132" width="320" height="10" fill="#c7ccd2"/>` +
+      [[0, 60, '#e9c46a'], [62, 44, '#f4a261'], [108, 70, '#e76f51'], [180, 54, '#8ab17d'], [236, 84, '#d4a5a5']].map(([x, w, c], i) => {
+        const top = 40 + (i % 3) * 14; let win = '';
+        for (let y = top + 12; y < 120; y += 24) for (let k = x + 8; k < x + w - 10; k += 18) win += `<rect x="${k}" y="${y}" width="10" height="14" fill="#fff8e7" stroke="#6b4f3a" stroke-width="1.5"/>`;
+        return `<rect x="${x}" y="${top}" width="${w}" height="${132 - top}" fill="${c}"/><rect x="${x}" y="${top}" width="${w}" height="6" fill="#00000022"/>${win}`; }).join('') +
+      `<path d="M0 160h320" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/><path d="M200 30Q240 10 290 22" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".8"/>`,
+    salar: () => sky('#f9b98a', '#fde2c8') +
+      `<circle cx="250" cy="96" r="22" fill="#ffe08a"/>` +
+      `<path d="M0 100L40 78 70 92 110 70 150 96 200 84 240 98 280 80 320 96V112H0Z" fill="#9b7fb0"/>` +
+      `<rect y="110" width="320" height="70" fill="#f3f1f7"/><path d="M0 110L40 132 70 118 110 140 150 114 200 126 240 112 280 130 320 114V110Z" fill="#9b7fb0" opacity=".25"/>` +
+      `<circle cx="250" cy="124" r="20" fill="#ffe08a" opacity=".35"/>` +
+      [[20, 150], [90, 166], [170, 150], [260, 168], [300, 146]].map(([x, y]) => `<path d="M${x - 14} ${y}l14 -6 14 6 -14 6Z" fill="none" stroke="#d8d2e2" stroke-width="1.5"/>`).join(''),
+    oficina: () => sky('#eef1f6', '#e2e7ef') +
+      `<rect y="128" width="320" height="52" fill="#b9c0cc"/>` +
+      `<rect x="20" y="24" width="110" height="70" fill="#9fd3f0" stroke="#fff" stroke-width="5"/><path d="M20 70Q75 56 130 70V94H20Z" fill="#3a78d6" opacity=".7"/><circle cx="104" cy="44" r="9" fill="#ffd23f"/>` +
+      `<rect x="96" y="100" width="128" height="10" rx="3" fill="#7a4a2c"/><rect x="104" y="110" width="8" height="26" fill="#7a4a2c"/><rect x="208" y="110" width="8" height="26" fill="#7a4a2c"/>` +
+      `<rect x="146" y="84" width="30" height="18" rx="2" fill="#3a3a46"/><rect x="186" y="92" width="22" height="8" fill="#fff"/>` +
+      `<rect x="250" y="30" width="44" height="56" fill="#fff" stroke="#c7ccd2" stroke-width="3"/><path d="M258 44h28M258 54h28M258 64h18" stroke="#9aa0a8" stroke-width="3"/>` +
+      `<path d="M290 128V100h16v28" fill="#7a4a2c"/><circle cx="298" cy="92" r="14" fill="#3a9d5d"/>`,
+    finca: () => sky('#bfe3f7', '#e9f6ff') +
+      `<path d="M0 90Q60 40 130 70T260 56T320 70V180H0Z" fill="#5c9e5a"/><path d="M0 120Q80 90 160 112T320 104V180H0Z" fill="#3f7f45"/>` +
+      [30, 70, 110, 150, 190, 230, 270, 310].map((x, i) => `<g><circle cx="${x}" cy="${118 + (i % 2) * 8}" r="13" fill="#2c6b37"/>${[0, 1, 2].map(k => `<circle cx="${x - 5 + k * 5}" cy="${118 + (i % 2) * 8 + (k % 2 ? 4 : -2)}" r="2.6" fill="#c1121f"/>`).join('')}</g>`).join('') +
+      `<path d="M210 150h90v-30l-45 -22 -45 22Z" fill="#f4e1c1"/><path d="M204 122l51 -28 51 28" fill="none" stroke="#c1440e" stroke-width="7" stroke-linejoin="round"/><rect x="246" y="130" width="16" height="20" fill="#7a4a2c"/>` +
+      `<path d="M30 30q20 -12 40 0" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"/>`
+  };
+  const bgSvg = name => `<svg class="vv-bg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(BG[name] || BG.casa)()}</svg>`;
+
+  /* ---------- toneel ---------- */
+  function stage(v) {
+    const el = h('div', { class: 'vv-stage' });
+    el.innerHTML = bgSvg(v.bg);
+    const row = h('div', { class: 'vv-cast n' + v.cast.length });
+    const actors = {};
+    v.cast.forEach(id => { const a = S.Cast.avatar(id, 120, 'vv-actor', { full: true }); actors[id] = a; row.append(a); });
+    const nar = h('div', { class: 'vv-nar', 'aria-hidden': 'true' }, '📖');
+    el.append(row, nar);
+    return { el, actors, nar };
+  }
+  /** Kaartje voor de lijst in 📺 Video's kijken. */
+  function card(v, tl = target()) {
+    const r = result(v, tl);
+    const thumb = h('span', { class: 'vv-thumb' });
+    thumb.innerHTML = bgSvg(v.bg);
+    const row = h('span', { class: 'vv-cast n' + v.cast.length });
+    v.cast.forEach(id => row.append(S.Cast.avatar(id, 70, 'vv-actor', { full: true })));
+    thumb.append(row, h('span', { class: 'kk-play', 'aria-hidden': 'true' }, '▶'), h('span', { class: 'vv-badge' }, L('🎬 Verhaal met vragen', '🎬 Historia con preguntas')));
+    const go = () => { location.hash = '#/verhaal/' + v.id; };
+    return h('article', { class: 'card kk-item vv-item' + (r ? ' seen' : '') },
+      h('button', { class: 'kk-media vv-media', type: 'button', 'aria-label': L('Bekijk het verhaal: ', 'Ver la historia: ') + v.t, onclick: go }, thumb),
+      h('div', { class: 'kk-body' },
+        h('b', { class: 'kk-name', lang: tl }, v.t),
+        h('div', { class: 'kk-meta small muted' }, v.place, ' · ', h('span', { class: 'kk-lv' }, v.lv.length > 1 ? v.lv[0] + '–' + v.lv[v.lv.length - 1] : v.lv[0]),
+          ' · ', ES ? v.q.length + ' preguntas' : v.q.length + ' vragen'),
+        h('p', { class: 'kk-txt' }, (ES && v.es) || v.nl),
+        r ? h('p', { class: 'small vv-score' }, L('✓ Beste uitslag: ' + r.q + ' van ' + r.n + ' goed', '✓ Mejor resultado: ' + r.q + ' de ' + r.n)) : null,
+        h('button', { class: 'btn small primary', type: 'button', onclick: go }, r ? L('Opnieuw kijken', 'Ver otra vez') : L('▶ Kijken en vragen beantwoorden', '▶ Ver y responder'))));
+  }
+
+  function page(arg) {
+    const tl = target(), v = get(arg, tl);
+    const wrap = h('div', { class: 'page kk-page vv-page' });
+    const back = h('a', { class: 'back', href: '#/kijken', onclick: e => { if (history.length > 1) { e.preventDefault(); history.back(); } } }, L('← Terug', '← Volver'));
+    if (!v) { wrap.append(back, h('div', { class: 'card' }, h('p', null, L('Dit verhaal bestaat niet (meer).', 'Esta historia no existe.')))); return wrap; }
+    const sg = stage(v);
+    const bar = h('div', { class: 'vv-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(v.lines.length) });
+    const segs = v.lines.map((ln, i) => { const s = h('button', { class: 'vv-seg', type: 'button', 'aria-label': L('Vanaf stukje ', 'Desde la parte ') + (i + 1), onclick: () => run(i, v.lines.length - 1) }); s.style.flex = String(estMs(ln[1])); bar.append(s); return s; });
+    const time = h('span', { class: 'vv-time small muted' }, '0:00 / ±' + clock(startAt(v, v.lines.length)));
+    const playBtn = h('button', { class: 'btn primary vv-play', type: 'button' }, L('▶ Afspelen', '▶ Reproducir'));
+    const restart = h('button', { class: 'btn ghost small vv-restart', type: 'button', onclick: () => run(0, v.lines.length - 1) }, L('⏮ Vanaf het begin', '⏮ Desde el inicio'));
+    const measured = [];
+    let token = 0, at = 0, playing = false, t0 = 0;
+    const stop = () => { token++; playing = false; try { S.Speech.stop(); } catch (e) { /* */ } Object.values(sg.actors).forEach(a => a.classList.remove('talking')); sg.nar.classList.remove('on'); sg.el.classList.remove('speaking'); paintBtn(); };
+    const paintBtn = () => { playBtn.textContent = playing ? L('⏸ Pauze', '⏸ Pausa') : at > 0 && at < v.lines.length ? L('▶ Verder', '▶ Seguir') : L('▶ Afspelen', '▶ Reproducir'); };
+    const paintBar = (cur, from, to) => segs.forEach((s, i) => { s.classList.toggle('done', i < cur); s.classList.toggle('cur', i === cur); s.classList.toggle('part', from != null && i >= from && i <= to); });
+    const voiceOpt = who => ({ clipNs: NS, lang: tl });
+    /** Speel de regels from..to af. Vanaf het begin tot het eind = «hele verhaal»: dan meten we de tijdstippen. */
+    async function run(from, to, onDone) {
+      stop(); const my = ++token; playing = true; paintBtn();
+      try { S.Speech.unlock(); } catch (e) { /* */ }
+      const whole = to === v.lines.length - 1;
+      if (from === 0 && whole) t0 = Date.now();
+      sg.el.classList.add('speaking');
+      for (let i = from; i <= to; i++) {
+        if (my !== token) return;
+        at = i; paintBar(i, whole ? null : from, to);
+        const est = startAt(v, i, measured);
+        if (whole && t0 && from === 0) measured[i] = Date.now() - t0;
+        time.textContent = clock(measured[i] != null ? measured[i] : est) + ' / ±' + clock(startAt(v, v.lines.length, measured));
+        const [who, text] = v.lines[i];
+        const a = sg.actors[who];
+        if (a) a.classList.add('talking'); else sg.nar.classList.add('on');
+        await S.Speech.say(text, voiceOpt(who)).catch(() => { /* */ });
+        if (a) a.classList.remove('talking'); else sg.nar.classList.remove('on');
+        if (my !== token) return;
+        await new Promise(r => setTimeout(r, 380));
+      }
+      if (my !== token) return;
+      if (whole && from === 0 && t0) { measured[v.lines.length] = Date.now() - t0; stamps.forEach(f => f()); }
+      playing = false; at = to + 1; sg.el.classList.remove('speaking'); paintBar(whole ? v.lines.length : -1); paintBtn();
+      time.textContent = clock(startAt(v, Math.min(at, v.lines.length), measured)) + ' / ' + clock(startAt(v, v.lines.length, measured));
+      if (onDone) onDone();
+      else if (whole) { qs.hidden = false; qs.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+    playBtn.onclick = () => { if (playing) { stop(); return; } run(at >= v.lines.length ? 0 : at, v.lines.length - 1); };
+
+    /* vragen */
+    const qs = h('section', { class: 'vv-questions' });
+    const answers = new Array(v.q.length).fill(null);
+    const stamps = []; // tijdstippen bij de vragen bijwerken zodra het hele verhaal is afgespeeld (gemeten i.p.v. geschat)
+    const resultBox = h('div', { class: 'vv-result' });
+    const textBox = h('details', { class: 'card vv-text', hidden: true },
+      h('summary', null, h('b', null, L('📜 Lees de tekst', '📜 Lee el texto'))),
+      h('ol', { class: 'vv-lines', lang: tl }, v.lines.map(([who, text]) => h('li', null, h('b', null, who === 'nar' ? L('Verteller', 'Narrador') : (S.Cast.get(who) || { name: who }).name), ': ', text))));
+    const finish = () => {
+      if (answers.some(a => a == null)) return;
+      const good = answers.filter(Boolean).length, r = saveScore(v, good, v.q.length, tl);
+      resultBox.innerHTML = '';
+      resultBox.append(h('div', { class: 'card vv-done' }, h('span', { class: 'vv-done-ic', 'aria-hidden': 'true' }, good === v.q.length ? '🏆' : good >= v.q.length / 2 ? '👏' : '🌱'),
+        h('div', { class: 'grow' }, h('b', null, L(good + ' van de ' + v.q.length + ' goed', good + ' de ' + v.q.length + ' correctas')),
+          h('p', { class: 'small muted' }, good === v.q.length ? L('Alles goed verstaan, zonder ondertitels!', '¡Entendiste todo sin subtítulos!')
+            : L('Tip: luister de stukjes met een fout nog eens, en daarna het hele verhaal. Beste uitslag tot nu toe: ' + r.q + ' van ' + r.n + '.', 'Consejo: escucha otra vez las partes con un error. Mejor resultado: ' + r.q + ' de ' + r.n + '.')))));
+      textBox.hidden = false;
+    };
+    qs.append(h('h2', null, L('❓ Vragen', '❓ Preguntas')),
+      h('p', { class: 'small muted' }, L('Weet je het niet zeker? Tik op «🔁 Luister dit stukje» om precies dat deel nog eens te horen.', '¿No estás seguro? Toca «🔁 Escucha esta parte» para oír justo esa parte otra vez.')));
+    v.q.forEach((q, qi) => {
+      const box = h('div', { class: 'card vv-q' });
+      const opts = h('div', { class: 'vv-opts' });
+      const fb = h('p', { class: 'small vv-fb' });
+      const replay = h('button', { class: 'btn ghost small vv-replay', type: 'button', onclick: () => { sg.el.scrollIntoView({ behavior: 'smooth', block: 'center' }); run(q.at[0], q.at[1], () => paintBar(-1)); } },
+        L('🔁 Luister dit stukje', '🔁 Escucha esta parte'), h('small', { class: 'muted' }, ' · ' + L('rond ', 'hacia el ') + clock(startAt(v, q.at[0], measured))));
+      stamps.push(() => { replay.lastChild.textContent = ' · ' + L('rond ', 'hacia el ') + clock(startAt(v, q.at[0], measured)); });
+      options(v, qi).forEach(o => {
+        const b = h('button', { class: 'opt vv-opt', type: 'button' }, o.t);
+        b.onclick = () => {
+          if (answers[qi] != null) return;
+          answers[qi] = o.ok;
+          [...opts.children].forEach((c, k) => { c.disabled = true; const ok = options(v, qi)[k].ok; c.classList.toggle('right', ok); if (c === b && !ok) c.classList.add('wrong'); });
+          fb.textContent = o.ok ? L('✓ Goed!', '✓ ¡Correcto!') : L('✗ Niet goed. Luister het stukje nog eens om te horen waarom.', '✗ No. Escucha la parte otra vez para oír por qué.');
+          fb.className = 'small vv-fb ' + (o.ok ? 'ok' : 'bad');
+          finish();
+        };
+        opts.append(b);
+      });
+      box.append(h('b', { class: 'vv-qt' }, (qi + 1) + '. ' + qText(q, 'q')), opts, fb, replay);
+      qs.append(box);
+    });
+    qs.append(resultBox, textBox);
+    // De vragen staan er meteen (optioneel), maar het advies is: eerst kijken.
+    wrap.append(back,
+      h('h1', { lang: tl }, '🎬 ' + v.t),
+      h('p', { class: 'muted' }, v.place + ' · ' + v.lv.join('–') + ' · ' + ((ES && v.es) || v.nl)),
+      sg.el, bar,
+      h('div', { class: 'vv-controls' }, playBtn, restart, time),
+      h('p', { class: 'small muted vv-hint' }, L('Geen ondertitels: luisteren is de oefening. Daarna beantwoord je de vragen.', 'Sin subtítulos: escuchar es el ejercicio. Después respondes las preguntas.')),
+      qs);
+    const off = () => { stop(); window.removeEventListener('hashchange', off); };
+    window.addEventListener('hashchange', off);
+    return wrap;
+  }
+
+  S.Verhaal = { NS, list, forLevel, get, key, result, saveScore, startAt, estMs, clock, options, card, page, BG: Object.keys(BG) };
+})(window.SPT);

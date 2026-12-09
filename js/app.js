@@ -1222,6 +1222,8 @@
   routes.woorden.tab = 'practica';
   routes.kijken = arg => S.Kijken ? S.Kijken.page(arg) : routes.practica();
   routes.kijken.tab = 'practica';
+  routes.verhaal = arg => S.Verhaal ? S.Verhaal.page(arg) : routes.kijken();
+  routes.verhaal.tab = 'practica';
   routes.zwak = () => S.Weak.page();
   routes.zwak.tab = 'hoy';
   routes.methodes = arg => S.Methods ? S.Methods.page(arg) : routes.zwak();

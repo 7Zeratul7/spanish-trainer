@@ -2127,6 +2127,51 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(html.indexOf('content/kijken.js') > 0 && html.indexOf('content/kijken.js') < html.indexOf('js/kijken.js') && html.indexOf('js/kijken.js') < html.indexOf('js/app.js'), 'video: volgorde in index.html');
 }
 
+{ // 🎬 Videoverhalen (content/videoverhalen.js, js/verhaal.js): eigen verhalen met de cast, zonder ondertitels, met vragen
+  const c = vm.createContext({ console, setTimeout, clearTimeout }); c.window = c; c.globalThis = c; c.self = c;
+  for (const f of ['js/core.js', 'js/curriculum.js', 'js/cast.js', 'content/videoverhalen.js', 'js/verhaal.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  const K = c.SPT, V = K.Verhaal, LVS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const uiEs = new Set(Object.values(K.COURSES).filter(x => x.ui === 'es').map(x => x.target));
+  Object.entries(K.VERHALEN).forEach(([tl, items]) => {
+    const ids = new Set();
+    items.forEach(v => {
+      const w = 'verhaal ' + tl + ':' + v.id;
+      ok(v.id && !ids.has(v.id), w + ': unieke id'); ids.add(v.id);
+      ok(Array.isArray(v.lv) && v.lv.length && v.lv.every((l, i) => LVS.includes(l) && (!i || LVS.indexOf(l) === LVS.indexOf(v.lv[i - 1]) + 1)), w + ': niveaus');
+      ok(v.t && v.nl && v.place && V.BG.includes(v.bg), w + ': titel, uitleg, plaats en achtergrond');
+      if (uiEs.has(tl)) ok(v.es && v.q.every(q => q.qes && q.oes && q.oes.length === q.o.length), w + ': Spaanse uitleg en vragen (cursus met Spaanse uitleg)');
+      ok(v.cast.length >= 2 && v.cast.length <= 3 && v.cast.every(id => K.Cast.get(id) && K.Cast.get(id).voice), w + ': personages bestaan en hebben een stem');
+      const used = new Set(v.lines.map(l => l[0]));
+      ok(v.lines.length >= 10 && v.lines.every(([who, t]) => (who === 'nar' || v.cast.includes(who)) && t && t.length > 3), w + ': regels van de cast of de verteller');
+      ok(v.cast.every(id => used.has(id)), w + ': iedereen op het toneel zegt iets');
+      const voices = v.cast.map(id => K.Cast.get(id).voice);
+      ok(!used.has('nar') || (v.nv && voices.every(x => x.v !== v.nv)), w + ': verteller heeft een eigen stem');
+      ok(voices.every((x, i) => voices.every((y, j) => i === j || x.v !== y.v || Math.abs((x.pitch || 0) - (y.pitch || 0)) >= 6)), w + ': personages klinken verschillend');
+      ok(v.q.length >= 4, w + ': minstens 4 vragen');
+      v.q.forEach((q, i) => {
+        ok(q.q && q.o.length >= 3 && new Set(q.o).size === q.o.length, w + ' vraag ' + (i + 1) + ': vraag en verschillende antwoorden');
+        ok(Array.isArray(q.at) && q.at[0] >= 0 && q.at[0] <= q.at[1] && q.at[1] < v.lines.length && q.at[1] - q.at[0] <= 3, w + ' vraag ' + (i + 1) + ': stukje om opnieuw te luisteren (max 4 regels)');
+        const o = V.options(v, i);
+        ok(o.length === q.o.length && o.filter(x => x.ok).length === 1 && o.find(x => x.ok).t === q.o[0] && JSON.stringify(V.options(v, i)) === JSON.stringify(o), w + ' vraag ' + (i + 1) + ': husselen vast en één goed antwoord');
+      });
+      ok(V.startAt(v, 0) === 0 && V.startAt(v, 3) > V.startAt(v, 2) && V.startAt(v, 2, [0, 1000, 2500]) === 2500, w + ': tijdstippen');
+    });
+  });
+  ok(V.clock(83000) === '1:23' && V.clock(5000) === '0:05', 'verhaal: klok');
+  // Spaans (Marks hoofdcursus): A1–B1 minstens 2 verhalen
+  ['A1', 'A2', 'B1'].forEach(l => ok(V.forLevel(l, 'es').length >= 2, 'verhaal es: minstens 2 verhalen op ' + l));
+  K.Store.state.kijk = {};
+  const v0 = V.list('es')[0];
+  V.saveScore(v0, 3, 6, 'es'); V.saveScore(v0, 2, 6, 'es');
+  ok(V.result(v0, 'es').q === 3 && V.result(v0, 'es').n === 6 && K.Store.state.kijk['es:vv-' + v0.id], 'verhaal: beste uitslag blijft bewaard');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  ok(['content/videoverhalen.js', 'js/verhaal.js'].every(f => html.includes(f) && sw.includes("'" + f + "'")) && html.indexOf('content/videoverhalen.js') < html.indexOf('js/verhaal.js') && html.indexOf('js/verhaal.js') < html.indexOf('js/app.js'), 'verhaal: in index.html en sw.js');
+  // elke regel wordt ingesproken (naamruimte vv)
+  const tts = require('child_process').execFileSync('node', [path.join(root, 'tools/tts-texts.js')], { maxBuffer: 1 << 30 }).toString();
+  const keys = new Set(JSON.parse(tts).filter(x => x.ns === 'vv').map(x => x.k));
+  ok(Object.values(K.VERHALEN).every(items => items.every(v => v.lines.every(([, t]) => keys.has(K.Speech.clipKey(t, V.NS))))), 'verhaal: elke regel staat in de opnamelijst');
+}
+
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
 process.exit(fails ? 1 : 0);
 })();

@@ -308,6 +308,13 @@ for (const course of Object.keys(OTHER)) {
     if (g) { const v = gsFemale(g.who, meta.target === 'es') ? vf : vm_; g.turns.forEach(([t, , opts]) => { put(t, v); opts.filter(gsGood).forEach(o => put(o[0], base[0], null, S.course.ns)); }); put(g.end[0], v); }
   }
 }
+/* 🎬 Videoverhalen (content/videoverhalen.js): elke regel met de vaste stem van het personage (js/cast.js), de verteller met v.nv.
+   Naamruimte 'vv' (Verhaal.NS), voor elke doeltaal dezelfde; de app speelt ze af in js/verhaal.js. */
+Object.entries(S.VERHALEN || {}).forEach(([tl, items]) => items.forEach(v => v.lines.forEach(([who, t]) => {
+  const k = S.Speech.clipKey(t, 'vv'); if (out.has(k)) return;
+  const c = who === 'nar' ? null : S.Cast.get(who), cv = c && c.voice, sign = n => (n >= 0 ? '+' : '') + (n || 0);
+  out.set(k, { k, ns: 'vv', text: S.Speech.clean(t), voice: cv ? cv.v : v.nv, pitch: sign(cv && cv.pitch) + 'Hz', rate: sign(cv && cv.rate) + '%', lv: ['vv:' + tl + ':' + v.lv[0]] });
+})));
 /* Klanknabootsingen zonder klinker (Mmm, Hmm, Brr …) spelt de stem als letters: die laten we weg (Speech.spoken).
    De sleutel (Speech.key) gaat al over de uitgesproken vorm; blijft er niets over, dan geen opname. */
 const list = [...out.values()].filter(x => {
