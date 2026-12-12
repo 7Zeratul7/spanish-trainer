@@ -15,6 +15,7 @@
     '¿qué tal?': ['¿cómo estás?'], // Lupe-rapport 27 nov: «hoe is het?» = ook ¿cómo estás?
     '¿cómo estás?': ['¿qué tal?'],
     'buen día': ['buenos días'],
+    'todos los días': ['cada día'], // Lupe-rapport 12 dec: «elke dag» = ook cada día (accent mag ontbreken)
     'mucho gusto': ['encantado', 'encantada'],
     'encantado / encantada': ['mucho gusto'], // Lupe-rapport 24 nov: «mucho gusto» bij «aangenaam (man / vrouw zegt)» is ook goed
     'adiós': ['chao'],

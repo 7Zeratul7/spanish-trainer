@@ -154,7 +154,8 @@
     const info = S.conj.info(verb) || {};
     const T = S.conj.TENSES[tense];
     return { kind: 'type', srsId: 'c|' + verb + '|' + tense, tag: 'conj', skill: 'grammar', conj: { verb, tense, person: p },
-      prompt: verb, sub: (info.nl ? info.nl + ' · ' : '') + T.es, person: S.conj.personLabel(tense, p), q: 'Vervoeg', answers, noTypo: true, speakAnswer: true };
+      prompt: verb, sub: (info.nl ? info.nl + ' · ' : '') + T.es, person: S.conj.personLabel(tense, p), q: 'Vervoeg', answers, noTypo: true, speakAnswer: true,
+      fb: S.conjFb ? S.conjFb(verb, tense, p, answers) : undefined }; // 🎯 gerichte tip per cursus (content/beslisregels.js)
   }
 
   /* ---------- dialoog ---------- */
