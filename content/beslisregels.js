@@ -6,6 +6,21 @@
   'use strict';
   if (S.isCourse && !S.isCourse('es-nl')) return; // cursus Spaans (uitleg in het Nederlands)
 
+  /* 🎯 Gerichte tip bij «Vervoeg»-vragen van regelmatige -ar-werkwoorden in het presente (Lupe 12 dec):
+     verkeerde persoon → noem de persoon en de uitgang; -e → hoort niet bij -ar; llamarse zonder me/te/se → voornaamwoord erbij. */
+  const AR = ['o', 'as', 'a', 'amos', 'an'], PRON = ['me', 'te', 'se', 'nos', 'se'], WIE = ['yo', 'tú', 'usted / hij / zij', 'nosotros', 'ustedes / zij'];
+  S.conjFb = function (verb, tense, p, answers) {
+    if (tense !== 'pres' || !/ar(se)?$/.test(verb) || !answers || !answers.length || p > 4) return undefined;
+    const refl = /se$/.test(verb), stem = verb.replace(/ar(se)?$/, ''), ok = answers[0];
+    const form = q => (refl ? PRON[q] + ' ' : '') + stem + AR[q];
+    if (ok !== form(p) || ![0, 1, 2, 3, 4].every(q => (S.conj.alternatives(verb, 'pres', q) || [])[0] === form(q))) return undefined; // alleen echt regelmatige -ar
+    const out = [];
+    if (refl) out.push({ has: stem + AR[p], not: ok, tip: 'Bij <b>' + verb + '</b> hoort het juiste voornaamwoord er altijd bij: ' + WIE[p] + ' → <b>' + ok + '</b>.' });
+    [0, 1, 2, 3, 4].filter(q => AR[q] !== AR[p]).forEach(q => out.push({ has: stem + AR[q], tip: 'Eerst de persoon: <b>' + WIE[p] + '</b> → uitgang <b>-' + AR[p] + '</b>: ' + ok + '. (' + stem + AR[q] + ' is voor ' + WIE[q] + '.)' }));
+    out.push({ has: ['e', 'es', 'emos', 'en'].map(e => stem + e), tip: 'Een <b>-e</b> hoort niet bij het presente van een -ar-werkwoord. ' + WIE[p] + ' → <b>-' + AR[p] + '</b>: ' + ok + '.' });
+    return out;
+  };
+
   S.beslis = Object.assign(S.beslis || {}, {
     'contractions': { t: 'Beslisregel: al en del', html: `<p>Stel jezelf bij elke zin twee vragen:</p>
 <ol><li>Staat er <b>a</b> of <b>de</b>?</li><li>Komt er direct <b>el</b> achter?</li></ol>
@@ -39,7 +54,11 @@
 <li>een <b>zelfstandig naamwoord</b> (een ding): <b>mucho / mucha / muchos / muchas</b>. <i>mucho trabajo, muchas gracias</i></li>
 <li><b>na een werkwoord</b> (veel doen): <b>mucho</b>. <i>Trabajo mucho.</i></li></ul>
 <p>🧠 Ezelsbruggetje: <b>muy = «heel»</b>, <b>mucho = «veel»</b>. Vertaal je zin naar het Nederlands en je weet het.</p>` },
-    'gustar': { t: 'Beslisregel: gusta of gustan', html: `<p>Draai de zin om: <i>me gusta el café</i> is letterlijk «de koffie bevalt mij». Het ding dat bevalt bepaalt de vorm:</p>
+    'gustar': { t: 'Beslisregel: gustar in twee vragen', html: `<p><b>1. Wie vindt het leuk?</b> → <b>me</b> (ik) · <b>te</b> (jij) · <b>le</b> (hij, zij, u) · <b>nos</b> (wij) · <b>les</b> (zij, jullie). <i>A nosotros</i> → nos, <i>a ella</i> → le (nooit la), <i>a mis padres</i> → les.</p>
+<p><b>2. Wat is leuk?</b> → één ding of een infinitief: <b>gusta / encanta</b>; meer dingen: <b>gustan / encantan</b>. Na gustar komt de infinitief (<i>cocinar</i>), nooit <s>cocinando</s>.</p>
+<div class="table-wrap"><table class="gtable"><tr><th>wie?</th><th>wat?</th><th>zin</th></tr><tr><td>wij → nos</td><td>cocinar</td><td>A nosotros <b>nos gusta</b> cocinar.</td></tr><tr><td>ik → me</td><td>los tacos</td><td><b>Me gustan</b> los tacos.</td></tr><tr><td>zij → les</td><td>la música</td><td>A ellos <b>les encanta</b> la música.</td></tr><tr><td>zij → le</td><td>cocinar</td><td><b>Le encanta</b> cocinar.</td></tr></table></div>
+<p>⚠️ Uitzondering: twee infinitieven blijven <b>gusta</b>: <i>Me gusta bailar y cantar.</i> Reden: activiteiten tellen samen als één ding.</p>
+<p>Draai de zin om: <i>me gusta el café</i> is letterlijk «de koffie bevalt mij». Het ding dat bevalt bepaalt de vorm:</p>
 <ul><li>één ding of een werkwoord: <b>gusta</b>. <i>Me gusta el café. Me gusta bailar.</i></li><li>meer dingen: <b>gustan</b>. <i>Me gustan los tacos.</i></li></ul>
 <p>En wie het leuk vindt staat vooraan: <b>me, te, le, nos, les</b>. Na gustar komt altijd een lidwoord: <i>me gusta <b>el</b> chocolate</i>.</p>
 <p>🧠 Ezelsbruggetje: tel wat er ná gustar staat, niet wie er spreekt.</p>` },
@@ -123,6 +142,7 @@
 <p>🧠 Ezelsbruggetje: <b>las = meer dan één uur → son las / a las</b>. Eén uur is enkelvoud, dus alles enkelvoud: es la una, a la una.</p>
 <p>⚠️ Let op: het Spaans telt vanaf het uur dat <b>geweest</b> is. <i>Son las tres y media</i> is 15:30, dus <b>half vier</b> (niet half drie).</p>
 <p>⚠️ Uitzondering: <b>Es la una</b> en <b>a la una</b> staan in het enkelvoud, alle andere uren in het meervoud. Reden: <i>una</i> is één (uur), en het werkwoord en het lidwoord passen zich aan het aantal uren aan.</p>
+<p>⚖️ <b>Contrastpaar:</b> 3:15 <i>las tres y cuarto</i> · 3:30 <i>las tres y media</i> · 3:45 <i>las <b>cuatro</b> menos cuarto</i>. Bij menos cuarto tel je eerst één uur op: 8:45 → <b>las nueve menos cuarto</b>.</p>
 <p>In Mexico en Midden-Amerika hoor je voor kwart voor ook: <i>Es cuarto para las nueve</i>. Dat is ook goed.</p>` },
     'pres-regular': { t: 'Beslisregel: welke uitgang bij welke persoon?', html: `<p>Kijk eerst <b>wie</b> het doet, dan pas naar het werkwoord:</p>
 <div class="table-wrap"><table class="gtable"><tr><th>wie</th><th>-ar (hablar)</th><th>-er (comer)</th><th>-ir (vivir)</th></tr><tr><td>yo</td><td>habl<b>o</b></td><td>com<b>o</b></td><td>viv<b>o</b></td></tr><tr><td>tú</td><td>habl<b>as</b></td><td>com<b>es</b></td><td>viv<b>es</b></td></tr><tr><td>él / ella / <b>usted</b></td><td>habl<b>a</b></td><td>com<b>e</b></td><td>viv<b>e</b></td></tr><tr><td>nosotros</td><td>habl<b>amos</b></td><td>com<b>emos</b></td><td>viv<b>imos</b></td></tr><tr><td>ellos / ellas / <b>ustedes</b></td><td>habl<b>an</b></td><td>com<b>en</b></td><td>viv<b>en</b></td></tr></table></div>
@@ -138,6 +158,17 @@
 <p>🧠 Ezelsbruggetje: <b>yo → me, altijd</b>. Het «-se» van levantar<b>se</b> in het woordenboek wordt het woordje van de persoon: ik sta op → levantar<b>me</b>. Nooit <s>tengo que levantarse</s> als jij het bent.</p>
 <p>Het voornaamwoord mag ook helemaal vooraan: <i>Me tengo que levantar temprano</i> is ook goed. Maar nooit ertussen: <s>tengo que me levantar</s>.</p>
 <p>⚠️ Uitzondering: <b>despertarse</b> en <b>acostarse</b> veranderen hun klinker in de vervoegde vorm: <i>me desp<b>ie</b>rto, me ac<b>ue</b>sto</i>, maar de infinitief blijft gewoon: <i>despertarme, acostarme</i>. Reden: de klinker verandert alleen als de klemtoon op de stam valt (des-PIER-to); in de infinitief ligt de klemtoon achteraan (des-per-TAR-me).</p>
-<p>⚠️ Uitzondering: na <b>tengo que</b> komt altijd de onveranderde infinitief, ook bij stamwisselaars: <i>tengo que <b>empezar</b></i>, nooit <s>empiezar</s>. Reden: de infinitief wordt nooit vervoegd; alleen <i>tengo</i> laat zien wie het doet.</p>` }
+<p>⚠️ Uitzondering: na <b>tengo que</b> komt altijd de onveranderde infinitief, ook bij stamwisselaars: <i>tengo que <b>empezar</b></i>, nooit <s>empiezar</s>. Reden: de infinitief wordt nooit vervoegd; alleen <i>tengo</i> laat zien wie het doet.</p>` },
+    /* ---- toegevoegd 2026-12-12 (Lupe-voorstellen 12 dec): vervoegen in vaste volgorde, gustar in twee vragen, contrastparen klok ---- */
+    'c|viajar|pres': { html: `<p>📐 <b>Vaste volgorde:</b> 1. wie doet het? 2. kies de uitgang: yo <b>-o</b> · tú <b>-as</b> · usted/hij/zij <b>-a</b> · nosotros <b>-amos</b> · ustedes/zij <b>-an</b>.</p>
+<p><i>Yo viajo · tú viajas · ella viaja · nosotros viajamos · <b>ustedes viajan</b>.</i></p>
+<p>🧠 Ezelsbruggetje: bij -ar blijft de <b>a</b> staan (behalve bij yo). Een <b>-e</b> (<s>viaje</s>, <s>viajen</s>) hoort niet bij het presente van -ar.</p>
+<p>⚠️ Uitzondering: <i>ustedes</i> (jullie, u meervoud) krijgt de ellos-vorm <b>viajan</b>, niet de usted-vorm viaja. Reden: ustedes zijn meer personen, en usted(es) vervoegt als derde persoon (van <i>vuestras mercedes</i>).</p>` },
+    'c|cocinar|pres': { html: `<p>📐 <b>Vaste volgorde:</b> 1. wie doet het? 2. kies de uitgang: yo <b>-o</b> · tú <b>-as</b> · usted/hij/zij <b>-a</b> · nosotros <b>-amos</b> · ustedes/zij <b>-an</b>.</p>
+<p><i>Yo cocino · tú cocinas · <b>ella cocina</b> · nosotros cocinamos · ustedes cocinan.</i></p>
+<p>🧠 Ezelsbruggetje: <b>-e hoort niet bij het presente van -ar</b>. <s>Cocine</s> bestaat wel, maar is een andere wijs (de subjuntivo: «dat ik kook»). In een gewone zin: <b>cocina</b>.</p>` },
+    'c|llamarse|pres': { html: `<p>📐 <b>Vaste volgorde:</b> 1. wie? 2. het voornaamwoord: <b>me · te · se · nos · se</b>. 3. de uitgang: -o, -as, -a, -amos, -an.</p>
+<p><i><b>Me</b> llamo · <b>te</b> llamas · <b>se</b> llama · <b>nos</b> llamamos · <b>se</b> llaman.</i></p>
+<p>🧠 Ezelsbruggetje: llamar<b>se</b> = «zich noemen». Het voornaamwoord hoort er <b>altijd</b> bij: «hoe heet je?» = <b>¿Cómo te llamas?</b> (letterlijk: hoe noem jij jezelf?). Zonder <i>te</i> vraag je «hoe roep jij?».</p>` }
   });
 })(window.SPT);

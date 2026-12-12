@@ -1080,6 +1080,22 @@ await micTests();
       ok(u4b.ex.filter(e => e.t === 'match').length >= 2 && (S.Gloss.lookup('está') || {}).t === 'estar', 'koppeloefening estar verandert de tikvertaling niet');
       ok(u4b.grammar.some(g => /eSTAr/.test(g.t) && /Uitzondering/.test(g.html)) && u4b.grammar.some(g => /twee vragen/.test(g.t) && /Uitzondering/.test(g.html) && /Reden/.test(g.html)), 'andere aanpak: ezelsbruggetje en stappenplan, uitzondering met reden');
     }
+    {
+      // Lupe-rapport 12 dec: cada día, gustar in twee vragen, contrastparen klok, al lado del als dictee, vervoegen in vaste volgorde
+      const T = S.Gen.tipFor, u5 = S.C.get('a1-05'), u6 = S.C.get('a1-06'), u4 = S.C.get('a1-04');
+      const dag = S.Gen.wordItem(S.C.word(u5, 20), 'type', u5);
+      ok(S.C.word(u5, 20).es === 'todos los días' && S.Gen.checkType('cada dia', dag).ok && S.Gen.checkType('cada día', dag).ok, 'elke dag: cada día telt goed, ook zonder accent');
+      ok(/twee vragen/.test(u6.grammar[0].t) && /Reden:/.test(u6.grammar[0].html) && /nunca|nooit/.test(u6.grammar[0].html), 'gustar: beslisregel in twee vragen bovenaan a1-06');
+      ok(/nos/.test(T('les', u6.ex[16].fb)) && /le/.test(T('La encanta cocinar.', u6.ex[12].fb)) && /infinitief/.test(T('Le encanta cocinando.', u6.ex[12].fb)) && /gustan/.test(T('Me gusta los tacos.', u6.ex[24].fb)), 'gustar: gerichte tips bij les/la/-ando/gusta los');
+      ok(u6.ex.filter(e => e.tag === 'gustar').length >= 30, 'gustar: kies-en-typ-oefeningen erbij');
+      ok(/volgende/.test(T('Son las ocho menos cuarto.', u5.ex[17].fb)) && /la una/.test(T('a la uno', u5.ex.find(e => e.s === 'Almuerzo ___ una.').fb)), 'klok: tip bij menos cuarto en la uno');
+      ok(['3:15', '3:30', '3:45', '8:15', '8:30', '8:45'].every(t => u5.ex.some(e => e.q === 'Hoe laat is het? ' + t)), 'klok: contrastparen voor hetzelfde uur');
+      ok(/drie losse/.test(T('delado', u4.ex[14].fb)) && /drie losse/.test(T('el banco esta delado del hotel', u4.ex.find(e => e.nl === 'De bank ligt naast het hotel.').fb)), 'al lado del: spellingtip');
+      ok(/vaste volgorde/.test(u4.grammar[0].t) && /Reden:/.test(u4.grammar[0].html), 'vervoegen: beslisregel bovenaan a1-04');
+      const cf = (v, p, u) => T(u, S.Gen.conjItem(v, 'pres', p).fb);
+      ok(/-an/.test(cf('viajar', 4, 'viaja')) && /-e/.test(cf('cocinar', 2, 'cocine')) && /te llamas/.test(cf('llamarse', 1, 'llamas')) && !cf('cocinar', 2, 'cocina') && !S.Gen.conjItem('pensar', 'pres', 0).fb, 'vervoegen: gerichte tip bij elke -ar-vervoegvraag, niet bij stamwisselaars');
+      ['c|viajar|pres', 'c|cocinar|pres', 'c|llamarse|pres'].forEach(k => ok(S.beslis[k], 'beslisregel ' + k));
+    }
     const md = S.md ? S.md('- **Titel** (uitleg erbij)\n  Waar: a1-04\n  Wat: iets\n- Tweede') : '';
     ok(!S.md || (md.match(/<li>/g) || []).length === 2 && md.includes('Waar: a1-04'), 'voorstellen: ingesprongen regels horen bij hetzelfde punt');
   }

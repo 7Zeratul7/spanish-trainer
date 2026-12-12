@@ -1061,4 +1061,176 @@
     { t: 'tr', nl: 'Ik moet nu beginnen.', a: ['Tengo que empezar ahora.', 'Ahora tengo que empezar.'], fb: [{ has: ['empiezar', 'empiezo'], tip: 'Na tengo que blijft het werkwoord onveranderd: <b>empezar</b>.' }], tag: 'obligation' },
     { t: 'tr', nl: 'Ik moet om zes uur opstaan.', a: ['Tengo que levantarme a las seis.', 'Me tengo que levantar a las seis.'], fb: INF_FB('levantarme', 'me levanto'), tag: 'obligation' }
   ] });
+  /* ---------- Lupe-rapport 12 dec, elfde ronde: weer een ándere vorm ----------
+     gustar → beslisregel in twee vragen bovenaan a1-06 (wie? → me/te/le/nos/les · wat? → gusta/gustan) + kies-en-typ;
+     klokkijken → contrastparen y cuarto / y media / menos cuarto voor hetzelfde uur, daarna de hele zin typen;
+     al lado del → dictee en vertaling van hele zinnen, met spellingtip (drie losse woorden);
+     presente -ar → vaste volgorde «eerst de persoon, dan de uitgang», typoefeningen met viajar, cocinar en llamarse. */
+  S.reworked = S.reworked.concat([
+    { tag: 'gustar', unit: 'a1-06', v: '1.127.0', date: '2026-12-12T15:30:00Z', what: 'ANDERE AANPAK gustar: beslisregel in twee vragen bovenaan a1-06 (wie vindt het leuk? → me/te/le/nos/les, «a nosotros» → nos · wat is leuk? één ding of infinitief → gusta/encanta, meer dingen → gustan/encantan; na gustar infinitief, nooit -ando), 16 kies-en-typ-oefeningen' },
+    { ids: ['x|a1-06|16', 'x|a1-06|12', 'x|a1-06|1', 'x|a1-06|24', 'x|a1-06|8'], v: '1.127.0', date: '2026-12-12T15:30:00Z', what: 'gerichte tip bij les/nosotros na «a nosotros», gusta + meervoud, «la encanta» en -ando na gustar' },
+    { tag: 'time', unit: 'a1-05', v: '1.127.0', date: '2026-12-12T15:30:00Z', what: 'ANDERE AANPAK klokkijken: contrastparen (hetzelfde uur met y cuarto / y media / menos cuarto), regel «menos cuarto noemt het volgende uur» (8:45 = las nueve menos cuarto), daarna de hele zin typen; a la una / a las siete' },
+    { ids: ['x|a1-05|7', 'x|a1-05|17'], v: '1.127.0', date: '2026-12-12T15:30:00Z', what: 'gerichte tip bij «las ocho menos cuarto» voor 8:45 en bij «y cuarto» voor :30' },
+    { tag: 'contractions', unit: 'a1-04', v: '1.127.0', date: '2026-12-12T15:30:00Z', what: 'ANDERE AANPAK al lado del: dictee en vertaling van hele zinnen met het blok al lado del / de la, spellingtip «drie losse woorden: al · lado · del»' },
+    { ids: ['x|a1-04|14', 'x|a1-04|5', 'x|a1-04|184'], v: '1.127.0', date: '2026-12-12T15:30:00Z', what: 'gerichte tip bij «delado», «allado» en «del lado»' },
+    { ids: ['c|viajar|pres', 'c|cocinar|pres', 'c|llamarse|pres'], v: '1.127.0', date: '2026-12-12T15:30:00Z', what: 'ANDERE AANPAK vervoegen: vaste volgorde (eerst de persoon, dan de uitgang -o/-as/-a/-amos/-an), tip «-e hoort niet bij het presente van -ar», llamarse altijd met me/te/se; gerichte tip bij elke vervoegvraag; 4 typoefeningen per werkwoord' }
+  ]);
+
+  /* ✅ «elke dag» = todos los días of cada día: staat in content/synoniemen.js */
+
+  /* ❤️ gustar: wie? en wat? */
+  const GUS_FB = [
+    { has: ['a nosotros les', 'a nosotros me', 'a nosotros nosotros', 'a nosotros le'], tip: 'Vraag 1: wie vindt het leuk? <b>A nosotros</b> = wij → <b>nos</b>. <i>A nosotros nos encanta bailar.</i>' },
+    { has: ['nosotros'], not: ['a nosotros nos'], tip: 'Vraag 1: wie vindt het leuk? Wij → <b>nos</b>. <i>Nosotros</i> zelf komt nooit direct vóór gusta: <i>(A nosotros) <b>nos</b> gusta…</i>' },
+    { has: ['la encanta', 'la gusta', 'lo encanta', 'lo gusta', 'la gustan', 'lo gustan'], tip: 'Bij gustar en encantar is het altijd <b>le</b> voor hij én zij: <i>(A ella) <b>le</b> encanta cocinar.</i> La/lo horen hier niet.' },
+    { has: ['cocinando', 'bailando', 'cantando', 'viajando', 'leyendo', 'nadando', 'comiendo', 'escribiendo', 'jugando'], tip: 'Na gustar / encantar komt altijd de <b>infinitief</b> (-ar, -er, -ir), nooit -ando/-iendo: <i>Le encanta <b>cocinar</b>.</i>' },
+    { has: ['gusta los', 'gusta las', 'encanta los', 'encanta las', 'interesa los', 'interesa las'], tip: 'Vraag 2: wat is leuk? <i>Los tacos</i> zijn méér dingen → <b>gustan / encantan</b>: <i>Me gustan los tacos.</i>' },
+    { has: ['gustan el', 'gustan la', 'encantan el', 'encantan la', 'gustan bailar', 'gustan cocinar', 'encantan cocinar', 'encantan bailar'], tip: 'Vraag 2: wat is leuk? Eén ding of een infinitief → <b>gusta / encanta</b>: <i>Me gusta el café. Nos encanta bailar.</i>' }
+  ];
+  // bij een invulzin is je antwoord alleen het woordje in het gat: daarom per zin een eigen tip
+  const WIE = (ok, wie) => [{ has: ['me', 'te', 'le', 'nos', 'les', 'la', 'lo', 'se', 'nosotros'].filter(x => x !== ok), tip: 'Vraag 1: wie vindt het leuk? ' + wie + ' → <b>' + ok + '</b>. (me ik · te jij · le hij/zij/u · nos wij · les zij/jullie)' }];
+  const WAT = (ok, wat) => [{ has: ok.endsWith('n') ? ok.slice(0, -1) : ok + 'n', tip: 'Vraag 2: wat is leuk? ' + wat + ' → <b>' + ok + '</b>.' }];
+  find('a1-06', 'A nosotros ___ encanta bailar.', 'cloze').fb = WIE('nos', '<i>A nosotros</i> = wij');
+  find('a1-06', 'A nosotros ___ encanta viajar.', 'cloze').fb = WIE('nos', '<i>A nosotros</i> = wij');
+  find('a1-06', 'A mis padres ___ gustan los perros.', 'cloze').fb = WIE('les', '<i>A mis padres</i> = zij (meer)');
+  find('a1-06', 'Me ___ las películas de terror.', 'cloze').fb = WAT('gustan', '<i>Las películas</i> = meer dingen');
+  [['Zij is dol op koken.', 'tr'], ['«Ik vind tacos lekker.»', 'mc']].forEach(([k, t]) => { const e = find('a1-06', k, t); e.fb = GUS_FB.concat(e.fb || []); });
+  Object.assign(find('a1-06', '— No me gusta el reguetón. — Ik wel!', 'mc'), { x: 'Reageren op «no me gusta»: ik wel = <b>a mí sí</b>. Ik ook = a mí también (na een positieve zin), ik ook niet = a mí tampoco (na een negatieve zin).' });
+  S.C.get('a1-06').grammar.unshift(
+    { t: 'Beslisregel: gustar in twee vragen', es: '¿A quién le gusta? ¿Qué le gusta?',
+      html: `<p>Stel jezelf twee vragen, altijd in deze volgorde:</p>
+<p><b>1. Wie vindt het leuk?</b> Dat geeft het woordje vooraan: <b>me</b> (ik) · <b>te</b> (jij) · <b>le</b> (hij, zij, u) · <b>nos</b> (wij) · <b>les</b> (zij, jullie, ustedes). Staat er <i>a nosotros</i>, dan is het <b>nos</b>; <i>a ella</i> → <b>le</b>; <i>a mis padres</i> → <b>les</b>.</p>
+<p><b>2. Wat is leuk?</b> Eén ding of een infinitief → <b>gusta / encanta</b>. Meer dingen → <b>gustan / encantan</b>.</p>
+<p>🧠 <b>Ezelsbruggetje:</b> wie → het woordje vooraan, wat → het einde van gusta. Na gustar komt altijd de <b>infinitief</b> (cocinar, bailar), nooit <s>cocinando</s>.</p>
+<p>⚠️ Uitzondering: twee of meer infinitieven blijven <b>gusta</b>: <i>Me gusta bailar y cantar.</i> Reden: activiteiten tellen samen als één ding (het dansen en zingen), niet als meervoud.</p>`,
+      table: [['wie?', 'wat?', 'zin', 'Nederlands'], ['wij → nos', 'cocinar (infinitief)', 'A nosotros nos gusta cocinar.', 'Wij koken graag.'], ['ik → me', 'los tacos (meer)', 'Me gustan los tacos.', 'Ik vind tacos lekker.'], ['zij (meer) → les', 'la música (één)', 'A ellos les encanta la música.', 'Zij zijn dol op muziek.'], ['zij → le', 'cocinar (infinitief)', 'Le encanta cocinar.', 'Zij is dol op koken.'], ['wij → nos', 'el fútbol (één)', 'Nos gusta el fútbol.', 'Wij houden van voetbal.']],
+      sum: '¿Quién? → me/te/le/nos/les. ¿Qué? → gusta o gustan.' }
+  );
+  X('a1-06', {
+    ex: [
+      // stap 1: kies het woordje (wie?)
+      { t: 'cloze', s: 'A nosotros ___ gusta cocinar.', a: ['nos'], o: ['nos', 'les', 'nosotros'], nl: 'Wij koken graag.', x: 'Wie? A nosotros = wij → nos.', fb: WIE('nos', '<i>A nosotros</i> = wij'), tag: 'gustar' },
+      { t: 'cloze', s: 'A ellos ___ encanta la música.', a: ['les'], o: ['les', 'le', 'nos'], nl: 'Zij zijn dol op muziek.', x: 'Wie? A ellos = zij (meer) → les.', fb: WIE('les', '<i>A ellos</i> = zij (meer)'), tag: 'gustar' },
+      { t: 'cloze', s: 'A ella ___ encanta cocinar.', a: ['le'], o: ['le', 'la', 'les'], nl: 'Zij is dol op koken.', x: 'Wie? A ella = zij (één) → le. Nooit la.', fb: WIE('le', '<i>A ella</i> = zij (één); ook bij een vrouw nooit la'), tag: 'gustar' },
+      { t: 'cloze', s: 'A ustedes ___ gusta viajar, ¿verdad?', a: ['les'], o: ['les', 'nos', 'le'], nl: 'Jullie reizen graag, toch?', x: 'Wie? A ustedes = jullie → les.', fb: WIE('les', '<i>A ustedes</i> = jullie'), tag: 'gustar' },
+      // stap 2: kies de vorm (wat?)
+      { t: 'cloze', s: 'Me ___ los tacos.', a: ['gustan'], o: ['gustan', 'gusta'], nl: 'Ik vind tacos lekker.', x: 'Wat? Los tacos = meer dingen → gustan.', fb: WAT('gustan', '<i>Los tacos</i> = meer dingen'), tag: 'gustar' },
+      { t: 'cloze', s: 'Nos ___ el fútbol.', a: ['gusta'], o: ['gusta', 'gustan'], nl: 'Wij houden van voetbal.', x: 'Wat? El fútbol = één ding → gusta.', fb: WAT('gusta', '<i>El fútbol</i> = één ding'), tag: 'gustar' },
+      { t: 'cloze', s: 'A mi mamá le ___ las flores.', a: ['encantan'], o: ['encantan', 'encanta'], nl: 'Mijn moeder is dol op bloemen.', x: 'Wat? Las flores = meer → encantan.', fb: WAT('encantan', '<i>Las flores</i> = meer dingen'), tag: 'gustar' },
+      { t: 'cloze', s: 'Le encanta ___.', h: 'koken', a: ['cocinar'], o: ['cocinar', 'cocinando', 'cocina'], nl: 'Zij is dol op koken.', x: 'Na encantar de infinitief: cocinar.', fb: GUS_FB, tag: 'gustar' },
+      // daarna zelf typen
+      { t: 'cloze', s: 'A nosotros ___ encanta la comida mexicana.', h: 'wij', a: ['nos'], nl: 'Wij zijn dol op Mexicaans eten.', fb: WIE('nos', '<i>A nosotros</i> = wij'), tag: 'gustar' },
+      { t: 'cloze', s: 'A mis amigos ___ gusta el béisbol.', h: 'zij', a: ['les'], nl: 'Mijn vrienden houden van honkbal.', fb: WIE('les', '<i>A mis amigos</i> = zij (meer)'), tag: 'gustar' },
+      { t: 'cloze', s: 'Me ___ las frutas tropicales.', h: 'gustar', a: ['gustan'], nl: 'Ik hou van tropisch fruit.', fb: WAT('gustan', '<i>Las frutas</i> = meer dingen'), tag: 'gustar' },
+      { t: 'cloze', s: 'A mi papá le ___ bailar salsa.', h: 'encantar', a: ['encanta'], nl: 'Mijn vader is dol op salsa dansen.', fb: WAT('encanta', '<i>Bailar</i> = een infinitief, telt als één ding').concat(GUS_FB), tag: 'gustar' },
+      { t: 'tr', nl: 'Wij koken graag.', a: ['Nos gusta cocinar.', 'A nosotros nos gusta cocinar.', 'Nos encanta cocinar.', 'A nosotros nos encanta cocinar.'], fb: GUS_FB, tag: 'gustar' },
+      { t: 'tr', nl: 'Ik vind tacos lekker.', a: ['Me gustan los tacos.', 'A mí me gustan los tacos.', 'Me encantan los tacos.'], fb: GUS_FB, tag: 'gustar' },
+      { t: 'tr', nl: 'Zij zijn dol op muziek.', a: ['Les encanta la música.', 'A ellos les encanta la música.', 'A ellas les encanta la música.'], fb: GUS_FB, tag: 'gustar' },
+      { t: 'tr', nl: 'Wij houden van voetbal.', a: ['Nos gusta el fútbol.', 'A nosotros nos gusta el fútbol.', 'Nos encanta el fútbol.'], fb: GUS_FB, tag: 'gustar' }
+    ],
+    say: [['A nosotros nos gusta cocinar.', 'Wij koken graag.'], ['Me gustan los tacos.', 'Ik vind tacos lekker.'], ['A ellos les encanta la música.', 'Zij zijn dol op muziek.'], ['Le encanta cocinar.', 'Zij is dol op koken.']]
+  });
+
+  /* 🕒 klokkijken: contrastparen voor hetzelfde uur */
+  const KLOK_FB = [
+    { has: ['las ocho menos cuarto'], tip: '<b>Menos cuarto</b> noemt het <b>volgende</b> uur: 8:45 is kwart vóór negen → <b>las nueve menos cuarto</b>. Las ocho menos cuarto is 7:45.' },
+    { has: ['las tres menos cuarto'], tip: '<b>Menos cuarto</b> noemt het <b>volgende</b> uur: 3:45 → <b>las cuatro menos cuarto</b>. Las tres menos cuarto is 2:45.' },
+    { has: ['a la uno', 'es la uno', 'la uno'], tip: 'Het is <b>la una</b> (vrouwelijk, want <i>la hora</i>): es la una, a la una. Nooit <s>la uno</s>.' }
+  ].concat(TIME_FB);
+  Object.assign(find('a1-05', 'Hoe zeg je «Het is kwart voor negen»?', 'mc'), { fb: KLOK_FB, x: 'Menos cuarto noemt het volgende uur: 8:45 = kwart vóór negen = las nueve menos cuarto.' });
+  find('a1-05', 'Hoe laat is het? 15:30', 'mc').fb = KLOK_FB;
+  const KLOK3 = (h, nxt) => [`Son las ${h} y cuarto.`, `Son las ${h} y media.`, `Son las ${nxt} menos cuarto.`];
+  const kies = (t, i, h, nxt, x) => { const o = KLOK3(h, nxt); return { t: 'mc', q: 'Hoe laat is het? ' + t, o: [o[i]].concat(o.filter((_, j) => j !== i)), x, fb: KLOK_FB, tag: 'time' }; };
+  X('a1-05', {
+    grammar: [
+      { t: 'Contrastparen: y cuarto, y media of menos cuarto?', es: 'El mismo reloj, tres horas distintas',
+        html: `<p>Kijk naar <b>dezelfde klok</b> met drie standen van de grote wijzer:</p>
+<p><b>:15 → y cuarto</b> (kwart óver het uur dat geweest is) · <b>:30 → y media</b> (half, ook vanaf het uur dat geweest is) · <b>:45 → menos cuarto</b> (kwart vóór het <b>volgende</b> uur).</p>
+<p>🧠 <b>Regel bij menos cuarto:</b> tel er eerst één uur bij op. 8:45 → 9 → <b>las nueve menos cuarto</b>. 12:45 → 1 → <b>la una menos cuarto</b>.</p>
+<p>⚠️ Let op bij <b>y media</b>: <i>las tres y media</i> = 15:30 = half <b>vier</b> in het Nederlands. Het Spaans noemt het uur dat geweest is, het Nederlands het uur dat komt.</p>
+<p>⚠️ Uitzondering: <i>Es la una menos cuarto</i> (12:45) staat in het enkelvoud, ook al is het nog geen één uur. Reden: het uur dat je noemt is <i>la una</i>, en es/la passen zich aan dat genoemde uur aan.</p>`,
+        table: [['klok', 'Spaans', 'Nederlands'], ['3:15', 'Son las tres y cuarto.', 'kwart over drie'], ['3:30', 'Son las tres y media.', 'half vier'], ['3:45', 'Son las cuatro menos cuarto.', 'kwart voor vier'], ['8:45', 'Son las nueve menos cuarto.', 'kwart voor negen'], ['1:15', 'Es la una y cuarto.', 'kwart over één']],
+        sum: ':15 y cuarto · :30 y media · :45 menos cuarto (+1 hora)' }
+    ],
+    ex: [
+      // kiezen: telkens hetzelfde uur, drie standen
+      kies('3:15', 0, 'tres', 'cuatro', ':15 = y cuarto (kwart over drie).'),
+      kies('3:30', 1, 'tres', 'cuatro', ':30 = y media. Son las tres y media = half vier.'),
+      kies('3:45', 2, 'tres', 'cuatro', ':45 = menos cuarto van het volgende uur: las cuatro menos cuarto.'),
+      kies('8:15', 0, 'ocho', 'nueve', ':15 = y cuarto.'),
+      kies('8:30', 1, 'ocho', 'nueve', ':30 = y media (half negen).'),
+      kies('8:45', 2, 'ocho', 'nueve', ':45 → tel één uur op: 9 → las nueve menos cuarto.'),
+      { t: 'mc', q: 'Hoe laat is het? 8:45', o: ['Son las nueve menos cuarto.', 'Son las ocho menos cuarto.'], x: 'Menos cuarto noemt het volgende uur. Las ocho menos cuarto = 7:45.', fb: KLOK_FB, tag: 'time' },
+      { t: 'mc', q: 'Hoe laat is het? 1:15', o: ['Es la una y cuarto.', 'Son las una y cuarto.', 'Es la uno y cuarto.'], x: 'Het uur is 1 → es la una (enkelvoud, vrouwelijk).', fb: KLOK_FB, tag: 'time' },
+      { t: 'cloze', s: 'Almuerzo ___ una.', a: ['a la'], o: ['a la', 'a las', 'a la uno'], nl: 'Ik lunch om één uur.', x: 'Om één uur = a la una.', fb: KLOK_FB, tag: 'time' },
+      { t: 'cloze', s: 'Mi clase es ___ siete.', a: ['a las'], o: ['a las', 'a la', 'las'], nl: 'Mijn les is om zeven uur.', x: 'Om + meer dan één uur → a las.', fb: KLOK_FB, tag: 'time' },
+      // daarna de hele zin typen
+      { t: 'tr', nl: 'Hoe laat is het? 8:45 (kwart voor negen)', a: ['Son las nueve menos cuarto.', 'Son las ocho y cuarenta y cinco.', 'Es cuarto para las nueve.', 'Son cuarto para las nueve.'], x: 'Menos cuarto: tel eerst één uur op (8 → 9).', fb: KLOK_FB, tag: 'time' },
+      { t: 'tr', nl: 'Hoe laat is het? 15:30 (half vier)', a: ['Son las tres y media.', 'Son las tres y treinta.'], x: 'Het Spaans noemt het uur dat geweest is: las tres y media.', fb: KLOK_FB, tag: 'time' },
+      { t: 'tr', nl: 'Hoe laat is het? 3:15 (kwart over drie)', a: ['Son las tres y cuarto.', 'Son las tres y quince.'], fb: KLOK_FB, tag: 'time' },
+      { t: 'tr', nl: 'Hoe laat is het? 1:15 (kwart over één)', a: ['Es la una y cuarto.', 'Es la una y quince.'], fb: KLOK_FB, tag: 'time' },
+      { t: 'tr', nl: 'Mijn les is om zeven uur.', a: ['Mi clase es a las siete.', 'Mi clase empieza a las siete.', 'Tengo clase a las siete.'], fb: KLOK_FB, tag: 'time' },
+      { t: 'tr', nl: 'Ik lunch om één uur.', a: ['Almuerzo a la una.', 'Yo almuerzo a la una.', 'A la una almuerzo.', 'Como a la una.', 'Yo como a la una.'], x: 'Om één uur = a la una (enkelvoud).', fb: KLOK_FB, tag: 'time' },
+      // presente: ustedes -an
+      { t: 'cloze', s: 'Ustedes ___ muy bien español.', h: 'hablar', a: ['hablan'], nl: 'Jullie spreken heel goed Spaans.', x: 'Ustedes → -an: hablan.', fb: [{ has: ['habla', 'hablas', 'hablamos', 'hablo'], tip: 'Eerst de persoon: <b>ustedes</b> → uitgang <b>-an</b>: habl<b>an</b>. Habla is alleen voor usted/hij/zij (één persoon).' }], tag: 'pres-regular' }
+    ],
+    say: [['Son las nueve menos cuarto.', 'Het is kwart voor negen.'], ['Son las tres y media.', 'Het is half vier.'], ['Es la una y cuarto.', 'Het is kwart over één.'], ['Mi clase es a las siete.', 'Mijn les is om zeven uur.'], ['Almuerzo a la una.', 'Ik lunch om één uur.']]
+  });
+
+  /* 🧱 al lado del: hele zinnen als dictee en vertaling + spelling */
+  const SPEL_FB = [{ has: ['delado', 'allado', 'alado', 'aldo'], tip: '✍️ <b>Al lado del</b> schrijf je als <b>drie losse woorden</b>: <b>al · lado · del</b>. Nooit aan elkaar (<s>delado</s>, <s>allado</s>).' }];
+  [['La panadería está ___ lado del banco.', 'cloze'], ['La farmacia está al lado ___ banco.', 'cloze'], ['El café está ___ hospital.', 'cloze']].forEach(([k, t]) => { const e = find('a1-04', k, t); e.fb = SPEL_FB.concat(e.fb || []); });
+  const BLOK_FB = SPEL_FB.concat(LADO_FB);
+  X('a1-04', {
+    grammar: [
+      { t: 'Al lado del: luisteren en schrijven', es: 'Al · lado · del',
+        html: `<p>Oefen <b>al lado del</b> nu als <b>hele zin</b>: luister, schrijf hem helemaal op en vertaal. Zo wordt het blok automatisch.</p>
+<p>✍️ <b>Spelling:</b> het blok bestaat uit <b>drie losse woorden</b>: <b>al · lado · del</b>. Je hoort het als één woord («alladodel»), maar je schrijft het nooit aan elkaar.</p>
+<p>Vrouwelijk woord erachter? Dan vier woorden: <b>al · lado · de · la</b> iglesia.</p>`,
+        table: [['Spaans', 'Nederlands'], ['El banco está al lado del hotel.', 'De bank ligt naast het hotel.'], ['La panadería está al lado del banco.', 'De bakkerij ligt naast de bank.'], ['El café está al lado del hospital.', 'Het café ligt naast het ziekenhuis.'], ['La farmacia está al lado de la iglesia.', 'De apotheek ligt naast de kerk.']],
+        sum: 'al · lado · del — tres palabras' }
+    ],
+    ex: [
+      { t: 'tr', nl: 'De bank ligt naast het hotel.', a: ['El banco está al lado del hotel.', 'El banco queda al lado del hotel.'], x: 'Drie losse woorden: al lado del hotel.', fb: BLOK_FB, tag: 'contractions' },
+      { t: 'tr', nl: 'De bakkerij ligt naast de bank.', a: ['La panadería está al lado del banco.', 'La panadería queda al lado del banco.'], fb: BLOK_FB, tag: 'contractions' },
+      { t: 'tr', nl: 'Het café ligt naast het ziekenhuis.', a: ['El café está al lado del hospital.', 'El café queda al lado del hospital.'], fb: BLOK_FB, tag: 'contractions' },
+      { t: 'tr', nl: 'De apotheek ligt naast de kerk.', a: ['La farmacia está al lado de la iglesia.', 'La farmacia queda al lado de la iglesia.'], x: 'La iglesia is vrouwelijk: al lado de la iglesia.', fb: BLOK_FB, tag: 'contractions' },
+      { t: 'cloze', s: 'El banco está ___ hotel.', h: 'naast (3 woorden)', a: ['al lado del'], nl: 'De bank ligt naast het hotel.', x: 'Al · lado · del: drie losse woorden.', fb: BLOK_FB, tag: 'contractions' },
+      { t: 'cloze', s: 'La farmacia está ___ iglesia.', h: 'naast (4 woorden)', a: ['al lado de la'], nl: 'De apotheek ligt naast de kerk.', fb: BLOK_FB, tag: 'contractions' },
+      { t: 'mc', q: 'Hoe schrijf je «naast de bank»?', o: ['al lado del banco', 'alado del banco', 'al lado delbanco', 'del lado al banco'], x: 'Drie losse woorden + het ding: al · lado · del banco.', tag: 'contractions' }
+    ],
+    say: [['El banco está al lado del hotel.', 'De bank ligt naast het hotel.'], ['La panadería está al lado del banco.', 'De bakkerij ligt naast de bank.'], ['El café está al lado del hospital.', 'Het café ligt naast het ziekenhuis.'], ['La farmacia está al lado de la iglesia.', 'De apotheek ligt naast de kerk.']]
+  });
+
+  /* 👤 vervoegen -ar: eerst de persoon, dan de uitgang */
+  const VERV_FB = (ok, wie, uit) => [{ has: ['viaje', 'viajes', 'viajemos', 'viajen', 'cocine', 'cocines', 'cocinemos', 'cocinen', 'llame', 'llames', 'llamemos', 'llamen'], tip: 'Een <b>-e</b> hoort niet bij het presente van een <b>-ar</b>-werkwoord. Eerst de persoon (<b>' + wie + '</b>), dan de uitgang <b>' + uit + '</b>: ' + ok + '.' }];
+  const LLAM_FB = (ok, pron) => [{ has: ok.replace(/^\w+ /, ''), not: ok, tip: 'Bij <b>llamarse</b> hoort het voornaamwoord er altijd bij: <b>' + pron + '</b> → ' + ok + '.' }];
+  S.C.get('a1-04').grammar.unshift(
+    { t: 'Beslisregel: vervoegen in vaste volgorde', es: 'Primero la persona, luego la terminación',
+      html: `<p>Bij een regelmatig <b>-ar</b>-werkwoord (viajar, cocinar, hablar) doe je altijd twee stappen:</p>
+<p><b>1. Wie doet het?</b> Zoek het onderwerp: yo, tú, usted/él/ella, nosotros of ustedes/ellos. <i>Mis padres</i> = ellos, <i>mi hermana</i> = ella.</p>
+<p><b>2. Kies de uitgang:</b> yo <b>-o</b> · tú <b>-as</b> · usted/hij/zij <b>-a</b> · nosotros <b>-amos</b> · ustedes/zij <b>-an</b>.</p>
+<p>🧠 <b>Ezelsbruggetje:</b> bij een -ar-werkwoord blijft de <b>a</b> staan (behalve bij yo). Een <b>-e</b> (<s>cocine</s>, <s>viajen</s>) hoort niet bij het presente van -ar.</p>
+<p>Bij <b>llamarse</b> hoort het voornaamwoord er altijd bij: <b>me</b> llamo, <b>te</b> llamas, <b>se</b> llama, <b>nos</b> llamamos, <b>se</b> llaman.</p>
+<p>⚠️ Uitzondering: <i>ustedes</i> betekent «jullie» of «u (meervoud)» maar krijgt de uitgang van ellos: <b>-an</b>, en <i>usted</i> de uitgang van hij/zij: <b>-a</b>. Reden: usted(es) komt van <i>vuestra(s) merced(es)</i>, waarover je in de derde persoon sprak.</p>`,
+      table: [['wie', 'viajar', 'cocinar', 'llamarse'], ['yo', 'viajo', 'cocino', 'me llamo'], ['tú', 'viajas', 'cocinas', 'te llamas'], ['usted / él / ella', 'viaja', 'cocina', 'se llama'], ['nosotros', 'viajamos', 'cocinamos', 'nos llamamos'], ['ustedes / ellos', 'viajan', 'cocinan', 'se llaman']],
+      sum: '¿Quién? → -o, -as, -a, -amos, -an.' }
+  );
+  X('a1-04', {
+    ex: [
+      { t: 'cloze', s: 'Ustedes ___ mucho.', h: 'viajar', a: ['viajan'], nl: 'Jullie reizen veel.', x: 'Ustedes → -an: viajan.', fb: [{ has: ['viaja', 'viajas', 'viajamos'], tip: 'Eerst de persoon: <b>ustedes</b> → <b>-an</b>: viaj<b>an</b>. Viaja is voor usted (één persoon).' }].concat(VERV_FB('viajan', 'ustedes', '-an')), tag: 'conj' },
+      { t: 'cloze', s: 'Mi hermana ___ a Perú en julio.', h: 'viajar', a: ['viaja'], nl: 'Mijn zus reist in juli naar Peru.', x: 'Mi hermana = ella → -a: viaja.', fb: VERV_FB('viaja', 'ella', '-a'), tag: 'conj' },
+      { t: 'cloze', s: 'Yo ___ en bus.', h: 'viajar', a: ['viajo'], nl: 'Ik reis met de bus.', fb: VERV_FB('viajo', 'yo', '-o'), tag: 'conj' },
+      { t: 'cloze', s: 'Nosotros ___ a México en diciembre.', h: 'viajar', a: ['viajamos'], nl: 'Wij reizen in december naar Mexico.', fb: VERV_FB('viajamos', 'nosotros', '-amos'), tag: 'conj' },
+      { t: 'cloze', s: 'Ella ___ bien.', h: 'cocinar', a: ['cocina'], nl: 'Zij kookt goed.', x: 'Ella → -a: cocina.', fb: VERV_FB('cocina', 'ella', '-a'), tag: 'conj' },
+      { t: 'cloze', s: 'Nosotros ___ en casa.', h: 'cocinar', a: ['cocinamos'], nl: 'Wij koken thuis.', fb: VERV_FB('cocinamos', 'nosotros', '-amos'), tag: 'conj' },
+      { t: 'cloze', s: '¿Tú ___ todos los días?', h: 'cocinar', a: ['cocinas'], nl: 'Kook jij elke dag?', fb: VERV_FB('cocinas', 'tú', '-as'), tag: 'conj' },
+      { t: 'cloze', s: 'Mis padres ___ los domingos.', h: 'cocinar', a: ['cocinan'], nl: 'Mijn ouders koken op zondag.', x: 'Mis padres = ellos → -an.', fb: VERV_FB('cocinan', 'ellos', '-an'), tag: 'conj' },
+      { t: 'cloze', s: 'Tú ___ llamas Ana.', a: ['te'], nl: 'Jij heet Ana.', x: 'Tú → te llamas.', fb: [{ has: ['se', 'me'], tip: 'Het voornaamwoord past bij de persoon: tú → <b>te</b>.' }], tag: 'conj' },
+      { t: 'cloze', s: '¿Cómo ___ tú?', h: 'llamarse', a: ['te llamas'], nl: 'Hoe heet jij?', fb: LLAM_FB('te llamas', 'te'), tag: 'conj' },
+      { t: 'cloze', s: 'Ella ___ Lucía.', h: 'llamarse', a: ['se llama'], nl: 'Zij heet Lucía.', fb: LLAM_FB('se llama', 'se'), tag: 'conj' },
+      { t: 'cloze', s: 'Ustedes ___ Pedro y Ana, ¿verdad?', h: 'llamarse', a: ['se llaman'], nl: 'Jullie heten Pedro en Ana, toch?', fb: LLAM_FB('se llaman', 'se').concat([{ has: ['se llama'], not: ['se llaman'], tip: 'Ustedes → <b>-an</b>: se llam<b>an</b>.' }]), tag: 'conj' }
+    ],
+    say: [['Ustedes viajan mucho.', 'Jullie reizen veel.'], ['Ella cocina bien.', 'Zij kookt goed.'], ['Nosotros cocinamos en casa.', 'Wij koken thuis.'], ['¿Cómo te llamas?', 'Hoe heet jij?']]
+  });
 })(window.SPT);
