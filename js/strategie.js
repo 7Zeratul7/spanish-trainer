@@ -212,7 +212,7 @@
   function full(e) {
     if (e.t === 'cloze') return /___/.test(e.s) && !/___.*___/.test(e.s) ? fill(e.s, e.o ? e.o[0] : (e.a || [])[0]) : null;
     if (e.t === 'tr') return (e.a || [])[0] || null;
-    if (e.t === 'order') return e.s;
+    if (e.t === 'order' || e.t === 'dict') return e.s;
     return null;
   }
   const words = s => String(s).trim().split(/\s+/).length;

@@ -171,4 +171,21 @@
 <p><i><b>Me</b> llamo · <b>te</b> llamas · <b>se</b> llama · <b>nos</b> llamamos · <b>se</b> llaman.</i></p>
 <p>🧠 Ezelsbruggetje: llamar<b>se</b> = «zich noemen». Het voornaamwoord hoort er <b>altijd</b> bij: «hoe heet je?» = <b>¿Cómo te llamas?</b> (letterlijk: hoe noem jij jezelf?). Zonder <i>te</i> vraag je «hoe roep jij?».</p>` }
   });
+
+  /* ---- toegevoegd 2026-12-14 (Lupe-voorstellen 14 dec): ser/estar in twee vragen, gustar vraag 3 (lidwoord), spelling getallen, yo = me … -o ---- */
+  S.beslis['ser-estar'] = { t: 'Beslisregel: ser of estar in twee vragen', html: `<p>Stel jezelf twee vragen, altijd in deze volgorde:</p>
+<p><b>1. Gaat het om waar iets staat of hoe het nu gaat?</b> → <b>estar</b>. <i>El banco está enfrente del parque. ¿Cómo está usted? Todo está bien.</i></p>
+<p><b>2. Gaat het om wat of wie iets is, of om wanneer een gebeurtenis plaatsvindt?</b> → <b>ser</b>. <i>Mi hermana es cocinera. Mi almuerzo es a la una. La fiesta es el sábado.</i></p>
+<p>🧠 Ezelsbruggetje: ding of persoon + plek of gevoel → <b>estar</b> (een <b>st</b>and of <b>st</b>ek). Gebeurtenis + tijd → <b>ser</b>.</p>
+<p>⚠️ Uitzondering: waar een <b>feest of evenement</b> plaatsvindt zeg je met <b>ser</b>: <i>¿Dónde es la fiesta?</i> Reden: het gaat om «plaatsvinden», niet om waar een ding staat.</p>` };
+  S.beslis.gustar = Object.assign({}, S.beslis.gustar, { t: 'Beslisregel: gustar in drie vragen', html: S.beslis.gustar.html + `
+<p><b>3. Is het een soort of algemeen ding?</b> → na gustar / encantar altijd <b>el / la / los / las</b>: <i>Me gusta <b>la</b> comida picante. No me gusta <b>la</b> salsa.</i> Na <b>bailar</b> (dans) en <b>hablar</b> (taal) géén lidwoord: <i>Bailo salsa. Hablo español.</i></p>
+<p>⚠️ Uitzondering: <b>tocar</b> + instrument krijgt meestal wél een lidwoord: <i>Toco la guitarra.</i> Reden: het instrument is een bepaald ding dat je bespeelt, geen naam van een activiteit zoals een dans of taal.</p>` });
+  S.beslis.numbers = { t: 'Spellinghulp: getallen', html: `<p>In Latijns-Amerika klinken s en z hetzelfde, dus je hoort de spelling niet. Drie houvasten:</p>
+<ol><li><b>diez</b> met een <b>z</b>. 🧠 10 sluit je eerste rijtje af, z sluit het alfabet af.</li>
+<li><b>veinti-</b> houdt de <b>ei</b> van veinte: <b>vein</b>ticinco. 🧠 <i>Venti</i> is Italiaans.</li>
+<li>Vanaf 31: <b>tiental + y + eenheid</b>: <i>cuarenta y siete, setenta y seis</i>.</li></ol>
+<p>⚠️ Uitzondering: veintidós, veintitrés en veintiséis krijgen een accent, de andere 21–29 niet. Reden: de klemtoon valt op de laatste lettergreep en het woord eindigt op een klinker of -s.</p>` };
+  S.beslis.reflexive = Object.assign({}, S.beslis.reflexive, { html: `<p>🎧 <b>Tip: yo = me … -o.</b> Over jezelf zeg je altijd twee stukjes: <b>me</b> vooraan, <b>-o</b> achteraan: <i>Me levanto. Me ducho. Me acuesto.</i> Mi hermano → <i>se levanta</i>.</p>
+` + S.beslis.reflexive.html });
 })(window.SPT);

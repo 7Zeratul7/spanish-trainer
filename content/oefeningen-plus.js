@@ -1233,4 +1233,196 @@
     ],
     say: [['Ustedes viajan mucho.', 'Jullie reizen veel.'], ['Ella cocina bien.', 'Zij kookt goed.'], ['Nosotros cocinamos en casa.', 'Wij koken thuis.'], ['¿Cómo te llamas?', 'Hoe heet jij?']]
   });
+
+  /* ---------- Lupe-rapport 14 dec, twaalfde ronde: weer een ándere vorm ----------
+     lidwoord na gustar → derde vraag in de gustar-beslisregel (algemeen ding → el/la/los/las; dans/taal na bailar/hablar → geen) + minimale paren;
+     ser/estar → beslisregel in twee vragen bovenaan a1-04 (waar/hoe nu → estar · wat/wie, wanneer een gebeurtenis → ser) + kies-en-typ;
+     getallen → spellinghulp (diez met z, veinti- met ei, y vanaf 31) + echt dictee (🎧, nieuw oefentype 'dict') met gerichte tip;
+     wederkerend → dictee van hele zinnen met yo = me … -o;
+     accenten → sí/si, más/mas, reguetón als woorden met voorbeeldzin, uitleg waarom één lettergreep hier tóch een accent krijgt. */
+  const i5 = S.C.get('a1-05').vocab.length, i6 = S.C.get('a1-06').vocab.length, i3 = S.C.get('a1-03').vocab.length;
+  const RW14 = { v: '1.128.0', date: '2026-12-14T01:00:00Z' };
+  S.reworked = S.reworked.concat([
+    Object.assign({ tag: 'articles', unit: 'a1-06', what: 'ANDERE AANPAK lidwoord na gustar: derde vraag in de gustar-beslisregel («is het een soort/algemeen ding? → el/la/los/las; na bailar/hablar + dans/taal geen lidwoord»), 6 minimale paren met/zonder lidwoord, invullen en vertalen, tip bij «comido»' }, RW14),
+    Object.assign({ ids: ['x|a1-06|26', 'x|a1-06|27'], what: 'gerichte tip bij een ontbrekend lidwoord na gustar/encantar en bij «comido» (= gegeten) in plaats van «comida»' }, RW14),
+    Object.assign({ tag: 'ser-estar', unit: 'a1-04', what: 'ANDERE AANPAK ser/estar: beslisregel in twee vragen bovenaan a1-04 (waar iets staat of hoe het nu gaat → estar · wat/wie iets is of wanneer een gebeurtenis plaatsvindt → ser), uitzondering ¿Dónde es la fiesta? met reden, 10 kies-en-typ-oefeningen + 3 vertalingen' }, RW14),
+    Object.assign({ tag: 'numbers', unit: 'a1-03', what: 'ANDERE AANPAK getallen: spellinghulp (diez met z, veinti- = «vein» zoals veinte, nooit «venti»; tiental + y + eenheid vanaf 31) en 7 dicteegetallen (luisteren en in letters schrijven) met gerichte tip bij «dies» en «venticinco»' }, RW14),
+    Object.assign({ ids: ['x|a1-03|18', 'x|a1-03|8'], what: 'gerichte tip bij setentaiséis/sesenta en cuatro y siete/cuarentisiete: tiental + y + eenheid' }, RW14),
+    Object.assign({ tag: 'reflexive', unit: 'a1-08', what: 'ANDERE AANPAK me levanto: 6 dicteezinnen (yo steeds met me), tip «yo = me … -o», gerichte tip bij «me levanta» en «levanto» zonder me' }, RW14),
+    Object.assign({ ids: ['w|a1-06|' + i6, 'w|a1-06|' + (i6 + 1), 'w|a1-05|' + i5], what: 'accenten die de betekenis veranderen: sí/si, más/mas en reguetón als woorden met voorbeeldzin en tip, kiesoefeningen' }, RW14)
+  ]);
+
+  /* ❤️ lidwoord na gustar: vraag 3 */
+  const ART_FB = [
+    { has: 'comido', tip: '<b>Comido</b> betekent «gegeten». Het eten (het ding) is <b>la comida</b>: <i>Me gusta <b>la comida</b> picante.</i>' },
+    { has: ['bailo la', 'bailar la', 'bailamos la', 'baila la', 'hablo el', 'hablar el', 'hablamos el', 'habla el'], tip: 'Vraag 3: na <b>bailar</b> (een dans) en <b>hablar</b> (een taal) komt <b>géén</b> lidwoord: <i>Bailo salsa. Hablo español.</i>' },
+    { has: ['gusta comida', 'encanta comida', 'gusta futbol', 'encanta futbol', 'gusta salsa', 'encanta salsa', 'gusta musica', 'encanta musica', 'gusta cafe', 'gusta regueton', 'encanta regueton', 'gusta reggaeton', 'gusta picante', 'mas regueton', 'gustan tacos', 'encantan tacos', 'gusta chocolate', 'gusta cumbia'],
+      tip: 'Vraag 3: is het een soort of algemeen ding? Dan na gustar / encantar <b>altijd</b> el / la / los / las: <i>Me gusta <b>la</b> comida picante. Nos gusta <b>el</b> fútbol. No me gusta <b>la</b> salsa.</i>' }
+  ];
+  [['Ik hou van pittig eten.', 'tr'], ['Wij houden van voetbal.', 'tr']].forEach(([k, t]) => { const e = find('a1-06', k, t); e.fb = ART_FB.concat(e.fb || []); });
+  {
+    const g = S.C.get('a1-06').grammar[0]; // de gustar-beslisregel van 12 dec: nu met een derde vraag
+    g.t = 'Beslisregel: gustar in drie vragen';
+    g.html += `
+<p><b>3. Is het een soort of algemeen ding?</b> (eten, muziek, een sport, een dans in het algemeen) → na gustar / encantar <b>altijd el / la / los / las</b>: <i>Me gusta <b>la</b> comida picante. Nos gusta <b>el</b> fútbol. No me gusta <b>la</b> salsa. Me gusta <b>el</b> reguetón.</i></p>
+<p>Na <b>bailar</b> (een dans) en <b>hablar</b> (een taal) zeg je juist <b>géén</b> lidwoord: <i>Bailo salsa. Hablo español.</i> Net als in het Nederlands: «ik dans salsa», «ik spreek Spaans».</p>
+<p>🧠 <b>Ezelsbruggetje:</b> vindt iemand iets leuk (gustar, encantar, odiar)? Dan staat het ding er mét lidwoord. Dóe je het (bailar, hablar)? Dan zonder.</p>
+<p>⚠️ Uitzondering: bij <b>tocar</b> + instrument zeg je meestal wél het lidwoord: <i>Toco <b>la</b> guitarra.</i> Reden: het instrument is een bepaald ding dat je bespeelt (zoals «de gitaar pakken»), geen naam van een activiteit zoals een dans of een taal.</p>`;
+    g.table = g.table.concat([['ik → me', 'la comida (algemeen → la)', 'Me gusta la comida picante.', 'Ik hou van pittig eten.'], ['— (bailar)', 'salsa (dans → geen lidwoord)', 'Bailo salsa.', 'Ik dans salsa.']]);
+    g.sum = '¿Quién? → me/te/le/nos/les. ¿Qué? → gusta o gustan. ¿Algo en general? → el/la/los/las.';
+  }
+
+  /* ✍️ accenten die de betekenis veranderen */
+  const SI_FB = [{ has: 'si', tip: '<b>Sí</b> met accent = «ja». <b>Si</b> zonder accent = «als». Je hoort geen verschil, het accent laat zien welk woord het is.' }];
+  const MAS_FB = [{ has: 'mas', tip: '<b>Más</b> met accent = «meer». Zonder accent (<i>mas</i>) is een ouderwets woord voor «maar»; daarvoor zeg je nu <i>pero</i>.' }];
+  X('a1-05', {
+    vocab: [
+      ['si', 'als (voorwaarde)', 'Zonder accent. Si tengo tiempo, voy. = Als ik tijd heb, ga ik. Met accent is het sí = ja.'],
+      ['más tarde', 'later', 'Más met accent = meer (letterlijk «meer laat»). Hasta más tarde = tot straks.']
+    ]
+  });
+  X('a1-06', {
+    vocab: [
+      ['el reguetón', 'reguetón (muziek)', 'Uit Puerto Rico. Met accent: re-gue-TÓN. Me gusta el reguetón. = Ik hou van reguetón.'],
+      ['más', 'meer', 'Met accent. Sí, me gusta más el reguetón. = Ja, ik hou meer van reguetón.']
+    ],
+    grammar: [
+      { t: 'Accenten die de betekenis veranderen: sí, más, reguetón', es: 'Sí, me gusta más el reguetón.',
+        html: `<p>Sommige woorden klinken precies hetzelfde. Het accent laat zien welk woord je bedoelt:</p>
+<ul><li><b>sí</b> = ja · <b>si</b> = als. <i>¿Te gusta? — <b>Sí</b>. · <b>Si</b> tengo tiempo, voy.</i></li>
+<li><b>más</b> = meer · <i>mas</i> = maar (ouderwets; zeg <i>pero</i>). <i>Me gusta <b>más</b> la salsa.</i></li></ul>
+<p>⚠️ Uitzondering: woorden van één lettergreep krijgen normaal <b>géén</b> accent (sol, mar, fue). <b>Sí</b> en <b>más</b> (en ook tú, él, mí) wél. Reden: het accent onderscheidt twee woorden die hetzelfde klinken: sí ↔ si, más ↔ mas, tú ↔ tu.</p>
+<p><b>Reguetón</b> volgt gewoon de regel: de klemtoon ligt op de laatste lettergreep (re-gue-<b>TÓN</b>) en het woord eindigt op <b>-n</b>, dus komt er een accent. Zo ook: canción, corazón, jamón.</p>
+<p>🧠 <b>Ezelsbruggetje:</b> «ja» is een stellig woord en krijgt een streepje erbij: <b>sí</b>. «Meer» is méér, dus ook iets extra: <b>más</b>.</p>`,
+        table: [['met accent', 'zonder accent', 'voorbeeld'], ['sí = ja', 'si = als', 'Sí, voy si tengo tiempo.'], ['más = meer', 'mas = maar (ouderwets)', 'Me gusta más el reguetón.'], ['tú = jij', 'tu = jouw', 'Tú tienes tu libro.']],
+        sum: 'sí (ja) · si (als) · más (meer) · reguetón' }
+    ],
+    ex: [
+      // lidwoord: minimale paren (met of zonder?)
+      { t: 'mc', q: '«Ik hou van pittig eten.» Met of zonder lidwoord?', o: ['Me gusta la comida picante.', 'Me gusta comida picante.'], x: 'Algemeen ding na gustar → altijd lidwoord: la comida.', fb: ART_FB, tag: 'articles' },
+      { t: 'mc', q: '«Wij houden van voetbal.» Met of zonder lidwoord?', o: ['Nos gusta el fútbol.', 'Nos gusta fútbol.'], x: 'Een sport in het algemeen na gustar → el fútbol.', fb: ART_FB, tag: 'articles' },
+      { t: 'mc', q: '«Ik hou niet van salsa.» Met of zonder lidwoord?', o: ['No me gusta la salsa.', 'No me gusta salsa.'], x: 'Ook in een ontkenning: na gustar het lidwoord, la salsa.', fb: ART_FB, tag: 'articles' },
+      { t: 'mc', q: '«Ik dans salsa.» Met of zonder lidwoord?', o: ['Bailo salsa.', 'Bailo la salsa.'], x: 'Na bailar (een dans) géén lidwoord: bailo salsa.', fb: ART_FB, tag: 'articles' },
+      { t: 'mc', q: '«Ik hou van reguetón.» Met of zonder lidwoord?', o: ['Me gusta el reguetón.', 'Me gusta reguetón.'], x: 'Muziek in het algemeen na gustar → el reguetón.', fb: ART_FB, tag: 'articles' },
+      { t: 'mc', q: '«Ik spreek Spaans.» Met of zonder lidwoord?', o: ['Hablo español.', 'Hablo el español.'], x: 'Na hablar (een taal) géén lidwoord: hablo español.', fb: ART_FB, tag: 'articles' },
+      { t: 'cloze', s: 'Me encanta ___ comida mexicana.', h: 'lidwoord', a: ['la'], nl: 'Ik ben dol op Mexicaans eten.', x: 'Algemeen ding na encantar → la comida.', tag: 'articles' },
+      { t: 'cloze', s: 'No me gusta ___ café sin azúcar.', h: 'lidwoord', a: ['el'], nl: 'Ik hou niet van koffie zonder suiker.', x: 'Ook na no me gusta: el café.', tag: 'articles' },
+      { t: 'cloze', s: 'A mi hermana le gustan ___ perros.', h: 'lidwoord', a: ['los'], nl: 'Mijn zus houdt van honden.', x: 'Meer honden, algemeen → los perros.', tag: 'articles' },
+      { t: 'tr', nl: 'Ik hou niet van salsa.', a: ['No me gusta la salsa.', 'A mí no me gusta la salsa.'], fb: ART_FB, tag: 'articles' },
+      { t: 'tr', nl: 'Ik dans salsa.', a: ['Bailo salsa.', 'Yo bailo salsa.'], x: 'Na bailar geen lidwoord.', fb: ART_FB, tag: 'articles' },
+      { t: 'tr', nl: 'Ik hou van reguetón.', a: ['Me gusta el reguetón.', 'A mí me gusta el reguetón.', 'Me encanta el reguetón.'], fb: ART_FB, tag: 'articles' },
+      // accenten: sí / si, más
+      { t: 'cloze', s: '¿Te gusta la salsa? — ¡___, mucho!', a: ['Sí'], o: ['Sí', 'Si'], nl: 'Hou je van salsa? — Ja, heel erg!', x: 'Ja = sí, met accent.', fb: SI_FB },
+      { t: 'cloze', s: '___ tengo tiempo, voy a la fiesta.', a: ['Si'], o: ['Si', 'Sí'], nl: 'Als ik tijd heb, ga ik naar het feest.', x: 'Als = si, zonder accent.', fb: SI_FB },
+      { t: 'cloze', s: 'Me gusta ___ el reguetón que la salsa.', a: ['más'], o: ['más', 'mas'], nl: 'Ik hou meer van reguetón dan van salsa.', x: 'Meer = más, met accent.', fb: MAS_FB },
+      { t: 'mc', q: '«Ja, ik hou meer van reguetón.»', o: ['Sí, me gusta más el reguetón.', 'Si, me gusta mas el reguetón.', 'Sí, me gusta más reguetón.'], x: 'Sí (ja) en más (meer) met accent, en na gustar het lidwoord: el reguetón.', fb: [{ has: 'mas regueton', tip: ART_FB[2].tip }, { has: 'si', tip: 'Let op de accenten: <b>sí</b> = ja (si = als) en <b>más</b> = meer.' }] },
+      { t: 'tr', nl: 'Ja, ik hou meer van reguetón.', a: ['Sí, me gusta más el reguetón.', 'Sí, a mí me gusta más el reguetón.', 'Sí, me encanta más el reguetón.'], x: 'Let op de accenten: sí, más, reguetón.', fb: ART_FB }
+    ],
+    say: [['Me gusta la comida picante.', 'Ik hou van pittig eten.'], ['No me gusta la salsa.', 'Ik hou niet van salsa.'], ['Bailo salsa.', 'Ik dans salsa.'], ['Sí, me gusta más el reguetón.', 'Ja, ik hou meer van reguetón.']]
+  });
+
+  /* 📐 ser of estar: beslisregel in twee vragen, bovenaan a1-04 */
+  const SE = (ok, tip) => [{ has: ok === 'es' ? ['esta', 'estan', 'estoy', 'estas', 'estamos'] : ['es', 'son', 'soy', 'eres', 'somos'], tip }];
+  const T_EVENT = 'Vraag 2: wanneer een <b>gebeurtenis</b> plaatsvindt (lunch, feest, les) → <b>ser</b>: <i>es a la una, es el sábado</i>.';
+  const T_WIE = 'Vraag 2: <b>wat of wie</b> iemand is (beroep, naam, herkomst) → <b>ser</b>: <i>es cocinera</i>.';
+  const T_WAAR = 'Vraag 1: <b>waar</b> iets staat of ligt → <b>estar</b>: <i>está enfrente del parque</i>.';
+  const T_HOE = 'Vraag 1: <b>hoe het nu gaat</b> → <b>estar</b>: <i>¿Cómo está usted? Está bien.</i>';
+  S.C.get('a1-04').grammar.unshift(
+    { t: 'Beslisregel: ser of estar in twee vragen', es: '¿Dónde o cómo? → estar. ¿Qué, quién o cuándo? → ser.',
+      html: `<p>Stel jezelf twee vragen, altijd in deze volgorde:</p>
+<p><b>1. Gaat het om waar iets staat of hoe het nu gaat?</b> → <b>estar</b>. <i>El banco <b>está</b> enfrente del parque. ¿Cómo <b>está</b> usted? Todo <b>está</b> bien.</i></p>
+<p><b>2. Gaat het om wat of wie iets is, of om wanneer een gebeurtenis plaatsvindt?</b> → <b>ser</b>. <i>Mi hermana <b>es</b> cocinera. Mi almuerzo <b>es</b> a la una. La fiesta <b>es</b> el sábado.</i></p>
+<p>🧠 <b>Ezelsbruggetje:</b> een ding of persoon + een plek of gevoel → <b>estar</b>. Een gebeurtenis (almuerzo, fiesta, clase, concierto) + een tijd → <b>ser</b>.</p>
+<p>⚠️ Uitzondering: ook <b>waar</b> een gebeurtenis plaatsvindt zeg je met <b>ser</b>: <i>¿Dónde <b>es</b> la fiesta? El concierto <b>es</b> en el parque.</i> Reden: een feest «staat» nergens zoals een gebouw; ser betekent hier «plaatsvinden».</p>
+<p><i>Está bien</i> (oké, het is goed) is een vaste uitdrukking met estar: het zegt hoe iets nu is.</p>`,
+      table: [['vraag', 'werkwoord', 'zin', 'Nederlands'], ['waar staat het?', 'estar', 'El banco está enfrente del parque.', 'De bank is tegenover het park.'], ['hoe gaat het nu?', 'estar', '¿Cómo está usted?', 'Hoe gaat het met u?'], ['wanneer is de gebeurtenis?', 'ser', 'Mi almuerzo es a la una.', 'Mijn lunch is om één uur.'], ['wanneer is de gebeurtenis?', 'ser', 'La fiesta es el sábado.', 'Het feest is op zaterdag.'], ['wie of wat is het?', 'ser', 'Mi hermana es cocinera.', 'Mijn zus is kokkin.']],
+      sum: '¿Dónde o cómo está? → estar · ¿Qué, quién, cuándo es? → ser' }
+  );
+  X('a1-04', {
+    ex: [
+      // kiezen
+      { t: 'cloze', s: 'Mi almuerzo ___ a la una.', a: ['es'], o: ['es', 'está'], nl: 'Mijn lunch is om één uur.', x: 'Wanneer een gebeurtenis plaatsvindt → ser: es.', fb: SE('es', T_EVENT), tag: 'ser-estar' },
+      { t: 'cloze', s: 'El banco ___ enfrente del parque.', a: ['está'], o: ['está', 'es'], nl: 'De bank is tegenover het park.', x: 'Waar iets staat → estar: está.', fb: SE('está', T_WAAR), tag: 'ser-estar' },
+      { t: 'cloze', s: 'La fiesta ___ el sábado.', a: ['es'], o: ['es', 'está'], nl: 'Het feest is op zaterdag.', x: 'Wanneer een gebeurtenis plaatsvindt → ser: es.', fb: SE('es', T_EVENT), tag: 'ser-estar' },
+      { t: 'cloze', s: '¿Cómo ___ usted?', a: ['está'], o: ['está', 'es'], nl: 'Hoe gaat het met u?', x: 'Hoe het nu gaat → estar: está.', fb: SE('está', T_HOE), tag: 'ser-estar' },
+      { t: 'cloze', s: 'Mi hermana ___ cocinera.', a: ['es'], o: ['es', 'está'], nl: 'Mijn zus is kokkin.', x: 'Wat iemand is (beroep) → ser: es.', fb: SE('es', T_WIE), tag: 'ser-estar' },
+      // zelf typen
+      { t: 'cloze', s: 'La clase ___ a las diez.', h: 'ser / estar', a: ['es'], nl: 'De les is om tien uur.', x: 'Gebeurtenis + tijd → ser.', fb: SE('es', T_EVENT), tag: 'ser-estar' },
+      { t: 'cloze', s: 'Todo ___ bien, gracias.', h: 'ser / estar', a: ['está'], nl: 'Alles is goed, dank je.', x: 'Hoe het nu gaat → estar.', fb: SE('está', T_HOE), tag: 'ser-estar' },
+      { t: 'cloze', s: 'El hotel ___ cerca de la playa.', h: 'ser / estar', a: ['está'], nl: 'Het hotel ligt dicht bij het strand.', x: 'Waar iets staat → estar.', fb: SE('está', T_WAAR), tag: 'ser-estar' },
+      { t: 'cloze', s: 'Mi papá ___ doctor.', h: 'ser / estar', a: ['es'], nl: 'Mijn vader is dokter.', x: 'Beroep → ser.', fb: SE('es', T_WIE), tag: 'ser-estar' },
+      { t: 'cloze', s: 'El concierto ___ en el parque.', h: 'ser / estar', a: ['es'], nl: 'Het concert is in het park.', x: '⚠️ Uitzondering: waar een gebeurtenis plaatsvindt → ser. Reden: een concert «staat» nergens; ser = plaatsvinden.', fb: SE('es', '⚠️ Uitzondering: een <b>gebeurtenis</b> (concierto, fiesta) vindt plaats → <b>ser</b>, ook bij een plek. Reden: een concert «staat» nergens zoals een gebouw.'), tag: 'ser-estar' },
+      // vertalen
+      { t: 'tr', nl: 'Het feest is op zaterdag.', a: ['La fiesta es el sábado.', 'La fiesta es este sábado.'], fb: [{ has: ['esta el', 'esta este', 'esta en'], tip: T_EVENT }], tag: 'ser-estar' },
+      { t: 'tr', nl: 'Mijn lunch is om één uur.', a: ['Mi almuerzo es a la una.', 'Almuerzo a la una.', 'Yo almuerzo a la una.'], fb: [{ has: ['esta a', 'estan a'], tip: T_EVENT }], tag: 'ser-estar' },
+      { t: 'tr', nl: 'De bank is tegenover het park.', a: ['El banco está enfrente del parque.', 'El banco queda enfrente del parque.', 'El banco está frente al parque.'], fb: [{ has: ['es enfrente', 'es frente', 'es en'], tip: T_WAAR }].concat(LADO_FB || []), tag: 'ser-estar' }
+    ],
+    say: [['Mi almuerzo es a la una.', 'Mijn lunch is om één uur.'], ['El banco está enfrente del parque.', 'De bank is tegenover het park.'], ['La fiesta es el sábado.', 'Het feest is op zaterdag.'], ['¿Cómo está usted?', 'Hoe gaat het met u?'], ['Mi hermana es cocinera.', 'Mijn zus is kokkin.']]
+  });
+
+  /* 🔢 getallen: spellinghulp + echt dictee */
+  const EEN = ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+  const NUM_FB = [
+    { has: ['dies', 'diesiseis', 'diesisiete', 'diesiocho', 'diesinueve'], tip: '✍️ Tien is <b>diez</b>, met een <b>z</b>. In Latijns-Amerika klinken s en z hetzelfde, dus je moet het zien: 10 is het einde van je eerste rijtje, en de z is de laatste letter van het alfabet: die<b>z</b>.' },
+    { has: ['venti', 'vente'].concat(EEN.map(e => 'venti' + e)), tip: '✍️ Twintig is <b>veinte</b>, dus 21–29 beginnen ook met <b>vein</b>: <b>vein</b>ticinco. <i>Venti</i> is Italiaans; het Spaans heeft de <b>ei</b> van veinte.' },
+    { has: EEN.map(e => 'veinte ' + e).concat(EEN.map(e => 'veinte y ' + e), EEN.map(e => 'veinte' + e)), tip: '21–29 schrijf je als <b>één woord</b>, en de -e van veinte wordt een <b>-i</b>: veinte + cinco → <b>veinticinco</b>.' },
+    { has: ['setentaiseis', 'setentayseis', 'setenta seis', 'cuarentaisiete', 'cuarentaysiete', 'cuarenta siete', 'cuarentisiete', 'cuatro y siete', 'setentiseis'], tip: 'Vanaf 31: <b>tiental + y + eenheid</b>, in drie losse woorden: <b>setenta y seis</b>, <b>cuarenta y siete</b>.' },
+    { has: 'sesenta', tip: '<b>Sesenta</b> is 60. Zeventig is <b>setenta</b> (met een t, zoals «siete»).' }
+  ];
+  find('a1-03', 'Hoe schrijf je 76?', 'mc').fb = NUM_FB;
+  find('a1-03', 'Hoe schrijf je 47?', 'mc').fb = NUM_FB;
+  const LETTERS = '✍️ Schrijf het getal in letters';
+  X('a1-03', {
+    vocab: [['veinticinco', 'vijfentwintig', 'Eén woord, met ei zoals veinte: vein-ti-cin-co. Nooit «venti».']],
+    grammar: [
+      { t: 'Spellinghulp: diez, veinticinco en de y', es: 'Diez con z, veinti con ei',
+        html: `<p>In Latijns-Amerika klinken <b>s</b>, <b>z</b> en <b>c</b> (vóór e/i) precies hetzelfde. Je hoort de spelling dus niet: leer deze drie houvasten.</p>
+<ol><li><b>diez</b> (10) schrijf je met een <b>z</b>, niet met een s. 🧠 10 is het einde van je eerste rijtje getallen, en de z is de laatste letter van het alfabet.</li>
+<li><b>veinti-</b> (21–29) houdt de <b>ei</b> van <b>veinte</b>: vein-ti-cin-co. 🧠 <i>Venti</i> is Italiaans (zoals de grote beker koffie); het Spaans heeft een <b>i</b> extra: v<b>ei</b>nticinco. De -e van veinte wordt -i, en alles is één woord.</li>
+<li>Vanaf <b>31</b>: <b>tiental + y + eenheid</b>, drie losse woorden: <i>cuarenta y siete, setenta y seis</i>.</li></ol>
+<p>16–19 gaan net zo als 21–29: <i>dieci</i>séis, <i>dieci</i>siete. De z van diez wordt hier een <b>c</b>, omdat er een i achter komt.</p>
+<p>⚠️ Uitzondering: <b>veintidós, veintitrés, veintiséis</b> (en dieciséis) krijgen een accent, de andere niet. Reden: de klemtoon valt op de laatste lettergreep en het woord eindigt op een klinker of -s; dan schrijf je het accent.</p>`,
+        table: [['getal', 'Spaans', 'let op'], ['10', 'diez', 'z, niet s'], ['20', 'veinte', 'vein-'], ['25', 'veinticinco', 'vein + ti + cinco, één woord'], ['47', 'cuarenta y siete', 'drie woorden met y'], ['76', 'setenta y seis', 'setenta (70), niet sesenta (60)']],
+        sum: 'diez · veinticinco · cuarenta y siete' }
+    ],
+    ex: [
+      { t: 'dict', s: 'diez', nl: 'tien (10)', h: LETTERS, noTypo: true, x: 'Diez met een z.', fb: NUM_FB, tag: 'numbers' },
+      { t: 'dict', s: 'veinticinco', nl: 'vijfentwintig (25)', h: LETTERS, noTypo: true, x: 'Vein-ti-cin-co: één woord, met ei zoals veinte.', fb: NUM_FB, tag: 'numbers' },
+      { t: 'dict', s: 'setenta y seis', nl: 'zesenzeventig (76)', h: LETTERS, noTypo: true, x: 'Tiental + y + eenheid.', fb: NUM_FB, tag: 'numbers' },
+      { t: 'dict', s: 'cuarenta y siete', nl: 'zevenenveertig (47)', h: LETTERS, noTypo: true, x: 'Tiental + y + eenheid.', fb: NUM_FB, tag: 'numbers' },
+      { t: 'dict', s: 'Tengo veinte años.', nl: 'Ik ben twintig jaar.', h: LETTERS, noTypo: true, fb: NUM_FB, tag: 'numbers' },
+      { t: 'dict', s: 'Mi hijo tiene diez años.', nl: 'Mijn zoon is tien jaar.', h: LETTERS, noTypo: true, fb: NUM_FB, tag: 'numbers' },
+      { t: 'dict', s: 'Mi mamá tiene veinticinco primos.', nl: 'Mijn moeder heeft vijfentwintig neven en nichten.', h: LETTERS, noTypo: true, fb: NUM_FB, tag: 'numbers' }
+    ],
+    say: [['Tengo veinte años.', 'Ik ben twintig jaar.'], ['Mi hijo tiene diez años.', 'Mijn zoon is tien jaar.'], ['Mi mamá tiene veinticinco primos.', 'Mijn moeder heeft vijfentwintig neven en nichten.']]
+  });
+
+  /* 🪥 wederkerend: yo = me … -o, als dictee */
+  const YO_FB = [
+    { has: ['me levanta', 'me ducha', 'me acuesta', 'me despierta', 'me lava', 'me viste'], tip: '<b>yo = me … -o</b>: bij yo hoort me én de uitgang -o: <b>me levanto</b>, me ducho, me acuesto. (Me levanta betekent «hij/zij tilt mij op».)' },
+    { has: ['se levanto', 'me levanta tarde', 'le levanta', 'te levanta'], tip: 'Mi hermano = él → <b>se</b> + <b>-a</b>: <b>se levanta</b>. Het rijtje: me levanto · te levantas · se levanta.' },
+    { has: ['levanto', 'ducho', 'acuesto', 'despierto'], not: ['me levanto', 'me ducho', 'me acuesto', 'me despierto'], tip: '<b>yo = me … -o</b>: zonder <i>me</i> til je iets anders op (levanto la mano = ik steek mijn hand op). Jezelf opstaan = <b>me levanto</b>.' }
+  ];
+  X('a1-08', {
+    grammar: [
+      { t: 'Tip: yo = me … -o', es: 'Me levanto, me ducho, me acuesto',
+        html: `<p>Zeg je iets over <b>jezelf</b> met een wederkerend werkwoord? Dan zijn er altijd <b>twee</b> stukjes: <b>me</b> vooraan en <b>-o</b> achteraan.</p>
+<p><b>yo = me … -o</b>: <i><b>Me</b> levant<b>o</b> a las seis. <b>Me</b> duch<b>o</b> por la mañana. <b>Me</b> acuest<b>o</b> a las diez.</i></p>
+<p>Gaat het over iemand anders (mi hermano = él)? Dan <b>se … -a</b>: <i>Mi hermano <b>se</b> levant<b>a</b> tarde.</i></p>
+<p>🧠 <b>Ezelsbruggetje:</b> <b>m</b>e en <b>m</b>ijzelf: hoor je «ik», zeg dan eerst «me».</p>`,
+        table: [['wie', 'stukje vooraan', 'uitgang', 'zin'], ['yo', 'me', '-o', 'Me levanto a las seis.'], ['yo', 'me', '-o', 'Me acuesto a las diez.'], ['mi hermano (él)', 'se', '-a', 'Mi hermano se levanta tarde.']],
+        sum: 'yo = me … -o · él = se … -a' }
+    ],
+    ex: [
+      { t: 'dict', s: 'Me levanto a las seis.', nl: 'Ik sta om zes uur op.', x: 'yo = me … -o.', fb: YO_FB, noTypo: true, tag: 'reflexive' },
+      { t: 'dict', s: 'Me ducho por la mañana.', nl: 'Ik douche ’s ochtends.', x: 'yo = me … -o.', fb: YO_FB, noTypo: true, tag: 'reflexive' },
+      { t: 'dict', s: 'Me acuesto a las diez.', nl: 'Ik ga om tien uur naar bed.', x: 'yo = me … -o (met ue: acuesto).', fb: YO_FB, noTypo: true, tag: 'reflexive' },
+      { t: 'dict', s: 'Mi hermano se levanta tarde.', nl: 'Mijn broer staat laat op.', x: 'él = se … -a.', fb: YO_FB, noTypo: true, tag: 'reflexive' },
+      { t: 'dict', s: 'Me despierto a las siete.', nl: 'Ik word om zeven uur wakker.', x: 'yo = me … -o (met ie: despierto).', fb: YO_FB, noTypo: true, tag: 'reflexive' },
+      { t: 'dict', s: 'Los sábados me levanto tarde.', nl: 'Op zaterdag sta ik laat op.', x: 'yo = me … -o.', fb: YO_FB, noTypo: true, tag: 'reflexive' },
+      { t: 'tr', nl: 'Ik douche ’s ochtends.', a: ['Me ducho por la mañana.', 'Me ducho en la mañana.', 'Por la mañana me ducho.', 'En la mañana me ducho.', 'Yo me ducho por la mañana.'], fb: YO_FB, tag: 'reflexive' },
+      { t: 'tr', nl: 'Ik ga om tien uur naar bed.', a: ['Me acuesto a las diez.', 'Yo me acuesto a las diez.', 'A las diez me acuesto.'], fb: YO_FB, tag: 'reflexive' }
+    ],
+    say: [['Me levanto a las seis.', 'Ik sta om zes uur op.'], ['Me ducho por la mañana.', 'Ik douche ’s ochtends.'], ['Me acuesto a las diez.', 'Ik ga om tien uur naar bed.'], ['Mi hermano se levanta tarde.', 'Mijn broer staat laat op.']]
+  });
 })(window.SPT);

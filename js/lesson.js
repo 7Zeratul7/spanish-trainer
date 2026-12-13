@@ -766,16 +766,17 @@
       help.done();
       const user = (part ? part.value() : inp.value).trim(); field().disabled = true; const hinted = help.hints();
       if (part) { part.mark(user, [it.text]); const w = wrap.querySelector('.p-whole'); if (w) w.remove(); }
-      const r = S.check.check(user, answers);
+      const r = S.check.check(user, answers, it.noTypo ? { noTypo: true } : {});
       if (r.ok) return { ok: true, user, expected: it.text, warn: r.warn, nl: it.nl, hinted };
       const sim = Math.max(...answers.map(a => S.check.similarity(user, a)));
-      if (sim >= 0.88) return { ok: true, user, expected: it.text, warn: 'typo', nl: it.nl, hinted };
+      if (sim >= 0.88 && !it.noTypo) return { ok: true, user, expected: it.text, warn: 'typo', nl: it.nl, hinted }; // noTypo: spellingdictee, daar telt elke letter
       // per woord: wat had je al goed? (groen/rood in de feedback, en bij de herkansing alvast ingevuld)
       return { ok: false, user, expected: it.text, nl: it.nl, hinted, parts: S.check.parts(user, [it.text]) };
     };
     const wrap = h('div', { class: 'listen' },
       h('div', { class: 'instr' }, T('listen')),
       Speech.canSpeak() ? h('div', { class: 'row gap center' }, speakBtn(it.text, { big: true }), speakBtn(it.text, { slow: true })) : h('p', { class: 'warn' }, 'Je browser heeft geen voorleesfunctie. Lees de zin: ' + it.text),
+      it.h ? h('div', { class: 'nl-hint' }, it.h) : null, // bv. «✍️ schrijf het getal in letters»
       ...body);
     return wrap;
   };

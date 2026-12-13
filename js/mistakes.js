@@ -122,7 +122,7 @@
         const unit = unitOf(id), u = unit ? C.get(unit) : null, i = +id.split('|')[2];
         let q = '', a = '', tag = 'vocab';
         if (u && id[0] === 'w' && u.vocab[i]) { q = u.vocab[i][1]; a = u.vocab[i][0]; }
-        else if (u && u.ex[i]) { const e = u.ex[i]; tag = e.tag || 'vocab'; q = e.s || e.q || e.nl || ''; a = e.t === 'tr' ? e.a[0] : e.t === 'order' ? e.s : e.o ? e.o[0] : (e.a || [])[0] || ''; if (e.t === 'tr') q = e.nl; }
+        else if (u && u.ex[i]) { const e = u.ex[i]; tag = e.tag || 'vocab'; q = e.s || e.q || e.nl || ''; a = e.t === 'tr' ? e.a[0] : e.t === 'order' || e.t === 'dict' ? e.s : e.o ? e.o[0] : (e.a || [])[0] || ''; if (e.t === 'tr') q = e.nl; if (e.t === 'dict') q = '🎧 ' + e.nl; }
         return { id, unit, q, a, tag, f: c.f || 0, g: c.g || 0, last: c.t || 0 };
       });
   }
@@ -199,7 +199,7 @@
       if (!u || !S.Gen) return false;
       let ans = [];
       if (m[1] === 'w') { const w = C.word(u, +m[3]); if (!w) return false; ans = S.Gen.forms(w.es).concat(S.Gen.wordSynonyms(w)); }
-      else { const x = u.ex[+m[3]]; if (!x) return false; ans = x.t === 'tr' || (x.t === 'cloze' && !x.o) ? x.a || [] : []; }
+      else { const x = u.ex[+m[3]]; if (!x) return false; ans = x.t === 'tr' || (x.t === 'cloze' && !x.o) ? x.a || [] : x.t === 'dict' ? [x.s] : []; }
       return ans.length > 0 && S.check.check(e.u, ans, {}).ok;
     } catch (err) { return false; }
   }

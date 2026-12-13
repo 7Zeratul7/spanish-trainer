@@ -131,7 +131,8 @@ for (const u of units) {
   ok(u.ex.length >= 12, where + ' te weinig oefeningen: ' + u.ex.length);
   u.ex.forEach((e, i) => {
     const w = where + ' ex' + i;
-    ok(['mc', 'cloze', 'tr', 'order', 'match'].includes(e.t), w + ' type');
+    ok(['mc', 'cloze', 'tr', 'order', 'match', 'dict'].includes(e.t), w + ' type');
+    if (e.t === 'dict') ok(e.s && e.nl && !/___/.test(e.s), w + ' dictee: hele zin en vertaling');
     if (e.tag) ok(tags[e.tag], w + ' onbekende tag ' + e.tag);
     if (e.t === 'mc') { ok(e.q && e.o.length >= 2 && new Set(e.o).size === e.o.length, w + ' mc opties'); }
     if (e.t === 'cloze') {
@@ -1093,16 +1094,36 @@ await micTests();
       const T = S.Gen.tipFor, u5 = S.C.get('a1-05'), u6 = S.C.get('a1-06'), u4 = S.C.get('a1-04');
       const dag = S.Gen.wordItem(S.C.word(u5, 20), 'type', u5);
       ok(S.C.word(u5, 20).es === 'todos los días' && S.Gen.checkType('cada dia', dag).ok && S.Gen.checkType('cada día', dag).ok, 'elke dag: cada día telt goed, ook zonder accent');
-      ok(/twee vragen/.test(u6.grammar[0].t) && /Reden:/.test(u6.grammar[0].html) && /nunca|nooit/.test(u6.grammar[0].html), 'gustar: beslisregel in twee vragen bovenaan a1-06');
+      ok(/(twee|drie) vragen/.test(u6.grammar[0].t) && /Reden:/.test(u6.grammar[0].html) && /nunca|nooit/.test(u6.grammar[0].html), 'gustar: beslisregel in twee vragen bovenaan a1-06');
       ok(/nos/.test(T('les', u6.ex[16].fb)) && /le/.test(T('La encanta cocinar.', u6.ex[12].fb)) && /infinitief/.test(T('Le encanta cocinando.', u6.ex[12].fb)) && /gustan/.test(T('Me gusta los tacos.', u6.ex[24].fb)), 'gustar: gerichte tips bij les/la/-ando/gusta los');
       ok(u6.ex.filter(e => e.tag === 'gustar').length >= 30, 'gustar: kies-en-typ-oefeningen erbij');
       ok(/volgende/.test(T('Son las ocho menos cuarto.', u5.ex[17].fb)) && /la una/.test(T('a la uno', u5.ex.find(e => e.s === 'Almuerzo ___ una.').fb)), 'klok: tip bij menos cuarto en la uno');
       ok(['3:15', '3:30', '3:45', '8:15', '8:30', '8:45'].every(t => u5.ex.some(e => e.q === 'Hoe laat is het? ' + t)), 'klok: contrastparen voor hetzelfde uur');
       ok(/drie losse/.test(T('delado', u4.ex[14].fb)) && /drie losse/.test(T('el banco esta delado del hotel', u4.ex.find(e => e.nl === 'De bank ligt naast het hotel.').fb)), 'al lado del: spellingtip');
-      ok(/vaste volgorde/.test(u4.grammar[0].t) && /Reden:/.test(u4.grammar[0].html), 'vervoegen: beslisregel bovenaan a1-04');
+      ok(u4.grammar.some(g => /vaste volgorde/.test(g.t) && /Reden:/.test(g.html)), 'vervoegen: beslisregel bovenaan a1-04');
       const cf = (v, p, u) => T(u, S.Gen.conjItem(v, 'pres', p).fb);
       ok(/-an/.test(cf('viajar', 4, 'viaja')) && /-e/.test(cf('cocinar', 2, 'cocine')) && /te llamas/.test(cf('llamarse', 1, 'llamas')) && !cf('cocinar', 2, 'cocina') && !S.Gen.conjItem('pensar', 'pres', 0).fb, 'vervoegen: gerichte tip bij elke -ar-vervoegvraag, niet bij stamwisselaars');
       ['c|viajar|pres', 'c|cocinar|pres', 'c|llamarse|pres'].forEach(k => ok(S.beslis[k], 'beslisregel ' + k));
+    }
+    {
+      // Lupe-rapport 14 dec: lidwoord na gustar (vraag 3), ser/estar in twee vragen, getallen als dictee, yo = me … -o, accenten
+      const T = S.Gen.tipFor, u3 = S.C.get('a1-03'), u4 = S.C.get('a1-04'), u5 = S.C.get('a1-05'), u6 = S.C.get('a1-06'), u8 = S.C.get('a1-08');
+      const ex = (u, k) => u.ex.find(e => e.s === k || e.nl === k || e.q === k);
+      ok(/drie vragen/.test(u6.grammar[0].t) && /bailar/.test(u6.grammar[0].html) && /Uitzondering.*tocar[\s\S]*Reden:/.test(u6.grammar[0].html.replace(/\n/g, ' ')), 'gustar: derde vraag (lidwoord) met uitzondering tocar');
+      ok(/altijd/.test(T('Me gusta comida picante.', u6.ex[26].fb)) && /gegeten/.test(T('Me encanta comido picante.', u6.ex[26].fb)) && /altijd/.test(T('Nos gusta futbol.', u6.ex[27].fb)), 'lidwoord: gerichte tip bij x|a1-06|26 en 27');
+      ok(/géén/.test(T('Bailo la salsa.', ex(u6, '«Ik dans salsa.» Met of zonder lidwoord?').fb)) && u6.ex.filter(e => / Met of zonder lidwoord\?$/.test(e.q || '')).length >= 5, 'lidwoord: minimale paren met/zonder');
+      ok(/ser of estar/.test(u4.grammar[0].t) && /Reden:/.test(u4.grammar[0].html) && /twee vragen/.test(S.beslis['ser-estar'].t), 'ser/estar: beslisregel bovenaan a1-04');
+      ok(/gebeurtenis/.test(T('está', ex(u4, 'Mi almuerzo ___ a la una.').fb)) && /waar/.test(T('es', ex(u4, 'El banco ___ enfrente del parque.').fb)) && !T('es', ex(u4, 'Mi almuerzo ___ a la una.').fb), 'ser/estar: gerichte tip per zin');
+      const d = u3.ex.filter(e => e.t === 'dict'), di = S.Gen.normEx(d[0], u3, u3.ex.indexOf(d[0]));
+      ok(d.length >= 5 && di.kind === 'listen' && di.text === 'diez' && di.srsId === 'x|a1-03|' + u3.ex.indexOf(d[0]) && di.fb, 'getallen: dictee als vaste oefening');
+      ok(/z/.test(T('dies', di.fb)) && /vein/.test(T('venticinco', di.fb)) && /één woord/.test(T('veinte y cinco', di.fb)) && /y/.test(T('setentaiséis', u3.ex[18].fb)) && /tiental/.test(T('cuatro y siete', u3.ex[8].fb)), 'getallen: tip bij dies, venticinco, setentaiséis');
+      ok(S.beslis.numbers && /diez/.test(S.beslis.numbers.html), 'getallen: spellinghulp als beslisregel');
+      ok(di.noTypo && !S.check.check('venticinco', ['veinticinco'], { noTypo: true }).ok, 'getallen: in het spellingdictee telt elke letter (geen typfout-marge)');
+      const r8 = u8.ex.filter(e => e.t === 'dict');
+      ok(r8.length >= 4 && /me … -o/.test(T('Me levanta a las seis.', r8[0].fb)) && /zonder/.test(T('Levanto a las seis.', r8[0].fb)) && /se levanta/.test(T('Mi hermano se levanto tarde.', r8[3].fb)) && !T('Me levanto a las seis.', r8[0].fb), 'wederkerend: dictee met tip yo = me … -o');
+      ok(/yo = me/.test(S.beslis.reflexive.html), 'wederkerend: tip in de beslisregel');
+      ok(['el reguetón', 'más'].every(w => u6.vocab.some(v => v[0] === w)) && u5.vocab.some(v => v[0] === 'si'), 'accenten: sí/si, más, reguetón als woorden');
+      ok(u6.grammar.some(g => /Accenten/.test(g.t) && /Uitzondering/.test(g.html) && /Reden:/.test(g.html)), 'accenten: uitleg met uitzondering en reden');
     }
     const md = S.md ? S.md('- **Titel** (uitleg erbij)\n  Waar: a1-04\n  Wat: iets\n- Tweede') : '';
     ok(!S.md || (md.match(/<li>/g) || []).length === 2 && md.includes('Waar: a1-04'), 'voorstellen: ingesprongen regels horen bij hetzelfde punt');
