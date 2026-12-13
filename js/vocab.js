@@ -42,7 +42,7 @@
       const ans = e.o ? e.o[0] : e.a ? e.a[0] : '';
       if (e.t === 'cloze') it = { es: fillBlank(e.s, ans), nl: e.nl || '', q: e.s, answer: ans };
       else if (e.t === 'tr') it = { es: ans, nl: e.nl, alts: e.a.slice(1) };
-      else if (e.t === 'order') it = { es: e.s, nl: e.nl || '' };
+      else if (e.t === 'order' || e.t === 'dict') it = { es: e.s, nl: e.nl || '' };
       else if (e.t === 'mc') it = { es: ans, nl: e.q, q: e.q, answer: ans };
       else if (e.t === 'match') it = { es: e.p.map(p => p[0]).join(' · '), nl: e.p.map(p => p[1]).join(' · ') };
       else return null;
@@ -86,7 +86,7 @@
     const from = u => {
       const out = [];
       ((u.dialogue && u.dialogue.lines) || []).forEach(l => out.push([l[1], l[2] || '']));
-      u.ex.forEach(e => { if (e.t === 'cloze' && e.nl) out.push([fillBlank(e.s, e.o ? e.o[0] : e.a && e.a[0]), e.nl]); else if (e.t === 'order') out.push([e.s, e.nl || '']); else if (e.t === 'tr') out.push([e.a[0], e.nl]); });
+      u.ex.forEach(e => { if (e.t === 'cloze' && e.nl) out.push([fillBlank(e.s, e.o ? e.o[0] : e.a && e.a[0]), e.nl]); else if (e.t === 'order' || e.t === 'dict') out.push([e.s, e.nl || '']); else if (e.t === 'tr') out.push([e.a[0], e.nl]); });
       return out;
     };
     const own = item.unitId ? C.get(item.unitId) : null;

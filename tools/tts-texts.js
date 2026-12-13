@@ -113,6 +113,7 @@ for (const u of S.C.all()) {
     if (e.t === 'tr') { add(e.a[0]); tiles(e.a[0], add); }
     if (e.t === 'cloze') { const a = (e.o || e.a)[0]; add(e.s.replace('___', a)); add(a); gap(e.s, add); tiles(e.s.replace('___', a), add); }
     if (e.t === 'match') e.p.forEach(([es]) => add(es));
+    if (e.t === 'dict') add(e.s); // 🎧 dictee als vaste oefening
     if (e.t === 'mc' && e.o.every(o => ES.test(o))) add(e.o[0]);
   });
   (u.verbs || []).forEach(v => (u.tenses || []).forEach(t => {
@@ -242,6 +243,7 @@ for (const [course, [vf, vm_]] of Object.entries(OTHER)) {
       if (e.t === 'tr') { put(e.a[0]); tiles(e.a[0], put); }
       if (e.t === 'cloze') { const a = (e.o || e.a)[0]; put(e.s.replace('___', a)); put(a); gap(e.s, put); tiles(e.s.replace('___', a), put); }
       if (e.t === 'match') e.p.forEach(([t]) => put(t));
+      if (e.t === 'dict') put(e.s);
     });
     S.C.words(u).forEach(w => put(String(w.es).split(/\s*\/\s*/)[0].replace(/…|\.\.\./g, '').trim()));
   }
