@@ -2203,6 +2203,43 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(Object.values(K.VERHALEN).every(items => items.every(v => v.lines.every(([, t]) => keys.has(K.Speech.clipKey(t, V.NS))))), 'verhaal: elke regel staat in de opnamelijst');
 }
 
+{ // 🎬 Video van de dag op Hoy (js/dagvideo.js): één video op je niveau, optioneel, onthoudt wat je deed
+  const c = vm.createContext({ console, setTimeout, clearTimeout }); c.window = c; c.globalThis = c; c.self = c;
+  for (const f of ['js/core.js', 'js/curriculum.js', 'js/cast.js', 'content/kijken.js', 'js/kijken.js', 'content/videoverhalen.js', 'js/verhaal.js', 'js/dagvideo.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  const K = c.SPT, D = K.Dagvideo, V = K.Verhaal;
+  K.Store.state.kijk = {}; delete K.Store.state.dagvideo;
+  // genoeg variatie: Spaans A1–B1 minstens 5 verhalen met vragen en samen minstens 10 video's per niveau
+  ['A1', 'A2', 'B1'].forEach(l => ok(V.forLevel(l, 'es').length >= 5 && D.pool(l, 'es').length >= 10, 'dagvideo es: genoeg video’s op ' + l));
+  const t1 = D.today('es');
+  ok(t1 && t1.item.lv.includes(K.Kijken.startLevel()), 'dagvideo: past bij je niveau');
+  ok(D.today('es').id === t1.id, 'dagvideo: de hele dag dezelfde');
+  const days0 = JSON.stringify(K.Store.state.days || {});
+  // nieuw gaat voor: om de dag een verhaal of een echte video voorop
+  ok(D.order('A1', 'es', 100)[0].kind === 'vv' && D.order('A1', 'es', 101)[0].kind === 'yt', 'dagvideo: om de dag verhaal of video');
+  // een gedaan verhaal schuift naar achteren, uitslag (beste, laatste, aantal keer) blijft bewaard
+  const v0 = V.forLevel('A1', 'es')[0];
+  V.saveScore(v0, 4, 6, 'es'); V.saveScore(v0, 3, 6, 'es');
+  const r0 = V.result(v0, 'es');
+  ok(r0.q === 4 && r0.l === 3 && r0.x === 2 && r0.n === 6, 'dagvideo: beste, laatste en aantal keer bewaard');
+  ok(!D.order('A1', 'es', 100).slice(0, D.pool('A1', 'es').length - 1).some(x => x.kind === 'vv' && x.id === v0.id), 'dagvideo: gedaan verhaal komt pas als alles gedaan is');
+  ok(D.summary('A1', 'es').done === 1 && Math.abs(D.summary('A1', 'es').avg - 0.5) < 1e-9, 'dagvideo: overzicht per niveau');
+  // «Een andere» geeft een andere video en onthoudt die voor vandaag
+  const a = D.another('es');
+  ok(a && D.keyOf(a) !== D.keyOf(t1) && D.today('es').id === a.id, 'dagvideo: een andere video');
+  ok(JSON.stringify(K.Store.state.days || {}) === days0, 'dagvideo: telt niet mee voor het dagplan');
+  // alles op een niveau gedaan en goed → nieuw van een niveau hoger
+  K.Store.state.kijk = {};
+  D.pool('A1', 'es').forEach(it => it.kind === 'vv' ? V.saveScore(it.item, it.item.q.length, it.item.q.length, 'es') : K.Kijken.rate(it.item, 3, 'es'));
+  const est = K.Kijken.startLevel;
+  K.Kijken.startLevel = () => 'A1';
+  ok(D.levels('es').up === 'A2' && D.candidates('es')[0].item.lv.includes('A2') && !D.candidates('es')[0].s, 'dagvideo: alles goed → een niveau hoger');
+  K.Kijken.startLevel = est;
+  // oude verhalen en nieuwe decors
+  ok(['playa', 'parque'].every(b => V.BG.includes(b)), 'dagvideo: nieuwe decors strand en park');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+  ok(html.includes('js/dagvideo.js') && sw.includes("'js/dagvideo.js'") && html.indexOf('js/verhaal.js') < html.indexOf('js/dagvideo.js') && html.indexOf('js/dagvideo.js') < html.indexOf('js/app.js') && app.includes('S.Dagvideo.hoyCard()'), 'dagvideo: geladen en op Hoy');
+}
+
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
 process.exit(fails ? 1 : 0);
 })();
