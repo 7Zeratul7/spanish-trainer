@@ -140,7 +140,9 @@
 
   // Mark (2026-11-25): uitzonderingen altijd als uitzondering benoemen, met de reden
   const EXCEPTION_RULE = () => `EXCEPTIONS: whenever something is an exception to a rule the learner knows (e.g. ${CO().target === 'es' ? 'el problema/el tema/el idioma are masculine although they end in -a; la mano; el agua; ¿Dónde es la fiesta? with ser; irregular verb forms; irregular plurals' : CO().ai.exceptions || 'irregular verb forms, irregular plurals, an unexpected gender or article, a preposition or word order that breaks the usual pattern'}), say explicitly that it IS an exception ("${CO().ui === 'nl' ? 'Uitzondering' : 'Excepción'}: …") and briefly explain WHY (origin or reason), in feedback, explanations and new material alike.`;
-  function baseRules(p) { return baseRules0(p) + '\n' + EXCEPTION_RULE(); }
+  function baseRules(p) { return baseRules0(p) + '\n' + EXCEPTION_RULE() + '\n' + PAIR_RULE; }
+  /* Paren met een schuine streep («de jongen / het meisje» → el chico / la chica): één van de twee is genoeg (Mark, 13 dec). */
+  const PAIR_RULE = 'When a word in an exercise has two forms separated by a slash (masculine / feminine such as "de jongen / het meisje", or two variants), the learner only has to give ONE of them: one form (or a correct synonym of one form) is a complete, correct answer. Never say they must give both.';
   function baseRules0(p) {
     if (CO().target !== 'es' && CO().ui === 'nl') {
       return `You are an expert, warm and encouraging ${CO().ai.target} teacher, working inside a learning app for a native Dutch speaker from the Netherlands${p.name ? ' named ' + p.name : ''}.
@@ -248,10 +250,13 @@ ${glossRule('write')}${logRule()}`;
   async function checkTranslation(nl, user, accepted) {
     const p = learnerProfile();
     const sys = `${baseRules(p)}\nYou grade translations strictly but fairly. Reply ONLY with a JSON object.`;
+    // paar met een schuine streep (de jongen / het meisje): één van de twee is genoeg
+    const pairNote = /\S\s*\/\s*\S/.test(nl) || accepted.some(a => /\//.test(a))
+      ? '\nThis item has two forms separated by a slash: ONE of them (or a correct synonym of one' + (CO().target === 'es' ? ', e.g. "el niño" for "de jongen"' : '') + ') is fully correct. Do NOT require both.' : '';
     const prompt = `${NL()} sentence or word: "${nl}"
 Learner's ${TL()} translation: "${user}"
 Model answers: ${JSON.stringify(accepted)}
-Is the learner's translation grammatically correct, natural${CO().target === 'es' ? ' for Latin America' : ' ' + CO().ai.target}, and does it mean the same as the ${NL()}? Missing accents alone still count as correct (mention them in the feedback).
+Is the learner's translation grammatically correct, natural${CO().target === 'es' ? ' for Latin America' : ' ' + CO().ai.target}, and does it mean the same as the ${NL()}? Missing accents alone still count as correct (mention them in the feedback).${pairNote}
 Reply with JSON: {"correct": true|false, "feedback": "max 2 short sentences in ${NL() === 'Spanish' ? 'Latin American Spanish' : NL()}", "better": "the corrected or more natural ${TL()} version", "app": "only if correct: ONE short sentence in Dutch for the app maker on what to change in the next update, e.g. 'Voeg «…» toe als goed antwoord' or 'Het modelantwoord «…» klopt niet, moet zijn «…»'; empty string if incorrect"}`;
     const text = await ask({ system: sys, prompt, maxTokens: 600 });
     const j = parseJSON(text);

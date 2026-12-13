@@ -1437,6 +1437,8 @@
       if (!r.ok && r.expected && r.matchMistakes == null) {
         fb.append(h('div', { class: 'fb-exp' }, T('correct') + ': ', h('b', { lang: 'es' }, r.expected), (it.speakAnswer || it.kind === 'listen' || it.sentence) ? speakBtn(it.sentence ? it.sentence.replace('___', r.expected) : r.expected) : null));
         if (r.user && it.kind !== 'mc' && it.kind !== 'chat') fb.append(h('div', { class: 'small muted' }, 'Jouw antwoord: ' + r.user));
+        // paar met een schuine streep (el chico / la chica): één van de twee is genoeg, ook met een synoniem (el niño)
+        if (it.kind === 'type' && it.word && /\S\s*\/\s*\S/.test(String(r.expected || '').replace(/^(el|la|un|una|los|las)\s*\/\s*(la|una|las)\s/i, ''))) fb.append(h('div', { class: 'small fb-pair' }, '💡 Eén van de twee is genoeg.'));
         // knoppen voor Lupe meteen onder je antwoord: zo blijven ze in beeld, ook als je het antwoord daarna overtypt
         fb.append(lupeRow);
         if (it.kind === 'chat' && r.why) fb.append(h('div', { class: 'small fb-wrong' }, 'Jij koos: ', h('b', { lang: S.course.target }, r.user)), h('div', { class: 'fb-incomplete fb-tip', 'data-notr': '' }, '💬 ' + r.why));

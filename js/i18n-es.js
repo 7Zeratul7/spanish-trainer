@@ -602,6 +602,7 @@
     "📌 Vergeet het lidwoord niet: ": "📌 No olvides el artículo: ",
     "👍 Ook goed! In de les staat: ": "👍 ¡También está bien! En la lección dice: ",
     "Jouw antwoord: ": "Tu respuesta: ",
+    "💡 Eén van de twee is genoeg.": "💡 Basta con una de las dos.",
     "Jij koos: ": "Elegiste: ",
     " (groen goed": " (verde bien",
     " · geel: let op het accent": " · amarillo: fíjate en el acento",

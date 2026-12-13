@@ -18,6 +18,7 @@
     'todos los días': ['cada día'], // Lupe-rapport 12 dec: «elke dag» = ook cada día (accent mag ontbreken)
     'mucho gusto': ['encantado', 'encantada'],
     'encantado / encantada': ['mucho gusto'], // Lupe-rapport 24 nov: «mucho gusto» bij «aangenaam (man / vrouw zegt)» is ook goed
+    'el chico / la chica': ['el niño / la niña', 'el muchacho / la muchacha'], // Mark 13 dec: «el niño» bij «de jongen / het meisje» is ook goed (één helft is genoeg)
     'adiós': ['chao'],
     'perdón': ['disculpa', 'disculpe', 'lo siento'],
     'disculpe': ['perdón', 'perdone'],
