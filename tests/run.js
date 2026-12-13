@@ -613,6 +613,14 @@ ok(S.C.unitsOf('B1').length === 10, 'B1 heeft 10 units');
   ok(F('sacar / tomar fotos').includes('sacar fotos') && F('sacar / tomar fotos').includes('tomar fotos'), 'sacar / tomar fotos');
   ok(F('seguro / segura de sí mismo/a').includes('seguro de sí mismo') && F('seguro / segura de sí mismo/a').includes('segura de sí misma'), 'seguro de sí mismo');
   ok(F('y').includes('y'), 'kort woord blijft');
+  // paren met een schuine streep: één helft is genoeg, ook een synoniem (Mark 13 dec: «el nino» bij «de jongen / het meisje»)
+  for (const a of ['el chico', 'la chica', 'chico', 'el niño', 'la niña', 'el muchacho', 'el chico / la chica', 'el chico, la chica', 'el chico y la chica', 'la chica o el chico'])
+    ok(T('el chico / la chica', a).ok, 'de jongen / het meisje: ' + a + ' is goed: ' + JSON.stringify(T('el chico / la chica', a)));
+  ok(T('el chico / la chica', 'el nino').ok && T('el chico / la chica', 'el nino').warn === 'enye', 'el nino: goed, met ñ-waarschuwing');
+  ok(!T('el chico / la chica', 'el chico y la perro').ok && !T('el chico / la chica', 'el perro').ok, 'paar: een foute helft blijft fout');
+  ok(T('el chico / la chica', 'el chico y la chica').warn !== 'typo', 'beide helften getypt is geen typfout');
+  ok(T('el / la maestro/a', 'la maestra').ok && T('el / la maestro/a', 'el maestro, la maestra').ok, 'maestro/a: één of beide');
+  ok(T('encantado / encantada', 'encantada').ok, 'encantado / encantada: één is genoeg');
   ok(T('el / la mejor amigo/a', 'la mejor amiga').ok && T('el / la mejor amigo/a', 'el mejor amigo').ok, 'mejor amigo/amiga');
   // er zijn genoeg synoniemen
   let n = 0; units.forEach(u => S.C.words(u).forEach(w => { n += G.wordSynonyms(w).length; }));
@@ -1374,6 +1382,10 @@ await micTests();
     // antwoordcontrole: lidwoorden van de doeltaal
     const it = { answers: [course === 'en-es' ? 'the house' : 'het huis'], articleOptional: true };
     ok(K.Gen.checkType(course === 'en-es' ? 'house' : 'huis', it).ok, w + 'lidwoord mag ontbreken');
+    // paar met een schuine streep: één van de twee is genoeg, beide mag ook (alle cursussen)
+    const pr = course === 'en-es' ? ['the boy', 'the girl', 'the boy and the girl'] : ['de jongen', 'het meisje', 'de jongen en het meisje'];
+    const pit = { answers: [pr[0] + ' / ' + pr[1], pr[0], pr[1]], articleOptional: true, word: { es: pr[0] + ' / ' + pr[1] } };
+    ok(K.Gen.checkType(pr[1], pit).ok && K.Gen.checkType(pr[2], pit).ok && !K.Gen.checkType(pr[2].replace(/\S+$/, 'xyz'), pit).ok, w + 'paar: één helft of beide goed');
     if (course === 'nl-es') ok(!K.Gen.checkType('de huis', it).ok && K.Gen.checkType('de huis', it).warn === 'article-wrong', w + 'verkeerd lidwoord de/het');
     ok(K.check.check("I'm from Panama", ["I'm from Panama."]).ok || course !== 'en-es', w + 'apostrof');
     // schermteksten

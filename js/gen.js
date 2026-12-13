@@ -51,8 +51,21 @@
     [...((S.synonyms || {})[w.es] || []), ...sameNl(w)].forEach(es => forms(es).forEach(x => { if (!main.has(S.check.norm(x))) out.add(x); }));
     return [...out];
   }
-  /** Controle van een typvraag over een woord (of zin): synoniemen, lidwoord optioneel/fout. */
+  /* Beide helften van een paar getypt («el chico, la chica», «el chico y la chica»): ook goed.
+     Eén helft is al genoeg; de voegwoorden zijn die van alle cursustalen. */
+  const PAIR_SEP = /\s*[,;\/]\s*|\s+(?:y|e|o|u|en|of|and|or|et|ou|und|oder|ve|veya|ya da)\s+/i;
+  /** Controle van een typvraag over een woord (of zin): synoniemen, lidwoord optioneel/fout.
+      Bij een paar met een schuine streep (el chico / la chica) is één van de twee genoeg. */
   function checkType(user, it) {
+    const r = checkOne(user, it);
+    if ((r.ok && r.warn !== 'typo') || !it.word) return r; // «el chico y la chica» is geen typfout
+    const pieces = String(user).split(PAIR_SEP).map(x => x.trim()).filter(Boolean);
+    if (pieces.length < 2 || pieces.length > 3) return r;
+    const rs = pieces.map(p => checkOne(p, it));
+    if (!rs.every(x => x.ok)) return r;
+    return Object.assign({}, rs.find(x => x.warn && x.warn !== 'synonym') || rs.find(x => x.warn) || rs[0], { both: true });
+  }
+  function checkOne(user, it) {
     const all = it.answers.concat(it.syn || []);
     let r = S.check.check(user, all, { noTypo: it.noTypo });
     if (!r.ok && it.articleOptional) {
