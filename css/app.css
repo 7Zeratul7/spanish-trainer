@@ -2072,6 +2072,24 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .vv-score { margin: 0; color: var(--ok); font-weight: 700; }
 .vv-item .btn { align-self: flex-start; margin-top: .3rem; }
 
+/* 🎬 Video van de dag op Hoy (js/dagvideo.js): optioneel extra, telt niet mee voor het dagplan */
+.dv-card { padding: 14px 16px 12px; }
+.dv-card.done { box-shadow: var(--shadow), inset 4px 0 0 var(--ok); }
+.dv-head .sec-title { margin: 0 0 10px; }
+.dv-row { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+@media (min-width: 640px) { .dv-row { grid-template-columns: minmax(220px, 42%) 1fr; } }
+.dv-card .dv-media { border-radius: 12px; }
+.dv-card .vv-thumb .vv-actor { width: 26%; }
+.dv-body { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.dv-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.dv-res { margin: 0; font-weight: 700; color: var(--ink2); }
+.dv-res.ok { color: var(--ok); }
+.dv-up { font-weight: 700; color: var(--accent); }
+.dv-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .2rem; }
+.dv-foot { display: block; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); text-decoration: none; }
+.dv-foot:hover { color: var(--accent); }
+.vv-tohoy { margin-top: .6rem; }
+
 /* 🖼️ Kijken en zeggen (js/plaatjes.js): getekende klok en straatje bij een vraag */
 .q-pic { display: flex; justify-content: center; margin: .35rem 0 .7rem; }
 .pic { display: flex; flex-direction: column; align-items: center; gap: .25rem; max-width: 100%; }

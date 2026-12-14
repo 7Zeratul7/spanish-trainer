@@ -691,6 +691,9 @@
     }
     wantChest = false;
 
+    // 🎬 Video van de dag (js/dagvideo.js): één video op je niveau als extra; telt niet mee voor het dagplan
+    const dvc = S.Dagvideo && S.Dagvideo.hoyCard(); if (dvc) wrap.append(section(null, dvc));
+
     // bijna een badge: de dichtstbijzijnde volgende badge (vanaf de helft), tik = naar die reeks in Perfil
     const nb0 = S.Badges.view(s, badgeEnv()).near.find(x => x.frac >= 0.5);
     if (nb0) wrap.append(section(null, h('button', { class: 'bdg-row bdg-hoy card', type: 'button', onclick: () => { badgeFocus = nb0.series.id; location.hash = '#/perfil'; } },
