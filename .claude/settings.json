@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api -X PUT repos/7Zeratul7/spanish-trainer/pulls/*/merge *)",
+      "Bash(gh api -X POST repos/7Zeratul7/spanish-trainer/pulls/*/ccr/ready_for_review*)"
+    ]
+  }
+}
