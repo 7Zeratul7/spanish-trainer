@@ -154,6 +154,7 @@
       case 'tr': return { ...base, kind: 'type', prompt: e.nl, q: 'Vertaal naar het Spaans', answers: e.a, translate: true, skill: 'write', speakAnswer: true };
       case 'order': return { ...base, kind: 'order', target: e.s, nl: e.nl, tag: e.tag || 'vocab' };
       case 'match': return { ...base, kind: 'match', pairs: e.p, skill: 'vocab' };
+      case 'dict': return { ...base, kind: 'listen', text: e.s, nl: e.nl, h: e.h, noTypo: e.noTypo, skill: 'listen' }; // 🎧 dictee als vaste oefening (met gerichte tip fb)
     }
     return null;
   }
