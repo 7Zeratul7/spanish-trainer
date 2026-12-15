@@ -1,12 +1,12 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-11T05:39:28.413Z",
-  "app": "1.126.0",
+  "bijgewerkt": "2026-12-15T03:17:49.355Z",
+  "app": "1.129.0",
   "ik": [
     {
       "cursus": "es-nl",
-      "laatst": "2026-12-10",
+      "laatst": "2026-12-14",
       "nu": "a1-06",
       "zwak": [
         {
@@ -34,56 +34,56 @@
           "tag": "contractions",
           "label": "al / del",
           "pct": 53,
-          "n": 114,
-          "fouten30": 18
+          "n": 118,
+          "fouten30": 11
         },
         {
           "tag": "time",
           "label": "klokkijken",
-          "pct": 57,
-          "n": 49,
+          "pct": 60,
+          "n": 53,
           "fouten30": 21
+        },
+        {
+          "tag": "articles",
+          "label": "lidwoorden",
+          "pct": 72,
+          "n": 79,
+          "fouten30": 14
+        },
+        {
+          "tag": "gustar",
+          "label": "gustar e.d.",
+          "pct": 72,
+          "n": 90,
+          "fouten30": 25
+        },
+        {
+          "tag": "conj",
+          "label": "vervoegen",
+          "pct": 75,
+          "n": 225,
+          "fouten30": 19
         },
         {
           "tag": "ser-estar",
           "label": "ser vs. estar",
           "pct": 40,
           "n": 10,
-          "fouten30": 6
-        },
-        {
-          "tag": "articles",
-          "label": "lidwoorden",
-          "pct": 70,
-          "n": 73,
-          "fouten30": 14
-        },
-        {
-          "tag": "gustar",
-          "label": "gustar e.d.",
-          "pct": 70,
-          "n": 77,
-          "fouten30": 23
-        },
-        {
-          "tag": "conj",
-          "label": "vervoegen",
-          "pct": 74,
-          "n": 204,
-          "fouten30": 20
+          "fouten30": 3
         },
         {
           "tag": "pres-regular",
           "label": "presente regelmatig",
-          "pct": 79,
-          "n": 76,
-          "fouten30": 16
+          "pct": 80,
+          "n": 97,
+          "fouten30": 19
         },
         {
           "tag": "numbers",
           "label": "getallen",
-          "pct": 59,
-          "n": 37,
+          "pct": 61,
+          "n": 38,
           "fouten30": 3
         },
         {
@@ -97,7 +97,7 @@
       "kaarten": [
         {
           "id": "c|llamarse|pres",
-          "fout": 17
+          "fout": 19
         },
         {
           "id": "x|a1-04|14",
@@ -120,11 +120,31 @@
           "fout": 6
         },
         {
+          "id": "w|a1-02|39",
+          "fout": 5
+        },
+        {
           "id": "x|a1-02|17",
           "fout": 5
         },
         {
-          "id": "w|a1-02|39",
+          "id": "w|a1-04|35",
+          "fout": 5
+        },
+        {
+          "id": "w|a1-04|39",
+          "fout": 5
+        },
+        {
+          "id": "x|a1-04|5",
+          "fout": 5
+        },
+        {
+          "id": "w|a1-02|19",
+          "fout": 4
+        },
+        {
+          "id": "w|a1-03|12",
           "fout": 4
         },
         {
@@ -132,28 +152,8 @@
           "fout": 4
         },
         {
-          "id": "x|a1-03|18",
+          "id": "w|a1-03|35",
           "fout": 4
-        },
-        {
-          "id": "w|a1-04|35",
-          "fout": 4
-        },
-        {
-          "id": "w|a1-04|42",
-          "fout": 4
-        },
-        {
-          "id": "x|a1-04|5",
-          "fout": 4
-        },
-        {
-          "id": "x|a1-06|12",
-          "fout": 4
-        },
-        {
-          "id": "w|a1-01|19",
-          "fout": 3
         }
       ]
     },
