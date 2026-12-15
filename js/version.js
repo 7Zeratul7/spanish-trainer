@@ -1,3 +1,3 @@
 /* Versie van de app. Verhoog dit nummer (en de datum) bij elke wijziging die live gaat.
    Het staat in Instellingen, en sw.js gebruikt het als naam voor de offline-cache. */
-self.SPT_VERSION = { number: '1.129.0', date: '2026-12-14' };
+self.SPT_VERSION = { number: '1.130.0', date: '2026-12-15' };
