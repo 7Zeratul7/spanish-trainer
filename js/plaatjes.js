@@ -236,7 +236,96 @@
     }
     return items;
   }
-  const MAKERS = { time: timeItems, contractions: placeItems };
+
+  /* ---------- 👋 llamarse: personen met een naamkaartje en een spreekballon ---------- */
+  const PEOPLE = [['sofia', 'Sofía', 'f'], ['mateo', 'Mateo', 'm'], ['lucia', 'Lucía', 'f'], ['diego', 'Diego', 'm'], ['juliana', 'Juliana', 'f'], ['andres', 'Andrés', 'm'], ['catalina', 'Catalina', 'f'], ['facundo', 'Facundo', 'm']];
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /** Eenvoudig getekend figuurtje als de cast (js/cast.js) er niet is (tests). */
+  const stick = c => '<svg viewBox="0 0 60 60" width="72" height="72"><circle cx="30" cy="22" r="13" fill="' + c + '"/><path d="M10 58 a20 18 0 0 1 40 0z" fill="' + c + '"/></svg>';
+  function face(id, size) { return S.Cast && S.Cast.svg && S.Cast.get(id) ? S.Cast.svg(id, size || 76) : stick('#e2a37a'); }
+  /** Eén persoon: optioneel spreekballon (bubble), naamkaartje (tag) en een pijl «over wie gaat het?» (hi). */
+  function person(p, o = {}) {
+    return '<div class="pp' + (o.hi ? ' pp-hi' : '') + '">' +
+      (o.bubble ? '<div class="pp-bub" lang="es">' + esc(o.bubble).replace('___', '<b class="pp-gap">___</b>') + '</div>' : '<div class="pp-bub pp-none"></div>') +
+      (o.hi ? '<div class="pp-arrow" aria-hidden="true">▼</div>' : '') +
+      '<div class="pp-av">' + face(p[0], o.size) + '</div>' +
+      (o.tag === false ? '' : '<div class="pp-tag"><small>HOLA · me llamo</small><b>' + esc(o.tag || p[1]) + '</b></div>') + '</div>';
+  }
+  const scene = (inner, cls) => '<div class="pic pic-people' + (cls ? ' ' + cls : '') + '"><div class="pp-row">' + inner + '</div></div>';
+  function llamarseItems(n = 8) {
+    const P = shuffle(PEOPLE), out = [], t = 'conj';
+    const why = {
+      yo: L('Je praat over jezelf (yo) → <b>me llamo</b>.', 'Hablas de ti (yo) → <b>me llamo</b>.'),
+      tu: L('Je vraagt het aan iemand (tú) → <b>te llamas</b>, met -s.', 'Le preguntas a alguien (tú) → <b>te llamas</b>, con -s.'),
+      el: L('Het gaat over hem of haar (él/ella) → <b>se llama</b>, zonder -s.', 'Hablas de él o de ella → <b>se llama</b>, sin -s.'),
+      nos: L('Ze praten samen over zichzelf (nosotros) → <b>nos llamamos</b>.', 'Hablan juntos de sí mismos (nosotros) → <b>nos llamamos</b>.'),
+      ellos: L('Het gaat over twee mensen (ellos/ellas) → <b>se llaman</b>, met -n.', 'Hablas de dos personas (ellos/ellas) → <b>se llaman</b>, con -n.'),
+      ud: L('Beleefd tegen een oudere (usted) → zelfde vorm als hij/zij: <b>se llama</b>.', 'Con respeto a una persona mayor (usted) → igual que él/ella: <b>se llama</b>.')
+    };
+    const mk = [
+      () => { const a = P[0]; return { kind: 'mc', q: '¿Cómo se llama?', pic: scene(person(a, { hi: true }) + person(P[1], { tag: false })), options: shuffle(['Se llama ' + a[1] + '.', 'Me llama ' + a[1] + '.', 'Se llamas ' + a[1] + '.']), answer: 'Se llama ' + a[1] + '.', x: plain(why.el) }; },
+      () => { const a = P[1]; return { kind: 'type', sentence: '¡Hola! ___ ' + a[1] + '.', answers: ['Me llamo'], pic: scene(person(a, { bubble: '¡Hola! ___ ' + a[1] + '.' })), nl: L('Wat zegt ' + a[1] + '?', '¿Qué dice ' + a[1] + '?'), x: plain(why.yo) }; },
+      () => { const a = P[2], b = P[3]; return { kind: 'mc', q: L('Wat vraagt ' + a[1] + '?', '¿Qué pregunta ' + a[1] + '?'), pic: scene(person(a, { bubble: '¿Cómo ___?' }) + person(b, { tag: '?' })), options: shuffle(['¿Cómo te llamas?', '¿Cómo te llama?', '¿Cómo se llamas?']), answer: '¿Cómo te llamas?', x: plain(why.tu) }; },
+      () => { const a = P[4], b = P[5]; return { kind: 'type', sentence: '¡Hola! ___ ' + a[1] + ' y ' + b[1] + '.', answers: ['Nos llamamos'], pic: scene(person(a, { bubble: '¡Hola! ___ ' + a[1] + ' y ' + b[1] + '.' }) + person(b)), nl: L('Ze stellen zich samen voor.', 'Se presentan juntos.'), x: plain(why.nos) }; },
+      () => { const a = P[6], b = P[7]; return { kind: 'mc', q: '¿Cómo se llaman?', pic: scene(person(a, { hi: true }) + person(b, { hi: true })), options: shuffle(['Se llaman ' + a[1] + ' y ' + b[1] + '.', 'Se llama ' + a[1] + ' y ' + b[1] + '.', 'Nos llamamos ' + a[1] + ' y ' + b[1] + '.']), answer: 'Se llaman ' + a[1] + ' y ' + b[1] + '.', x: plain(why.ellos) }; },
+      () => { const a = P[0]; return { kind: 'mc', q: L(a[1] + ' praat met Abuela Lupe. Wat vraagt ' + a[1] + '?', a[1] + ' habla con la abuela Lupe. ¿Qué pregunta?'), pic: scene(person(a, { bubble: '¿Cómo ___ usted?' }) + person(['abuela-lupe', 'Lupe', 'f'], { tag: '?' })), options: shuffle(['¿Cómo se llama usted?', '¿Cómo te llamas usted?', '¿Cómo se llamas usted?']), answer: '¿Cómo se llama usted?', x: plain(why.ud) }; },
+      () => { const a = P[3], am = a[2] === 'f' ? 'Mi amiga' : 'Mi amigo'; return { kind: 'type', sentence: am + ' ___ ' + a[1] + '.', answers: ['se llama'], pic: scene(person(P[2], { bubble: am + ' ___ ' + a[1] + '.' }) + person(a, { hi: true })), nl: L(P[2][1] + ' stelt ' + (a[2] === 'f' ? 'haar vriendin' : 'zijn vriend').replace(/^(haar|zijn)/, P[2][2] === 'f' ? 'haar' : 'zijn') + ' voor.', P[2][1] + ' presenta a ' + (a[2] === 'f' ? 'su amiga' : 'su amigo') + '.'), x: plain(why.el) }; },
+      () => { const a = P[5]; return { kind: 'type', sentence: '¿Cómo ___ tú?', answers: ['te llamas'], pic: scene(person(P[4], { bubble: '¿Cómo ___ tú?' }) + person(a, { tag: '?' })), nl: L('Ze vraagt het aan hem.', 'Le pregunta a él.'), x: plain(why.tu) }; }
+    ];
+    mk.slice(0, n).forEach(f => out.push(Object.assign({ tag: t, skill: 'grammar', speakAnswer: true, picKind: 'people' }, f())));
+    // het lege gat in de spreekballon is het gat van de zin: na het antwoord staat de zin compleet in de feedback
+    return shuffle(out);
+  }
+
+  /* ---------- 💗 gustar: iemand met een hartje (of niet) en één of meer dingen ---------- */
+  const FOOD = {
+    mango: ['el', 'los', 'mangos', '#f6a623'], taco: ['el', 'los', 'tacos', '#e9b45a'], tamal: ['el', 'los', 'tamales', '#d9c07a'],
+    manzana: ['la', 'las', 'manzanas', '#e2412f'], fresa: ['la', 'las', 'fresas', '#e2557f'], 'café': ['el', '', '', '#7a5233'], chocolate: ['el', '', '', '#6b3e26']
+  };
+  function foodSvg(f) {
+    const c = FOOD[f][3];
+    const shapes = {
+      mango: '<ellipse cx="20" cy="22" rx="14" ry="11" fill="' + c + '" transform="rotate(-25 20 22)"/><path d="M26 10q4-6 9-4" stroke="#4f9d4a" stroke-width="3" fill="none"/>',
+      taco: '<path d="M4 30a16 16 0 0 1 32 0z" fill="' + c + '"/><path d="M7 28q5-10 13-3q7-8 13 3" fill="#6cc066"/><circle cx="14" cy="24" r="2.4" fill="#e2412f"/><circle cx="25" cy="23" r="2.4" fill="#e2412f"/>',
+      tamal: '<path d="M8 32 L20 6 L32 32z" fill="#c9b26a"/><path d="M12 30 L20 12 L28 30z" fill="' + c + '"/><path d="M20 6v26" stroke="#a88f4a" stroke-width="1.2"/>',
+      manzana: '<circle cx="15" cy="22" r="10" fill="' + c + '"/><circle cx="25" cy="22" r="10" fill="' + c + '"/><path d="M20 12q0-6 4-8" stroke="#7a5233" stroke-width="2" fill="none"/><ellipse cx="26" cy="8" rx="5" ry="2.6" fill="#4f9d4a"/>',
+      fresa: '<path d="M20 37 C9 29 6 19 9 14 Q20 9 31 14 C34 19 31 29 20 37z" fill="' + c + '"/><path d="M11 13 L15 7 L18 12 L20 5 L22 12 L25 7 L29 13 Q20 16 11 13z" fill="#4f9d4a"/><circle cx="15" cy="20" r="1.1" fill="#ffe9a8"/><circle cx="24" cy="21" r="1.1" fill="#ffe9a8"/><circle cx="19" cy="27" r="1.1" fill="#ffe9a8"/><circle cx="14" cy="26" r="1" fill="#ffe9a8"/><circle cx="25" cy="28" r="1" fill="#ffe9a8"/>',
+      'café': '<rect x="8" y="12" width="20" height="20" rx="4" fill="#fffaf0" stroke="#3a78d6" stroke-width="2.4"/><path d="M28 16h3a4 4 0 0 1 0 9h-3" stroke="#3a78d6" stroke-width="2.4" fill="none"/><rect x="10" y="14" width="16" height="5" rx="2" fill="' + c + '"/><path d="M14 9q-2-3 0-6M20 9q-2-3 0-6" stroke="#9aa0a8" stroke-width="1.4" fill="none"/>',
+      chocolate: '<rect x="6" y="8" width="28" height="24" rx="3" fill="' + c + '"/><path d="M15 8v24M25 8v24M6 16h28M6 24h28" stroke="#4a2a18" stroke-width="1.2"/>'
+    };
+    return '<svg viewBox="0 0 40 40" width="46" height="46" aria-hidden="true">' + shapes[f] + '</svg>';
+  }
+  const heart = like => '<svg viewBox="0 0 40 36" width="40" height="36" aria-hidden="true"><path d="M20 34 C6 24 2 17 2 11 a9 9 0 0 1 18-3 a9 9 0 0 1 18 3 c0 6-4 13-18 23z" fill="' + (like ? '#e2557f' : '#b9bec7') + '"/>' + (like ? '' : '<path d="M8 6 L32 30" stroke="#c44545" stroke-width="4" stroke-linecap="round"/>') + '</svg>';
+  function gustarScene(who, f, many, like, bubble) {
+    const things = '<div class="gu-things">' + (many ? [0, 1, 2] : [0]).map(() => foodSvg(f)).join('') + '</div>';
+    return '<div class="pic pic-people pic-gustar"><div class="pp-row">' + person(who, { tag: false, bubble }) +
+      '<div class="gu-side">' + heart(like) + things + '<div class="gu-lbl" lang="es">' + (many ? FOOD[f][1] + ' ' + FOOD[f][2] : FOOD[f][0] + ' ' + f) + '</div></div></div></div>';
+  }
+  function gustarSent(pron, f, many, like) {
+    const art = many ? FOOD[f][1] + ' ' + FOOD[f][2] : FOOD[f][0] + ' ' + f;
+    return (like ? '' : 'No ') + (like ? pron[0].toUpperCase() + pron.slice(1) : pron) + ' ' + (many ? 'gustan' : 'gusta') + ' ' + art + '.';
+  }
+  function gustarItems(n = 8) {
+    const out = [], P = shuffle(PEOPLE);
+    const countable = Object.keys(FOOD).filter(f => FOOD[f][1]), all = Object.keys(FOOD);
+    for (let i = 0; out.length < n && i < 40; i++) {
+      const who = P[out.length % P.length], k = out.length % 4;
+      const f = k === 0 || k === 2 ? rnd(countable) : rnd(all), many = !!FOOD[f][1] && (k === 0 || (k !== 1 && Math.random() < 0.5)), like = k !== 3 || Math.random() < 0.3;
+      const x = plain((many ? L('Meer dan één → <b>gustan</b>. ', 'Más de una cosa → <b>gustan</b>. ') : L('Eén ding → <b>gusta</b>. ', 'Una cosa → <b>gusta</b>. ')) + L('Na gustar komt altijd het lidwoord: <i>', 'Después de gustar siempre va el artículo: <i>') + (many ? FOOD[f][1] + ' ' + FOOD[f][2] : FOOD[f][0] + ' ' + f) + '</i>.');
+      if (k === 1) { // spreekballon: zelf zeggen (me gusta)
+        const good = gustarSent('me', f, many, like);
+        const gap = good.replace(/^(No me|Me) (gusta|gustan)/, '___');
+        out.push({ kind: 'type', sentence: gap, answers: [good.match(/^(No me|Me) (gustan|gusta)/)[0]], pic: gustarScene(who, f, many, like, gap), nl: L(who[1] + (like ? ' vertelt wat ' + (who[2] === 'm' ? 'hij' : 'ze') + ' lekker vindt.' : ' vertelt wat ' + (who[2] === 'm' ? 'hij' : 'ze') + ' níet lekker vindt.'), who[1] + (like ? ' cuenta qué le gusta.' : ' cuenta qué no le gusta.')), tag: 'gustar', skill: 'grammar', speakAnswer: true, x, picKind: 'gustar' });
+        continue;
+      }
+      const good = gustarSent('le', f, many, like);
+      const art = many ? FOOD[f][1] + ' ' + FOOD[f][2] : FOOD[f][0] + ' ' + f, bare = many ? FOOD[f][2] : f;
+      const wrong = [(like ? 'Le' : 'No le') + ' ' + (many ? 'gusta' : 'gustan') + ' ' + art + '.', (like ? 'Le' : 'No le') + ' ' + (many ? 'gustan' : 'gusta') + ' ' + bare + '.', like ? (who[2] === 'f' ? 'Ella' : 'Él') + ' ' + (many ? 'gustan' : 'gusta') + ' ' + art + '.' : 'Le ' + (many ? 'gustan' : 'gusta') + ' ' + art + '.'];
+      out.push({ kind: 'mc', q: L('Wat zie je? Kies de goede zin over ' + who[1] + '.', '¿Qué ves? Elige la frase correcta sobre ' + who[1] + '.'), pic: gustarScene(who, f, many, like), options: shuffle([good].concat(shuffle(wrong).slice(0, 2))), answer: good, tag: 'gustar', skill: 'grammar', speakAnswer: true, x: x + (like ? '' : L(' Niet lekker: «No» vooraan.', ' No le gusta: «No» al principio.')), picKind: 'gustar' });
+    }
+    return out;
+  }
+  const MAKERS = { time: timeItems, contractions: placeItems, gustar: gustarItems, 'c|llamarse|pres': llamarseItems };
   /** Kan «Kijken en zeggen» bij dit onderwerp? */
   const has = key => on() && !!MAKERS[key];
   function items(key, n) { return has(key) ? MAKERS[key](n) : []; }
@@ -246,6 +335,10 @@
       '<p>Ves un reloj con la hora debajo. Di lo que ves, siempre en dos pasos:</p><p><b>1.</b> ¿La hora es 1? Entonces <b>es la una</b>, si no <b>son las …</b><br><b>2.</b> ¿Cuántos minutos? :15 <b>y cuarto</b> · :30 <b>y media</b> · :45 <b>menos cuarto</b> de la hora siguiente.</p><p>🇲🇽 En México también se dice <i>cuarto para las cuatro</i>.</p>') + '<div class="pic-row">' + clock(15, 30, { size: 96 }) + clock(13, 15, { size: 96 }) + clock(15, 45, { size: 96 }) + '</div><p class="small muted pic-cap" lang="es">Son las tres y media · Es la una y cuarto · Son las cuatro menos cuarto</p>';
     if (key === 'contractions') return tl('<p>Je ziet een straatje. De roze speld staat bij de plek waar de vraag over gaat. Kijk wat ernaast staat en let op het woordje ervoor:</p><p><i>el</i> banco → al lado <b>del</b> banco (de + el = del)<br><i>la</i> farmacia → al lado <b>de la</b> farmacia (niets plakken)</p><p>Loopt er iemand ergens heen? Dan: <i>Va <b>al</b> mercado</i> (a + el = al) · <i>Va <b>a la</b> iglesia</i>.</p>',
       '<p>Ves una calle. El alfiler rosa está en el lugar de la pregunta. Mira qué hay al lado y fíjate en la palabrita de antes:</p><p><i>el</i> banco → al lado <b>del</b> banco (de + el = del)<br><i>la</i> farmacia → al lado <b>de la</b> farmacia (nada se junta)</p><p>¿Alguien va a algún lugar? Entonces: <i>Va <b>al</b> mercado</i> (a + el = al) · <i>Va <b>a la</b> iglesia</i>.</p>') + streetPic(['banco', 'farmacia', 'parque'], { hi: 1 });
+    if (key === 'c|llamarse|pres') return tl('<p>Je ziet mensen met een naamkaartje en soms een spreekballon. Kijk eerst <b>wie</b> er praat en <b>over wie</b>:</p><p>over jezelf → <b>me llamo</b> · tegen een ander → <b>te llamas</b> · over hem/haar of tegen <i>usted</i> → <b>se llama</b><br>samen over jullie → <b>nos llamamos</b> · over twee anderen → <b>se llaman</b></p>',
+      '<p>Ves personas con una etiqueta y a veces un globo de diálogo. Mira primero <b>quién</b> habla y <b>de quién</b>:</p><p>de ti → <b>me llamo</b> · a otra persona → <b>te llamas</b> · de él/ella o a <i>usted</i> → <b>se llama</b><br>juntos de ustedes → <b>nos llamamos</b> · de otros dos → <b>se llaman</b></p>') + scene(person(PEOPLE[0], { bubble: '¡Hola! Me llamo Sofía.' }) + person(PEOPLE[1], { hi: true }), 'pp-small') + '<p class="small muted pic-cap" lang="es">Me llamo Sofía. · Él se llama Mateo.</p>';
+    if (key === 'gustar') return tl('<p>Je ziet iemand met een hartje (lekker) of een doorgestreept hartje (niet lekker), en één of meer dingen. Kijk naar het aantal:</p><p>één ding → <b>le gusta el</b> mango · meer dingen → <b>le gustan los</b> mangos<br>Het lidwoord komt er altijd bij. Niet lekker? <b>No</b> vooraan: <i>No le gustan las fresas.</i></p>',
+      '<p>Ves a alguien con un corazón (le gusta) o un corazón tachado (no le gusta), y una o más cosas. Fíjate en cuántas son:</p><p>una cosa → <b>le gusta el</b> mango · más cosas → <b>le gustan los</b> mangos<br>Siempre con artículo. ¿No le gusta? <b>No</b> al principio: <i>No le gustan las fresas.</i></p>') + gustarScene(PEOPLE[1], 'mango', true, true);
     return '';
   }
   /** Plaatje bij een gewone oefening: een klok bij klokkijken als er een tijd in de vraag staat. */
@@ -255,5 +348,5 @@
     return t ? clockPic(t[0], t[1]) : '';
   }
 
-  S.Pic = { has, items, intro, forItem, clock, clockPic, street, streetPic, timeEs, timeWrong, timeWhy, timeIn, parts, randomRow, deArt, aArt, PLACES, NL };
+  S.Pic = { PEOPLE, FOOD, gustarItems, llamarseItems, has, items, intro, forItem, clock, clockPic, street, streetPic, timeEs, timeWrong, timeWhy, timeIn, parts, randomRow, deArt, aArt, PLACES, NL };
 })(window.SPT);

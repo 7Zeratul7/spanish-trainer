@@ -2101,3 +2101,23 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .pic-row svg { width: 92px; height: auto; }
 .pic-cap { text-align: center; }
 @media (max-width: 420px) { .pic-time svg { width: 112px; } }
+/* 👋 mensen met naamkaartje en spreekballon (llamarse, gustar) */
+.pic-people { width: 100%; }
+.pp-row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(.6rem, 4vw, 2rem); flex-wrap: wrap; padding: .5rem .4rem .3rem; border-radius: 16px; background: linear-gradient(#dff1fb, #fff3e2); max-width: 440px; width: 100%; margin: 0 auto; }
+.pp { display: flex; flex-direction: column; align-items: center; gap: .25rem; min-width: 96px; }
+.pp-bub { position: relative; background: #fff; color: #222; border: 2px solid #3a78d6; border-radius: 14px; padding: .35rem .6rem; font-weight: 600; font-size: .95rem; max-width: 190px; text-align: center; line-height: 1.25; }
+.pp-bub::after { content: ''; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); border: 8px solid transparent; border-top-color: #3a78d6; border-bottom: 0; }
+.pp-bub.pp-none { visibility: hidden; padding: 0; height: 0; border: 0; }
+.pp-gap { color: #e2557f; letter-spacing: .05em; }
+.pp-arrow { color: #e2557f; font-size: 1.2rem; line-height: 1; animation: pp-bob 1.2s ease-in-out infinite; }
+@keyframes pp-bob { 50% { transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .pp-arrow { animation: none; } }
+.pp-av svg { display: block; width: 76px; height: 76px; }
+.pp-hi .pp-av { border-radius: 50%; box-shadow: 0 0 0 3px #e2557f; }
+.pp-tag { display: flex; flex-direction: column; align-items: center; background: #e2412f; color: #fff; border-radius: 8px; padding: .12rem .5rem .2rem; min-width: 84px; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.pp-tag small { font-size: .55rem; letter-spacing: .06em; font-weight: 800; opacity: .9; }
+.pp-tag b { background: #fff; color: #222; border-radius: 4px; padding: 0 .4rem; font-size: .95rem; margin-top: 1px; }
+.pp-small .pp-av svg { width: 64px; height: 64px; }
+.gu-side { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding-bottom: .4rem; }
+.gu-things { display: flex; gap: .1rem; }
+.gu-lbl { font-size: .8rem; font-weight: 700; color: #5b4a2e; }

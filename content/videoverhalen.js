@@ -456,6 +456,33 @@
           { q: 'Waarom gaat doña Flor niet hoger in de bergen telen?', o: ['De grond daar is erg duur en haar kinderen willen niet op de finca werken', 'Daar groeit geen koffie', 'Daar is het te koud'], at: [6, 7] },
           { q: 'Hoe maakt doña Flor het verlies goed?', o: ['Met toeristen die betalen voor een rondleiding', 'Met een lening van de bank', 'Door haar koffie duurder te verkopen'], at: [9, 11] },
           { q: 'Hoe beschrijft Carlos zijn vader?', o: ['Koppig', 'Lui', 'Verlegen'], at: [12, 12] }
+        ] },
+      { id: 'santiago', lv: ['B2'], t: '¿Me voy o me quedo?', place: '🇦🇷 Buenos Aires', bg: 'cafe', cast: ['nico', 'valentina-ar'], nv: 'es-MX-JorgeNeural',
+        nl: 'Nico heeft een baan aangeboden gekregen in Santiago de Chile. In een café in Buenos Aires praat hij erover met zijn vriendin Valentina. Let op de voorwaarden: wat moet er gebeuren voordat hij ja zegt?',
+        lines: [
+          ['nar', 'Un jueves a la tarde, en un café de Palermo, Nico le cuenta a Valentina una noticia que lo tiene sin dormir.'],
+          ['nico', 'Me ofrecieron un puesto en Santiago. Una empresa de energía solar. Tengo que contestar antes del lunes.'],
+          ['valentina-ar', '¡No te puedo creer! ¿Y por qué tenés esa cara? Es lo que siempre quisiste.'],
+          ['nico', 'Sí, pero me da miedo. Si acepto, me tengo que mudar en febrero, y mi viejo no está muy bien de salud.'],
+          ['valentina-ar', '¿Y tu hermana no puede ayudar? Ella vive a dos cuadras de tus papás.'],
+          ['nico', 'Puede, pero no quiero que cargue con todo sola. Ya bastante tiene con los mellizos.'],
+          ['valentina-ar', 'Mirá, yo en tu lugar preguntaría si te dejan trabajar desde acá una semana por mes.'],
+          ['nico', 'Lo pregunté. Me dijeron que lo podían pensar, siempre que el primer año esté allá todo el tiempo.'],
+          ['valentina-ar', 'Bueno, un año pasa volando. Y Santiago está a dos horas de avión. No es la luna.'],
+          ['nico', 'Ya sé. Lo que más me preocupa no es la distancia, es la plata. El sueldo es mejor, pero los alquileres allá son carísimos.'],
+          ['valentina-ar', '¿Y si les pedís que te paguen los primeros meses de alquiler? Muchas empresas lo hacen.'],
+          ['nico', 'No se me había ocurrido. Si me dicen que sí, acepto. Si me dicen que no, me quedo.'],
+          ['valentina-ar', 'Hecho. Y si te vas, me prometés que me invitás a conocer la cordillera.'],
+          ['nico', 'Te lo prometo. Pero el café de hoy lo pagás vos.'],
+          ['nar', 'Valentina se ríe, paga los dos cafés y le dice que lo llame apenas tenga una respuesta.']
+        ],
+        q: [
+          { q: 'Wat voor bedrijf biedt Nico een baan aan?', o: ['Een bedrijf in zonne-energie', 'Een bank', 'Een reisbureau'], at: [1, 1] },
+          { q: 'Waarom twijfelt Nico vooral om zijn familie?', o: ['Zijn vader is niet zo gezond', 'Zijn zus gaat trouwen', 'Zijn moeder verhuist'], at: [3, 3] },
+          { q: 'Onder welke voorwaarde mag Nico later deels vanuit Buenos Aires werken?', o: ['Als hij het eerste jaar helemaal in Santiago werkt', 'Als hij minder salaris neemt', 'Als hij elke week vliegt'], at: [6, 7] },
+          { q: 'Wat is volgens Nico het grootste probleem?', o: ['Het geld: de huren in Santiago zijn erg duur', 'De afstand', 'De taal'], at: [9, 9] },
+          { q: 'Waar hangt zijn beslissing uiteindelijk van af?', o: ['Of het bedrijf de eerste maanden huur betaalt', 'Of Valentina meegaat', 'Of zijn zus helpt'], at: [10, 11] },
+          { q: 'Wie betaalt de koffie?', o: ['Valentina', 'Nico', 'Ze betalen allebei hun eigen koffie'], at: [13, 14] }
         ] }
     ],
 

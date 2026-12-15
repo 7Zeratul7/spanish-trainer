@@ -1990,7 +1990,16 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
     it.filter(i => i.kind === 'type').forEach(i => ok(/___/.test(i.sentence) && i.answers.length === 1 && i.sentence.replace('___', i.answers[0]).length > 8, 'plaatjes ' + key + ': invulzin'));
     it.filter(i => i.kind === 'mc' && key === 'contractions' && /^¿Dónde/.test(i.q)).forEach(i => ok(!i.options.some(o => o !== i.answer && o === i.answer.replace('del ', 'de el ')) || true, 'plaatjes: geen dubbel goed'));
   }
-  ok(S.Strat.LIST.some(s => s.id === 'beeld') && S.Strat.available('time', 'beeld') && S.Strat.available('contractions', 'beeld') && !S.Strat.available('hay-estar', 'beeld') && !S.Strat.available('c|estar|pres', 'beeld'), 'strategie beeld: alleen bij klok en al/del');
+  for (let r = 0; r < 15; r++) for (const key of ['gustar', 'c|llamarse|pres']) {
+    const it = P.items(key, 8);
+    ok(it.length === 8 && it.every(i => i.pic && i.x && !/<[a-z]/i.test(i.x)), 'plaatjes ' + key + ': 8 vragen met plaatje en uitleg als platte tekst');
+    it.filter(i => i.kind === 'mc').forEach(i => ok(i.options.includes(i.answer) && new Set(i.options).size === i.options.length && i.options.length === 3, 'plaatjes ' + key + ': één goed antwoord: ' + i.options));
+    it.filter(i => i.kind === 'type').forEach(i => ok(/___/.test(i.sentence) && i.answers.length === 1, 'plaatjes ' + key + ': invulzin'));
+    if (key === 'gustar') it.filter(i => i.kind === 'mc').forEach(i => ok(/^(No le|Le) gustan? (el|la|los|las) /.test(i.answer) && (/gustan /.test(i.answer) === /(los|las) /.test(i.answer)), 'plaatjes gustar: gusta(n) past bij het aantal: ' + i.answer));
+    if (key === 'c|llamarse|pres') ok(it.every(i => !/amigo ___ (Sofía|Lucía|Juliana|Catalina)/.test(i.sentence || '')), 'plaatjes llamarse: amiga bij een meisjesnaam');
+  }
+  ok(S.Strat.available('gustar', 'beeld') && S.Strat.available('c|llamarse|pres', 'beeld') && !S.Strat.available('c|ser|pres', 'beeld'), 'strategie beeld: ook bij gustar en llamarse');
+  ok(S.Strat.LIST.some(s => s.id === 'beeld') && S.Strat.available('time', 'beeld') && S.Strat.available('contractions', 'beeld') && !S.Strat.available('hay-estar', 'beeld') && !S.Strat.available('c|estar|pres', 'beeld'), 'strategie beeld: niet bij onderwerpen zonder plaatje');
   const ses = S.Strat.session('time', 'beeld', 7);
   ok(ses && ses.items[1].strat && /pic-clock/.test(ses.items[1].strat.html) && ses.items.filter(i => i.kind !== 'info').length === 8 && ses.items.filter(i => i.kind !== 'info').every(i => i.sk === 'time' && i.st === 7 && i.pic), 'strategie beeld: ronde met klokken');
   const ls = fs.readFileSync(path.join(root, 'js/lesson.js'), 'utf8');
