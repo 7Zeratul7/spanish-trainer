@@ -671,7 +671,7 @@
   }
   /** Bruikbaar om bij de herhaling de goede woorden al in te vullen: minstens één goed en één fout woord. */
   function partsUsable(p) { return !!(p && p.a && p.k && p.k.length && p.k.length < (words(p.a).length - 1) / 2); }
-  S.check = { check, norm, bare, similarity, lev, words, parts, partsUsable, british };
+  S.check = { check, norm, bare, similarity, lev, words, parts, partsUsable, british, variants: rawVariants };
 
   /* ================= Spraak ================= */
   const Speech = {
