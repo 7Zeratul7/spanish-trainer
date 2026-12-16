@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.131.0', date: '2026-12-15',
+    nl: ['Na een fout bij een typvraag in een toets (unittoets, oefentoets) typ je het juiste antwoord nu ook over. Tip als je een weglaatbaar stuk als «A ellos» half schrijft.'],
+    es: [] },
   { v: '1.130.0', date: '2026-12-15',
     nl: ['🖼️ Kijken en zeggen werkt nu ook voor llamarse en gustar, die bij jou het vaakst misgaan. Je ziet getekende personages met een naamkaartje en een spreekballon (me llamo, te llamas, se llama, nos llamamos, se llaman, ook met usted), of iemand met een hartje en één of meer dingen (le gusta el mango, le gustan los mangos, no le gustan las fresas).', '📺 Drie nieuwe filmpjes om te kijken: Plaza Sésamo (Abelardo traint voor de wedstrijd van Elmo) en twee afleveringen van Kipatla (El talento de Cristina, Los tenis de Carlos).', '🎬 Nieuw videoverhaal op B2: «¿Me voy o me quedo?». Nico krijgt een baan in Santiago de Chile aangeboden en praat erover met Valentina in een café in Buenos Aires.'],
     es: ['🖼️ Mira y di ahora también sirve para llamarse y gustar: personajes con una etiqueta y un globo de diálogo, o alguien con un corazón y una o más cosas.', '📺 Tres videos nuevos: Plaza Sésamo y dos capítulos de Kipatla.', '🎬 Nueva historia en B2: «¿Me voy o me quedo?», en un café de Buenos Aires.'] },

@@ -1840,6 +1840,14 @@ await micTests();
   ok(retypeOk('me llamo', ['(yo) me llamo']) && retypeOk('yo me llamo', ['(yo) me llamo']) && retypeOk('¿Cómo estás', ['¿Cómo estás?']), w + 'haakjes en leestekens');
   ok(retypeOk('levendig gezellig', ['levendig, gezellig']) && retypeOk('Cómo  estás?', ['¿Cómo estás?']), w + 'komma en dubbele spaties');
   ok(/answers = \[\.\.\.new Set\(\[target[^\n]*r\.alts/.test(lsrc), w + 'alle vormen (r.alts) tellen mee');
+  ok(/\['learn', 'review', 'test'\]\.includes\(session\.mode\)/.test(lsrc), w + 'ook in een toets (Marks wens 15 dec)');
+  // weglaatbaar stuk («A ellos») met een rood woord: zeg dat het hele stuk weg mag
+  const opSrc = lsrc.match(/function optionalPart\(p, answers\) \{[\s\S]*?\n  \}/)[0];
+  const optionalPart = vm.runInContext('(function(){ const S = SPT; return ' + opSrc + '; })()', ctx);
+  const gus = ['Les encanta la música.', 'A ellos les encanta la música.', 'A ellas les encanta la música.'];
+  const op = optionalPart(S.check.parts('ellos se gustan la musica', gus), gus);
+  ok(op && op.drop === 'A ellos' && op.v === 'Les encanta la música.', w + 'A ellos mag weg: ' + JSON.stringify(op));
+  ok(!optionalPart(S.check.parts('les gusta la música', gus), gus), w + 'geen tip als het weglaatbare stuk niet rood is');
 }
 const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((a, u) => a + u.ex.length, 0);
 /* ---------- Lupe 27 nov: ¿cómo estás? en hint bij een half getypte uitdrukking ---------- */

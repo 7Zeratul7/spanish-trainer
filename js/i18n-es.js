@@ -603,6 +603,7 @@
     "👍 Ook goed! In de les staat: ": "👍 ¡También está bien! En la lección dice: ",
     "Jouw antwoord: ": "Tu respuesta: ",
     "💡 Eén van de twee is genoeg.": "💡 Basta con una de las dos.",
+    "💡 «{0}» mag je ook weglaten: «{1}» Schrijf je het wel, dan hoort het er helemaal bij.": "💡 «{0}» también se puede omitir: «{1}» Pero si lo escribes, tiene que ir completo.",
     "Jij koos: ": "Elegiste: ",
     " (groen goed": " (verde bien",
     " · geel: let op het accent": " · amarillo: fíjate en el acento",

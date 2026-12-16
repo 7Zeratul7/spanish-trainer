@@ -334,6 +334,21 @@
       }
     };
   }
+  /* Rood woord in een deel dat je ook mag weglaten («A ellos les encanta…» / «Les encanta…»)? Zeg dat dat hele stuk weg mag,
+     maar dat het compleet moet als je het wel schrijft: «ellos» zonder «A» blijft fout. Geeft { drop, v } of null. */
+  function optionalPart(p, answers) {
+    if (!p || !p.a || !Array.isArray(answers)) return null;
+    const ew = S.check.words(p.a).filter((_, i) => i % 2), eb = ew.map(w => S.check.bare(w));
+    for (const ans of answers) for (const v of S.check.variants(ans)) {
+      const vb = S.check.words(v).filter((_, i) => i % 2).map(w => S.check.bare(w)), d = eb.length - vb.length;
+      if (d <= 0 || !vb.length) continue;
+      for (let i = 0; i + d <= eb.length; i++) {
+        if (eb.slice(0, i).join(' ') !== vb.slice(0, i).join(' ') || eb.slice(i + d).join(' ') !== vb.slice(i).join(' ')) continue;
+        if (p.st.slice(i, i + d).includes('bad')) return { drop: ew.slice(i, i + d).join(' '), v };
+      }
+    }
+    return null;
+  }
   function wordDiff(p) {
     const segs = S.check.words(p.a);
     return h('div', { class: 'word-diff', lang: 'es' }, segs.map((seg, i) => i % 2 === 0 ? seg : h('span', { class: 'wd ' + p.st[(i - 1) / 2] }, seg)));
@@ -1314,12 +1329,13 @@
     }
 
     /* Na een fout (ook na «Ik weet het niet») bij een typvraag: eerst het juiste antwoord zelf overtypen, dan pas Verder.
+       Ook in een toets (unittoets, oefentoets, woordensprint zonder klok): de score staat dan al vast, overtypen verandert niets.
        Overtypen telt niet als goed antwoord en verandert de herhaling (SRS) niet. Bij een zin staan de woorden die je al
        goed had er al; je typt alleen de rest. Echt geen zin in? «Overslaan» (sneltoets Ctrl+O) gaat meteen door. */
     let retypeCur = null;
     function wantsRetype(it, r) {
       return !r.ok && !!r.expected && !r.self && r.matchMistakes == null && (it.kind === 'type' || it.kind === 'listen')
-        && (session.mode === 'learn' || session.mode === 'review') && !session.timer && S.Store.state.settings.retype !== false;
+        && ['learn', 'review', 'test'].includes(session.mode) && !session.timer && S.Store.state.settings.retype !== false;
     }
     /* Overgetypt antwoord goed? Zelfde controle als bij een gewone vraag (hoofdletters, leestekens, haakjes), maar zonder
        typfout-marge. Extra of ontbrekende spaties en schuine strepen tellen niet: «animado/animada» = «animado / animada». */
@@ -1445,6 +1461,8 @@
         if (it.kind === 'chat' && r.why) fb.append(h('div', { class: 'small fb-wrong' }, 'Jij koos: ', h('b', { lang: S.course.target }, r.user)), h('div', { class: 'fb-incomplete fb-tip', 'data-notr': '' }, '💬 ' + r.why));
         if (r.parts && r.parts.k.length) {
           fb.append(h('div', { class: 'small fb-wrong' }, 'Per woord: ', wordDiff(r.parts), h('span', { class: 'muted' }, ' (groen goed' + (r.parts.st.includes('accent') ? ' · geel: let op het accent' : '') + ' · rood fout)')));
+          const opt = optionalPart(r.parts, it.answers);
+          if (opt) fb.append(h('div', { class: 'small fb-pair' }, '💡 «' + opt.drop + '» mag je ook weglaten: «' + opt.v + '» Schrijf je het wel, dan hoort het er helemaal bij.'));
           if (r.keepLater && !r.tilesLater) fb.append(h('div', { class: 'small fb-wrong' }, '🔁 Straks staan de groene woorden er al en vul je alleen de rode opnieuw in.'));
         }
         // 🎯 gerichte tip bij precies deze fout (fb in de lesstof)
