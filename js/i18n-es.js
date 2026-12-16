@@ -237,6 +237,7 @@
     " genoteerd in je rapport": " anotado en tu reporte",
     "Laat Lupe het nog eens zeggen": "Que Lupe lo diga otra vez",
     "🔊 Nog eens": "🔊 Otra vez",
+    "🔊 Tik om Lupe te horen": "🔊 Toca para escuchar a Lupe",
     " ging deze week ": " esta semana fue ",
     "Ook: ": "También: ",
     "Oefen 5 minuten": "Practica 5 minutos",
