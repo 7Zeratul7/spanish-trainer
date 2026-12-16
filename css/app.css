@@ -910,6 +910,9 @@ h3.sub { font-family: var(--font); font-size: .95rem; font-weight: 700; margin: 
 .msg.assistant .lupe.mini { margin-bottom: 2px; }
 .msg.assistant .bubble-body { max-width: calc(86% - 40px); }
 .bubble-body .replay { display: inline-block; margin-top: .35rem; padding: 0; }
+.bubble-body .replay.nudge { padding: .35rem .8rem; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; animation: replay-nudge 1.4s ease-in-out infinite; }
+@keyframes replay-nudge { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 0%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .bubble-body .replay.nudge { animation: none; } }
 .bubble-body b.say-es { cursor: pointer; text-decoration: underline dotted color-mix(in srgb, var(--accent) 60%, transparent); text-underline-offset: 3px; }
 .tutor-head .voice-hint:not([hidden]) { display: block; margin-top: 6px; }
 

@@ -1420,6 +1420,16 @@
     if (sp && Speech.canSpeak()) body.append(h('button', { class: 'btn link small replay', type: 'button', title: 'Laat Lupe het nog eens zeggen' , onclick: e => { e.stopPropagation(); S.Tutor.say(sp); } }, '🔊 Nog eens'));
   }
 
+  /* Lupe's antwoord komt pas binnen als je tik al voorbij is. Weigert de browser dan het geluid (iPad: eerste bericht van
+     een rollenspel), laat dan duidelijk zien dat één tik op «🔊 Nog eens» genoeg is; daarna praat ze weer vanzelf. */
+  Speech.onBlocked = () => {
+    const btns = document.querySelectorAll('.chat-log .replay, .ask-log .replay');
+    const b = btns[btns.length - 1]; if (!b) return false;
+    S.Tutor.setTalking && S.Tutor.setTalking(false);
+    b.classList.add('nudge'); b.textContent = '🔊 Tik om Lupe te horen';
+    b.addEventListener('click', () => { b.classList.remove('nudge'); b.textContent = '🔊 Nog eens'; }, { once: true });
+    return true;
+  };
   S.ChatUI = { bubble, fillBubble }; // ook voor «Vraag het Lupe» (js/ask.js)
 
   /* ================= PERFIL (alles over je voortgang) ================= */

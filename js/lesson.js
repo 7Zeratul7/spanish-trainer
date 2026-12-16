@@ -725,7 +725,10 @@
       inp.addEventListener('input', () => ctx.can(inp.value.trim().length > 0));
       wrap.append(inp, bar, help.el);
     }
-    setTimeout(() => field().focus({ preventScroll: true }), 80);
+    // iPad: het toetsenbord komt alleen als de focus binnen je tik valt. show() roept focusField daarom meteen aan
+    // (binnen de tik op «Verder»); de timer hieronder is reserve voor als de vraag zonder tik verschijnt.
+    ctx.focusField = () => field().focus({ preventScroll: true });
+    setTimeout(() => { const f = field(), el = f && (f.el || f); if (el && !ctx.answered() && !el.contains(document.activeElement)) ctx.focusField(); }, 80);
     ctx.evaluate = () => {
       help.done();
       const user = part ? part.value().trim() : inp.value.trim();
@@ -776,7 +779,10 @@
       inp.addEventListener('input', () => ctx.can(inp.value.trim().length > 0));
       body.push(inp, bar, help.el);
     }
-    setTimeout(() => field().focus({ preventScroll: true }), 80);
+    // iPad: het toetsenbord komt alleen als de focus binnen je tik valt. show() roept focusField daarom meteen aan
+    // (binnen de tik op «Verder»); de timer hieronder is reserve voor als de vraag zonder tik verschijnt.
+    ctx.focusField = () => field().focus({ preventScroll: true });
+    setTimeout(() => { const f = field(), el = f && (f.el || f); if (el && !ctx.answered() && !el.contains(document.activeElement)) ctx.focusField(); }, 80);
     ctx.evaluate = () => {
       help.done();
       const user = (part ? part.value() : inp.value).trim(); field().disabled = true; const hinted = help.hints();
@@ -1277,6 +1283,7 @@
       freshBody();
       const el = (R[it.kind] || R.info)(it, ctx);
       body.append(el);
+      if (ctx.focusField) { try { ctx.focusField(); } catch (e) { /* */ } } // nog binnen de tik: dan komt het toetsenbord ook op iPad
     }
 
     function feedback(it, r) {
@@ -1402,6 +1409,7 @@
       leaveFns.push(() => document.removeEventListener('keydown', onKey, true));
       wrap.append(box); lsEl.classList.add('retyping'); requestAnimationFrame(fbFade);
       retypeCur = { cancel: () => { if (done) return; finish(); box.remove(); lsEl.classList.remove('retyping'); wrap.querySelectorAll('.accent-bar').forEach(b => { b.hidden = false; }); } };
+      focus(); // meteen, nog binnen de tik op «Controleer»: anders komt op iPad het toetsenbord niet
       setTimeout(() => { box.scrollIntoView({ block: 'nearest' }); focus(); }, 60);
     }
 

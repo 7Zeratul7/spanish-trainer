@@ -738,7 +738,7 @@
         a.defaultPlaybackRate = a.playbackRate = this.slowFactor(opt.slow, true);
         a.onended = () => end(true);
         a.onerror = () => { if (opt._src) return end(false); this.clipError = 'laden mislukt (code ' + (a.error ? a.error.code : '?') + (direct ? ', ook rechtstreeks' : '') + ')'; end(false); };
-        const p = a.play(); if (p && p.catch) p.catch(e => { if (e && e.name !== 'AbortError') { err = e; this.clipError = e.name + ': ' + e.message; } end(e && e.name === 'AbortError'); });
+        const p = a.play(); if (p && p.then) p.then(() => { this._audioOk = true; }, e => { if (e && e.name !== 'AbortError') { err = e; this.clipError = e.name + ': ' + e.message; } if (e && e.name === 'NotAllowedError') this.blocked('clip'); end(e && e.name === 'AbortError'); });
         setTimeout(() => end(true), 60000);
       });
     },
@@ -758,6 +758,9 @@
     },
     init() {
       this.loadClips();
+      // elke tik (tot het gelukt is) geeft de stem en het geluidselement alvast toestemming om later vanzelf te spreken
+      const gest = () => { if (!this._audioOk || !this._unlocked) this.unlock(); };
+      ['touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, gest, true));
       if (!('speechSynthesis' in window)) return;
       const load = () => { this.all = speechSynthesis.getVoices(); this.voices = this.forLang(S.course.target); this.ready = true; };
       load();
@@ -904,9 +907,48 @@
       return out;
     },
     /* iOS spreekt alleen als de eerste uitspraak uit een tik komt. Roep dit aan in een klik-handler. */
+    /* Ook het <audio>-element (opnames én de live Azure-stem) moet op iPhone/iPad één keer binnen een tik afspelen; daarna
+       mag het altijd. Lupe's antwoord komt pas seconden later binnen (AI + eventueel live stem ophalen), dan is de tik
+       allang voorbij. Daarom speelt unlock() alvast een stukje stilte af op hetzelfde element. Init() roept dit bij elke
+       tik aan tot het gelukt is (js/core.js, v1.132.0). */
     unlock() {
-      if (this._unlocked || !('speechSynthesis' in window)) return;
-      try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); this._unlocked = true; } catch (e) { /* */ }
+      if (!this._unlocked && 'speechSynthesis' in window) {
+        try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); this._unlocked = true; } catch (e) { /* */ }
+      }
+      this.unlockAudio();
+    },
+    silentUrl() {
+      if (this._silent) return this._silent;
+      const n = 800, b = new Uint8Array(44 + n), dv = new DataView(b.buffer), w = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+      w(0, 'RIFF'); dv.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); w(36, 'data'); dv.setUint32(40, n, true); b.fill(128, 44);
+      try { this._silent = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); } catch (e) { this._silent = ''; }
+      return this._silent;
+    },
+    unlockAudio() {
+      if (this._audioOk || this._audioTry || typeof Audio !== 'function' || this.isListening()) return;
+      const a = this.el || (this.el = new Audio());
+      if (a.src && !a.paused) { this._audioOk = true; return; } // er speelt al iets: het mag dus al
+      const url = this.silentUrl(); if (!url) return;
+      this._audioTry = true;
+      try {
+        a.src = url; const p = a.play();
+        const ok = () => { this._audioTry = false; this._audioOk = true; }, no = () => { this._audioTry = false; };
+        if (p && p.then) p.then(ok, no); else ok();
+      } catch (e) { this._audioTry = false; }
+    },
+    /* Liet de browser het geluid niet vanzelf afspelen (geen tik vooraf)? Dan laten we zien dat je op 🔊 moet tikken.
+       Wie dat netter wil tonen zet Speech.onBlocked = fn (de chat met Lupe doet dat); anders één melding per sessie. */
+    onBlocked: null,
+    blocked(src) {
+      this._audioOk = src === 'clip' ? false : this._audioOk;
+      const now = Date.now(); if (now - (this._blockedAt || 0) < 1500) return; this._blockedAt = now;
+      this.mlog('♪ afspelen geweigerd (' + src + ')');
+      try {
+        if (this.onBlocked && this.onBlocked(src) !== false) return;
+        if (this._blockWarned) return; this._blockWarned = true;
+        S.toast && S.toast('🔇 Je browser liet het geluid niet vanzelf afspelen. Tik op 🔊 om het te horen; daarna gaat het vanzelf.', 5000);
+      } catch (e) { /* */ }
     },
     speak(text, opt = {}, afterClip) {
       if (!('speechSynthesis' in window)) return Promise.resolve();
@@ -918,6 +960,7 @@
           const parts = this.chunks(this.spoken(String(text)).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/[*_#`>→]+/g, ' '));
           if (!parts.length) return res();
           const v = this.voice(opt);
+          let started = false; const sid = this._spkId = (this._spkId || 0) + 1;
           this.mlog('♪ apparaatstem'); this.session('playback');
           if (this.last) this.last.voice = v ? v.name : null;
           parts.forEach((p, i) => {
@@ -926,9 +969,12 @@
             u.rate = this.slowFactor(opt.slow) * (opt.rate || 1) * (Store.state.settings.rate || 0.9);
             if (opt.pitch) u.pitch = opt.pitch;
             if (i === parts.length - 1) u.onend = () => res();
-            u.onerror = () => res();
+            if (i === 0) u.onstart = () => { started = true; };
+            u.onerror = e => { if (e && e.error === 'not-allowed') { this.blocked('device'); } res(); };
             speechSynthesis.speak(u);
           });
+          // iOS negeert spreken zonder tik vooraf zonder foutmelding: begint de stem niet binnen 3 s, dan melden we dat
+          setTimeout(() => { if (!started && sid === this._spkId && !speechSynthesis.speaking) { this._unlocked = false; this.blocked('device'); res(); } }, 3000);
           setTimeout(res, Math.max(15000, String(text).length * 110));
         } catch (e) { res(); }
       });
@@ -948,7 +994,7 @@
     },
     /* stop(): alles stil, ook een invulzin die nog bezig is. _halt(): alleen het lopende geluid (intern, tussen stukken). */
     stop() { this._gapId = (this._gapId || 0) + 1; this._halt(); },
-    _halt() { try { speechSynthesis.cancel(); } catch (e) { /* */ } try { this.el && this.el.pause(); } catch (e) { /* */ } if (this._end) this._end(true); },
+    _halt() { this._spkId = (this._spkId || 0) + 1; try { speechSynthesis.cancel(); } catch (e) { /* */ } try { this.el && this.el.pause(); } catch (e) { /* */ } if (this._end) this._end(true); },
     /* Spraakherkenning met terugkoppeling.
        opt.onInterim(tekst): wat er tot nu toe herkend is (live).
        opt.onState(s): 'starting' | 'listening' | 'sound' | 'speech' | 'stopping'.
