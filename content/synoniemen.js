@@ -10,6 +10,7 @@
   if (S.isCourse && !S.isCourse('es-nl')) return; // lesstof van de cursus Spaans (uitleg in het Nederlands)
   S.synonyms = {
     /* ── A1 ── */
+    'la montaña': ['las montañas'], // Lupe-rapport 17 dec: «de berg(en)» staat ook meervoud toe
     'el idioma': ['la lengua'],
     'buenos días': ['buen día'],
     '¿qué tal?': ['¿cómo estás?'], // Lupe-rapport 27 nov: «hoe is het?» = ook ¿cómo estás?
