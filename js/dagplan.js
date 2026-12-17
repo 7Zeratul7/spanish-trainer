@@ -4,19 +4,23 @@
      review  herhaling gedaan            review0  vandaag niets te herhalen (telt als klaar)
      learn   aantal lesstappen vandaag   learnLast wat je het laatst deed
      speak   spreken / gesprek gedaan    chest    dagbeloning geopend
+     weak    zwak punt van de dag gedaan weak0    vandaag geen zwak punt (telt als klaar)
+     wk      onderwerp van de dag (blijft de hele dag hetzelfde)
      seen    taken waarvan het afvinken op Hoy al getoond is */
 (function (S) {
   'use strict';
-  const TASKS = ['review', 'learn', 'speak'];
-  const NAMES = { review: 'Herhaling', learn: 'Nieuwe stof', speak: 'Spreken' };
+  const TASKS = ['review', 'learn', 'weak', 'speak'];
+  const NAMES = { review: 'Herhaling', learn: 'Nieuwe stof', weak: 'Zwak punt', speak: 'Spreken' };
   const CHEST_XP = 50;
 
   function status(day, opt = {}) {
     const d = (day && day.done) || {};
     const free = !d.review && (!!d.review0 || opt.due === 0);
+    const wfree = !d.weak && (!!d.weak0 || opt.weak === false); // opt.weak: is er vandaag een zwak punt?
     const tasks = {
       review: { done: !!d.review || free, free },
       learn: { done: (d.learn || 0) > 0, count: d.learn || 0 },
+      weak: { done: !!d.weak || wfree, free: wfree },
       speak: { done: !!d.speak }
     };
     const n = TASKS.filter(id => tasks[id].done).length;
@@ -76,7 +80,15 @@
     }
     return { weeks: cols, active, min, weekActive, weekPast, days: weeks * 7 - (7 - weekPast) };
   }
+  /* Zwak punt van de dag: kies uit de kandidaten (zwakste eerst) het eerste onderwerp dat de laatste `gap` dagen
+     niet aan de beurt was, zodat je niet elke dag hetzelfde krijgt; anders gewoon het zwakste. */
+  function pickWeak(keys, days, now = new Date(), gap = 2) {
+    if (!keys || !keys.length) return null;
+    const key = S.U.todayKey(now), recent = new Set();
+    Object.keys(days || {}).filter(k => k < key).sort().slice(-gap).forEach(k => { const x = days[k]; if (x && x.done && x.done.wk) recent.add(x.done.wk); });
+    return keys.find(k => !recent.has(k)) || keys[0];
+  }
   const plansDone = days => Object.values(days || {}).filter(x => x && x.done && x.done.chest).length;
 
-  S.Dagplan = { TASKS, NAMES, CHEST_XP, status, fresh, week, plansDone, practiced, calendar, heatLevel };
+  S.Dagplan = { TASKS, NAMES, CHEST_XP, status, fresh, pickWeak, week, plansDone, practiced, calendar, heatLevel };
 })(window.SPT);

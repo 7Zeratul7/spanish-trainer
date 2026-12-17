@@ -75,6 +75,45 @@
     setTimeout(() => { const p = document.querySelector('.tab-pane'), el = p && (p.closest('section') || p); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
   }
 
+  /* ---------- zwak punt van de dag (dagplan op Hoy) ---------- */
+  const DAY_SKIP = ['lupe', 'spreid']; // chat en 5-dagenronde passen niet in één dagtaak
+  /** Strategie voor een onderwerp: de beste volgens S.Strat (wat bij jou werkt eerst), zonder chat of meerdaagse ronde. */
+  function dayStrat(key) {
+    if (!S.Strat || /^~/.test(key)) return null;
+    const r = S.Strat.rank(key).filter(x => x.status !== 'uit' && !DAY_SKIP.includes(x.s.id))[0];
+    return r ? r.s : null;
+  }
+  /** Eén gekozen zwak punt voor vandaag. Wordt in de dag bewaard (done.wk / done.ws), zodat het de hele dag hetzelfde blijft.
+      Volgorde: hardnekkige onderwerpen, dan zwakke grammatica, en anders je zwakke woorden ('~w'). Null als er niets zwak is. */
+  function ofDay(day, now = new Date()) {
+    const d = day.done || (day.done = {});
+    if (!d.wk) {
+      const hard = S.Strat ? S.Strat.topics().map(t => t.key) : [];
+      const keys = [...new Set(hard.concat(topics(now.getTime()).map(t => t.tag)))];
+      const k = S.Dagplan.pickWeak(keys, st().days, now) || (words().length ? '~w' : null);
+      if (!k) return null;
+      d.wk = k;
+      const s = dayStrat(k); if (s) d.ws = s.id;
+    }
+    const key = d.wk;
+    if (key === '~w') { const w = words(); return { key, words: true, label: L('Je zwakke woorden', 'Tus palabras débiles'), n: Math.min(10, w.length), list: w }; }
+    const s = d.ws && S.Strat ? S.Strat.LIST.find(x => x.id === d.ws) : null;
+    return { key, label: S.Strat ? S.Strat.label(key) : C.tag(key), strat: s && S.Strat.available(key, s.id) ? s : null, stub: !!(S.Strat && S.Strat.isStubborn(key)) };
+  }
+  function startOfDay(w) {
+    if (!w) return;
+    if (w.words) {
+      const ids = w.list.slice(0, 10).map(x => x.id), ses = S.Gen.reviewSession(ids.length, ids);
+      ses.title = L('🎯 Zwak punt van de dag · woorden', '🎯 Punto débil del día · palabras'); ses.mode = 'review';
+      if (!ses.items.length) return run(ses);
+      return S.runSession(ses, { desc: { kind: 'plain', mark: 'weak' } });
+    }
+    if (w.strat) return S.Strat.start(w.key, w.strat.id, { mark: 'weak' });
+    const ses = session([w.key], [], L('🎯 Zwak punt van de dag · ', '🎯 Punto débil del día · ') + w.label);
+    if (!ses.items.length) return run(ses);
+    S.runSession(ses, { desc: { kind: 'plain', mark: 'weak' } });
+  }
+
   /* ---------- scherm ---------- */
   const pctTxt = p => Math.round(p * 100) + '%';
   function pbar(p) {
@@ -180,5 +219,5 @@
         h('a', { class: 'btn ghost', href: '#/zwak' }, L('Bekijk wat en waarom', 'Ver qué y por qué'))));
   }
 
-  S.Weak = { topics, words, summary, session, page, hoyCard };
+  S.Weak = { topics, words, summary, session, page, hoyCard, ofDay, startOfDay, dayStrat };
 })(window.SPT);
