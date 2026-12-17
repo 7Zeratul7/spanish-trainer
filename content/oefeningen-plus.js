@@ -1425,4 +1425,140 @@
     ],
     say: [['Me levanto a las seis.', 'Ik sta om zes uur op.'], ['Me ducho por la mañana.', 'Ik douche ’s ochtends.'], ['Me acuesto a las diez.', 'Ik ga om tien uur naar bed.'], ['Mi hermano se levanta tarde.', 'Mijn broer staat laat op.']]
   });
+
+  /* ---------- Lupe-rapport 17 dec, dertiende ronde: weer een ándere vorm ----------
+     extra goede antwoorden → «Ella es una mujer amable.» (x|a1-02|11) en «las montañas» (w|a1-06|20, in synoniemen.js);
+     stamwisselaars → beslisregel «laars» bovenaan a1-07 + contrastparen: eerst kiezen (ie of e), dan de hele zin typen; tips bij quieremos/empazamos;
+     gustar → 5 dicteezinnen met persoon + gusta/gustan + lidwoord samen; tip bij «se encantan» en «gustan libros»;
+     beroep na ser → regel bovenaan a1-02 + minimale paren als meerkeuze mét reden (met bijvoeglijk naamwoord wél un/una);
+     klokkijken → media (30) en cuarto (15) als eigen contrast: typoefeningen + ezelsbrug. */
+  const RW17 = { v: '1.133.0', date: '2026-12-17T22:00:00Z' };
+  S.reworked = S.reworked.concat([
+    Object.assign({ ids: ['x|a1-02|11', 'w|a1-06|20'], what: 'extra goede antwoorden: «Ella es una mujer amable.» / «Es una mujer amable.» en «las montañas» bij «de berg(en)»' }, RW17),
+    Object.assign({ tag: 'stem-change', unit: 'a1-07', what: 'ANDERE AANPAK stamwisselaars: beslisregel «laars» bovenaan a1-07 (yo/tú/usted/ustedes → ie, nosotros blijft gewoon) + 5 contrastparen: eerst kiezen tussen ie en e, dan de hele zin typen; tip bij «quieremos» en «empazamos»' }, RW17),
+    Object.assign({ ids: ['x|a1-07|17', 'x|a1-07|24', 'x|a1-07|25'], what: 'gerichte tip bij quieremos, empazamos/empiezamos en recomendar (usted → recomienda)' }, RW17),
+    Object.assign({ tag: 'gustar', unit: 'a1-06', what: 'ANDERE AANPAK gustar: 5 dicteezinnen waarin je de hele zin schrijft (me/te/le/nos/les + gusta/gustan + lidwoord); tip bij «se encantan» (le, niet se) en «gustan libros» zonder lidwoord' }, RW17),
+    Object.assign({ ids: ['x|a1-06|4', 'x|a1-06|11', 'x|a1-06|12', 'x|a1-06|26'], what: 'gerichte tip bij se encanta(n) en gustan zonder lidwoord' }, RW17),
+    Object.assign({ tag: 'articles', unit: 'a1-02', what: 'ANDERE AANPAK beroep na ser: regel bovenaan a1-02 («ser + beroep, zonder un/una; met bijvoeglijk naamwoord wél») + minimale paren als meerkeuze waarin je ook de reden kiest' }, RW17),
+    Object.assign({ ids: ['x|a1-02|9', 'x|a1-02|17'], what: 'gerichte tip bij «Soy un médico» en «Estoy médico»' }, RW17),
+    Object.assign({ tag: 'time', unit: 'a1-05', what: 'ANDERE AANPAK media/cuarto: ezelsbrug «media = half uur, cuarto = kwart» + 5 typoefeningen die :30 en :15 tegenover elkaar zetten' }, RW17),
+    Object.assign({ ids: ['x|a1-05|7'], what: 'gerichte tip bij «y cuarto» als het 15:30 is' }, RW17)
+  ]);
+
+  /* ✅ extra goede antwoorden */
+  find('a1-02', 'Zij is een aardige vrouw.', 'tr').a.push('Ella es una mujer amable.', 'Es una mujer amable.');
+
+  /* 👢 stamwisselaars: beslisregel «laars» + contrastparen */
+  const LAARS = 'Laarsregel: bij <b>nosotros</b> blijft de stam gewoon, zonder ie: <b>queremos</b>, <b>empezamos</b>. Alleen yo, tú, usted/hij/zij en ustedes/zij krijgen ie: <i>quiero, empiezan</i>.';
+  const STEM_FB = [
+    { has: ['quieremos', 'empiezamos', 'piensamos', 'prefierimos', 'cierramos', 'recomiendamos', 'entiendemos'], tip: LAARS },
+    { has: ['empazamos', 'empazar', 'empaza', 'empazan', 'empazo'], tip: 'De stam van <b>empezar</b> is <b>empez-</b> (em-pe-zar). Bij nosotros blijft die gewoon: <b>empezamos</b>. Bij de andere personen wordt de e een ie: <b>empiezo, empiezan</b>.' },
+    { has: ['queremos', 'empezamos', 'recomendamos', 'quero', 'empezan', 'empezo', 'recomenda', 'recomendan'], not: ['nosotros queremos', 'nosotros empezamos', 'nosotros recomendamos'], tip: 'Bij <b>yo, tú, usted/hij/zij en ustedes/zij</b> staat de vorm ín de laars: de e wordt <b>ie</b>. <i>Yo quiero · ellos empiezan · usted recomienda.</i> Alleen nosotros blijft gewoon.' },
+    { has: ['recomendas', 'recomende', 'recomiende'], tip: '<b>Recomendar</b> is een stamwisselaar (e → ie). Usted zit ín de laars: <b>¿Qué recomienda?</b> = Wat raadt u aan?' }
+  ];
+  S.C.get('a1-07').grammar.unshift(
+    { t: 'Beslisregel: ie of gewoon? De laars', es: 'Yo quiero, nosotros queremos.',
+      html: `<p>Stel jezelf één vraag: <b>is het nosotros?</b></p>
+<p><b>Nee</b> (yo, tú, usted/hij/zij, ustedes/zij) → de e wordt <b>ie</b>: <i>qu<b>ie</b>ro, qu<b>ie</b>res, qu<b>ie</b>re, qu<b>ie</b>ren · emp<b>ie</b>zo, emp<b>ie</b>zan · ¿Qué recom<b>ie</b>nda?</i></p>
+<p><b>Ja</b> (nosotros) → de stam blijft <b>gewoon</b>, precies zoals in de infinitief: <i>querer → <b>que</b>remos · empezar → <b>empe</b>zamos</i>.</p>
+<p>🧠 <b>Ezelsbruggetje: de laars.</b> Zet de vormen in een rijtje en trek een lijn om de vormen met ie: dat lijkt op een laars (of schoen). <b>Nosotros staat buiten de laars</b>. Wil je het zeker weten? Haal -ar/-er van de infinitief af: <i>empez-ar</i> → bij nosotros hoor je diezelfde stam terug: <b>empez</b>amos (nooit <s>empazamos</s>).</p>`,
+      table: [['wie', 'querer', 'empezar', 'recomendar'], ['yo', 'quiero', 'empiezo', 'recomiendo'], ['tú', 'quieres', 'empiezas', 'recomiendas'], ['usted / él / ella', 'quiere', 'empieza', 'recomienda'], ['nosotros (buiten de laars)', 'queremos', 'empezamos', 'recomendamos'], ['ustedes / ellos', 'quieren', 'empiezan', 'recomiendan']],
+      sum: 'yo/tú/usted/ustedes → ie · nosotros → gewoon (queremos, empezamos)' }
+  );
+  // bestaande oefeningen (er staan er soms twee met dezelfde zin: allebei)
+  S.C.get('a1-07').ex.filter(e => ['Nosotros ___ comer aquí.', 'Nosotros ___ a las ocho.', 'Wat raadt u aan?'].includes(e.s || e.nl)).forEach(e => { e.fb = STEM_FB.concat(e.fb || []); });
+  X('a1-07', {
+    ex: [
+      // contrastpaar 1: willen
+      { t: 'cloze', s: 'Nosotros ___ comer aquí.', a: ['queremos'], o: ['queremos', 'quieremos'], nl: 'Wij willen hier eten.', x: 'Nosotros staat buiten de laars: queremos.', fb: STEM_FB, tag: 'stem-change' },
+      { t: 'cloze', s: 'Yo ___ comer aquí.', a: ['quiero'], o: ['quiero', 'quero'], nl: 'Ik wil hier eten.', x: 'Yo staat ín de laars: quiero.', fb: STEM_FB, tag: 'stem-change' },
+      { t: 'tr', nl: 'Wij willen hier eten.', a: ['Queremos comer aquí.', 'Nosotros queremos comer aquí.'], fb: STEM_FB, tag: 'stem-change' },
+      { t: 'tr', nl: 'Ik wil hier eten.', a: ['Quiero comer aquí.', 'Yo quiero comer aquí.'], fb: STEM_FB, tag: 'stem-change' },
+      // contrastpaar 2: beginnen
+      { t: 'cloze', s: 'Ellos ___ a las ocho.', a: ['empiezan'], o: ['empiezan', 'empezan'], nl: 'Zij beginnen om acht uur.', x: 'Ellos staat ín de laars: empiezan.', fb: STEM_FB, tag: 'stem-change' },
+      { t: 'cloze', s: 'Nosotros ___ a las ocho.', a: ['empezamos'], o: ['empezamos', 'empiezamos'], nl: 'Wij beginnen om acht uur.', x: 'Nosotros staat buiten de laars: empezamos.', fb: STEM_FB, tag: 'stem-change' },
+      { t: 'tr', nl: 'Zij beginnen om acht uur.', a: ['Empiezan a las ocho.', 'Ellos empiezan a las ocho.', 'Ellas empiezan a las ocho.'], fb: STEM_FB, tag: 'stem-change' },
+      { t: 'tr', nl: 'Wij beginnen om acht uur.', a: ['Empezamos a las ocho.', 'Nosotros empezamos a las ocho.'], fb: STEM_FB, tag: 'stem-change' },
+      // contrastpaar 3: aanraden
+      { t: 'cloze', s: '¿Qué ___ usted?', a: ['recomienda'], o: ['recomienda', 'recomenda'], nl: 'Wat raadt u aan?', x: 'Usted staat ín de laars: recomienda.', fb: STEM_FB, tag: 'stem-change' },
+      { t: 'cloze', s: 'Nosotros ___ los tacos.', a: ['recomendamos'], o: ['recomendamos', 'recomiendamos'], nl: 'Wij raden de taco’s aan.', x: 'Nosotros staat buiten de laars: recomendamos.', fb: STEM_FB, tag: 'stem-change' },
+      { t: 'tr', nl: 'Wat raadt u aan?', a: ['¿Qué recomienda?', '¿Qué me recomienda?', '¿Qué recomienda usted?', '¿Usted qué recomienda?', '¿Qué nos recomienda?'], fb: STEM_FB, tag: 'stem-change' }
+    ],
+    say: [['Nosotros queremos comer aquí.', 'Wij willen hier eten.'], ['Yo quiero comer aquí.', 'Ik wil hier eten.'], ['Ellos empiezan a las ocho.', 'Zij beginnen om acht uur.'], ['Nosotros empezamos a las ocho.', 'Wij beginnen om acht uur.'], ['¿Qué recomienda usted?', 'Wat raadt u aan?']]
+  });
+
+  /* ❤️ gustar: hele zinnen als dictee */
+  const ENC = ['se encanta', 'se encantan', 'se gusta', 'se gustan', 'se interesa', 'se interesan'];
+  const GUS17_FB = [
+    { has: ENC, tip: 'Bij gustar en encantar is het woordje voor hij/zij/u altijd <b>le</b>, nooit <s>se</s>: <i>(A ella) <b>le</b> encanta cocinar.</i> Het rijtje: me · te · <b>le</b> · nos · <b>les</b>.' },
+    { has: ['ella encanta', 'ella gusta', 'el encanta', 'el gusta', 'ella le encantan', 'nosotros encanta', 'nosotros gusta', 'yo gusta', 'yo me gusta', 'tu gustan', 'tu gusta'], tip: 'Vraag 1: wie vindt het leuk? Het woordje <b>me / te / le / nos / les</b> moet er altijd staan; <i>ella</i> of <i>nosotros</i> mag alleen met <b>a</b> ervoor: <i><b>A ella le</b> encanta… · <b>A nosotros nos</b> encanta…</i>' },
+    { has: ['gustan libros', 'gustan perros', 'gustan gatos', 'gusta comida', 'encantan gatos', 'encantan perros', 'gustan tacos'], tip: 'Vraag 3: na gustar / encantar komt <b>altijd het lidwoord</b>: <i>¿Te gustan <b>los</b> libros? A mis padres les gustan <b>los</b> perros.</i>' },
+    { has: ['ella encantan', 'le encantan cocinar', 'nos encantan viajar', 'gustan la', 'gusta los', 'gusta las'], tip: 'Vraag 2: tel wat er ná gustar staat. Eén ding of een infinitief → <b>gusta / encanta</b> (le encanta cocinar). Meer dingen → <b>gustan</b> (les gustan los perros).' },
+    { has: 'comido', tip: ART_FB[0].tip }
+  ];
+  const DICT_G = '🎧 Schrijf de hele zin';
+  X('a1-06', {
+    ex: [
+      { t: 'dict', s: '¿Te gustan los libros?', nl: 'Hou je van boeken?', h: DICT_G, x: 'te (jij) · gustan (meer boeken) · los libros.', fb: GUS17_FB, tag: 'gustar' },
+      { t: 'dict', s: 'Le encanta cocinar.', nl: 'Zij is dol op koken.', h: DICT_G, x: 'le (zij, nooit se) · encanta (een infinitief) · geen lidwoord voor cocinar.', fb: GUS17_FB, tag: 'gustar' },
+      { t: 'dict', s: 'A nosotros nos encanta viajar.', nl: 'Wij houden erg van reizen.', h: DICT_G, x: 'a nosotros → nos · encanta (een infinitief).', fb: GUS17_FB, tag: 'gustar' },
+      { t: 'dict', s: 'Me gusta la comida picante.', nl: 'Ik hou van pittig eten.', h: DICT_G, x: 'me (ik) · gusta (één ding) · la comida.', fb: GUS17_FB, tag: 'gustar' },
+      { t: 'dict', s: 'A mis padres les gustan los perros.', nl: 'Mijn ouders houden van honden.', h: DICT_G, x: 'a mis padres → les · gustan (meer honden) · los perros.', fb: GUS17_FB, tag: 'gustar' }
+    ]
+  });
+  [['A nosotros ___ encanta viajar.', 'cloze'], ['Hou je van boeken?', 'tr'], ['Zij is dol op koken.', 'tr'], ['Ik hou van pittig eten.', 'tr']].forEach(([k, t]) => { const e = find('a1-06', k, t); e.fb = GUS17_FB.slice(0, 4).concat(e.fb || []); });
+
+  /* 👩‍⚕️ beroep na ser: geen un/una, met bijvoeglijk naamwoord wél */
+  const BER = 'Beroep na <b>ser</b>: géén un/una: <b>Soy médico.</b> Pas als er een bijvoeglijk naamwoord bij komt, wél: <i>Soy <b>un</b> buen médico.</i>';
+  const BER_FB = [
+    { has: ['estoy medico', 'estoy medica', 'esta medico', 'estoy ingeniero', 'estoy ingeniera', 'esta ingeniera', 'esta cocinero', 'estoy cocinero', 'esta un', 'estoy un', 'estoy una'], tip: 'Een beroep zegt <b>wat</b> je bent, dus <b>ser</b>, nooit estar: <b>Soy médico.</b>' },
+    { has: ['soy un medico', 'soy una medica', 'es un cocinero', 'es una ingeniera', 'es un ingeniero', 'es un medico', 'es una cocinera', 'soy un ingeniero', 'soy una ingeniera'], not: ['bueno', 'buena', 'buen', 'excelente', 'muy'], tip: BER }
+  ];
+  S.C.get('a1-02').grammar.unshift(
+    { t: 'Regel: beroep na ser, zonder un/una', es: 'Soy médico. Soy un buen médico.',
+      html: `<p><b>Beroep = ser + beroep</b>, zonder <i>un/una</i>: <i>Soy médico. Ella es ingeniera. Mi padre es cocinero.</i></p>
+<p>Komt er een <b>bijvoeglijk naamwoord</b> bij (goed, heel goed, uitstekend)? Dan zet je <b>wél un/una</b>: <i>Soy <b>un</b> buen médico. Es <b>una</b> ingeniera muy buena.</i></p>
+<p>🧠 <b>Ezelsbruggetje:</b> alleen het beroep is een <b>etiket</b> (wat je bent) → geen lidwoord, net als in het Nederlands «ik ben arts». Zeg je iets óver die persoon (goed, slecht)? Dan wordt het weer «een»: «ik ben <b>een</b> goede arts».</p>
+<p>En altijd <b>ser</b>, nooit estar: een beroep zegt wát je bent, niet hoe je je nu voelt of waar je bent.</p>
+<p><i>Buen</i> of <i>bueno</i>? Vóór het woord wordt bueno korter: <i>un <b>buen</b> médico</i>; erachter blijft het <i>un médico <b>bueno</b></i>. Allebei goed.</p>`,
+      table: [['zonder bijvoeglijk naamwoord', 'met bijvoeglijk naamwoord'], ['Soy médico.', 'Soy un buen médico.'], ['Ella es ingeniera.', 'Es una ingeniera muy buena.'], ['Mi padre es cocinero.', 'Mi padre es un cocinero excelente.']],
+      sum: 'ser + beroep (geen un/una) · ser + un/una + beroep + bijvoeglijk naamwoord' }
+  );
+  X('a1-02', {
+    ex: [
+      { t: 'mc', q: '«Ik ben arts.» Welke zin en welke reden?', o: ['Soy médico. Alleen een beroep: geen un.', 'Soy un médico. Zoals «een» in het Nederlands.', 'Estoy médico. Zo voel ik me nu.'], x: BER.replace(/<[^>]+>/g, ''), fb: BER_FB, tag: 'articles' },
+      { t: 'mc', q: '«Ik ben een goede arts.» Welke zin en welke reden?', o: ['Soy un buen médico. Er staat een bijvoeglijk naamwoord bij: wél un.', 'Soy buen médico. Beroep na ser: nooit un.', 'Estoy un buen médico. Een goede arts ben je nu.'], x: 'Met een bijvoeglijk naamwoord (buen, bueno, excelente) komt un/una terug.', tag: 'articles' },
+      { t: 'mc', q: '«Zij is ingenieur.»', o: ['Ella es ingeniera.', 'Ella es una ingeniera.', 'Ella está ingeniera.'], x: 'Alleen het beroep → geen una, en ser.', fb: BER_FB, tag: 'articles' },
+      { t: 'mc', q: '«Zij is een heel goede ingenieur.»', o: ['Es una ingeniera muy buena.', 'Es ingeniera muy buena.', 'Está una ingeniera muy buena.'], x: 'Met «muy buena» erbij → wél una.', tag: 'articles' },
+      { t: 'tr', nl: 'Mijn vader is kok.', a: ['Mi padre es cocinero.', 'Mi papá es cocinero.'], fb: BER_FB, tag: 'articles' },
+      { t: 'tr', nl: 'Ik ben arts.', a: ['Soy médico.', 'Soy médica.', 'Yo soy médico.', 'Yo soy médica.', 'Soy doctor.', 'Soy doctora.'], fb: BER_FB, tag: 'articles' },
+      { t: 'tr', nl: 'Ik ben een goede arts.', a: ['Soy un buen médico.', 'Soy un médico bueno.', 'Soy una buena médica.', 'Soy una médica buena.', 'Soy un buen doctor.', 'Soy una buena doctora.', 'Yo soy un buen médico.', 'Yo soy una buena médica.'], fb: [{ has: ['soy buen', 'soy buena', 'soy medico bueno', 'soy medica buena'], tip: 'Er staat een bijvoeglijk naamwoord bij (buen/bueno), dus komt <b>un/una</b> terug: <i>Soy <b>un</b> buen médico.</i>' }].concat(BER_FB.slice(0, 1)), tag: 'articles' }
+    ],
+    say: [['Soy médico.', 'Ik ben arts.'], ['Soy un buen médico.', 'Ik ben een goede arts.'], ['Ella es ingeniera.', 'Zij is ingenieur.'], ['Es una ingeniera muy buena.', 'Zij is een heel goede ingenieur.'], ['Mi padre es cocinero.', 'Mijn vader is kok.']]
+  });
+  [['«Ik ben arts» in het Spaans:', 'mc'], ['Welke zin is goed?', 'mc']].forEach(([k, t]) => { const e = find('a1-02', k, t); e.fb = BER_FB.concat(e.fb || []); });
+
+  /* 🕒 klokkijken: media (30) tegenover cuarto (15) */
+  const MC_FB = [
+    { has: ['tres y cuarto', 'una y cuarto', 'diez y cuarto'], not: ['cuatro menos cuarto'], tip: '<b>Cuarto</b> = kwart = <b>15</b> minuten. Bij <b>:30</b> is het een half uur → <b>y media</b>. 🧠 <i>media = half uur, cuarto = kwart.</i>' },
+    { has: ['tres y media', 'cuatro y media'], not: [], tip: '<b>Media</b> = half uur = <b>30</b> minuten. Bij <b>:15</b> is het een kwart → <b>y cuarto</b>. 🧠 <i>media = half uur, cuarto = kwart.</i>' },
+    { has: ['tres menos cuarto', 'cuatro menos media', 'tres y cuarenta'], not: ['tres y cuarenta y cinco'], tip: '15:45 = kwart vóór vier → <b>las cuatro menos cuarto</b>: bij menos cuarto noem je het vólgende uur.' },
+    { has: ['dos y media', 'nueve y media', 'cero y media'], tip: 'Het Spaans telt vanaf het uur dat <b>geweest</b> is: 1:30 = <b>la una y media</b>, 10:30 = <b>las diez y media</b> (Nederlands: half twee, half elf).' }
+  ];
+  {
+    const g = S.C.get('a1-05').grammar.find(x => /^Contrastparen/.test(x.t));
+    g.html += `
+<p>🧠 <b>Ezelsbrug: media = half uur, cuarto = kwart.</b> <i>Media</i> lijkt op «midden»: de grote wijzer staat midden onderaan (:30). <i>Cuarto</i> lijkt op «kwart»: een kwart van de klok (:15).</p>`;
+  }
+  X('a1-05', {
+    ex: [
+      { t: 'cloze', s: 'Son las tres y ___.', h: '15:30', a: ['media'], nl: 'Het is half vier (15:30).', x: ':30 = half uur → media.', fb: [{ has: 'cuarto', tip: MC_FB[0].tip }], tag: 'time' },
+      { t: 'cloze', s: 'Son las tres y ___.', h: '15:15', a: ['cuarto'], nl: 'Het is kwart over drie (15:15).', x: ':15 = kwart → cuarto.', fb: [{ has: 'media', tip: MC_FB[1].tip }], tag: 'time' },
+      { t: 'cloze', s: 'Son las cuatro menos ___.', h: '15:45', a: ['cuarto'], nl: 'Het is kwart voor vier (15:45).', x: 'Kwart vóór het volgende uur → menos cuarto.', fb: [{ has: 'media', tip: 'Bij <b>:45</b> is het nog een <b>kwart</b> tot het volgende uur → <b>menos cuarto</b>. 🧠 <i>media = half uur, cuarto = kwart.</i>' }], tag: 'time' },
+      { t: 'tr', nl: 'Het is half twee (1:30).', a: ['Es la una y media.', 'Es la una y treinta.'], fb: MC_FB, tag: 'time' },
+      { t: 'tr', nl: 'Het is half elf (10:30).', a: ['Son las diez y media.', 'Son las diez y treinta.'], fb: MC_FB, tag: 'time' }
+    ],
+    say: [['Son las tres y media.', 'Het is half vier.'], ['Son las tres y cuarto.', 'Het is kwart over drie.'], ['Son las cuatro menos cuarto.', 'Het is kwart voor vier.'], ['Es la una y media.', 'Het is half twee.']]
+  });
+  { const e = find('a1-05', 'Hoe laat is het? 15:30', 'mc'); e.fb = MC_FB.slice(0, 1).concat(e.fb || []); }
 })(window.SPT);
