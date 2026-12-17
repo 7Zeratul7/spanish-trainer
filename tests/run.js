@@ -1196,8 +1196,19 @@ await micTests();
   ok(st.tasks.review.done && st.tasks.review.free && st.next === 'learn', 'dagplan: niets te herhalen telt als klaar');
   st = D.status({ done: { review0: true } }, { due: 3 });
   ok(st.tasks.review.done, 'dagplan: eerder vandaag niets te herhalen blijft klaar');
-  st = D.status({ done: { review: true, learn: 2, speak: true } }, { due: 4 });
-  ok(st.all && st.n === 3 && !st.chest && st.next === null, 'dagplan: alles af, beloning nog dicht');
+  st = D.status({ done: { review: true, learn: 2, speak: true } }, { due: 4, weak: true });
+  ok(!st.all && st.next === 'weak', 'dagplan: zwak punt van de dag hoort erbij');
+  st = D.status({ done: { review: true, learn: 2, speak: true } }, { due: 4, weak: false });
+  ok(st.all && st.tasks.weak.free, 'dagplan: geen zwak punt telt als klaar');
+  st = D.status({ done: { review: true, learn: 2, weak: true, speak: true } }, { due: 4, weak: true });
+  ok(st.all && st.n === 4 && !st.chest && st.next === null, 'dagplan: alles af, beloning nog dicht');
+  {
+    const kd = d => S.U.todayKey(new Date(2026, 11, d, 15)), nw = new Date(2026, 11, 17, 15);
+    const days = { [kd(15)]: { done: { wk: 'ser-estar' } }, [kd(16)]: { done: { wk: 'gustar' } } };
+    ok(D.pickWeak(['gustar', 'ser-estar', 'por-para'], days, nw) === 'por-para', 'dagplan: zwak punt wisselt per dag');
+    ok(D.pickWeak(['gustar', 'ser-estar'], days, nw) === 'gustar' && D.pickWeak([], days, nw) === null, 'dagplan: anders het zwakste, of niets');
+    ok(D.pickWeak(['gustar', 'por-para'], { [kd(17)]: { done: { wk: 'gustar' } } }, nw) === 'gustar', 'dagplan: vandaag zelf telt niet als eerder');
+  }
   const day = { done: { review: true, learn: 1 } };
   const f1 = D.fresh(day, D.status(day, { due: 1 }));
   ok(f1.join() === 'review,learn' && D.fresh(day, D.status(day, { due: 1 })).length === 0, 'dagplan: afvinken wordt één keer getoond');
@@ -1871,6 +1882,15 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(sm.words.length === 1 && sm.words[0].id === 'w|' + u.id + '|0', 'zwak: alleen zwakke kaarten');
   const ses = S.Weak.session(['ser-estar'], ['w|' + u.id + '|0']);
   ok(ses.items.length > 1 && ses.items.some(i => i.srsId === 'w|' + u.id + '|0'), 'zwak: oefensessie met onderwerp en woord');
+  S.Store.state.days = {}; S.Store.state.strat = {};
+  const day = { done: {} }, wd = S.Weak.ofDay(day);
+  ok(wd && wd.key === 'ser-estar' && day.done.wk === 'ser-estar' && (!wd.strat || !['lupe', 'spreid'].includes(wd.strat.id)), 'zwak van de dag: zwakste onderwerp, met een aanpak voor één dag: ' + JSON.stringify(wd && wd.strat && wd.strat.id));
+  S.Store.state.tags['ser-estar'] = { ok: 9, no: 0 };
+  ok(S.Weak.ofDay(day).key === 'ser-estar', 'zwak van de dag: blijft de hele dag hetzelfde');
+  const d2 = { done: {} }, w2 = S.Weak.ofDay(d2);
+  ok(w2 && w2.words && d2.done.wk === '~w', 'zwak van de dag: zonder onderwerpen je zwakke woorden');
+  S.Store.state.srs = {};
+  ok(S.Weak.ofDay({ done: {} }) === null, 'zwak van de dag: niets zwak = geen taak');
   S.Store.state = keep;
 }
 { // 🧪 andere aanpak bij hardnekkige fouten: strategie kiezen, effect meten, wat werkt krijgt voorrang

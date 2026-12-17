@@ -663,9 +663,10 @@
       ring(min / goal, min + "'", 'van ' + goal + "'")));
     // sfeerstrook van de doeltaal (js/look.js), bv. de daken van Parijs
     const decor = S.Look && S.Look.decor(); if (decor) wrap.append(decor);
-    // het dagplan: drie taken, elk met een duidelijke 'klaar'-staat, en een beloning als alles af is
-    const ds = S.Dagplan.status(d, { due });
+    // het dagplan: vier taken (ook één zwak punt van de dag), elk met een duidelijke 'klaar'-staat, en een beloning als alles af is
+    const { ds, wd } = planStatus(d);
     if (ds.tasks.review.free && !d.done.review0) d.done.review0 = true;
+    if (ds.tasks.weak.free && !d.done.weak0) d.done.weak0 = true;
     const just = S.Dagplan.fresh(d, ds); save();
     // Profe Lupe begroet je en zegt waar je vandaag het best mee begint
     const anyDays = Object.values(s.days).some(x => x.min > 0 || x.items > 0);
@@ -682,7 +683,7 @@
     const pc = pausedCard(); if (pc) plan.append(pc);
     // dagplan af en beloning binnen: één duidelijke volgende stap bovenaan
     if (ds.chest && !pc) wrap.append(section('Ga verder', goOn({ due, u, step })));
-    plan.append(dayPlan(ds, just, { d, due, u, step }));
+    plan.append(dayPlan(ds, just, { d, due, u, step, wd }));
     wrap.append(section(null, h('div', { class: 'dp-title' }, h('h2', { class: 'sec-title' }, 'Je plan voor vandaag'),
       h('span', { class: 'dp-count' + (ds.all ? ' all' : '') }, ds.chest ? '⭐ Voltooid' : `${ds.n} van ${ds.total}`)), plan));
     if (just.length) setTimeout(() => S.Sound.good(), 350);
@@ -833,7 +834,12 @@
     const ls = Gen.learnedUnits().slice().reverse().find(x => S.Gesprek.has(x));
     return ls || (u && S.Gesprek.has(u) ? u : null);
   }
-  function dayPlan(ds, just, { d, due, u, step }) {
+  /** Status van het dagplan van vandaag, met het zwakke punt van de dag (js/zwak.js) dat erbij hoort. */
+  function planStatus(d) {
+    const wd = S.Weak ? S.Weak.ofDay(d) : null;
+    return { ds: S.Dagplan.status(d, { due: SRS.dueCount(), weak: !!wd }), wd };
+  }
+  function dayPlan(ds, just, { d, due, u, step, wd }) {
     const T = ds.tasks, isJust = id => just.includes(id);
     const items = [];
     // 1. herhaling
@@ -853,7 +859,18 @@
     } else {
       items.push(task('learn', '🎓', 'Niveau-examen ' + u.level, 'Alle units zijn klaar', { label: 'Naar de route', fn: () => { location.hash = '#/ruta'; } }, 'Een geslaagde stap of het examen vinkt deze taak af.'));
     }
-    // 3. spreken / gesprek
+    // 3. zwak punt van de dag: één gekozen onderwerp, met een aanpak die bij jou werkt (js/zwak.js, js/strategie.js)
+    {
+      const go = () => S.Weak.startOfDay(wd), sn = x => (S.docentNaam ? S.docentNaam(x) : x);
+      const sName = wd && wd.strat ? wd.strat.icon + ' ' + sn(wd.strat.name) : '';
+      if (T.weak.done) items.push(task('weak', '🎯', T.weak.free ? 'Zwak punt van de dag' : 'Zwak punt: ' + wd.label, T.weak.free ? 'Vandaag geen zwakke punten' : 'Klaar voor vandaag',
+        wd ? { label: 'Nog een keer', fn: go } : null,
+        T.weak.free ? 'Er gaat op dit moment niets hardnekkig mis. ¡Muy bien!' : 'Morgen krijg je een ander onderwerp. Alles zien? Kijk bij je zwakke punten.'));
+      else items.push(task('weak', '🎯', 'Zwak punt: ' + wd.label, (sName ? sName + ' · ' : wd.words ? U.plural(wd.n, 'woord', 'woorden') + ' · ' : '') + '±4 min', { label: 'Start', fn: go },
+        wd.words ? 'Je woorden die nog niet vastzitten, in een korte gerichte ronde.'
+          : (wd.stub ? 'Dit blijft fout gaan, dus vandaag een andere aanpak: ' : 'Vandaag gericht oefenen met deze aanpak: ') + (wd.strat ? sn(wd.strat.what).replace(/^./, c => c.toLowerCase()) : 'een korte ronde over alleen dit onderwerp.')));
+    }
+    // 4. spreken / gesprek
     if (S.AI.enabled()) {
       const sc = unitScenario(u), go = () => { startRoleplay(sc); location.hash = '#/docente'; };
       items.push(T.speak.done ? task('speak', '🗣️', 'Spreken', 'Gesprek gevoerd', { label: 'Nog een keer', fn: go }, 'Lekker gepraat! Elk gesprek maakt je vlotter.')
@@ -877,7 +894,7 @@
       return h('div', { class: 'dp-item' + (done ? ' done' : '') + (next ? ' next' : '') + (isJust(id) ? ' just' : '') },
         h('div', { class: 'dp-node', 'aria-label': done ? 'klaar' : 'nog te doen' }, done ? h('span', { class: 'dp-check' }, '✓') : h('span', null, S.Dagplan.TASKS.indexOf(id) + 1)), card);
     }
-    // 4. de dagbeloning
+    // 5. de dagbeloning
     const left = ds.total - ds.n;
     const chest = h('div', { class: 'dp-item dp-chest' + (ds.chest ? ' done opened' : ds.all ? ' ready' : ' locked') },
       h('div', { class: 'dp-node' }, ds.chest ? '⭐' : '🎁'),
@@ -926,7 +943,7 @@
   /* De dagbeloning openen: kist schudt, springt open, XP, Lupe feliciteert. */
   function openChest() {
     const d = Store.today(); if (d.done.chest) return;
-    const ds = S.Dagplan.status(d, { due: SRS.dueCount() }); if (!ds.all) return;
+    const { ds } = planStatus(d); if (!ds.all) return;
     d.done.chest = true; Store.addXP(S.Dagplan.CHEST_XP); Store.touchStreak();
     const plans = S.Dagplan.plansDone(st().days);
     award('plan'); if (plans >= 7) award('plan7'); if (plans >= 30) award('plan30');
@@ -954,7 +971,7 @@
   }
   /* Op het eindscherm van een oefening: hoe ver je dagplan is. */
   function planStrip(closeLesson) {
-    const d = Store.today(), ds = S.Dagplan.status(d, { due: SRS.dueCount() }), seen = d.done.seen || {};
+    const d = Store.today(), { ds } = planStatus(d), seen = d.done.seen || {};
     const left = S.Dagplan.TASKS.filter(id => !ds.tasks[id].done).map(id => S.Dagplan.NAMES[id].toLowerCase());
     return h('div', { class: 'dp-strip' + (ds.all ? ' all' : '') },
       h('div', { class: 'dp-strip-head' }, h('b', null, '📋 Je dagplan'), h('span', null, ds.chest ? '⭐ voltooid' : `${ds.n} van ${ds.total}`)),

@@ -1432,7 +1432,7 @@
      gustar → 5 dicteezinnen met persoon + gusta/gustan + lidwoord samen; tip bij «se encantan» en «gustan libros»;
      beroep na ser → regel bovenaan a1-02 + minimale paren als meerkeuze mét reden (met bijvoeglijk naamwoord wél un/una);
      klokkijken → media (30) en cuarto (15) als eigen contrast: typoefeningen + ezelsbrug. */
-  const RW17 = { v: '1.133.0', date: '2026-12-17T22:00:00Z' };
+  const RW17 = { v: '1.134.0', date: '2026-12-17T22:00:00Z' };
   S.reworked = S.reworked.concat([
     Object.assign({ ids: ['x|a1-02|11', 'w|a1-06|20'], what: 'extra goede antwoorden: «Ella es una mujer amable.» / «Es una mujer amable.» en «las montañas» bij «de berg(en)»' }, RW17),
     Object.assign({ tag: 'stem-change', unit: 'a1-07', what: 'ANDERE AANPAK stamwisselaars: beslisregel «laars» bovenaan a1-07 (yo/tú/usted/ustedes → ie, nosotros blijft gewoon) + 5 contrastparen: eerst kiezen tussen ie en e, dan de hele zin typen; tip bij «quieremos» en «empazamos»' }, RW17),
