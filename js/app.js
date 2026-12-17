@@ -528,8 +528,9 @@
       const left = Gen.reviewCount();
       // 🔢 kies zelf hoe groot de volgende ronde is: 25, 50, 75 of 100. Staan er minder klaar, dan wordt
       // de eerste optie die er overheen gaat «alle N» en vallen de grotere weg (40 klaar → 25 · alle 40).
+      // Staan er meer dan 100 klaar, dan kun je ook in één keer «alle N» kiezen (Mark, 2026-12-17).
       const sizes = REVIEW_SIZES.filter(n => n < left).map(n => ({ n, label: String(n) }));
-      if (left <= REVIEW_SIZES[REVIEW_SIZES.length - 1]) sizes.push({ n: left, label: 'Alle ' + left, all: true });
+      if (left) sizes.push({ n: left, label: 'Alle ' + left, all: true });
       const pick = Math.min(left, limit);
       const note = n => { const rest = left - n; return rest ? `Nog ${U.plural(left, 'herhaling', 'herhalingen')} · deze ronde doet er ${n}, daarna nog ${rest}` : `Nog ${U.plural(left, 'herhaling', 'herhalingen')} · deze ronde doet ze allemaal`; };
       return { lupe: left ? null : S.Tutor.lines.review, title: 'Herhaling klaar',
