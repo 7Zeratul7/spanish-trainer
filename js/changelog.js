@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.133.0', date: '2026-12-17',
+    nl: ['Je dagplan heeft nu een vierde taak: elke dag één gekozen zwak punt, met een aanpak die bij jou werkt. Morgen een ander onderwerp.'],
+    es: [] },
   { v: '1.132.1', date: '2026-12-17',
     nl: ['Bij «Nog een ronde» na een herhaling kun je nu ook «alle» kiezen als er meer dan 100 klaarstaan, bijvoorbeeld «alle 240».'],
     es: ['Después de un repaso ahora también puedes elegir «todos» cuando hay más de 100 listos, por ejemplo «los 240».'] },

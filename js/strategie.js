@@ -379,7 +379,8 @@
   }
 
   /* ---------- starten ---------- */
-  function start(key, sid) {
+  /* opts.mark: dagplantaak die na de ronde afgevinkt wordt (bv. 'weak' voor het zwakke punt van de dag) */
+  function start(key, sid, opts = {}) {
     const s = byId(sid); if (!s || !available(key, sid)) { S.toast(L('Deze aanpak kan nog niet bij dit onderwerp.', 'Esta forma todavía no se puede usar con este tema.')); return; }
     if (sid === 'lupe') {
       begin(key, sid); S.Store.save();
@@ -392,7 +393,7 @@
     else { t0 = begin(key, sid).t; if (sid === 'spreid') e.drip = { t: t0, s: U.dayIndex(), n: 0, d: 0 }; }
     const ses = session(key, sid, t0); if (!ses) return;
     S.Store.save();
-    S.runSession(ses, { desc: { kind: 'plain' }, onFinish: () => {
+    S.runSession(ses, { desc: opts.mark ? { kind: 'plain', mark: opts.mark } : { kind: 'plain' }, onFinish: () => {
       const left = sid === 'spreid' && e.drip ? DRIP_DAYS - (e.drip.n || 0) : 0;
       return { text: sid === 'spreid' ? (left > 0 ? L('Dag ' + e.drip.n + ' van ' + DRIP_DAYS + ' gedaan. Morgen weer 3 vragen over ' + label(key) + '.', 'Día ' + e.drip.n + ' de ' + DRIP_DAYS + ' listo. Mañana otras 3 preguntas sobre ' + label(key) + '.') : L('Alle ' + DRIP_DAYS + ' dagen gedaan. Ik kijk nu of het blijft hangen.', 'Terminaste los ' + DRIP_DAYS + ' días. Ahora veo si se te queda.'))
         : L('Nieuwe aanpak geprobeerd: ' + nameOf(s) + '. Ik houd bij of ' + label(key) + ' hierna beter gaat.', 'Probaste una forma nueva: ' + nameOf(s) + '. Voy a ver si ' + label(key) + ' te sale mejor después.') };
