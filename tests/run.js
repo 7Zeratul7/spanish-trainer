@@ -673,6 +673,10 @@ ok(!S.conj.PERSONS.some(p => /vosotros/.test(p)), 'vosotros hoort niet in Latijn
   ok(sp('Mmm…') === '' && sp('Hola, ¿cómo estás?') === 'Hola, ¿cómo estás?', 'alleen Mmm / gewone zin');
   ok(sp('Uf… Resulta que llegué tarde.') === 'Uf… Resulta que llegué tarde.' && sp('suenan como «sh»') === 'suenan como «sh»', 'Uf en «sh» blijven');
   ok(S.Speech.key('Mmm… no mucho.') === S.Speech.key('No mucho.'), 'opname van de uitgesproken vorm');
+  // losse «y» (woordtegel) klinkt anders als de letter «i griega»: we laten «i» zeggen; in een zin of als vraag blijft hij
+  const L = S.Speech.lone.bind(S.Speech);
+  ok(L('y') === 'i' && L('Y') === 'i' && L('y,') === 'i' && L('¿Y?') === '¿Y?' && L('¿Y tú?') === '¿Y tú?' && L('ya') === 'ya' && L('yo') === 'yo', 'losse y → i');
+  ok(S.Speech.key('y') === S.Speech.key('i') && S.Speech.clipKey('y', 'fr-nl') === S.Speech.clipKey('i', 'fr-nl') && S.Speech.key('Ana y Juan') !== S.Speech.key('Ana i Juan'), 'losse y: opname van «i»');
   ok(/R\.listen[\s\S]{0,900}Speech\.spoken\(full\)/.test(fs.readFileSync(path.join(root, 'js/lesson.js'), 'utf8')), 'dictee: Mmm hoeft niet getypt');
 }
 

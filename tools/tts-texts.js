@@ -320,7 +320,7 @@ Object.entries(S.VERHALEN || {}).forEach(([tl, items]) => items.forEach(v => v.l
 /* Klanknabootsingen zonder klinker (Mmm, Hmm, Brr …) spelt de stem als letters: die laten we weg (Speech.spoken).
    De sleutel (Speech.key) gaat al over de uitgesproken vorm; blijft er niets over, dan geen opname. */
 const list = [...out.values()].filter(x => {
-  const said = S.Speech.spoken(x.say || x.text);
+  const said = S.Speech.lone(S.Speech.spoken(x.say || x.text)); // losse «y» → «i» (anders «i griega»)
   if (said !== (x.say || x.text)) x.say = said;
   return /\p{L}/u.test(said);
 });

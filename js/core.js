@@ -693,8 +693,12 @@
         .replace(/(^|[|.!?…]\s*)\u0001([¡¿«"]?)(\p{Ll})/gu, (m, pre, q, c) => pre + q + c.toUpperCase())
         .replace(/\u0001/g, '').replace(/\s+([,.;!?…])/g, '$1').replace(/\s+/g, ' ').trim();
     },
+    /* Losse «y» (woordtegel, of een zin die alleen «Y» is) lezen stemmen als de letter: «i griega» (Frans: «i grec»).
+       Het voegwoord klinkt als /i/, en zo heet de letter i ook: dan zeggen we «i». Alleen als de «y» helemaal alleen staat; in een zin
+       («¿Y tú?», «Ana y Juan») en als vraag («¿Y?») spreken stemmen hem goed uit. Dit is alleen de uitspraak: wat je ziet en typt blijft «y». */
+    lone(t) { return /^\s*[«"']?y[.,;:…»"']*\s*$/iu.test(String(t == null ? '' : t)) ? 'i' : t; },
     key(t) {
-      const s = this.clean(this.spoken(t)).toLowerCase();
+      const s = this.clean(this.lone(this.spoken(t))).toLowerCase();
       let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
       for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
       h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
@@ -709,7 +713,7 @@
       for (const k in all) { if (pre ? k.startsWith(pre) : !k.includes(':')) out[pre ? k.slice(pre.length) : k] = all[k]; }
       return Object.keys(out).length ? out : null;
     },
-    clipKey(t, ns) { return this.key(ns ? ns + '|' + this.clean(t) : t); },
+    clipKey(t, ns) { return this.key(ns ? ns + '|' + this.clean(this.lone(this.spoken(t))) : t); },
     loadClips() {
       if (typeof fetch !== 'function' || typeof Audio !== 'function') return;
       this.clipsLoaded = fetch('audio/index.json').then(r => r.ok ? r.json() : null).then(j => { if (j && j.clips) { this.clips = new Set(j.clips); this.levels = Speech.courseLevels(j.levels); } }).catch(() => { /* geen opnames */ });
@@ -957,7 +961,7 @@
         try {
           speechSynthesis.cancel();
           // geen emoji's, opmaak of pijltjes voorlezen (de stem zegt anders 'zwaaiende hand')
-          const parts = this.chunks(this.spoken(String(text)).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/[*_#`>→]+/g, ' '));
+          const parts = this.chunks(this.lone(this.spoken(String(text))).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/[*_#`>→]+/g, ' '));
           if (!parts.length) return res();
           const v = this.voice(opt);
           let started = false; const sid = this._spkId = (this._spkId || 0) + 1;
