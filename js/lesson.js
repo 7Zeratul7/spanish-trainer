@@ -17,6 +17,16 @@
   const OOPSES = { es: ['Casi…', 'No exactamente', 'Ups…', 'Todavía no'], en: ['Almost…', 'Not quite', 'Oops…', 'Not yet'], nl: ['Bijna…', 'Niet helemaal', 'Oeps…', 'Nog niet'], de: ['Fast…', 'Nicht ganz', 'Hoppla…', 'Noch nicht'],
     fr: ['Presque…', 'Pas tout à fait', 'Oups…', 'Pas encore'],
     tr: ['Neredeyse…', 'Tam değil', 'Hay aksi…', 'Henüz değil'] };
+  // beheersingssymbool bij elke vraag (zelfde grenzen en symbolen als Mijn woordenschat)
+  const ST_RANK = { new: 0, learning: 1, known: 2, mastered: 3 };
+  const ST_LABEL = { new: 'nieuw', learning: 'aan het leren', known: 'bekend', mastered: 'beheerst' };
+  const ST_ICON = s => s === 'new' ? '🆕' : S.SRS.ICON[s];
+  const ST_HELP = {
+    new: '🆕 Nieuw: dit heb je nog niet in je herhaling.',
+    learning: '🌱 Aan het leren: komt binnen een week terug.',
+    known: '🌳 Bekend: zo vaak goed dat het pas over een week of later terugkomt.',
+    mastered: '⭐ Beheerst: je weet het na 3 weken of langer nog.'
+  };
   const PRAISE = PRAISES[S.course.target] || (S.course.ui === 'nl' ? PRAISES.nl : PRAISES.es);
   const OOPS = OOPSES[S.course.target] || (S.course.ui === 'nl' ? OOPSES.nl : OOPSES.es);
   /* Instructies in de doeltaal (bij «uitleg in de doeltaal», standaard vanaf B1) voor cursussen met Nederlandse uitleg.
@@ -1170,7 +1180,24 @@
     }
     const footNote = h('p', { class: 'ls-note small muted', hidden: true });
     const foot = h('div', { class: 'ls-foot' }, fb, h('div', { class: 'ls-actions' }, backBtn, skipBtn, mainBtn), footNote);
-    const lsEl = h('div', { class: 'ls' }, h('div', { class: 'ls-top' }, closeBtn, h('div', { class: 'ls-bar' }, bar), timerEl, peekBtn, count), body, foot);
+    /* 🌱🌳⭐ Hoe goed je dit woord / deze zin beheerst (Mark, 2026-12-18): staat rechtsboven bij elke vraag die in je
+       herhaling hoort. Tik erop voor wat het symbool betekent. Gaat hij na een goed antwoord omhoog, dan zie je dat ook. */
+    const stBtn = h('button', { class: 'ls-st', type: 'button', hidden: true, onclick: () => { const s = stBtn.dataset.st; if (s) S.toast(ST_HELP[s]); } });
+    let stCur = null; // status van de huidige vraag toen hij verscheen
+    function stId(it) { return it && (it.srsId || (it.orig && it.orig.srsId)) || null; }
+    function stShow(s, up) {
+      stBtn.hidden = !s; if (!s) return;
+      stBtn.dataset.st = s;
+      stBtn.replaceChildren(h('span', { class: 'ls-st-ic', 'aria-hidden': 'true' }, ST_ICON(s)), h('span', { class: 'ls-st-lbl' }, ST_LABEL[s]));
+      stBtn.setAttribute('aria-label', 'Hoe goed je dit kent: ' + ST_LABEL[s]);
+      stBtn.classList.remove('up'); if (up) { void stBtn.offsetWidth; stBtn.classList.add('up'); }
+    }
+    function stSync(it) {
+      const id = stId(it);
+      stCur = id && session.mode !== 'exam' && !it.support ? S.SRS.status(id) : null;
+      stShow(stCur);
+    }
+    const lsEl = h('div', { class: 'ls' }, h('div', { class: 'ls-top' }, closeBtn, h('div', { class: 'ls-bar' }, bar), timerEl, peekBtn, stBtn, count), body, foot);
     root.append(lsEl);
     /* Lange feedback scrolt binnen het paneel; een zachte vervaging onderaan laat zien dat er nog meer staat. */
     const fbFade = () => { fb.classList.toggle('scrolls', fb.scrollHeight - fb.scrollTop - fb.clientHeight > 4); };
@@ -1259,7 +1286,7 @@
       if (needsTiles(queue[idx])) { queue[idx].tiled = true; queue.splice(idx, 0, { kind: 'order', support: true, target: queue[idx].answers[0], nl: queue[idx].prompt, orig: queue[idx] }); }
       progress(); persist(idx);
       const it = queue[idx];
-      syncText();
+      syncText(); stSync(it);
       answered = false; fb.innerHTML = ''; fb.className = 'ls-fb'; fb.scrollTop = 0; foot.classList.remove('ok', 'bad'); lsEl.classList.remove('retyping');
       skipBtn.hidden = true; skipBtn.onclick = null;
       backBtn.hidden = !canBack();
@@ -1298,6 +1325,8 @@
       if (!r.ok && !r.self && r.expected) mistakes.push({ it, r });
       // item direct verwerken (SRS + statistiek) — alleen eerste poging
       if (first && hooks.onItem) hooks.onItem(it, r.ok, r);
+      // gepromoveerd? (🌱 → 🌳 → ⭐) Dan zie je dat meteen, ook in de feedback
+      if (stCur) { const now = S.SRS.status(stId(it)); r.stUp = ST_RANK[now] > ST_RANK[stCur] && ST_RANK[now] >= 2 ? { from: stCur, to: now } : null; if (now !== stCur) { stShow(now, !!r.stUp); stCur = now; } }
       if (session.mode === 'exam') { idx++; setTimeout(show, 120); return; }
       const retryLater = (!r.ok || r.hinted || r.alt) && !it.retry && (session.mode === 'learn' || session.mode === 'review') && !['match', 'speak', 'chat'].includes(it.kind);
       (r.ok ? Sound.good : Sound.bad)();
@@ -1446,6 +1475,8 @@
       if (r.silent && r.ok) { fb.append(fbTitle(U.pick(PRAISE))); return; }
       const lupeRow = h('div', { class: 'fb-lupe-row' });
       fb.append(fbTitle(r.dontKnow ? 'Geen probleem!' : r.ok ? U.pick(PRAISE) : U.pick(OOPS)));
+      if (r.stUp) fb.append(h('div', { class: 'fb-st-up' }, ST_ICON(r.stUp.from) + ' → ' + ST_ICON(r.stUp.to) + ' ',
+        h('b', null, r.stUp.to === 'mastered' ? 'Nu beheerst!' : 'Nu bekend!'), ' ', h('span', { class: 'small muted' }, r.stUp.to === 'mastered' ? 'Dit komt pas over 3 weken of later terug.' : 'Dit komt pas over een week of later terug.')));
       if (r.dontKnow && !r.tilesLater) fb.append(h('div', { class: 'small' }, '🔁 Dit komt later terug in je herhaling.'));
       if (r.tilesLater) fb.append(h('div', { class: 'small' }, '🧩 Straks bouw je deze zin eerst met woordtegels, daarna typ je hem zelf.'));
       if (r.ok && r.hinted) fb.append(h('div', { class: 'small' }, '💡 Goed, met ' + (r.hinted === 1 ? 'een hint' : r.hinted + ' hints') + ' — je krijgt hem straks nog een keer.'));
