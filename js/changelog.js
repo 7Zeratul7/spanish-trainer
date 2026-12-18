@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.135.0', date: '2026-12-18',
+    nl: ['🌱🌳⭐ Bij elke vraag in lessen en herhalingen zie je rechtsboven hoe goed je dat woord of die zin beheerst. Gaat het na een goed antwoord omhoog, dan zie je dat meteen.'],
+    es: [] },
   { v: '1.134.1', date: '2026-12-18',
     nl: ['Hondje Coco speelt nu echt apporteren: gooit de bal op, rent erachteraan op lopende pootjes, pakt hem en brengt hem terug. De bal stuitert met schaduw over het gras in plaats van te zweven.'],
     es: [] },
