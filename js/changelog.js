@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.134.1', date: '2026-12-18',
+    nl: ['Hondje Coco speelt nu echt apporteren: gooit de bal op, rent erachteraan op lopende pootjes, pakt hem en brengt hem terug. De bal stuitert met schaduw over het gras in plaats van te zweven.'],
+    es: [] },
   { v: '1.134.0', date: '2026-12-17',
     nl: ['Lupe-voorstellen 17 dec: «las montañas» en «Ella es una mujer amable» tellen nu goed', 'Stamwisselaars: beslisregel «de laars» bovenaan La comida, met contrastparen (eerst kiezen tussen ie en e, dan de hele zin typen)', 'Gustar: 5 dicteezinnen waarin je persoon, gusta/gustan en lidwoord samen schrijft, met tip bij «se encanta»', 'Beroep na ser: regel «Soy médico / Soy un buen médico» met meerkeuze waarin je ook de reden kiest', 'Klokkijken: media (30) en cuarto (15) als eigen contrast, met ezelsbrug'],
     es: [] },

@@ -726,16 +726,25 @@
   const garden = () => `<g transform="translate(12 204)"><ellipse cx="44" cy="23" rx="48" ry="3" fill="#1a2a10" opacity=".3"/><rect x="0" y="0" width="86" height="22" rx="1.5" fill="#7a5434" ${tex('wood')}/><path d="M0 7.5H86M0 15H86" stroke="#3a2414" stroke-width=".7" opacity=".7"/><rect x="0" y="0" width="86" height="3" fill="#a87a50"/><rect x="3" y="0" width="80" height="3" fill="#3a2414"/><rect x="3" y=".4" width="80" height="2" fill="#4a3020" ${tex('stucco')}/>
     ${[10, 30, 50, 70].map((x, k) => `<g class="lv-sway" style="animation-delay:${k * .3}s"><path d="M${x} 1V-12" stroke="#3a6a2a" stroke-width="1.4"/>${foliage(rng(x + 400), x, -6, 6, 5, ['#2a5a26', '#3e7a36', '#5a9a44', '#7aba5a'], 26, .7)}${k % 2 ? `${[0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="${R(x + Math.cos(a / 57.3) * 3.4)}" cy="${R(-14 + Math.sin(a / 57.3) * 3.4)}" rx="2.4" ry="1.2" transform="rotate(${a} ${R(x + Math.cos(a / 57.3) * 3.4)} ${R(-14 + Math.sin(a / 57.3) * 3.4)})" fill="#e8b830"/>`).join('')}<circle cx="${x}" cy="-14" r="2.4" fill="#5a3a1a"/>` : `<circle cx="${x - 3}" cy="-5" r="2.4" fill="#c42a2a"/><circle cx="${x + 3}" cy="-8" r="2.4" fill="#d4382a"/><circle cx="${x - 3.6}" cy="-5.6" r=".7" fill="#fff" opacity=".5"/><circle cx="${x + 2.4}" cy="-8.6" r=".7" fill="#fff" opacity=".5"/>`}</g>`).join('')}
     ${[20, 40, 60, 78].map(x => foliage(rng(x + 500), x, 13, 5, 2.6, ['#2a5a26', '#3e7a36', '#6aaa4a', '#8aca5a'], 14, .7)).join('')}</g>`;
-  const dog = (x, y, cls = '', flip) => `<g transform="translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}"><ellipse cx="0" cy="0" rx="15" ry="2.4" fill="#000" opacity=".15"/><g class="${cls}">
+  const dogBody = (held = '') => `
     <g class="lv-wag" style="transform-origin:${11}px ${-14}px"><path d="M11-14C18-18 20-24 18-28" stroke="#b87a3e" stroke-width="4.4" stroke-linecap="round" fill="none"/><path d="M18-26 18-29" stroke="#fff4e2" stroke-width="3.6" stroke-linecap="round"/></g>
-    <path d="M5-6V0M9-6V0" stroke="#b87a3e" stroke-width="3.6" stroke-linecap="round"/>
+    <path class="lv-leg lv-legb" d="M5-6V0" stroke="#b87a3e" stroke-width="3.6" stroke-linecap="round"/><path class="lv-leg lv-lega" d="M9-6V0" stroke="#a86a32" stroke-width="3.6" stroke-linecap="round"/>
     <ellipse cx="0" cy="-12" rx="13.5" ry="8" fill="#e0a868"/><path d="M-12-14C-6-20 6-21 12-16" stroke="#f0c48a" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="-2" cy="-8.5" rx="8.5" ry="4.5" fill="#fff4e2"/><ellipse cx="6" cy="-15" rx="4" ry="3" fill="#a86a32" opacity=".7"/>
-    <path d="M-8-6V0M-3-6V0" stroke="#d09858" stroke-width="3.6" stroke-linecap="round"/><path d="M-9.5 0h3M-4.5 0h3M3.5 0h3M7.5 0h3" stroke="#fff4e2" stroke-width="2" stroke-linecap="round"/>
+    <g class="lv-leg lv-lega"><path d="M-8-6V0" stroke="#d09858" stroke-width="3.6" stroke-linecap="round"/><path d="M-9.5 0h3" stroke="#fff4e2" stroke-width="2" stroke-linecap="round"/></g><g class="lv-leg lv-legb"><path d="M-3-6V0" stroke="#e0a868" stroke-width="3.6" stroke-linecap="round"/><path d="M-4.5 0h3" stroke="#fff4e2" stroke-width="2" stroke-linecap="round"/></g><path d="M3.5 0h3M7.5 0h3" class="lv-paws" stroke="#fff4e2" stroke-width="2" stroke-linecap="round"/>
     <path d="M-12-14C-10-17-8-18-6-17" stroke="#c43a46" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="-8" cy="-14" r="1.6" fill="#e0b440"/>
     <circle cx="-13" cy="-21" r="8.4" fill="#e0a868"/><ellipse cx="-19.5" cy="-18" rx="5.4" ry="3.8" fill="#fff4e2"/><ellipse cx="-24" cy="-19.6" rx="2" ry="1.6" fill="#2a1a12"/><circle cx="-24.5" cy="-20.2" r=".6" fill="#fff"/>
     <path d="M-15-28C-12-31-6-30-6-26C-6-22-7-17-9-15C-11-18-12-22-15-28Z" fill="#a86a32"/><path d="M-13-27C-10-28-8-26-8.5-22" stroke="#c88a4a" stroke-width="1" fill="none"/>
-    <circle cx="-15.5" cy="-23" r="1.7" fill="#2a1a12"/><circle cx="-16" cy="-23.6" r=".6" fill="#fff"/><path d="M-19-28q2-1.5 4 0" stroke="#a86a32" stroke-width="1" fill="none"/><path d="M-21-15.5q2 2 4 0" stroke="#7a3a2a" stroke-width="1.2" fill="none"/><ellipse cx="-19" cy="-14" rx="1.6" ry="2" fill="#f0789f"/>
-    </g></g>`;
+    <circle cx="-15.5" cy="-23" r="1.7" fill="#2a1a12"/><circle cx="-16" cy="-23.6" r=".6" fill="#fff"/><path d="M-19-28q2-1.5 4 0" stroke="#a86a32" stroke-width="1" fill="none"/><path d="M-21-15.5q2 2 4 0" stroke="#7a3a2a" stroke-width="1.2" fill="none"/><ellipse cx="-19" cy="-14" rx="1.6" ry="2" fill="#f0789f"/>${held}`;
+  const dog = (x, y, cls = '', flip) => `<g transform="translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}"><ellipse cx="0" cy="0" rx="15" ry="2.4" fill="#000" opacity=".15"/><g class="${cls}">${dogBody()}</g></g>`;
+  /* rubberen bal: rood met witte naad en glimlicht, middelpunt in 0,0 */
+  const ball = (r = 4.2) => `<circle r="${r}" fill="#d8283e"/><path d="M${-r} ${r * .15}Q0 ${r * .75} ${r} ${r * .15}" stroke="#fff" stroke-width="${R(r * .38)}" fill="none"/><path d="M${-r * .2} ${-r}Q${r * .25} 0 ${-r * .2} ${r}" stroke="#f5c84a" stroke-width="${R(r * .3)}" fill="none"/><circle r="${r}" fill="none" stroke="#8a1424" stroke-width=".6"/><ellipse cx="${-r * .35}" cy="${-r * .45}" rx="${r * .3}" ry="${r * .2}" fill="#fff" opacity=".6"/>`;
+  /* Apporteren: Coco gooit de bal zelf op, rent erachteraan, pakt hem en brengt hem terug.
+     Eén cyclus van 6 s; bal, schaduw, poten en draaien lopen samen (keyframes lv-fx/lv-ff/lv-fd/lv-fb/lv-fs in css).
+     dir = -1: rent naar links, 1: naar rechts. */
+  const fetchDog = (x, y, dir = -1) => `<g transform="translate(${x} ${y})${dir > 0 ? ' scale(-1 1)' : ''}">
+    <g class="lv-fs"><ellipse cx="0" cy="0" rx="4" ry="1.2" fill="#000" opacity=".22"/></g>
+    <g class="lv-fx"><ellipse cx="0" cy="0" rx="15" ry="2.4" fill="#000" opacity=".15"/><g class="lv-ff"><g class="lv-fd"><g class="lv-fg">${dogBody(`<g class="lv-fh" transform="translate(-21 -12.6)">${ball(3.9)}</g>`)}</g></g></g></g>
+    <g class="lv-fb">${ball(3.9)}</g></g>`;
   const grill = (x, y, smoke) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="1" rx="16" ry="2.4" fill="#000" opacity=".15"/><path d="M-11 0-4-14M11 0 4-14M0 0V-14" stroke="#33333d" stroke-width="2.2" stroke-linecap="round"/><circle cx="-11" cy="0" r="2" fill="#33333d"/><circle cx="11" cy="0" r="2" fill="#33333d"/>
     <path d="M-17-16H17C17-6 9-1 0-1S-17-6-17-16Z" fill="#2a2a32"/><path d="M-14-14C-12-7-6-4 0-4" stroke="#6a6e76" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M-17-16H17" stroke="#c8ccd4" stroke-width="2.4" stroke-linecap="round"/>
     <ellipse cx="0" cy="-17" rx="15" ry="2" fill="#ff7a3a" opacity=".5"/><ellipse cx="-7" cy="-19.5" rx="5.4" ry="2.4" fill="#a8502a"/><path d="M-10-20h6" stroke="#5a2a14" stroke-width=".8"/><ellipse cx="6" cy="-19.5" rx="5.4" ry="2.4" fill="#c86a3a"/><path d="M3-20h6" stroke="#5a2a14" stroke-width=".8"/>
@@ -943,7 +952,7 @@
     { id: 'bike', label: '🚲 Fietstochtje', sky: 'day', ok: w => w.bike, hideRide: true,
       draw: () => `<g class="lv-ride"><g transform="translate(0 232)">${me(0, -14, 80, { cls: 'lv-pedal' })}<g transform="translate(-212 -128)">${RIDES.bike()}</g></g></g>` },
     { id: 'dog', label: '🐶 Spelen met Coco', sky: 'day', ok: w => w.items.has('dog'), hide: ['dog'],
-      draw: () => `${me(70, 230, 92, { cls: 'lv-bob' })}${dog(130, 230, 'lv-jump')}<circle class="lv-ball" cx="98" cy="196" r="4.5" fill="#e8344e"/><path class="lv-ball" d="M94 196h9" stroke="#fff" stroke-width="1.2"/>` },
+      draw: () => `${me(70, 230, 92, { cls: 'lv-bob' })}${fetchDog(118, 230, 1)}` },
     { id: 'surf', label: '🏄 Surfen', sky: 'day', ok: w => w.items.has('surf'), hide: ['surf'],
       draw: w => `<g class="lv-surf" style="transform-origin:80px 172px"><path d="M40 176C60 164 80 164 120 170" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>${me(80, 172, 56)}<path d="M58 172C70 176 92 176 104 172C94 168 70 168 58 172Z" fill="#ffd23f"/><path d="M60 172H102" stroke="#e8344e" stroke-width="1.6"/></g>` },
     { id: 'sail', label: '⛵ Zeilen', sky: 'day', ok: w => w.items.has('boat'), hide: ['boat'],
@@ -1015,7 +1024,7 @@
       + (it('toucan') ? toucan(124, 222) : '') + (it('hens') ? hens() : '') + (it('llama') ? llama(254, 214, .85) : '') + (it('parrot') ? parrot(258, 212) : '') + (it('penguins') ? penguins() : '') + (it('band') ? band() : '') + (it('pupils') ? pupils() : '')
       + (it('grill') ? grill(290, 224, false) : '') + (it('surf') ? surfboard(352, 196) : '') + (act.hideRide ? '' : ride(w.ride))
       + (it('cat') ? cat(234, 200) : '')
-      + (it('dog') ? (sky === 'night' ? dog(162, 234, 'lv-idle') : dog(162, 234, 'lv-jump') + `<circle class="lv-ball" cx="140" cy="200" r="4.5" fill="#e8344e"/>`) : '');
+      + (it('dog') ? (sky === 'night' ? dog(162, 234) + `<g transform="translate(140 229.6)">${ball(3.9)}</g>` : fetchDog(170, 234)) : '');
     const shade = night ? `<rect width="400" height="240" fill="#0a1238" opacity=".42"/>` : sky === 'dusk' ? `<rect width="400" height="240" fill="#c8506a" opacity=".14"/>` : sky === 'dawn' ? `<rect width="400" height="240" fill="#ffb080" opacity=".08"/>` : '';
     const finish = `<rect width="400" height="240" fill="url(#${u}vig)"/><rect width="400" height="240" filter="url(#${u}grain)"/>`;
     return `<svg class="life-svg" viewBox="0 0 400 240" ${opt.w ? `width="${opt.w}" height="${Math.round(opt.w * .6)}"` : ''} role="img" aria-label="${STEPS[i].name}: ${act.label.replace(/^\S+\s/, '')}" xmlns="http://www.w3.org/2000/svg">
