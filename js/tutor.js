@@ -300,6 +300,17 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
         { es: '¡Plan del día completado! ¡Qué padre!', nl: 'Je hebt je hele dagplan afgerond!' },
         { es: '¡Lo lograste! Estoy muy orgullosa de ti.', nl: 'Het is je gelukt. Ik ben trots op je!' }]);
     },
+    /* 📅 Weekoverzicht en ⭐-mijlpalen (js/beloning.js) */
+    week: {
+      grew: { es: '¡Mira cuánto creciste esta semana!', nl: 'Kijk eens hoeveel je deze week gegroeid bent!' },
+      all: { es: '¡Practicaste todos los días de la semana! ¡Qué padre!', nl: 'Je hebt elke dag van de week geoefend!' },
+      keep: { es: 'Cada día que practicas cuenta. ¡Sigue así!', nl: 'Elke dag dat je oefent telt. Ga zo door!' }
+    },
+    mile: {
+      100: { es: '¡Cien palabras con estrella! Estoy muy orgullosa de ti.', nl: 'Honderd woorden met een ster! Ik ben heel trots op je.' },
+      250: { es: '¡Doscientas cincuenta palabras con estrella! ¡Increíble!', nl: 'Tweehonderdvijftig woorden met een ster! Ongelooflijk!' },
+      500: { es: '¡Quinientas palabras con estrella! ¡Ahora tú eres la estrella!', nl: 'Vijfhonderd woorden met een ster! Nu ben jij de ster!' }
+    },
     voiceOn: '¡Perfecto! Ahora te hablo en voz alta.',
     voiceTest: '¡Hola! Soy Lupe. ¿Te gusta mi voz?',
     /* 💬 Oefengesprek met AI als regisseur: de AI kiest één van deze vaste (ingesproken) reacties (S.AI.REACTS). */
@@ -324,6 +335,7 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
       for (let n = 3; n <= STREAK_MAX + 1; n++) streakEs(n).forEach(add);
       for (let n = 1; n <= 40; n++) add(L.streak(n));
       add(L.welcome); add(L.review); add(L.voiceOn); add(L.voiceTest);
+      Object.values(L.week).forEach(add); Object.values(L.mile).forEach(add);
       Object.values(L.react).forEach(add);
       [{ passed: false }, { unitDone: 1 }, { total: 0 }, ...[100, 95, 80, 10].map(pct => ({ pct, total: 1, mistakes: 1 }))].forEach(c => add(L.summary(c)));
       [{ up: 1 }, { down: 1 }, { first: 1 }, ...['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].map(level => ({ level }))].forEach(c => add(L.result(c)));
@@ -355,6 +367,12 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
      Haar vaste zinnen staan hierboven in het Spaans; loc() zet ze om naar de doeltaal van de cursus (zie LOCS onderaan).
      Zinnen met een getal of unit gaan via de patronen; de rest via de lijst. */
   const EN = {
+    '¡Mira cuánto creciste esta semana!': "Look how much you grew this week!",
+    '¡Practicaste todos los días de la semana! ¡Qué padre!': "You practiced every day this week! Awesome!",
+    'Cada día que practicas cuenta. ¡Sigue así!': "Every day you practice counts. Keep it up!",
+    '¡Cien palabras con estrella! Estoy muy orgullosa de ti.': "A hundred words with a star! I’m so proud of you.",
+    '¡Doscientas cincuenta palabras con estrella! ¡Increíble!': "Two hundred and fifty words with a star! Incredible!",
+    '¡Quinientas palabras con estrella! ¡Ahora tú eres la estrella!': "Five hundred words with a star! Now you’re the star!",
     '¡Hola! Te quedaste a mitad de una lección. ¿Seguimos donde ibas?': 'Hi! You stopped halfway through a lesson. Shall we pick up where you left off?',
     '¡Plan cumplido! Lo que hagas ahora es extra.': 'Plan done! Anything you do now is a bonus.',
     '¡Plan cumplido! ¿Seguimos con la próxima lección?': 'Plan done! Shall we move on to the next lesson?',
@@ -417,6 +435,12 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
   ];
   /* ---------- Duitse cursus: Lupe praat Duits (zelfde opzet als Engels) ---------- */
   const DE = {
+    '¡Mira cuánto creciste esta semana!': "Schau mal, wie viel du diese Woche gewachsen bist!",
+    '¡Practicaste todos los días de la semana! ¡Qué padre!': "Du hast jeden Tag dieser Woche geübt! Klasse!",
+    'Cada día que practicas cuenta. ¡Sigue así!': "Jeder Tag, an dem du übst, zählt. Weiter so!",
+    '¡Cien palabras con estrella! Estoy muy orgullosa de ti.': "Hundert Wörter mit Stern! Ich bin sehr stolz auf dich.",
+    '¡Doscientas cincuenta palabras con estrella! ¡Increíble!': "Zweihundertfünfzig Wörter mit Stern! Unglaublich!",
+    '¡Quinientas palabras con estrella! ¡Ahora tú eres la estrella!': "Fünfhundert Wörter mit Stern! Jetzt bist du der Star!",
     '¡Hola! Te quedaste a mitad de una lección. ¿Seguimos donde ibas?': 'Hallo! Du hast mitten in einer Lektion aufgehört. Machen wir da weiter?',
     '¡Plan cumplido! Lo que hagas ahora es extra.': 'Plan geschafft! Alles, was du jetzt machst, ist extra.',
     '¡Plan cumplido! ¿Seguimos con la próxima lección?': 'Plan geschafft! Machen wir mit der nächsten Lektion weiter?',
@@ -479,6 +503,12 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
   ];
   /* ---------- Franse cursus: Lupe praat Frans (zelfde opzet als Engels) ---------- */
   const FR = {
+    '¡Mira cuánto creciste esta semana!': "Regarde comme tu as progressé cette semaine !",
+    '¡Practicaste todos los días de la semana! ¡Qué padre!': "Tu as pratiqué tous les jours de la semaine ! Génial !",
+    'Cada día que practicas cuenta. ¡Sigue así!': "Chaque jour où tu pratiques compte. Continue comme ça !",
+    '¡Cien palabras con estrella! Estoy muy orgullosa de ti.': "Cent mots avec une étoile ! Je suis très fière de toi.",
+    '¡Doscientas cincuenta palabras con estrella! ¡Increíble!': "Deux cent cinquante mots avec une étoile ! Incroyable !",
+    '¡Quinientas palabras con estrella! ¡Ahora tú eres la estrella!': "Cinq cents mots avec une étoile ! Maintenant, c’est toi la star !",
     '¡Hola! Te quedaste a mitad de una lección. ¿Seguimos donde ibas?': 'Salut ! Tu as laissé une leçon en cours. On reprend là où tu en étais ?',
     '¡Plan cumplido! Lo que hagas ahora es extra.': 'Programme terminé ! Tout ce que tu fais maintenant, c’est du bonus.',
     '¡Plan cumplido! ¿Seguimos con la próxima lección?': 'Programme terminé ! On continue avec la leçon suivante ?',
@@ -541,6 +571,12 @@ Speak as Lupe in the first person. Do not mention being an AI or a language mode
   ];
   /* ---------- Turkse cursus: Lupe praat Turks (zelfde opzet als Engels en Duits) ---------- */
   const TR = {
+    '¡Mira cuánto creciste esta semana!': "Bu hafta ne kadar geliştiğine bir bak!",
+    '¡Practicaste todos los días de la semana! ¡Qué padre!': "Bu hafta her gün çalıştın! Harika!",
+    'Cada día que practicas cuenta. ¡Sigue así!': "Çalıştığın her gün önemli. Böyle devam et!",
+    '¡Cien palabras con estrella! Estoy muy orgullosa de ti.': "Yıldızlı yüz kelime! Seninle gurur duyuyorum.",
+    '¡Doscientas cincuenta palabras con estrella! ¡Increíble!': "Yıldızlı iki yüz elli kelime! İnanılmaz!",
+    '¡Quinientas palabras con estrella! ¡Ahora tú eres la estrella!': "Yıldızlı beş yüz kelime! Artık yıldız sensin!",
     '¡Hola! Te quedaste a mitad de una lección. ¿Seguimos donde ibas?': 'Merhaba! Bir dersin ortasında kaldın. Kaldığın yerden devam edelim mi?',
     '¡Plan cumplido! Lo que hagas ahora es extra.': 'Plan tamam! Şimdi yaptığın her şey ekstra.',
     '¡Plan cumplido! ¿Seguimos con la próxima lección?': 'Plan tamam! Sonraki derse geçelim mi?',

@@ -2144,3 +2144,56 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 @media (max-width: 520px) { .ls-st-lbl { display: none; } }
 .fb-st-up { margin-top: .2rem; font-size: 1rem; }
 @media (prefers-reduced-motion: reduce) { .ls-st.up .ls-st-ic { animation: none; } }
+
+/* ---------- 📅 weekoverzicht, 🗣️ wat je nu kunt zeggen, ⭐ mijlpalen (js/beloning.js) ---------- */
+.wk-card { display: flex; flex-direction: column; gap: .7rem; border: 2px solid var(--gold); background: linear-gradient(160deg, var(--gold-soft), var(--card) 55%); transition: opacity .25s, transform .25s; }
+.wk-card.wk-bye { opacity: 0; transform: scale(.97); }
+.wk-head { display: flex; align-items: center; gap: .6rem; }
+.wk-head h3 { margin: 0; font-size: 1.2rem; }
+.wk-cal { font-size: 1.9rem; line-height: 1; }
+.wk-card .lupe-coach.wk-lupe { margin: 0; }
+.wk-rows { display: grid; gap: .5rem; }
+.wk-row { display: flex; align-items: center; gap: .75rem; padding: .55rem .7rem; border-radius: var(--r-sm); background: var(--card); border: 1px solid var(--line); }
+.wk-big { flex: none; min-width: 4.6rem; text-align: center; font-size: 1.25rem; white-space: nowrap; }
+.wk-txt { display: flex; flex-direction: column; min-width: 0; }
+.wk-txt b { font-size: 1.02rem; }
+.wk-row.up b { color: var(--st-k-ink); }
+.wk-row.up.star b { color: var(--st-m-ink); }
+.wk-row.up.none b { color: var(--ink2); }
+.wk-strip { display: flex; justify-content: space-between; gap: 4px; padding: 0 .2rem; }
+.wk-strip .wk-dot { width: 30px; height: 30px; font-size: .9rem; }
+.wk-foot { text-align: center; }
+.wk-est { margin: 0; text-align: center; font-style: italic; }
+.wk-btns { margin-top: .1rem; }
+@media (max-width: 520px) { .wk-big { min-width: 3.9rem; font-size: 1.1rem; } .wk-strip .wk-dot { width: 26px; height: 26px; } }
+
+.cando { text-align: left; border: 2px solid var(--teal); background: linear-gradient(160deg, var(--teal-soft), var(--card) 60%); margin: 1rem 0 .4rem; }
+.cando-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; }
+.cando-head h3 { margin: 0; font-size: 1.15rem; }
+.cando-ic { font-size: 1.8rem; line-height: 1; }
+.cando-sub { margin: .5rem 0 .3rem; font-weight: 600; }
+.cando-goals { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.cando-goals li { display: flex; gap: .5rem; align-items: flex-start; }
+.cando-ok { flex: none; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--ok); color: #fff; font-size: .8rem; font-weight: 800; display: grid; place-items: center; margin-top: .12rem; }
+.cando-say { display: grid; gap: .4rem; }
+.cando-line { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; font: inherit; color: inherit; padding: .5rem .65rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--card); }
+button.cando-line { cursor: pointer; }
+button.cando-line:active { transform: scale(.99); background: var(--teal-soft); }
+.cando-spk { flex: none; font-size: 1.05rem; }
+.cando-t { display: flex; flex-direction: column; min-width: 0; }
+.cando-t b { font-weight: 600; }
+
+.modal.reward.mile { max-width: 460px; }
+.mile-art { position: relative; width: 196px; height: 210px; margin: 30px auto 46px; }
+.mile-art .lupe { position: absolute; inset: 0; }
+.mile-art .lupe svg { display: block; }
+.mile-deco { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.mile-deco .tw { transform-box: fill-box; transform-origin: center; animation: mile-tw 1.6s ease-in-out infinite; }
+.mile-deco .tw.b { animation-delay: .5s; } .mile-deco .tw.c { animation-delay: 1s; }
+.mile-deco .mile-hat { animation: mile-hat 2.4s ease-in-out infinite; transform-box: view-box; }
+@keyframes mile-tw { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.6) rotate(25deg); opacity: .6; } }
+@keyframes mile-hat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+.mile-es { font-family: var(--serif); font-size: 1.1rem; margin: .4rem 0 0; }
+.mile-nl { margin: .1rem 0 .4rem; }
+@media (prefers-reduced-motion: reduce) { .mile-deco .tw, .mile-deco .mile-hat { animation: none; } }
+.mile-es { cursor: pointer; }

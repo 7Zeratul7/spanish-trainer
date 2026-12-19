@@ -121,11 +121,13 @@
   const stepWrong = new Set();
   function recordItem(it, ok, r) {
     const d = Store.today(); d.items++; if (ok) d.ok++;
+    const was = it.srsId ? SRS.status(it.srsId) : null; // 🌱 → 🌳 → ⭐ voor het weekoverzicht
     if (it.skill) Store.skill(it.skill, ok);
     if (it.tag) Store.mark(it.tag, ok);
     if (S.Strat) S.Strat.answer(it, ok); // 🧪 hardnekkige fouten: bijhouden of een andere aanpak werkt
     if (!ok && S.Mistakes) S.Mistakes.exercise(it, r); // voor het rapport en Lupe's advies: ook fouten uit gewone oefeningen
-    if (it.srsId && it.wt && (!SRS.has(it.srsId) || (r && r.override && (st().srs[it.srsId].s || 0) >= Date.now() - 864e5 && st().srs[it.srsId].i === 0))) {
+    const wtPath = !!(it.srsId && it.wt && (!SRS.has(it.srsId) || (r && r.override && (st().srs[it.srsId].s || 0) >= Date.now() - 864e5 && st().srs[it.srsId].i === 0)));
+    if (wtPath) {
       // woordtoets: nieuw woord goed = meteen bekend (interval it.wt), fout of met hint = vandaag in de herhaling
       const known = ok && !(r && (r.hinted || r.alt));
       if (!SRS.has(it.srsId)) SRS.add(it.srsId, known ? it.wt : 0);
@@ -145,6 +147,7 @@
         else if (P[it.srsId] && P[it.srsId].a && ok) P[it.srsId] = { t: Date.now() };
       }
     }
+    if (was && wtPath) SRS.noteUp(it.srsId, was); // woordtoets zet een woord soms meteen op 🌳 (SRS.grade telt zelf al)
     save();
   }
   function addTime(min) {
@@ -479,7 +482,7 @@
             const nxt = C.next(u.id);
             if (st().current === u.id && nxt) st().current = nxt.id;
             const lvlDone = C.unitsOf(u.level).every(x => P.unitState(x.id).done || P.unitState(x.id).tested);
-            const res = { advice: unitAdvice(u, sum, true), passed: true, unitDone: true, bonusXP: 100 + (sum.score === 1 ? 50 : 0), emoji: '🏅', title: '¡Unidad completada!',
+            const res = { cando: S.Beloning ? () => S.Beloning.cando(u) : null, advice: unitAdvice(u, sum, true), passed: true, unitDone: true, bonusXP: 100 + (sum.score === 1 ? 50 : 0), emoji: '🏅', title: '¡Unidad completada!',
               text: lvlDone ? `Alle units van ${u.level} zijn klaar. Tijd voor het niveau-examen! 🎓` : (nxt ? 'Volgende unit ontgrendeld: ' + nxt.icon + ' ' + nxt.title : ''),
               nextLabel: nxt && !lvlDone ? 'Naar de volgende unit' : 'Klaar', next: () => { location.hash = nxt && !lvlDone ? '#/unit/' + nxt.id : '#/ruta'; } };
             // gaat het heel goed? stel voor om sneller door de stof te gaan
@@ -557,6 +560,9 @@
     const showOnboarding = !st().placement.done && !Object.keys(st().units).length && name !== 'toets' && name !== 'ajustes' && name !== 'beheer';
     v.append(showOnboarding ? routes.welkom() : fn(arg));
     v.scrollTop = 0; window.scrollTo(0, 0);
+    // ⭐ mijlpaal (100/250/500 woorden beheerst): feestscherm met de docent, één keer, niet midden in een les of over een ander venster
+    const mr = document.getElementById('modal-root');
+    if (S.Beloning && !showOnboarding && !document.body.classList.contains('in-lesson') && !(mr && mr.children.length)) S.Beloning.checkMile(st(), save);
   }
   function updateTopbar() {
     const sEl = document.getElementById('tb-streak'), xEl = document.getElementById('tb-xp'), dEl = document.getElementById('tb-due');
@@ -677,6 +683,9 @@
     const meEl = meOnHoy(s);
     if (lupeEl) { if (meEl) { lupeEl.classList.add('with-me'); lupeEl.append(meEl); } wrap.append(lupeEl); }
     else if (meEl) wrap.append(h('div', { class: 'hoy-me-solo' }, meEl));
+    // 📅 weekoverzicht van de docent (js/beloning.js): op zondag, en op maandag/dinsdag nog de vorige week
+    if (!st().upSince) st().upSince = Date.now();
+    const wkc = S.Beloning && S.Beloning.hoyCard(st(), save); if (wkc) wrap.append(section(null, wkc));
 
     const plan = h('div', { class: 'plan' });
     // 0. onderbroken oefening
@@ -1079,6 +1088,8 @@
       startStep(u, 'test');
     }) }, ico('skip', 'Ik ken dit al → direct de toets') === 'Ik ken dit al → direct de toets' ? '⏭️ Ik ken dit al → direct de toets' : ico('skip', 'Ik ken dit al → direct de toets'))));
     wrap.append(section('Unittoets', unitTestCard(u)));
+    // 🗣️ unit klaar: wat je nu kunt zeggen (dezelfde kaart als na de unittoets)
+    if (s.done && S.Beloning) { const cd = S.Beloning.cando(u); if (cd) wrap.append(section(null, cd)); }
 
     // naslag
     const tabs = [[ico('grammar', 'Grammatica'), () => h('div', null, begrippenLink(), u.grammar.map(g => S.Lesson.grammarBlock(g)))],
@@ -1907,6 +1918,8 @@
     // ---- badges en gegevens ----
     checkBadges(true);
     const bv = S.Badges.view(st(), badgeEnv()), nb = bv.earned;
+    if (S.Beloning) { const ws = S.Beloning.history(s, 1)[0];
+      wrap.append(fold('week', '📅', 'Jouw week', false, ws.upK + ws.upM ? '+' + (ws.upK + ws.upM) + ' ' + SRS.ICON.known + '/' + SRS.ICON.mastered : U.plural(ws.active, 'dag', 'dagen'), S.Beloning.card(ws, { more: true }))); }
     wrap.append(fold('badges', '🏅', 'Badges', false, nb + ' van ' + bv.total, badgeBoard(bv)));
     wrap.append(fold('gegevens', '💾', 'Je gegevens', false, 'opslaan en terugzetten', dataTools()));
     const zw = S.Weak ? S.Weak.summary() : { total: 0 };
@@ -1923,6 +1936,7 @@
       ['🗺️', 'Units', 'units', 'alle lessen'],
       ['🎯', 'Vaardigheden', 'vaardigheden', 'luisteren, spreken…'],
       ['🎲', 'Spellen', 'spellen', played ? U.plural(played, 'spel', 'spellen') : 'scores'],
+      S.Beloning ? ['🌱', 'Jouw week', 'week', 'winst van de week'] : null,
       ['📅', 'Activiteit', 'activiteit', 'kalender en reeks'],
       ['🏅', 'Badges', 'badges', nb + '/' + bv.total],
       ['💾', 'Gegevens', 'gegevens', 'back-up'],
@@ -1931,6 +1945,17 @@
     return wrap;
   };
   routes.perfil.tab = 'perfil';
+  /* 📅 Al je weken (js/beloning.js): deze week bovenaan, daarna terug tot je eerste oefenweek. */
+  routes.week = function () {
+    const wrap = h('div', { class: 'page wk-page' });
+    wrap.append(h('a', { class: 'back', href: '#/perfil' }, '← Perfil'), h('h1', null, '📅 Jouw weken'),
+      h('p', { class: 'muted' }, 'Per week je winst: woorden die een stap groeiden (🌱 → 🌳 → ⭐), nieuwe woorden, lessen en badges.'));
+    const list = S.Beloning.history(st(), 12);
+    if (!list.some(x => x.any)) wrap.append(h('p', { class: 'card' }, 'Nog niets geoefend. Na je eerste les staat hier je week.'));
+    list.forEach((sum, i) => { if (sum.any || i === 0) wrap.append(section(null, S.Beloning.card(sum, { lupe: i === 0 && sum.any }))); });
+    return wrap;
+  };
+  routes.week.tab = 'perfil';
   routes.progreso = routes.perfil;
   function lvTile(icon, label, big, sub) { return h('div', { class: 'lv-tile' }, h('span', { class: 'muted small' }, icon + ' ' + label), h('b', null, big), h('small', { class: 'muted' }, sub)); }
   /* Kleine grafiek: niveau per test door de tijd. */
