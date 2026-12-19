@@ -367,6 +367,9 @@
     const out = clone(N);
     const max = (x, y) => Math.max(x || 0, y || 0);
     out.created = Math.min(A.created || Date.now(), B.created || Date.now());
+    if (A.upSince || B.upSince) out.upSince = Math.min(A.upSince || Infinity, B.upSince || Infinity); // sinds wanneer 🌱 → 🌳 → ⭐ per dag geteld wordt
+    out.mile = Object.assign({}, O.mile || {}, N.mile || {}); // ⭐-mijlpalen die al gevierd zijn
+    out.weekSeen = (A.weekSeen || '') > (B.weekSeen || '') ? A.weekSeen : B.weekSeen; // weekoverzicht al gezien
     out.updated = max(A.updated, B.updated);
     out.settings.aiKey = aiKey;
     if (!N.placement.done && O.placement.done) out.placement = clone(O.placement);
@@ -416,6 +419,7 @@
       const o = O.days[k], n = out.days[k];
       if (!n) { out.days[k] = clone(o); continue; }
       for (const f of ['min', 'xp', 'items', 'ok']) n[f] = max(n[f], o[f]);
+      if (o.up || n.up) { const a = n.up || {}, b = o.up || {}; n.up = { k: max(a.k, b.k), m: max(a.m, b.m) }; } // 🌱 → 🌳 → ⭐ per dag
       n.done = Object.assign({}, o.done || {}, n.done || {});
     }
     out.xp = max(A.xp, B.xp);
@@ -503,6 +507,21 @@
     grade(id, ok) {
       const db = Store.state.srs; const c = db[id];
       if (!c) return;
+      const was = this.status(id);
+      this._grade(c, ok);
+      this.noteUp(id, was);
+    },
+    /* 🌱 → 🌳 → ⭐: telt per dag hoeveel woorden een stap omhoog gingen (state.days[k].up = { k: bekend, m: beheerst }),
+       voor het weekoverzicht van de docent (js/beloning.js). Alleen woorden (w|…), net als de badges. */
+    noteUp(id, was) {
+      if (!/^w\|/.test(id)) return;
+      const now = this.status(id), R = SRS.RANK;
+      if (R[now] <= R[was] || R[now] < 2) return;
+      const d = Store.today(), up = d.up || (d.up = {}), k = now === 'mastered' ? 'm' : 'k';
+      up[k] = (up[k] || 0) + 1;
+      if (!Store.state.upSince) Store.state.upSince = Date.now();
+    },
+    _grade(c, ok) {
       const today = U.dayIndex();
       c.t = Date.now();
       if (ok) c.g = (c.g || 0) + 1; else c.f = (c.f || 0) + 1; // totaal goed/fout, voor Mijn woordenschat
@@ -538,6 +557,7 @@
   };
   // statusiconen, overal dezelfde: kiempje → boompje → ster
   SRS.ICON = { learning: '🌱', known: '🌳', mastered: '⭐' };
+  SRS.RANK = { new: 0, learning: 1, known: 2, mastered: 3 };
   S.SRS = SRS;
 
   /* ================= Antwoordcontrole ================= */

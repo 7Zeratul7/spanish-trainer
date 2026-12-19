@@ -2302,6 +2302,27 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(html.includes('js/dagvideo.js') && sw.includes("'js/dagvideo.js'") && html.indexOf('js/verhaal.js') < html.indexOf('js/dagvideo.js') && html.indexOf('js/dagvideo.js') < html.indexOf('js/app.js') && app.includes('S.Dagvideo.hoyCard()'), 'dagvideo: geladen en op Hoy');
 }
 
+
+{ // 📅 weekoverzicht, ⭐ mijlpalen en 🗣️ wat je nu kunt zeggen (js/beloning.js)
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/beloning.js'), 'utf8'), ctx, { filename: 'js/beloning.js' });
+  const B = S.Beloning, w = 'beloning: ';
+  ok(B.monOf('2026-12-20') === '2026-12-14' && B.monOf('2026-12-14') === '2026-12-14' && B.weekKeys('2026-12-14')[6] === '2026-12-20', w + 'week loopt van maandag t/m zondag');
+  const t0 = new Date(2026, 11, 16, 12).getTime();
+  const st = { days: { '2026-12-15': { min: 10, items: 20, xp: 50, done: { learn: 2, chest: true }, up: { k: 3, m: 1 } }, '2026-12-16': { min: 5, items: 5, done: {}, up: { k: 2 } }, '2026-12-08': { min: 9, items: 9, done: {}, up: { k: 9 } } },
+    srs: { 'w|a1-01|0': { s: t0, i: 1, e: 2.4 }, 'w|a1-01|1': { s: t0 - 30 * 864e5, i: 3 }, 'x|a1-01|0': { s: t0, i: 1 } }, units: { 'a1-01': { last: { t: t0, passed: true } } }, badgeAt: { plan: t0 }, upSince: t0 - 60 * 864e5 };
+  const sum = B.summary(st, '2026-12-14', t0);
+  ok(sum.upK === 5 && sum.upM === 1 && sum.active === 2 && sum.lessons === 2 && sum.plans === 1 && sum.newWords === 1 && sum.units.length === 1 && sum.badges[0] === 'plan' && !sum.estimated, w + 'winst van de week');
+  ok(sum.dots.length === 7 && sum.dots[1].state === 'star' && sum.dots[2].state === 'fire' && sum.dots[0].state === 'miss', w + 'weekstrook');
+  // vóór de telling (upSince): geschat uit herhaalkaarten
+  const est = B.summary({ days: { '2026-12-15': { min: 3, items: 3 } }, srs: { 'w|x|1': { s: 0, t: t0, i: 8, e: 2.5 }, 'w|x|2': { s: 0, t: t0, i: 23, e: 2.5 }, 'w|x|3': { s: 0, t: t0, i: 60, e: 2.5 } }, units: {} }, '2026-12-14', t0 + 864e5);
+  ok(est.upK === 1 && est.upM === 1 && est.estimated, w + 'groei van vóór de telling geschat');
+  // op zondag deze week, op maandag de vorige; gezien = weg
+  ok(B.pending(st, new Date(2026, 11, 20, 12)).current && B.pending(st, new Date(2026, 11, 21, 12)).mon === '2026-12-14' && !B.pending(Object.assign({}, st, { weekSeen: '2026-12-14' }), new Date(2026, 11, 21, 12)) && !B.pending(st, new Date(2026, 11, 17, 12)), w + 'wanneer het kaartje komt');
+  const m = n => { const srs = {}; for (let i = 0; i < n; i++) srs['w|u|' + i] = { i: 30 }; return { srs }; };
+  const s1 = m(260);
+  ok(!B.mileDue(m(99)) && B.mileDue(m(100)) === 100 && B.mileDue(s1) === 250, w + 'mijlpaal 100/250/500');
+  B.markMile(s1, 250); ok(s1.mile[100] && s1.mile[250] && !B.mileDue(s1), w + 'mijlpaal één keer, lagere tellen mee');
+}
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
 process.exit(fails ? 1 : 0);
 })();

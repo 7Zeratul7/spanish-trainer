@@ -1656,6 +1656,8 @@
           statBox('+' + (sum.xp + (extra.bonusXP || 0)), 'XP'),
           statBox(Math.max(1, Math.round(sum.minutes)) + ' min', 'tijd'),
           sum.bestStreak >= 3 ? statBox('🔥 ' + sum.bestStreak, 'op rij') : null),
+        // 🗣️ na een gehaalde unittoets: wat je nu kunt zeggen (js/beloning.js)
+        typeof extra.cando === 'function' ? extra.cando() : null,
         typeof extra.plan === 'function' ? extra.plan(() => close(true)) : null,
         // na een toets: per onderdeel wat er misging en wat je het beste kunt oefenen (met knoppen)
         typeof extra.advice === 'function' ? extra.advice(fn => { close(true); fn(); }, dedupe(sum.mistakes)) : null,
