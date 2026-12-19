@@ -2755,25 +2755,72 @@
       const box = {}; new Function('self', await r.text())(box); return Array.isArray(box.SPT_CHANGELOG) ? box.SPT_CHANGELOG : [];
     } catch (e) { return []; }
   }
-  /* Knop «Controleren op updates» met de uitkomst eronder; gebruikt in Instellingen en in «Wat is er nieuw». */
+  /* Knop «Controleren op updates» met de uitkomst eronder; gebruikt in Instellingen en in «Wat is er nieuw».
+     Ernaast «Blijven zoeken»: kijkt elke 5 seconden opnieuw tot er een nieuwe versie is, je op Stop tikt
+     of het scherm sluit (dan staat de knop niet meer op de pagina). */
+  const WATCH_KEY = 'spt.watchFound';
   function updateCheck(opts = {}) {
     const out = h('div', { class: 'small wn-out', role: 'status' });
-    const btn = h('button', { class: 'btn ' + (opts.primary ? 'primary' : 'ghost'), type: 'button', onclick: async () => {
-      btn.disabled = true; out.className = 'small wn-out'; out.textContent = 'Controleren…';
+    let timer = 0, tries = 0, busy = false;
+    const stopWatch = () => {
+      clearTimeout(timer); timer = 0;
+      watch.textContent = '🔁 Blijven zoeken'; watch.classList.remove('on'); watch.setAttribute('aria-pressed', 'false');
+    };
+    async function check(auto) {
+      if (busy) return; busy = true;
+      btn.disabled = true; out.className = 'small wn-out';
+      if (!auto) out.textContent = 'Controleren…';
       try {
         const L = await latestVersion();
-        if (!newer(L.number, V.number)) out.textContent = '✅ Je hebt de nieuwste versie.';
-        else {
+        if (!newer(L.number, V.number)) {
+          if (auto) { out.textContent = ''; out.append(h('span', null, '⏳ Nog geen nieuwe versie. Ik kijk elke 5 seconden opnieuw.'), h('span', { class: 'muted' }, ' (' + tries + '×)')); }
+          else out.textContent = '✅ Je hebt de nieuwste versie.';
+        } else {
+          const wasWatching = watch.classList.contains('on');
+          stopWatch();
+          if (wasWatching) {
+            const at = Date.now();
+            try { localStorage.setItem(WATCH_KEY, JSON.stringify({ v: L.number, from: V.number, at })); } catch (e) { /* negeer */ }
+          }
           const coming = opts.log ? (await latestLog()).filter(e => newer(e.v, V.number)) : [];
           out.textContent = '';
           out.append(h('p', null, '🆕 Versie ' + L.number + (L.date ? ' (' + versionDate(L.date) + ')' : '') + ' staat klaar. '),
-            coming.length ? logList(coming) : null,
+            coming.length ? logList(coming) : '',
             h('button', { class: 'btn primary', type: 'button', onclick: e => { e.target.disabled = true; e.target.textContent = 'Bijwerken…'; updateNow(); } }, 'Nu bijwerken'));
+          drawFound();
         }
-      } catch (e) { out.className = 'small wn-out warn'; out.textContent = '⚠️ ' + (navigator.onLine === false ? 'Je bent offline. Probeer het later opnieuw.' : e.message); }
-      btn.disabled = false;
-    } }, '🔄 Controleren op updates');
-    return { btn, out };
+      } catch (e) {
+        if (auto) { out.textContent = ''; out.append(h('span', null, '⏳ Even geen verbinding. Ik blijf het elke 5 seconden proberen.'), h('span', { class: 'muted' }, ' (' + tries + '×)')); }
+        else { out.className = 'small wn-out warn'; out.textContent = '⚠️ ' + (navigator.onLine === false ? 'Je bent offline. Probeer het later opnieuw.' : e.message); }
+      }
+      btn.disabled = false; busy = false;
+    }
+    const tick = async () => {
+      timer = 0;
+      if (!watch.isConnected) { stopWatch(); return; } // scherm gesloten: stoppen
+      tries++; await check(true);
+      if (watch.classList.contains('on') && watch.isConnected) timer = setTimeout(tick, 5000);
+      else if (!watch.isConnected) stopWatch();
+    };
+    const btn = h('button', { class: 'btn ' + (opts.primary ? 'primary' : 'ghost'), type: 'button', onclick: () => check(false) }, '🔄 Controleren op updates');
+    const watch = h('button', { class: 'btn ghost wn-watch', type: 'button', 'aria-pressed': 'false', onclick: () => {
+      if (watch.classList.contains('on')) { stopWatch(); out.className = 'small wn-out'; out.textContent = '⏹ Gestopt met zoeken.'; return; }
+      tries = 0; watch.classList.add('on'); watch.setAttribute('aria-pressed', 'true'); watch.textContent = '⏹ Stop met zoeken';
+      tick();
+    } }, '🔁 Blijven zoeken');
+    // «Blijven zoeken» gestopt omdat er een update was: met datum en tijd (blijft na het bijwerken staan)
+    const found = h('p', { class: 'small muted wn-found' });
+    function drawFound() {
+      let f = null; try { f = JSON.parse(localStorage.getItem(WATCH_KEY) || 'null'); } catch (e) { /* negeer */ }
+      found.textContent = '';
+      if (!f || !f.at) return;
+      const d = new Date(f.at);
+      found.append('🔁 Blijven zoeken stopte op ' + d.toLocaleDateString(S.LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
+        ' om ' + d.toLocaleTimeString(S.LOC, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ', want versie ' + f.v + ' stond klaar.');
+    }
+    drawFound();
+    const btns = h('div', { class: 'row gap wrap wn-btns' }, btn, watch);
+    return { btn, watch, btns, out, found, stop: stopWatch };
   }
   const SEEN_KEY = 'spt.seenVersion';
   function markSeen() { try { localStorage.setItem(SEEN_KEY, V.number); } catch (e) { /* negeer */ } const b = document.getElementById('tb-ver'); if (b) b.classList.remove('has-new'); }
@@ -2786,17 +2833,17 @@
   function whatsNew() {
     markSeen();
     const root = document.getElementById('modal-root'); root.innerHTML = '';
-    const close = () => { root.innerHTML = ''; document.removeEventListener('keydown', esc); };
+    const u = updateCheck({ primary: true, log: true });
+    const close = () => { u.stop(); root.innerHTML = ''; document.removeEventListener('keydown', esc); };
     const esc = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', esc);
-    const u = updateCheck({ primary: true, log: true });
     const list = LOG.length ? logList(LOG, V.number) : h('p', { class: 'muted' }, 'Nog geen overzicht van updates.');
     root.append(h('div', { class: 'modal-bg', onclick: e => { if (e.target.classList.contains('modal-bg')) close(); } },
       h('div', { class: 'modal whatsnew', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'wn-title' },
         h('div', { class: 'row between wn-top' }, h('h3', { id: 'wn-title' }, '🆕 Wat is er nieuw'),
           h('button', { class: 'update-x', type: 'button', 'aria-label': 'Sluiten', onclick: close }, '✕')),
         h('p', { class: 'small muted' }, 'Je gebruikt versie ' + V.number + (V.date ? ' van ' + versionDate(V.date) : '') + '.'),
-        h('div', { class: 'wn-check' }, u.btn, u.out),
+        h('div', { class: 'wn-check' }, u.btns, u.out, u.found),
         h('h4', { class: 'wn-sub' }, 'Recente updates'),
         list,
         h('div', { class: 'row end' }, h('button', { class: 'btn ghost', type: 'button', onclick: close }, 'Sluiten')))));
@@ -2808,8 +2855,8 @@
     return h('div', { class: 'card form' },
       h('div', { class: 'row gap between wrap' },
         h('div', null, h('b', null, 'Versie ' + V.number), h('small', { class: 'muted', style: { display: 'block' } }, versionDate(V.date))),
-        u.btn),
-      u.out,
+        u.btns),
+      u.out, u.found,
       h('button', { class: 'btn link', type: 'button', onclick: whatsNew }, '📋 Wat is er nieuw in de laatste updates'),
       h('p', { class: 'small muted' }, 'Na een update zie je hier een hoger versienummer. Staat er nog het oude nummer? Tik dan op «Controleren op updates».'));
   }

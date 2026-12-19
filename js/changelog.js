@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.137.0', date: '2026-12-19',
+    nl: ['Naast «Controleren op updates» staat nu «🔁 Blijven zoeken»: de app kijkt elke 5 seconden opnieuw tot de nieuwe versie er is. Hij stopt vanzelf als de update klaarstaat, als je op «Stop met zoeken» tikt of als je het scherm sluit. Stopte hij omdat er een update was? Dan zie je erbij op welke datum en hoe laat.'],
+    es: ['Junto a «Buscar actualizaciones» ahora está «🔁 Seguir buscando»: la app revisa cada 5 segundos hasta que llega la versión nueva. Se detiene sola cuando la actualización está lista, cuando tocas «Dejar de buscar» o cuando cierras la ventana. ¿Se detuvo porque había una actualización? Entonces ves la fecha y la hora.'] },
   { v: '1.136.1', date: '2026-12-19',
     nl: ['🌱🌳⭐ Het beheersingssymbool staat nu direct naast het woord of de zin van de vraag, in plaats van rechtsboven.'],
     es: [] },

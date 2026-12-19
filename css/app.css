@@ -2197,3 +2197,7 @@ button.cando-line:active { transform: scale(.99); background: var(--teal-soft); 
 .mile-nl { margin: .1rem 0 .4rem; }
 @media (prefers-reduced-motion: reduce) { .mile-deco .tw, .mile-deco .mile-hat { animation: none; } }
 .mile-es { cursor: pointer; }
+.wn-btns { align-items: center; }
+.wn-watch.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.wn-found:empty { display: none; }
+.wn-found { margin: 0; }
