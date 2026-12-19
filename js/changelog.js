@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.136.1', date: '2026-12-19',
+    nl: ['🌱🌳⭐ Het beheersingssymbool staat nu direct naast het woord of de zin van de vraag, in plaats van rechtsboven.'],
+    es: [] },
   { v: '1.136.0', date: '2026-12-19',
     nl: ['📅 Weekoverzicht van Lupe: op zondag (en tot dinsdag nog voor de vorige week) een kaartje op Hoy met je winst van de week, zoals hoeveel woorden 🌱 → 🌳 en 🌳 → ⭐ groeiden, nieuwe woorden, lessen, units en badges. Alle weken staan in Perfil › Jouw week.', '🗣️ Wat je nu kunt zeggen: na een gehaalde unittoets (en op de unitpagina van een afgeronde unit) een kaartje met wat je nu kunt en zinnen om te beluisteren.', '⭐ Mijlpalen: bij 100, 250 en 500 woorden beheerst viert Lupe het met een feestscherm, met feesthoedje en slinger.'],
     es: [] },
