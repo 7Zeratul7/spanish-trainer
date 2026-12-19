@@ -21,6 +21,18 @@
     return out;
   };
 
+  /* 🃏 Stamwisselaars (Lupe 19 dec): bij elke Vervoeg-vraag van querer, pedir, poder, servir … na een fout de klinkerkaart
+     met het ritme-versje (S.klinkerKaart in content/oefeningen-plus.js) en gerichte tips (pueden ↔ piden, sirva, usted ↔ ustedes). */
+  if (S.klinkerKaart) {
+    S.conjCard = (verb, tense) => (tense === 'pres' ? S.klinkerKaart(verb) : '') || undefined;
+    const arFb = S.conjFb;
+    S.conjFb = function (verb, tense, p, answers) {
+      const a = arFb(verb, tense, p, answers);
+      const b = tense === 'pres' && answers && answers.length && p <= 4 ? S.stemFb(verb, answers[0]) : [];
+      return b.length ? b.concat(a || []) : a;
+    };
+  }
+
   S.beslis = Object.assign(S.beslis || {}, {
     'contractions': { t: 'Beslisregel: al en del', html: `<p>Stel jezelf bij elke zin twee vragen:</p>
 <ol><li>Staat er <b>a</b> of <b>de</b>?</li><li>Komt er direct <b>el</b> achter?</li></ol>

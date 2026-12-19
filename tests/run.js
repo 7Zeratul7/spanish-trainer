@@ -2323,6 +2323,18 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(!B.mileDue(m(99)) && B.mileDue(m(100)) === 100 && B.mileDue(s1) === 250, w + 'mijlpaal 100/250/500');
   B.markMile(s1, 250); ok(s1.mile[100] && s1.mile[250] && !B.mileDue(s1), w + 'mijlpaal één keer, lagere tellen mee');
 }
+/* ---------- 🃏 Lupe 19 dec: klinkerkaart, pedir ↔ poder, accent telt ---------- */
+{
+  const tip = (v, p, u) => S.Gen.tipFor(u, S.Gen.conjItem(v, 'pres', p).fb || []);
+  ok(['pedir', 'servir', 'poder', 'querer', 'preferir', 'empezar', 'recomendar'].every(v => /Klinkerkaart/.test(S.Gen.conjItem(v, 'pres', 0).card || '')) && !S.Gen.conjItem('hablar', 'pres', 0).card, 'klinkerkaart bij Vervoeg-vragen van stamwisselaars');
+  ok(/poder/.test(tip('pedir', 4, 'pueden')) && /pedir/.test(tip('poder', 4, 'piden')) && /subjuntivo/.test(tip('servir', 2, 'sirva')) && /-n/.test(tip('poder', 2, 'pueden')) && /nosotros/.test(tip('querer', 3, 'quieremos')), 'stamwisselaars: gerichte tips (pueden ↔ piden, sirva, usted ↔ ustedes, nosotros)');
+  const u7 = S.C.get('a1-07');
+  ok(/Geheugensteun/.test(u7.grammar[0].t) && u7.ex.filter(e => e.t === 'dict' && e.card).length >= 6 && u7.ex.filter(e => e.tag === 'conj' && e.card).length >= 12, 'a1-07: versjes, dictee en typvragen met klinkerkaart');
+  const acc = S.C.get('a1-04').ex.filter(e => e.strict);
+  ok(acc.length >= 8 && acc.every(e => { const it = S.Gen.normEx(e, S.C.get('a1-04'), 0); return !S.Gen.checkType(({ Si: 'Sí', Esta: 'Está' })[e.a[0]] || S.check.bare(e.a[0]), it).ok && S.Gen.checkType(e.a[0], it).ok; }), 'accentparen: het accent telt (sí/si, está/esta, más/mas)');
+  ok(S.C.get('a1-08').ex.filter(e => e.t === 'match' && e.nog && e.tag === 'reflexive').length >= 2, 'wederkerend: koppeloefening');
+}
+
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
 process.exit(fails ? 1 : 0);
 })();

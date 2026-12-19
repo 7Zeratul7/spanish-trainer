@@ -1517,6 +1517,8 @@
         // 🎯 gerichte tip bij precies deze fout (fb in de lesstof)
         const tip = it.fb && r.user && S.Gen.tipFor ? S.Gen.tipFor(r.user, it.fb) : '';
         if (tip) fb.append(h('div', { class: 'fb-incomplete fb-tip', html: '🎯 ' + tip }));
+        // 🃏 geheugenkaartje (klinkerkaart, koppelkaart) uit de lesstof: altijd na een fout
+        if (it.card) fb.append(h('div', { class: 'fb-card', 'data-notr': '', html: it.card }));
         if (r.warn === 'incomplete' && r.hint) fb.append(h('div', { class: 'fb-incomplete' }, '🧩 Bijna! Je mist een stukje: «', h('b', { lang: 'es' }, r.hint), '». Leer de hele uitdrukking.'));
         if (r.warn === 'article-wrong') {
           const noun = r.expected.replace(S.Gen.ART, '');
