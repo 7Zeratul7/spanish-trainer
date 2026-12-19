@@ -1561,4 +1561,254 @@
     say: [['Son las tres y media.', 'Het is half vier.'], ['Son las tres y cuarto.', 'Het is kwart over drie.'], ['Son las cuatro menos cuarto.', 'Het is kwart voor vier.'], ['Es la una y media.', 'Het is half twee.']]
   });
   { const e = find('a1-05', 'Hoe laat is het? 15:30', 'mc'); e.fb = MC_FB.slice(0, 1).concat(e.fb || []); }
+  /* ---------- Lupe-rapport 19 dec, veertiende ronde: weer een ándere vorm ----------
+     stamwisselaars → 🥁 ritme-versje per werkwoord + 🃏 klinkerkaart («welke klinker verandert») die na élke fout verschijnt,
+       ook bij Vervoeg-vragen (S.conjCard), en dicteezinnen waarin je de klank van de stam hoort en schrijft;
+     pedir/servir (e → i) en poder (o → ue) → per werkwoord 4 typvragen met de persoon al in de zin, pedir ↔ poder als minimaal paar,
+       gerichte tips (S.stemFb) bij pueden/piden-verwisseling, sirva/pida (-a) en usted ↔ ustedes (-n);
+     gustar → kaartje «gusta/gustan hoort bij WAT je leuk vindt» + vertaalparen waarin alleen het getal verandert;
+     wederkerend → koppeloefening (wie ↔ me/te/se/nos) + koppelkaart na een fout + invulzinnen in de vraagvorm;
+     accenten → tabel sí/si, está/esta, más/mas + typoefening waarin het accent telt (strict). */
+  const RW19 = { v: '1.138.0', date: '2026-12-19T22:00:00Z' };
+  S.reworked = S.reworked.concat([
+    Object.assign({ tag: 'stem-change', unit: 'a1-07', what: 'ANDERE AANPAK stamwisselaars: geheugensteun bovenaan a1-07 met een ritme-versje per werkwoord (klap op de klinker die verandert), een klinkerkaart die na elke fout verschijnt (ook bij Vervoeg) en 6 dicteezinnen met hele zinnen' }, RW19),
+    Object.assign({ ids: ['x|a1-07|4', 'x|a1-07|22', 'x|a1-07|32', 'c|servir|pres', 'c|pedir|pres', 'c|poder|pres'], what: 'klinkerkaart na een fout + gerichte tip bij pueden ↔ piden, sirva/pida (-a) en usted ↔ ustedes' }, RW19),
+    Object.assign({ tag: 'conj', unit: 'a1-07', what: 'ANDERE AANPAK pedir/servir (e → i) en poder (o → ue): per werkwoord 4 typvragen met de persoon al in de zin, tip «usted zonder -n, ustedes met -n», en pedir ↔ poder als minimaal paar' }, RW19),
+    Object.assign({ tag: 'gustar', unit: 'a1-06', what: 'ANDERE AANPAK gustar: kaartje «gusta/gustan hoort bij WAT je leuk vindt, niet bij wie» + 8 vertaalzinnen in minimale paren waarin alleen het getal verandert' }, RW19),
+    Object.assign({ ids: ['x|a1-06|1', 'x|a1-06|5', 'x|a1-06|12'], what: 'kaartje gusta/gustan (WAT bepaalt de vorm) en me/te/le/nos/les (WIE) na een fout' }, RW19),
+    Object.assign({ tag: 'reflexive', unit: 'a1-08', what: 'ANDERE AANPAK wederkerend: koppeloefening wie ↔ me/te/se/nos, koppelkaart na een fout («kijk naar de uitgang: -o → me, -as → te») en 8 invulzinnen, vaak in de vraagvorm' }, RW19),
+    Object.assign({ ids: ['x|a1-08|24', 'x|a1-08|1'], what: 'koppelkaart me/te/se na een fout' }, RW19),
+    Object.assign({ tag: 'ser-estar', unit: 'a1-04', what: 'accenten die de betekenis veranderen: tabel sí/si, está/esta, más/mas en 8 typzinnen waarin het accent telt' }, RW19)
+  ]);
+
+  /* 🥁 klinkerkaart per stamwisselaar: [van, naar, versje]. Hoofdletters = klap = klemtoon = daar verandert de klinker. */
+  const KK = {
+    querer: ['e', 'ie', 'QUIE-ro, QUIE-res, QUIE-re, QUIE-ren … maar wij: que-RE-mos.'],
+    preferir: ['e', 'ie', 'pre-FIE-ro, pre-FIE-res, pre-FIE-re, pre-FIE-ren … maar wij: pre-fe-RI-mos.'],
+    pensar: ['e', 'ie', 'PIEN-so, PIEN-sas, PIEN-sa, PIEN-san … maar wij: pen-SA-mos.'],
+    empezar: ['e', 'ie', 'em-PIE-zo, em-PIE-zas, em-PIE-za, em-PIE-zan … maar wij: em-pe-ZA-mos.'],
+    recomendar: ['e', 'ie', 're-co-MIEN-do, re-co-MIEN-das, re-co-MIEN-da, re-co-MIEN-dan … maar wij: re-co-men-DA-mos.'],
+    entender: ['e', 'ie', 'en-TIEN-do, en-TIEN-des, en-TIEN-de, en-TIEN-den … maar wij: en-ten-DE-mos.'],
+    cerrar: ['e', 'ie', 'CIE-rro, CIE-rras, CIE-rra, CIE-rran … maar wij: ce-RRA-mos.'],
+    poder: ['o', 'ue', 'PUE-do, PUE-des, PUE-de, PUE-den … maar wij: po-DE-mos.'],
+    almorzar: ['o', 'ue', 'al-MUER-zo, al-MUER-zas, al-MUER-za, al-MUER-zan … maar wij: al-mor-ZA-mos.'],
+    costar: ['o', 'ue', 'CUES-ta (één), CUES-tan (meer) … ¿Cuánto cuesta? ¿Cuánto cuestan?'],
+    dormir: ['o', 'ue', 'DUER-mo, DUER-mes, DUER-me, DUER-men … maar wij: dor-MI-mos.'],
+    volver: ['o', 'ue', 'VUEL-vo, VUEL-ves, VUEL-ve, VUEL-ven … maar wij: vol-VE-mos.'],
+    encontrar: ['o', 'ue', 'en-CUEN-tro, en-CUEN-tras, en-CUEN-tra, en-CUEN-tran … maar wij: en-con-TRA-mos.'],
+    jugar: ['u', 'ue', 'JUE-go, JUE-gas, JUE-ga, JUE-gan … maar wij: ju-GA-mos.'],
+    pedir: ['e', 'i', 'PI-do, PI-des, PI-de, PI-den … maar wij: pe-DI-mos.'],
+    servir: ['e', 'i', 'SIR-vo, SIR-ves, SIR-ve, SIR-ven … maar wij: ser-VI-mos.'],
+    repetir: ['e', 'i', 're-PI-to, re-PI-tes, re-PI-te, re-PI-ten … maar wij: re-pe-TI-mos.']
+  };
+  const KK_GROEP = {
+    'e>ie': 'De <b>e</b> krijgt een i ervóór: <b>ie</b> (klinkt als «jè»).',
+    'o>ue': 'De <b>o</b> wordt <b>ue</b> (klinkt als «wè»).',
+    'u>ue': 'De <b>u</b> wordt <b>ue</b>, net als bij o → ue.',
+    'e>i': 'De <b>e</b> wordt een korte <b>i</b>. Niet verwarren met poder (o → ue): <i>pide</i> ↔ <i>puede</i>.'
+  };
+  /** 🃏 klinkerkaart (html) voor één werkwoord of een lijst; '' als het geen stamwisselaar uit de lijst is. */
+  S.klinkerKaart = function (verbs) {
+    return [].concat(verbs).filter(v => KK[v]).map(v => {
+      const [van, naar, vers] = KK[v];
+      return '<span class="kk-t">🃏 Klinkerkaart: ' + v + ' · ' + van + ' → ' + naar + '</span>' +
+        '<span class="kk-v">🥁 ' + vers + '</span>' +
+        '<span class="kk-n">' + KK_GROEP[van + '>' + naar] + ' Klap op de hoofdletters: daar ligt de klemtoon, en alleen dáár verandert de klinker. Nosotros heeft de klemtoon achteraan en blijft gewoon.</span>';
+    }).join('<br>');
+  };
+  S.klinkerKaart.list = Object.keys(KK);
+  /** 🎯 gerichte tips voor een stamwisselaar bij het juiste antwoord ok (bv. pedir, 'piden'). */
+  const BASE_FORMS = { pedir: ['ped', 'i'], servir: ['serv', 'i'], repetir: ['repet', 'i'], poder: ['pod', 'e'], volver: ['volv', 'e'], dormir: ['dorm', 'i'], querer: ['quer', 'e'], preferir: ['prefer', 'i'], entender: ['entend', 'e'] };
+  S.stemFb = function (verb, ok) {
+    if (!KK[verb] || !ok) return [];
+    const out = [], [van, naar] = KK[verb], okb = S.check.bare(S.check.norm(ok)), n = /n$/.test(okb), forms = [0, 1, 2, 3, 4].map(q => (S.conj.alternatives(verb, 'pres', q) || [])[0]).filter(Boolean);
+    // pedir ↔ poder: allebei met p, allebei veel gebruikt
+    if (verb === 'pedir') out.push({ has: ['puedo', 'puedes', 'puede', 'pueden', 'podemos'], tip: '<b>Pueden</b> is van <b>poder</b> (kunnen). Bestellen is <b>pedir</b>: e → <b>i</b>, dus <b>' + ok + '</b>. 🧠 Kijk naar de klinker van de infinitief: p<b>e</b>dir heeft een e, en een e wordt nooit ue.' });
+    if (verb === 'poder') out.push({ has: ['pido', 'pides', 'pide', 'piden', 'pedimos'], tip: '<b>Pide(n)</b> is van <b>pedir</b> (bestellen). Kunnen is <b>poder</b>: o → <b>ue</b>, dus <b>' + ok + '</b>. 🧠 Kijk naar de klinker van de infinitief: p<b>o</b>der heeft een o, en een o wordt altijd ue.' });
+    // -a / -an aan het eind bij -er/-ir (sirva, pida, pueda): dat is de subjuntivo
+    if (/(er|ir)$/.test(verb)) {
+      const st = ok.replace(/(o|es|e|emos|imos|en)$/, '');
+      out.push({ has: [st + 'a', st + 'an', st + 'as'].map(x => S.check.bare(x)), tip: 'Een <b>-a</b> op het eind (<i>' + st + 'a</i>) is de subjuntivo («dat hij …»). In een gewone zin eindigt een -er/-ir-werkwoord op <b>-e</b>: <b>' + ok + '</b>.' });
+    }
+    // stam niet veranderd (peden, serve, poden)
+    const b = BASE_FORMS[verb];
+    if (b && naar !== van) {
+      const plain = ['o', b[1] === 'i' ? 'es' : 'es', 'e', 'en'].map(e => b[0] + e);
+      out.push({ has: plain, not: forms.map(f => S.check.bare(f)), tip: '<b>' + verb + '</b> is een stamwisselaar: ' + van + ' → <b>' + naar + '</b> (behalve bij nosotros): <b>' + ok + '</b>.' });
+    }
+    // nosotros mét klinkerwissel (quieremos, puedemos, pidimos): nosotros staat buiten de laars
+    if (forms[3] && forms[0] && okb === S.check.bare(forms[3])) out.push({ has: S.check.bare(forms[0].replace(/o$/, '') + forms[3].slice(-4)), tip: 'Bij <b>nosotros</b> blijft de stam gewoon: <b>' + forms[3] + '</b>. 🥁 ' + KK[verb][2].split('…')[1].trim() });
+    // usted ↔ ustedes: -n
+    if (forms[2] && forms[4]) {
+      if (n) out.push({ has: S.check.bare(forms[2]), not: S.check.bare(forms[4]), tip: 'Meer personen (ellos, ellas, <b>ustedes</b>) → de vorm eindigt op <b>-n</b>: <b>' + forms[4] + '</b>. Usted (één persoon) heeft géén -n: ' + forms[2] + '.' });
+      else if (okb === S.check.bare(forms[2])) out.push({ has: S.check.bare(forms[4]), tip: 'Eén persoon (él, ella, <b>usted</b>) → géén -n: <b>' + forms[2] + '</b>. De -n hoort bij ustedes/ellos (meer personen): ' + forms[4] + '.' });
+    }
+    return out;
+  };
+
+  /* 👢 geheugensteun bovenaan a1-07: versjes + kaartjes */
+  {
+    const row = v => { const [van, naar, vers] = KK[v]; return [v, van + ' → ' + naar, vers]; };
+    S.C.get('a1-07').grammar.unshift(
+      { t: 'Geheugensteun: welke klinker verandert? (versjes)', es: 'PUE-do, PUE-des, PUE-de, PUE-den … po-DE-mos.',
+        html: `<p>Een regel onthouden lukt, maar in het moment gaat het toch mis. Daarom nu via je <b>oor en ritme</b>: elk werkwoord heeft een <b>versje</b>. Zeg het hardop en <b>klap op de hoofdletters</b>. Daar ligt de klemtoon, en precies dáár verandert de klinker.</p>
+<p><b>Drie soorten:</b></p>
+<ul><li><b>e → ie</b> (klinkt als «jè»): <i>qu<b>ie</b>ro, pref<b>ie</b>ren, emp<b>ie</b>zan, recom<b>ie</b>ndo</i></li>
+<li><b>o → ue</b> (klinkt als «wè»): <i>p<b>ue</b>do, p<b>ue</b>den, alm<b>ue</b>rzo, c<b>ue</b>sta</i></li>
+<li><b>e → i</b>: <i>p<b>i</b>do, p<b>i</b>den, s<b>i</b>rve</i></li></ul>
+<p>🧠 <b>Kijk naar de klinker van de infinitief.</b> Een <b>o</b> kan alleen <b>ue</b> worden (p<b>o</b>der → p<b>ue</b>den). Een <b>e</b> wordt <b>ie</b> of <b>i</b>, nooit ue. Daarom is «bestellen» nooit <s>pueden</s>: p<b>e</b>dir → <b>piden</b>.</p>
+<p>🎵 <b>Het einde van het versje</b> is altijd «maar wij: …». Bij nosotros schuift de klemtoon naar achteren (po-DE-mos), dus blijft de stam gewoon.</p>
+<p>🃏 Maak je een fout, dan krijg je het <b>klinkerkaartje</b> van dat werkwoord te zien. Zeg het versje dan één keer hardop.</p>
+<p>⚠️ Uitzondering: <b>jugar</b> gaat van <b>u → ue</b> (<i>juego, juegan</i>), het enige werkwoord met een u. Reden: jugar kwam van het oude jogar, en die o-klank leeft voort in ue.</p>`,
+        table: [['werkwoord', 'klinker', 'versje (klap op de hoofdletters)']].concat(['querer', 'preferir', 'empezar', 'recomendar', 'poder', 'almorzar', 'pedir', 'servir', 'jugar'].map(row)),
+        sum: 'e → ie · o → ue · e → i · nosotros blijft gewoon' }
+    );
+  }
+  const DICT_S = '🎧 Schrijf de hele zin · let op de klank van de stam';
+  const STEM19_FB = STEM_FB.concat([
+    { has: ['prefera', 'preferan', 'preferen', 'prefere', 'prefiren'], tip: '<b>Preferir</b>: e → <b>ie</b> bij ustedes, en een -ir-werkwoord eindigt op <b>-en</b>: <b>prefieren</b>. 🥁 pre-FIE-ren.' },
+    { has: ['recomiendas', 'recomienda'], not: ['usted recomienda'], tip: 'Yo → <b>-o</b>: <b>recomiendo</b>. (Recomiendas is tú, recomienda is usted/hij/zij.) 🥁 re-co-MIEN-do.' },
+    { has: ['empenzan', 'empensan', 'empiesan', 'empizan', 'empiezen'], tip: 'Empezar: <b>em-PIE-zan</b>. De stam is <b>empez-</b>, met een z en zonder n; de e wordt <b>ie</b>: emp<b>ie</b>zan.' },
+    { has: ['pueden', 'puede'], tip: S.stemFb('pedir', 'piden')[0].tip },
+    { has: ['sirva', 'sirvan', 'serva', 'servan', 'serven', 'serve'], tip: '<b>Servir</b>: e → <b>i</b>, en een -ir-werkwoord eindigt op <b>-e(n)</b>: <b>sirven</b>, <b>sirve</b>. 🥁 SIR-ven.' },
+    { has: ['peden', 'pede', 'pida', 'pidan'], tip: '<b>Pedir</b>: e → <b>i</b>, en eindigt op <b>-e(n)</b>: <b>pide</b>, <b>piden</b>. 🥁 PI-den.' }
+  ]);
+  const KKp = S.klinkerKaart;
+  X('a1-07', {
+    ex: [
+      // 🎧 dictee met hele zinnen: de klank van de stam horen en schrijven
+      { t: 'dict', s: 'Ustedes prefieren té o café.', nl: 'Jullie hebben liever thee of koffie.', h: DICT_S, x: 'pre-FIE-ren: e → ie, ustedes → -n.', fb: STEM19_FB, card: KKp('preferir'), noTypo: true, tag: 'stem-change' },
+      { t: 'dict', s: 'Yo te recomiendo los tacos.', nl: 'Ik raad je de taco’s aan.', h: DICT_S, x: 're-co-MIEN-do: e → ie, yo → -o.', fb: STEM19_FB, card: KKp('recomendar'), noTypo: true, tag: 'stem-change' },
+      { t: 'dict', s: 'Ellos empiezan a las ocho.', nl: 'Zij beginnen om acht uur.', h: DICT_S, x: 'em-PIE-zan: e → ie.', fb: STEM19_FB, card: KKp('empezar'), noTypo: true, tag: 'stem-change' },
+      { t: 'dict', s: 'Ella pide una cerveza.', nl: 'Zij bestelt een biertje.', h: DICT_S, x: 'PI-de: e → i.', fb: STEM19_FB, card: KKp('pedir'), noTypo: true, tag: 'stem-change' },
+      { t: 'dict', s: 'Ellos piden agua y sirven café.', nl: 'Zij bestellen water en serveren koffie.', h: DICT_S, x: 'PI-den en SIR-ven: allebei e → i.', fb: STEM19_FB, card: KKp(['pedir', 'servir']), noTypo: true, tag: 'stem-change' },
+      { t: 'dict', s: 'No puedo comer picante.', nl: 'Ik kan niet pittig eten.', h: DICT_S, x: 'PUE-do: o → ue.', fb: STEM19_FB, card: KKp('poder'), noTypo: true, tag: 'stem-change' }
+    ],
+    say: [['Ustedes prefieren té o café.', 'Jullie hebben liever thee of koffie.'], ['Yo te recomiendo los tacos.', 'Ik raad je de taco’s aan.'], ['Ellos empiezan a las ocho.', 'Zij beginnen om acht uur.'], ['Ella pide una cerveza.', 'Zij bestelt een biertje.'], ['Ellos piden agua y sirven café.', 'Zij bestellen water en serveren koffie.']]
+  });
+
+  /* 🍽 pedir / servir (e → i) en poder (o → ue): persoon al in de zin + minimaal paar */
+  const USTED_N = 'Let op de <b>-n</b>: usted (één persoon) → zonder -n; ustedes / ellos (meer personen) → mét -n.';
+  const P = (s, verb, a, nl, x) => ({ t: 'cloze', s, h: verb, a: [a], nl, x: x || USTED_N.replace(/<[^>]+>/g, ''), fb: S.stemFb(verb, a), card: KKp(verb), tag: 'conj' });
+  S.C.get('a1-07').grammar.splice(1, 0,
+    { t: 'Minimaal paar: pedir of poder?', es: 'Ellos piden agua. · Ellos pueden venir.',
+      html: `<p><b>pedir</b> (bestellen, vragen om) en <b>poder</b> (kunnen) beginnen allebei met <b>p</b> en lijken op elkaar. Kijk naar de <b>klinker van de infinitief</b>:</p>
+<ul><li>p<b>e</b>dir → e → <b>i</b>: <i>pido, pide, <b>piden</b></i></li><li>p<b>o</b>der → o → <b>ue</b>: <i>puedo, puede, <b>pueden</b></i></li></ul>
+<p>🧠 <b>e blijft dun (i), o wordt rond (ue).</b> En let op de <b>-n</b>: <i>usted pide</i> (één) ↔ <i>ustedes piden</i> (meer).</p>
+<p><b>servir</b> (serveren) gaat net als pedir: <i>sirvo, sirve, sirven</i>. Een <b>-a</b> op het eind (<s>sirva</s>, <s>pida</s>) hoort hier niet: dat is een andere wijs (subjuntivo).</p>`,
+      table: [['wie', 'pedir (e → i)', 'poder (o → ue)', 'servir (e → i)'], ['yo', 'pido', 'puedo', 'sirvo'], ['usted / él / ella', 'pide', 'puede', 'sirve'], ['nosotros', 'pedimos', 'podemos', 'servimos'], ['ustedes / ellos', 'piden', 'pueden', 'sirven']],
+      sum: 'pedir → pide(n) · poder → puede(n) · servir → sirve(n)' }
+  );
+  X('a1-07', {
+    ex: [
+      P('Usted ___ una sopa.', 'pedir', 'pide', 'U bestelt een soep.'),
+      P('Ustedes ___ una sopa.', 'pedir', 'piden', 'Jullie bestellen een soep.'),
+      P('Yo siempre ___ la cuenta.', 'pedir', 'pido', 'Ik vraag altijd om de rekening.', 'Yo → -o: pido. e → i.'),
+      P('Nosotros ___ tacos para todos.', 'pedir', 'pedimos', 'Wij bestellen taco’s voor iedereen.', 'Nosotros blijft gewoon: pedimos.'),
+      P('Ella ___ venir.', 'poder', 'puede', 'Zij kan komen.'),
+      P('Ellos ___ venir.', 'poder', 'pueden', 'Zij kunnen komen.'),
+      P('Yo no ___ comer picante.', 'poder', 'puedo', 'Ik kan niet pittig eten.', 'Yo → -o: puedo. o → ue.'),
+      P('Nosotros ___ pagar con tarjeta.', 'poder', 'podemos', 'Wij kunnen met de kaart betalen.', 'Nosotros blijft gewoon: podemos.'),
+      P('El restaurante ___ café.', 'servir', 'sirve', 'Het restaurant serveert koffie.', 'Het restaurant = één → sirve, zonder -n. e → i.'),
+      P('Los meseros ___ la comida.', 'servir', 'sirven', 'De obers serveren het eten.'),
+      P('Yo ___ el agua.', 'servir', 'sirvo', 'Ik schenk het water in.', 'Yo → -o: sirvo. e → i.'),
+      P('Nosotros ___ la cena a las ocho.', 'servir', 'servimos', 'Wij serveren het diner om acht uur.', 'Nosotros blijft gewoon: servimos.'),
+      // minimaal paar: pedir ↔ poder
+      { t: 'cloze', s: 'Ellos ___ agua.', h: 'bestellen', a: ['piden'], o: ['piden', 'pueden'], nl: 'Zij bestellen water.', x: 'Bestellen = pedir: e → i → piden.', fb: S.stemFb('pedir', 'piden'), card: KKp(['pedir', 'poder']), tag: 'conj' },
+      { t: 'cloze', s: 'Ellos ___ venir.', h: 'kunnen', a: ['pueden'], o: ['pueden', 'piden'], nl: 'Zij kunnen komen.', x: 'Kunnen = poder: o → ue → pueden.', fb: S.stemFb('poder', 'pueden'), card: KKp(['poder', 'pedir']), tag: 'conj' },
+      { t: 'cloze', s: 'Usted ___ un café.', h: 'bestellen', a: ['pide'], o: ['pide', 'puede', 'piden'], nl: 'U bestelt een koffie.', x: 'pedir, usted (één) → pide.', fb: S.stemFb('pedir', 'pide'), card: KKp('pedir'), tag: 'conj' },
+      { t: 'cloze', s: 'Usted no ___ fumar aquí.', h: 'kunnen', a: ['puede'], o: ['puede', 'pide', 'pueden'], nl: 'U mag hier niet roken.', x: 'poder, usted (één) → puede.', fb: S.stemFb('poder', 'puede'), card: KKp('poder'), tag: 'conj' }
+    ],
+    say: [['Usted pide una sopa.', 'U bestelt een soep.'], ['Ustedes piden una sopa.', 'Jullie bestellen een soep.'], ['Ella puede venir.', 'Zij kan komen.'], ['Ellos pueden venir.', 'Zij kunnen komen.'], ['El restaurante sirve café.', 'Het restaurant serveert koffie.']]
+  });
+  // bestaande stamwisselaar-oefeningen: klinkerkaart na een fout + de nieuwe tips
+  ['a1-07', 'a1-05', 'a1-06', 'a1-08'].forEach(id => S.C.get(id).ex.forEach(e => {
+    if (e.tag !== 'stem-change' || e.card) return;
+    const v = String(e.h || '').split(/[ ,]/)[0];
+    if (KK[v]) e.card = KKp(v);
+  }));
+  { const e = find('a1-07', 'Zij beginnen om acht uur.', 'tr'); e.card = KKp('empezar'); e.fb = STEM19_FB.slice(STEM_FB.length).concat(e.fb || []); }
+  { const e = find('a1-07', '¿Ustedes ___ té o café?', 'cloze'); e.fb = STEM19_FB.slice(STEM_FB.length, STEM_FB.length + 1).concat(S.stemFb('preferir', 'prefieren'), e.fb || []); }
+  { const e = find('a1-07', 'Te ___ los tacos al pastor.', 'cloze'); e.fb = STEM19_FB.slice(STEM_FB.length + 1, STEM_FB.length + 2).concat(e.fb || []); }
+
+  /* ❤️ gustar: gusta/gustan hoort bij WAT je leuk vindt */
+  const GUS_CARD = '<span class="kk-t">🃏 gusta of gustan? Kijk naar WAT.</span><span class="kk-v">Me gusta <b>la película</b> (één) · Me gustan <b>las películas</b> (meer).</span><span class="kk-n">Gusta/gustan hoort bij <b>wat</b> je leuk vindt, niet bij wie. Wie het leuk vindt zit in het woordje ervoor: me · te · le · nos · <b>les</b> (nooit los/las).</span>';
+  const GUS19_FB = [
+    { has: ['gusta las', 'gusta los', 'encanta las', 'encanta los'], tip: 'Kijk naar <b>wat</b> je leuk vindt: <i>las películas, los perros</i> = meer dingen → <b>gustan / encantan</b>. Hoeveel mensen het leuk vinden maakt niet uit.' },
+    { has: ['gustan la', 'gustan el', 'encantan la', 'encantan el', 'gustan cocinar', 'encantan cocinar'], tip: 'Kijk naar <b>wat</b> je leuk vindt: één ding of een infinitief → <b>gusta / encanta</b>, ook als het om veel mensen gaat: <i>A mis padres les <b>gusta</b> el perro.</i>' },
+    { has: ['los gusta', 'los gustan', 'las gusta', 'las gustan', 'los encanta', 'los encantan'], tip: 'Wie het leuk vindt (meer personen) is <b>les</b>, nooit los/las: <i>A mis padres <b>les</b> gustan los perros.</i>' },
+    { has: ['me gusto', 'me gustas'], tip: '<b>Gusto</b> betekent «ik beval». Het ding bevalt jou: <b>me gusta</b> (één) of <b>me gustan</b> (meer).' }
+  ];
+  {
+    const g = S.C.get('a1-06').grammar[0];
+    g.html += `
+<p>🃏 <b>Ezelsbrug: gusta/gustan hoort bij WAT je leuk vindt, niet bij wie.</b> Wijs in gedachten naar het ding: één film → gust<b>a</b>, meer films → gust<b>an</b>. Of het nu één persoon of tien personen zijn die het leuk vinden, dat zie je alleen aan <i>me/te/le/nos/les</i>.</p>
+<div class="table-wrap"><table class="gtable"><tr><th>één ding</th><th>meer dingen</th></tr><tr><td>Me <b>gusta</b> la película.</td><td>Me <b>gustan</b> las películas.</td></tr><tr><td>A mis padres les <b>gusta</b> el perro.</td><td>A mis padres les <b>gustan</b> los perros.</td></tr><tr><td>Nos <b>gusta</b> el café.</td><td>Nos <b>gustan</b> los museos.</td></tr></table></div>`;
+  }
+  const G = (nl, a, x) => ({ t: 'tr', nl, a, x, fb: GUS19_FB.concat(GUS17_FB.slice(0, 1)), card: GUS_CARD, tag: 'gustar' });
+  X('a1-06', {
+    ex: [
+      G('Ik vind de film leuk.', ['Me gusta la película.', 'A mí me gusta la película.'], 'Eén film → gusta.'),
+      G('Ik vind de films leuk.', ['Me gustan las películas.', 'A mí me gustan las películas.'], 'Meer films → gustan. Alleen het getal is veranderd.'),
+      G('Mijn ouders houden van de hond.', ['A mis padres les gusta el perro.', 'A mis papás les gusta el perro.'], 'Eén hond → gusta, ook al zijn het twee ouders.'),
+      G('Mijn ouders houden van honden.', ['A mis padres les gustan los perros.', 'A mis papás les gustan los perros.'], 'Meer honden → gustan. A mis padres → les.'),
+      G('Zij is dol op Mexicaans eten.', ['Le encanta la comida mexicana.', 'A ella le encanta la comida mexicana.'], 'Eén ding (la comida) → encanta.'),
+      G('Zij is dol op taco’s.', ['Le encantan los tacos.', 'A ella le encantan los tacos.'], 'Meer taco’s → encantan.'),
+      G('Wij houden van koffie.', ['Nos gusta el café.', 'A nosotros nos gusta el café.', 'A nosotras nos gusta el café.'], 'Eén ding → gusta. Wij → nos.'),
+      G('Wij houden van musea.', ['Nos gustan los museos.', 'A nosotros nos gustan los museos.', 'A nosotras nos gustan los museos.'], 'Meer musea → gustan. Wij → nos.')
+    ],
+    say: [['Me gusta la película.', 'Ik vind de film leuk.'], ['Me gustan las películas.', 'Ik vind de films leuk.'], ['A mis padres les gustan los perros.', 'Mijn ouders houden van honden.'], ['A nosotros nos gusta el café.', 'Wij houden van koffie.']]
+  });
+  [['x|a1-06|1', 1], ['x|a1-06|5', 5], ['x|a1-06|12', 12]].forEach(([, i]) => { const e = S.C.get('a1-06').ex[i]; e.card = GUS_CARD; e.fb = (e.fb || []).concat(GUS19_FB); });
+
+  /* 🪥 wederkerend: wie ↔ me/te/se/nos koppelen */
+  const REF_CARD = '<span class="kk-t">🃏 Koppelkaart: wie → welk woordje?</span><span class="kk-v">yo → <b>me</b> · tú → <b>te</b> · él / ella / usted → <b>se</b> · nosotros → <b>nos</b> · ellos / ustedes → <b>se</b></span><span class="kk-n">🧠 Kijk naar de uitgang van het werkwoord: -o → me (me levant<b>o</b>) · -as/-es → te (te acuest<b>as</b>) · -a/-e → se · -amos → nos · -an/-en → se.</span>';
+  const WHO = { me: 'yo (uitgang -o)', te: 'tú (uitgang -as/-es)', se: 'él / ella / usted / ellos / ustedes', nos: 'nosotros (uitgang -amos)' };
+  const R = (s, a, nl) => ({ t: 'cloze', s, h: 'me / te / se / nos', a: [a], nl, x: WHO[a] + ' → ' + a + '.', card: REF_CARD, tag: 'reflexive',
+    fb: [{ has: ['me', 'te', 'se', 'nos', 'le', 'lo', 'la'].filter(w => w !== a), tip: 'Wie doet het? ' + WHO[a] + ' → <b>' + a + '</b>.' }, { has: ['levanto', 'acuestas', 'bana', 'acostamos', 'levanta', 'duchas', 'despiertan'], tip: 'Het werkwoord staat er al. In het gat hoort alleen het woordje: <b>' + a + '</b>.' }] });
+  X('a1-08', {
+    ex: [
+      { t: 'match', p: [['yo', 'me'], ['tú', 'te'], ['nosotros', 'nos'], ['él / ella / usted', 'se']], nog: true, x: 'yo → me · tú → te · nosotros → nos · él/ella/usted → se.', tag: 'reflexive' },
+      { t: 'match', p: [['yo', 'me levanto'], ['tú', 'te levantas'], ['usted', 'se levanta'], ['nosotros', 'nos levantamos'], ['ustedes', 'se levantan']], nog: true, x: 'Het woordje en de uitgang horen bij elkaar: me … -o · te … -as · se … -a · nos … -amos · se … -an.', tag: 'reflexive' },
+      R('¿A qué hora ___ acuestas tú?', 'te', 'Hoe laat ga jij naar bed?'),
+      R('Yo ___ levanto a las seis.', 'me', 'Ik sta om zes uur op.'),
+      R('Ella ___ baña por la noche.', 'se', 'Zij neemt ’s avonds een bad.'),
+      R('Nosotros ___ acostamos tarde.', 'nos', 'Wij gaan laat naar bed.'),
+      R('¿Usted ___ levanta temprano?', 'se', 'Staat u vroeg op?'),
+      R('¿Tú ___ duchas por la mañana?', 'te', 'Douche jij ’s ochtends?'),
+      R('¿A qué hora ___ despiertan ustedes?', 'se', 'Hoe laat worden jullie wakker?'),
+      R('¿___ levantas temprano los lunes?', 'te', 'Sta je op maandag vroeg op?')
+    ],
+    say: [['¿A qué hora te acuestas tú?', 'Hoe laat ga jij naar bed?'], ['Yo me levanto a las seis.', 'Ik sta om zes uur op.'], ['¿Usted se levanta temprano?', 'Staat u vroeg op?'], ['Nosotros nos acostamos tarde.', 'Wij gaan laat naar bed.']]
+  });
+  [24, 1].forEach(i => { S.C.get('a1-08').ex[i].card = REF_CARD; });
+
+  /* ✍️ accenten die de betekenis veranderen: sí/si, está/esta, más/mas */
+  const ACC = {
+    si: 'Ja = <b>sí</b>, mét accent. Zonder accent is <b>si</b> = «als». Je hoort het verschil niet; het accent laat zien welk woord het is.',
+    esta: '<b>Está</b> (met accent) = «is» (van estar): <i>El banco está aquí.</i> <b>Esta</b> (zonder) = «deze»: <i>esta semana</i>. Je hoort het verschil: es-<b>TÁ</b> ↔ <b>ES</b>-ta.',
+    mas: 'Meer = <b>más</b>, mét accent. <i>Mas</i> zonder accent is een ouderwets woord voor «maar»; nu zeg je <i>pero</i>.'
+  };
+  const A = (s, a, h, nl, k, x) => ({ t: 'cloze', s, h, a: [a], nl, x, strict: true, fb: [{ has: k, tip: ACC[k] }] });
+  X('a1-04', {
+    grammar: [
+      { t: 'Accenten die de betekenis veranderen: sí/si, está/esta, más/mas', es: 'Sí, el banco está aquí. Esta semana trabajo más.',
+        html: `<p>Deze woorden bestaan twee keer: <b>met</b> en <b>zonder</b> accent, en dan betekenen ze iets anders. Bij typen telt het accent hier dus wél.</p>
+<p>🧠 <b>Ezelsbrug:</b> «ja» en «meer» zijn stellige woorden en krijgen een streepje: <b>sí</b>, <b>más</b>. Bij <b>está</b> hoor je het: de klemtoon ligt achteraan (es-<b>TÁ</b>), bij <b>esta</b> (deze) vooraan (<b>ES</b>-ta).</p>
+<p>⚠️ Uitzondering: woorden van één lettergreep krijgen normaal géén accent (sol, mar, fue). <b>Sí</b> en <b>más</b> wél. Reden: het accent onderscheidt twee woorden die hetzelfde klinken (sí ↔ si, más ↔ mas).</p>`,
+        table: [['met accent', 'zonder accent', 'voorbeeld'], ['sí = ja', 'si = als', '¿Quieres tacos? —Sí, me gustan. · Si quieres, vamos.'], ['está = is (estar)', 'esta = deze', 'El banco está aquí. · Esta semana trabajo mucho.'], ['más = meer', 'mas = maar (ouderwets)', 'Quiero más agua.']],
+        sum: 'sí (ja) / si (als) · está (is) / esta (deze) · más (meer)' }
+    ],
+    ex: [
+      A('¿Quieres tacos? —___, me gustan.', 'Sí', 'sí of si?', 'Wil je taco’s? —Ja, ik hou ervan.', 'si', 'Ja = sí, met accent.'),
+      A('___ quieres, vamos.', 'Si', 'sí of si?', 'Als je wilt, gaan we.', 'si', 'Als = si, zonder accent.'),
+      A('El banco ___ aquí.', 'está', 'está of esta?', 'De bank is hier.', 'esta', 'Is (estar) = está, met accent.'),
+      A('___ semana trabajo mucho.', 'Esta', 'está of esta?', 'Deze week werk ik veel.', 'esta', 'Deze = esta, zonder accent.'),
+      A('Quiero ___ agua.', 'más', 'más of mas?', 'Ik wil meer water.', 'mas', 'Meer = más, met accent.'),
+      A('¿Dónde ___ la parada de bus?', 'está', 'está of esta?', 'Waar is de bushalte?', 'esta', 'Waar is… = ¿Dónde está…?, met accent.'),
+      A('___ calle es muy bonita.', 'Esta', 'está of esta?', 'Deze straat is heel mooi.', 'esta', 'Deze = esta, zonder accent.'),
+      A('¿Vas al museo? —___, voy con Ana.', 'Sí', 'sí of si?', 'Ga je naar het museum? —Ja, ik ga met Ana.', 'si', 'Ja = sí, met accent.')
+    ],
+    say: [['¿Quieres tacos? —Sí, me gustan.', 'Wil je taco’s? —Ja, ik hou ervan.'], ['Si quieres, vamos.', 'Als je wilt, gaan we.'], ['El banco está aquí.', 'De bank is hier.'], ['Esta semana trabajo mucho.', 'Deze week werk ik veel.'], ['Quiero más agua.', 'Ik wil meer water.']]
+  });
 })(window.SPT);

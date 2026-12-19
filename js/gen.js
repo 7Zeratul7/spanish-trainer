@@ -67,7 +67,7 @@
   }
   function checkOne(user, it) {
     const all = it.answers.concat(it.syn || []);
-    let r = S.check.check(user, all, { noTypo: it.noTypo });
+    let r = S.check.check(user, all, { noTypo: it.noTypo, strict: it.strict || undefined });
     if (!r.ok && it.articleOptional) {
       const strip = a => a.replace(ART, '');
       const r2 = S.check.check(strip(user), all.map(strip), { noTypo: it.noTypo });
@@ -145,7 +145,7 @@
   /* ---------- content-oefeningen normaliseren ---------- */
   function normEx(e, unit, idx, opts = {}) {
     const id = unit && idx != null ? 'x|' + unit.id + '|' + idx : null;
-    const base = { srsId: opts.noSrs ? null : id, tag: e.tag || 'vocab', x: e.x, i: e.i, uitz: e.uitz, fb: e.fb, skill: 'grammar' };
+    const base = { srsId: opts.noSrs ? null : id, tag: e.tag || 'vocab', x: e.x, i: e.i, uitz: e.uitz, fb: e.fb, card: e.card, strict: e.strict, skill: 'grammar' }; // card = 🃏 geheugenkaartje na een fout · strict = accent telt (sí/si)
     switch (e.t) {
       case 'mc': return { ...base, kind: 'mc', q: e.q, options: U.shuffle(e.o), answer: e.o[0], skill: opts.skill || base.skill };
       case 'cloze':
@@ -169,7 +169,8 @@
     const T = S.conj.TENSES[tense];
     return { kind: 'type', srsId: 'c|' + verb + '|' + tense, tag: 'conj', skill: 'grammar', conj: { verb, tense, person: p },
       prompt: verb, sub: (info.nl ? info.nl + ' · ' : '') + T.es, person: S.conj.personLabel(tense, p), q: 'Vervoeg', answers, noTypo: true, speakAnswer: true,
-      fb: S.conjFb ? S.conjFb(verb, tense, p, answers) : undefined }; // 🎯 gerichte tip per cursus (content/beslisregels.js)
+      fb: S.conjFb ? S.conjFb(verb, tense, p, answers) : undefined, // 🎯 gerichte tip per cursus (content/beslisregels.js)
+      card: S.conjCard ? S.conjCard(verb, tense) : undefined }; // 🃏 klinkerkaart van een stamwisselaar, na een fout
   }
 
   /* ---------- dialoog ---------- */

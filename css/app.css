@@ -1837,6 +1837,11 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 /* 🎯 Gerichte tip bij precies de fout die je maakte (fb in de lesstof) */
 .fb-tip { margin-top: .5rem; background: var(--teal-soft); border-left: 5px solid var(--teal); border-radius: 12px; padding: .5rem .8rem; font-size: .95rem; line-height: 1.45; color: var(--ink); }
 .fb-tip s { color: var(--bad); }
+.fb-card { margin-top: .5rem; background: var(--card, #fff); border: 2px dashed var(--teal); border-radius: 14px; padding: .55rem .85rem; font-size: .95rem; line-height: 1.5; color: var(--ink); box-shadow: 0 2px 0 var(--teal-soft); }
+.fb-card .kk-t { display: block; font-weight: 700; margin-bottom: .15rem; }
+.fb-card .kk-v { display: block; font-style: italic; letter-spacing: .01em; }
+.fb-card .kk-n { display: block; font-size: .88rem; opacity: .85; margin-top: .2rem; }
+.fb-card s { color: var(--bad); }
 
 /* 🧪 Andere aanpak bij hardnekkige fouten (js/strategie.js) */
 .st-block { margin-top: .6rem; padding: .65rem .7rem; border-radius: 12px; background: var(--bg2); display: flex; flex-direction: column; gap: .5rem; }
