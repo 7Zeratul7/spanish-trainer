@@ -2136,12 +2136,12 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .gu-things { display: flex; gap: .1rem; }
 .gu-lbl { font-size: .8rem; font-weight: 700; color: #5b4a2e; }
 
-/* 🌱🌳⭐ beheersingssymbool rechtsboven in een les/herhaling */
-.ls-top .ls-st { flex: none; display: inline-flex; align-items: center; gap: .3rem; margin: 0; padding: .2rem .55rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
-.ls-st-ic { font-size: 1.15rem; line-height: 1; }
+/* 🌱🌳⭐ beheersingssymbool direct naast het woord / de zin van de vraag */
+.ls-st { display: inline-flex; align-items: center; gap: .25rem; vertical-align: middle; margin: 0 0 0 .2rem; padding: .1rem .5rem .1rem .35rem; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-family: var(--font); font-size: .85rem; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: nowrap; }
+.ls-st-ic { font-size: 1.35rem; line-height: 1; }
+.instr .ls-st .ls-st-ic { font-size: 1.1rem; }
 .ls-st.up .ls-st-ic { animation: ls-st-up .9s ease; }
 @keyframes ls-st-up { 0% { transform: scale(1); } 35% { transform: scale(1.7) rotate(-8deg); } 70% { transform: scale(.9); } 100% { transform: scale(1); } }
-@media (max-width: 520px) { .ls-st-lbl { display: none; } }
 .fb-st-up { margin-top: .2rem; font-size: 1rem; }
 @media (prefers-reduced-motion: reduce) { .ls-st.up .ls-st-ic { animation: none; } }
 

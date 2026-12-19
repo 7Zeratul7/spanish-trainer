@@ -1180,24 +1180,33 @@
     }
     const footNote = h('p', { class: 'ls-note small muted', hidden: true });
     const foot = h('div', { class: 'ls-foot' }, fb, h('div', { class: 'ls-actions' }, backBtn, skipBtn, mainBtn), footNote);
-    /* 🌱🌳⭐ Hoe goed je dit woord / deze zin beheerst (Mark, 2026-12-18): staat rechtsboven bij elke vraag die in je
-       herhaling hoort. Tik erop voor wat het symbool betekent. Gaat hij na een goed antwoord omhoog, dan zie je dat ook. */
-    const stBtn = h('button', { class: 'ls-st', type: 'button', hidden: true, onclick: () => { const s = stBtn.dataset.st; if (s) S.toast(ST_HELP[s]); } });
-    let stCur = null; // status van de huidige vraag toen hij verscheen
+    /* 🌱🌳⭐ Hoe goed je dit woord / deze zin beheerst (Mark, 2026-12-18): staat direct naast het woord of de zin van de
+       vraag (Mark, 2026-12-19: «niet zo verborgen boven»). Tik erop voor wat het symbool betekent. Gaat hij na een goed
+       antwoord omhoog, dan springt het symbool en staat het ook in de feedback. */
+    let stBtn = null, stCur = null; // stCur = status van de huidige vraag toen hij verscheen
     function stId(it) { return it && (it.srsId || (it.orig && it.orig.srsId)) || null; }
     function stShow(s, up) {
+      if (!stBtn) return;
       stBtn.hidden = !s; if (!s) return;
       stBtn.dataset.st = s;
       stBtn.replaceChildren(h('span', { class: 'ls-st-ic', 'aria-hidden': 'true' }, ST_ICON(s)), h('span', { class: 'ls-st-lbl' }, ST_LABEL[s]));
       stBtn.setAttribute('aria-label', 'Hoe goed je dit kent: ' + ST_LABEL[s]);
       stBtn.classList.remove('up'); if (up) { void stBtn.offsetWidth; stBtn.classList.add('up'); }
     }
+    // het woord of de zin waar de vraag over gaat; anders de opdrachtregel (bijv. bij een dictee)
+    const ST_SPOT = ['.prompt', '.sentence', '.conj-frame', '.big-es', '.question', '.instr'];
     function stSync(it) {
       const id = stId(it);
       stCur = id && session.mode !== 'exam' && !it.support ? S.SRS.status(id) : null;
+      stBtn = null;
+      if (!stCur) return;
+      const spot = ST_SPOT.map(q => body.querySelector(q)).find(Boolean);
+      if (!spot) return;
+      const b = stBtn = h('button', { class: 'ls-st', type: 'button', onclick: e => { e.stopPropagation(); const s = b.dataset.st; if (s) S.toast(ST_HELP[s]); } });
+      spot.append(' ', b);
       stShow(stCur);
     }
-    const lsEl = h('div', { class: 'ls' }, h('div', { class: 'ls-top' }, closeBtn, h('div', { class: 'ls-bar' }, bar), timerEl, peekBtn, stBtn, count), body, foot);
+    const lsEl = h('div', { class: 'ls' }, h('div', { class: 'ls-top' }, closeBtn, h('div', { class: 'ls-bar' }, bar), timerEl, peekBtn, count), body, foot);
     root.append(lsEl);
     /* Lange feedback scrolt binnen het paneel; een zachte vervaging onderaan laat zien dat er nog meer staat. */
     const fbFade = () => { fb.classList.toggle('scrolls', fb.scrollHeight - fb.scrollTop - fb.clientHeight > 4); };
@@ -1286,7 +1295,7 @@
       if (needsTiles(queue[idx])) { queue[idx].tiled = true; queue.splice(idx, 0, { kind: 'order', support: true, target: queue[idx].answers[0], nl: queue[idx].prompt, orig: queue[idx] }); }
       progress(); persist(idx);
       const it = queue[idx];
-      syncText(); stSync(it);
+      syncText();
       answered = false; fb.innerHTML = ''; fb.className = 'ls-fb'; fb.scrollTop = 0; foot.classList.remove('ok', 'bad'); lsEl.classList.remove('retyping');
       skipBtn.hidden = true; skipBtn.onclick = null;
       backBtn.hidden = !canBack();
@@ -1310,6 +1319,7 @@
       freshBody();
       const el = (R[it.kind] || R.info)(it, ctx);
       body.append(el);
+      stSync(it);
       if (ctx.focusField) { try { ctx.focusField(); } catch (e) { /* */ } } // nog binnen de tik: dan komt het toetsenbord ook op iPad
     }
 
