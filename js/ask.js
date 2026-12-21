@@ -197,6 +197,8 @@ If the course text itself contains a real mistake, say so honestly.`;
     panel.hidden = true; backdrop.hidden = true;
     document.body.classList.remove('ask-open');
     sync();
+    // terug in een oefening: cursor weer in het typveld (nog binnen de tik op «sluiten», anders geen toetsenbord op iPad)
+    if (S.Lesson && S.Lesson.refocus) S.Lesson.refocus();
   }
   /* Knop tonen of verbergen: niet op de Docente-pagina (daar is de chat al), niet als het paneel open is, niet als het uit staat. */
   function sync() {

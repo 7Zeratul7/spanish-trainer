@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.138.1', date: '2026-12-21',
+    nl: ['Cursor blijft in het typveld na een tik op 🔊, na «Terug naar de vraag» en na het sluiten van Lupe\'s paneel (ook op iPad)'],
+    es: [] },
   { v: '1.138.0', date: '2026-12-19',
     nl: ['👢 Stamwisselaars op een nieuwe manier (Lupe-voorstellen 19 dec): bovenaan La comida een versje per werkwoord om hardop te zeggen en mee te klappen (PUE-do, PUE-des … maar wij: po-DE-mos). Maak je een fout, ook bij «Vervoeg», dan zie je het klinkerkaartje van dat werkwoord. Nieuw: dicteezinnen waarin je de stam hoort, en pedir/servir/poder met de persoon al in de zin, met pedir ↔ poder als minimaal paar.', '❤️ Gustar: kaartje «gusta/gustan hoort bij WAT je leuk vindt» en vertaalparen waarin alleen het getal verandert. 🪥 Wederkerend: koppel wie aan me/te/se/nos, met invulzinnen in de vraagvorm. ✍️ Sí/si, está/esta en más/mas: tabel in Mi ciudad en typzinnen waarin het accent telt.'],
     es: ['👢 Verbos con cambio de raíz de otra forma: arriba en La comida, un versito por verbo para decir en voz alta y aplaudir (PUE-do, PUE-des … pero nosotros: po-DE-mos). Si te equivocas, también en «Conjuga», ves la tarjeta de la vocal de ese verbo. Nuevo: dictados con frases enteras y pedir/servir/poder con la persona en la frase.', '❤️ Gustar: tarjeta «gusta/gustan va con LO QUE te gusta» y pares para traducir donde solo cambia el número. 🪥 Reflexivos: une cada persona con me/te/se/nos. ✍️ Sí/si, está/esta y más/mas: tabla y frases donde la tilde cuenta.'] },
