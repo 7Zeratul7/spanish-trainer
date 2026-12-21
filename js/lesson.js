@@ -1173,7 +1173,7 @@
       closePeek();
       const leave = [], ctx = { free() {}, auto() {}, onLeave: f => leave.push(f), answered: () => false, submit() {} };
       peekEl = h('div', { class: 'ls-peek', role: 'dialog', 'aria-modal': 'true' },
-        h('div', { class: 'ls-peek-top' }, h('button', { class: 'btn primary', type: 'button', onclick: closePeek }, '← Terug naar de vraag')),
+        h('div', { class: 'ls-peek-top' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { closePeek(); refocus(); } }, '← Terug naar de vraag')),
         h('div', { class: 'ls-body' }, R[src.kind](src, ctx)));
       peekEl._leave = leave;
       root.append(peekEl);
@@ -1379,6 +1379,18 @@
        Overtypen telt niet als goed antwoord en verandert de herhaling (SRS) niet. Bij een zin staan de woorden die je al
        goed had er al; je typt alleen de rest. Echt geen zin in? «Overslaan» (sneltoets Ctrl+O) gaat meteen door. */
     let retypeCur = null;
+    /* Cursor terug in het typveld na een tik op 🔊, na «Terug naar de vraag» of na het sluiten van Lupe's paneel.
+       Op iPad haalt elke tik op een knop de focus uit het veld (toetsenbord weg); terugzetten kan alleen binnen die tik. */
+    function refocus() {
+      if (peekEl) return;
+      try {
+        if (retypeCur && retypeCur.focus && retypeCur.focus()) return;
+        if (!answered && ctxObj && ctxObj.focusField) ctxObj.focusField();
+      } catch (e) { /* */ }
+    }
+    // capture: vóór de eigen klik-handler van de knop (die vaak stopPropagation doet), nog binnen de tik
+    const onSpeakTap = e => { const b = e.target.closest && e.target.closest('.speak'); if (b && !b.closest('.ls-peek') && !b.closest('.ls-fb')) refocus(); };
+    root.addEventListener('click', onSpeakTap, true);
     function wantsRetype(it, r) {
       return !r.ok && !!r.expected && !r.self && r.matchMistakes == null && (it.kind === 'type' || it.kind === 'listen')
         && ['learn', 'review', 'test'].includes(session.mode) && !session.timer && S.Store.state.settings.retype !== false;
@@ -1447,7 +1459,7 @@
       document.addEventListener('keydown', onKey, true);
       leaveFns.push(() => document.removeEventListener('keydown', onKey, true));
       wrap.append(box); lsEl.classList.add('retyping'); requestAnimationFrame(fbFade);
-      retypeCur = { cancel: () => { if (done) return; finish(); box.remove(); lsEl.classList.remove('retyping'); wrap.querySelectorAll('.accent-bar').forEach(b => { b.hidden = false; }); } };
+      retypeCur = { focus: () => { if (done || !box.isConnected) return false; focus(); return true; }, cancel: () => { if (done) return; finish(); box.remove(); lsEl.classList.remove('retyping'); wrap.querySelectorAll('.accent-bar').forEach(b => { b.hidden = false; }); } };
       focus(); // meteen, nog binnen de tik op «Controleer»: anders komt op iPad het toetsenbord niet
       setTimeout(() => { box.scrollIntoView({ block: 'nearest' }); focus(); }, 60);
     }
@@ -1710,7 +1722,7 @@
     function close(silent) {
       touch(); if (tick) clearInterval(tick);
       closePeek(); dropText(); leaveFns.forEach(f => f()); Speech.stop(); Speech.abortListening();
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey); root.removeEventListener('click', onSpeakTap, true);
       if (vv) { vv.removeEventListener('resize', fitViewport); vv.removeEventListener('scroll', fitViewport); }
       window.removeEventListener('resize', fbFade);
       root.style.height = root.style.top = root.style.bottom = '';
@@ -1724,7 +1736,7 @@
       active = null;
       hooks.onClose && hooks.onClose();
     }
-    active = { close };
+    active = { close, refocus };
     // Profe Lupe (knop rechts) kijkt mee: dialoog/tekst, de vraag, jouw antwoord en de feedback
     if (S.Ask) S.Ask.setSource(() => askContext());
     show();
@@ -1737,5 +1749,5 @@
     return h('div', { class: 'mistake' }, speakBtn(m.it.word || m.it.sentence || m.it.speakAnswer || m.it.kind !== 'mc' ? es : null), h('div', null, h('div', { class: 'es', lang: 'es' }, es), h('div', { class: 'small muted' }, sub)));
   }
 
-  S.Lesson = { R, culturaWeet, culturaLabel, mistakeRow, run, grammarBlock, speakBtn, accentBar, T, esMode, conjTable, noteToggle, findNotes, wordTaps };
+  S.Lesson = { refocus: () => { if (active) active.refocus(); }, R, culturaWeet, culturaLabel, mistakeRow, run, grammarBlock, speakBtn, accentBar, T, esMode, conjTable, noteToggle, findNotes, wordTaps };
 })(window.SPT);
