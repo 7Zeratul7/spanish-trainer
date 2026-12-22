@@ -1,8 +1,8 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-22T01:59:35.505Z",
-  "app": "1.139.1",
+  "bijgewerkt": "2026-12-22T22:41:18.048Z",
+  "app": "1.144.0",
   "ik": [
     {
       "cursus": "es-nl",
@@ -42,14 +42,14 @@
           "label": "stamwisselaars",
           "pct": 66,
           "n": 112,
-          "fouten30": 38
+          "fouten30": 37
         },
         {
           "tag": "ser-estar",
           "label": "ser vs. estar",
           "pct": 36,
           "n": 11,
-          "fouten30": 4
+          "fouten30": 3
         },
         {
           "tag": "articles",
@@ -155,28 +155,221 @@
           "id": "w|a1-03|32",
           "fout": 5
         }
-      ]
+      ],
+      "videos": {
+        "gezien": 4,
+        "totaal": 57,
+        "perNiveau": [
+          {
+            "niveau": "A1",
+            "gezien": 4,
+            "totaal": 24,
+            "youtube": 0,
+            "verhalen": 4
+          },
+          {
+            "niveau": "A2",
+            "gezien": 0,
+            "totaal": 22,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "B1",
+            "gezien": 0,
+            "totaal": 15,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "B2",
+            "gezien": 0,
+            "totaal": 11,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "C1",
+            "gezien": 0,
+            "totaal": 5,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "C2",
+            "gezien": 0,
+            "totaal": 3,
+            "youtube": 0,
+            "verhalen": 0
+          }
+        ],
+        "gezienLijst": [
+          {
+            "id": "vv-taqueria",
+            "soort": "verhaal",
+            "niveau": "A1",
+            "datum": "2026-12-22"
+          },
+          {
+            "id": "vv-abuela",
+            "soort": "verhaal",
+            "niveau": "A1",
+            "datum": "2026-12-19"
+          },
+          {
+            "id": "vv-playa",
+            "soort": "verhaal",
+            "niveau": "A1",
+            "datum": "2026-12-17"
+          },
+          {
+            "id": "vv-familia",
+            "soort": "verhaal",
+            "niveau": "A1",
+            "datum": "2026-12-15"
+          }
+        ]
+      }
     },
     {
       "cursus": "nl-es",
       "laatst": "2026-11-29",
       "nu": "nl-a1-01",
       "zwak": [],
-      "kaarten": []
+      "kaarten": [],
+      "videos": {
+        "gezien": 0,
+        "totaal": 5,
+        "perNiveau": [
+          {
+            "niveau": "A1",
+            "gezien": 0,
+            "totaal": 2,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "A2",
+            "gezien": 0,
+            "totaal": 1,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "B1",
+            "gezien": 0,
+            "totaal": 2,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "B2",
+            "gezien": 0,
+            "totaal": 2,
+            "youtube": 0,
+            "verhalen": 0
+          }
+        ],
+        "gezienLijst": []
+      }
     },
     {
       "cursus": "tr-nl",
       "laatst": null,
       "nu": null,
       "zwak": [],
-      "kaarten": []
+      "kaarten": [],
+      "videos": {
+        "gezien": 0,
+        "totaal": 8,
+        "perNiveau": [
+          {
+            "niveau": "A1",
+            "gezien": 0,
+            "totaal": 4,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "A2",
+            "gezien": 0,
+            "totaal": 6,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "B1",
+            "gezien": 0,
+            "totaal": 2,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "C1",
+            "gezien": 0,
+            "totaal": 1,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "C2",
+            "gezien": 0,
+            "totaal": 1,
+            "youtube": 0,
+            "verhalen": 0
+          }
+        ],
+        "gezienLijst": []
+      }
     },
     {
       "cursus": "en-nl",
       "laatst": "2026-11-22",
       "nu": "en-b2-01",
       "zwak": [],
-      "kaarten": []
+      "kaarten": [],
+      "videos": {
+        "gezien": 0,
+        "totaal": 6,
+        "perNiveau": [
+          {
+            "niveau": "A1",
+            "gezien": 0,
+            "totaal": 3,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "A2",
+            "gezien": 0,
+            "totaal": 3,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "B2",
+            "gezien": 0,
+            "totaal": 1,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "C1",
+            "gezien": 0,
+            "totaal": 2,
+            "youtube": 0,
+            "verhalen": 0
+          },
+          {
+            "niveau": "C2",
+            "gezien": 0,
+            "totaal": 1,
+            "youtube": 0,
+            "verhalen": 0
+          }
+        ],
+        "gezienLijst": []
+      }
     }
   ],
   "anderen": null
