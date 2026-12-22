@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.143.1', date: '2026-12-22',
+    nl: ['💡 De knop «✨ Nieuwe voorstellen» is weg uit je eigen rapport: Claude maakt de voorstellen nu zelf elke dinsdag.'],
+    es: [] },
   { v: '1.143.0', date: '2026-12-22',
     nl: ['📤 Je Lupe-rapport staat nu vanzelf klaar voor de dinsdag-update, in je eigen privé-opslag. Claude bedenkt daar zelf de voorstellen: niet meer plakken, geen knop en geen AI-tegoed nodig.'],
     es: [] },

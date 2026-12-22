@@ -1643,6 +1643,11 @@
     const box = h('div', { class: 'rep-proposal' });
     const draw = u => {
       box.innerHTML = '';
+      // Marks hoofdprofiel: Claude maakt de voorstellen zelf uit het privé-rapport (Mark 2026-12-22: knop mag weg)
+      if (privReport()) {
+        box.append(h('h3', { class: 'rep-h' }, '💡 Voorstellen voor de volgende update'), h('p', { class: 'small muted' }, 'Die maakt Claude nu zelf elke dinsdag, uit je rapport. Je hoeft hier niets voor te doen.'));
+        return;
+      }
       box.append(h('h3', { class: 'rep-h' }, '💡 Voorstellen van Lupe'));
       const lr = M().lastRework && M().lastRework();
       if (u && u.text && lr && u.t < lr.t) box.append(h('p', { class: 'small' }, '🔄 Deze voorstellen zijn van vóór update ' + lr.v + ', waarin ze (deels) verwerkt zijn. Tik op «Nieuwe voorstellen» voor een frisse lijst.'));
@@ -2542,16 +2547,17 @@
   }
   /* 📤 Privé-rapport voor de dinsdag-update (js/update.js): de app zet het rapport zelf klaar, Claude bedenkt de voorstellen.
      Alleen voor het hoofdprofiel op Marks account (dezelfde voorwaarde als de schakelaar). */
+  const privReport = () => !!(S.Update && S.Update.available() && S.Profiles && S.Profiles.activeId() === S.Profiles.MAIN);
   function reportReady() {
     const Up = S.Update;
-    if (!Up || !Up.available() || !S.Profiles || S.Profiles.activeId() !== S.Profiles.MAIN) return null;
+    if (!privReport()) return null;
     const box = h('div', { class: 'rep-ready' });
     const go = () => { Up.publishReport().then(() => S.toast('📤 Rapport klaargezet voor de dinsdag-update')).catch(() => {}).finally(draw); draw(); };
     const draw = () => {
       const s = Up.reportStatus();
       box.innerHTML = '';
       box.append(h('h3', { class: 'rep-h' }, '📤 Klaar voor de dinsdag-update'));
-      box.append(h('p', { class: 'small muted' }, 'De app zet dit rapport elke dag vanzelf in je eigen privé-opslag op GitHub. Elke dinsdag leest Claude het en bedenkt zelf de voorstellen. Je hoeft niets te plakken, niet op «✨ Nieuwe voorstellen» te drukken en er geen AI-tegoed voor te gebruiken.'));
+      box.append(h('p', { class: 'small muted' }, 'De app zet dit rapport elke dag vanzelf in je eigen privé-opslag op GitHub. Elke dinsdag leest Claude het en bedenkt zelf de voorstellen. Je hoeft niets te plakken en er geen AI-tegoed voor te gebruiken.'));
       box.append(s.busy ? h('small', { class: 'muted' }, '🔄 Rapport klaarzetten…')
         : s.error ? h('small', { class: 'warn' }, '⚠️ ' + s.error)
         : s.pushed ? h('small', { class: 'muted' }, '✅ Klaargezet ' + ago(s.pushed) + '.')
