@@ -1,97 +1,97 @@
 {
   "versie": 1,
-  "keuze": "ik",
-  "bijgewerkt": "2026-12-15T03:17:49.355Z",
-  "app": "1.129.0",
+  "keuze": "iedereen",
+  "bijgewerkt": "2026-12-22T01:39:10.703Z",
+  "app": "1.138.3",
   "ik": [
     {
       "cursus": "es-nl",
-      "laatst": "2026-12-14",
-      "nu": "a1-06",
+      "laatst": "2026-12-21",
+      "nu": "a1-07",
       "zwak": [
         {
           "tag": "reflexive",
           "label": "wederkerende werkwoorden",
           "pct": 0,
-          "n": 4,
-          "fouten30": 4
-        },
-        {
-          "tag": "stem-change",
-          "label": "stamwisselaars",
-          "pct": 0,
-          "n": 2,
-          "fouten30": 2
+          "n": 6,
+          "fouten30": 6
         },
         {
           "tag": "obligation",
           "label": "tener que / hay que / deber",
           "pct": 0,
+          "n": 3,
+          "fouten30": 3
+        },
+        {
+          "tag": "object-pron",
+          "label": "lijdend/meewerkend vnw.",
+          "pct": 0,
           "n": 2,
           "fouten30": 2
         },
         {
-          "tag": "contractions",
-          "label": "al / del",
-          "pct": 53,
-          "n": 118,
+          "tag": "time",
+          "label": "klokkijken",
+          "pct": 64,
+          "n": 70,
           "fouten30": 11
         },
         {
-          "tag": "time",
-          "label": "klokkijken",
-          "pct": 60,
-          "n": 53,
-          "fouten30": 21
+          "tag": "stem-change",
+          "label": "stamwisselaars",
+          "pct": 66,
+          "n": 112,
+          "fouten30": 38
+        },
+        {
+          "tag": "ser-estar",
+          "label": "ser vs. estar",
+          "pct": 36,
+          "n": 11,
+          "fouten30": 4
         },
         {
           "tag": "articles",
           "label": "lidwoorden",
           "pct": 72,
-          "n": 79,
-          "fouten30": 14
+          "n": 107,
+          "fouten30": 13
         },
         {
           "tag": "gustar",
           "label": "gustar e.d.",
-          "pct": 72,
-          "n": 90,
-          "fouten30": 25
+          "pct": 74,
+          "n": 137,
+          "fouten30": 21
         },
         {
           "tag": "conj",
           "label": "vervoegen",
           "pct": 75,
-          "n": 225,
+          "n": 292,
           "fouten30": 19
         },
         {
-          "tag": "ser-estar",
-          "label": "ser vs. estar",
-          "pct": 40,
-          "n": 10,
-          "fouten30": 3
+          "tag": "contractions",
+          "label": "al / del",
+          "pct": 54,
+          "n": 121,
+          "fouten30": 4
         },
         {
           "tag": "pres-regular",
           "label": "presente regelmatig",
-          "pct": 80,
-          "n": 97,
-          "fouten30": 19
-        },
-        {
-          "tag": "numbers",
-          "label": "getallen",
-          "pct": 61,
-          "n": 38,
-          "fouten30": 3
+          "pct": 79,
+          "n": 110,
+          "fouten30": 8
         },
         {
           "tag": "gender",
           "label": "mannelijk/vrouwelijk",
-          "pct": 66,
-          "n": 41,
-          "fouten30": 3
+          "pct": 67,
+          "n": 48,
+          "fouten30": 5
         }
       ],
       "kaarten": [
@@ -108,11 +108,11 @@
           "fout": 13
         },
         {
-          "id": "x|a1-04|18",
-          "fout": 7
+          "id": "x|a1-05|7",
+          "fout": 9
         },
         {
-          "id": "x|a1-05|7",
+          "id": "x|a1-04|18",
           "fout": 7
         },
         {
@@ -121,6 +121,26 @@
         },
         {
           "id": "w|a1-02|39",
+          "fout": 6
+        },
+        {
+          "id": "x|a1-06|1",
+          "fout": 6
+        },
+        {
+          "id": "x|a1-06|12",
+          "fout": 6
+        },
+        {
+          "id": "w|a1-02|19",
+          "fout": 5
+        },
+        {
+          "id": "w|a1-02|21",
+          "fout": 5
+        },
+        {
+          "id": "w|a1-02|31",
           "fout": 5
         },
         {
@@ -128,32 +148,12 @@
           "fout": 5
         },
         {
-          "id": "w|a1-04|35",
+          "id": "w|a1-03|15",
           "fout": 5
-        },
-        {
-          "id": "w|a1-04|39",
-          "fout": 5
-        },
-        {
-          "id": "x|a1-04|5",
-          "fout": 5
-        },
-        {
-          "id": "w|a1-02|19",
-          "fout": 4
-        },
-        {
-          "id": "w|a1-03|12",
-          "fout": 4
         },
         {
           "id": "w|a1-03|32",
-          "fout": 4
-        },
-        {
-          "id": "w|a1-03|35",
-          "fout": 4
+          "fout": 5
         }
       ]
     },
@@ -179,5 +179,64 @@
       "kaarten": []
     }
   ],
-  "anderen": null
+  "anderen": {
+    "mensen": 1,
+    "cursussen": [
+      {
+        "cursus": "nl-es",
+        "leerlingen": 1,
+        "actief30": 1,
+        "zwak": [
+          {
+            "tag": "nl-zijn",
+            "label": "nl-zijn",
+            "leerlingen": 1,
+            "gemPct": 36,
+            "fouten30": 7
+          },
+          {
+            "tag": "nl-pron",
+            "label": "nl-pron",
+            "leerlingen": 1,
+            "gemPct": 50,
+            "fouten30": 4
+          },
+          {
+            "tag": "nl-q",
+            "label": "nl-q",
+            "leerlingen": 1,
+            "gemPct": 67,
+            "fouten30": 1
+          }
+        ],
+        "kaarten": [
+          {
+            "id": "x|nl-a1-01|0",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "x|nl-a1-01|3",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "x|nl-a1-01|7",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "x|nl-a1-01|8",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "x|nl-a1-01|13",
+            "leerlingen": 1,
+            "fout": 1
+          }
+        ]
+      }
+    ]
+  }
 }
