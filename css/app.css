@@ -1339,6 +1339,8 @@ h3.sub { font-family: var(--font); font-size: .95rem; font-weight: 700; margin: 
 .rep-fix > div, .rep-fix > a { margin-top: .3rem; }
 .rep-fix summary small { word-break: break-word; }
 .rep-proposal { margin-top: .8rem; }
+.rep-share { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.rep-share .rep-text { margin-top: .5rem; }
 .rep-fix summary b { color: var(--ink); }
 .rep-fix + .rep-proposal, .rep-update > p + .rep-proposal { border-top: 0; }
 .rep-proposal ul { margin: .3rem 0; padding-left: 1.2rem; }
