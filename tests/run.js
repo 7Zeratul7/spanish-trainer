@@ -2342,7 +2342,7 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   {
     const pre = u7.ex.filter(e => e.pre), mk6 = S.C.get('a1-06').ex.filter(e => e.mark), mk7 = u7.ex.filter(e => e.mark), d5 = S.C.get('a1-05').ex.filter(e => e.t === 'dict' && /^(Es la|Son las)/.test(e.s));
     ok(/e of o in de stam/.test(u7.grammar[0].t) && /laars-svg/.test(u7.grammar[0].html), 'a1-07: beslisregel e of o met laars-tekening bovenaan');
-    ok(pre.length >= 12 && pre.every(e => e.pre.o.length >= 3 && new Set(e.pre.o).size === e.pre.o.length && e.pre.no.length === e.pre.o.length - 1), 'a1-07: 12 stamwisselaar-zinnen met eerst de reden (uniek, met uitleg per foute keuze)');
+    ok(pre.length >= 17 && pre.every(e => e.pre.o.length >= 2 && new Set(e.pre.o).size === e.pre.o.length && e.pre.no.length === e.pre.o.length - 1), 'a1-07: 12 stamwisselaar-zinnen met eerst de reden (uniek, met uitleg per foute keuze)');
     const words = s => (s.match(/[A-Za-zÀ-ÿñÑ]+/g) || []).map(w => S.check.bare(w.toLowerCase()));
     ok(mk6.length >= 7 && mk7.length >= 6 && mk6.concat(mk7).every(e => [].concat(e.mark.w).some(w => words(e.s).includes(S.check.bare(w)))), 'mark: het aan te tikken woord staat in de zin');
     ok(d5.length >= 5 && d5.every(e => e.card && e.fb), 'a1-05: 5 dicteezinnen Es la / Son las met kaartje');

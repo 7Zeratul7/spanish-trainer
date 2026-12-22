@@ -1973,4 +1973,97 @@ ${S.conj.laars([['pedir', 'i'], ['poder', 'ue'], ['preferir', 'ie']])}
     ],
     say: [['Un agua fría, por favor.', 'Een koud water, alstublieft.'], ['Sí, los tacos, por favor.', 'Ja, de taco’s graag.'], ['¿Quiere agua? —Sí, un agua.', 'Wilt u water? —Ja, een water.'], ['Sí, quiero la sopa.', 'Ja, ik wil de soep.']]
   });
+
+  /* ---------- Lupe-rapport 22 dec, tweede set (samengevoegd met de eerste, geen dubbele oefeningen) ----------
+     pedir ↔ poder → eerst de betekenis uit de zin halen (bestellen = pedir, kunnen + infinitief = poder), dan typen;
+     gustar → 5 dicteezinnen waarin het lidwoord het signaal is; vaste uitdrukkingen (al pastor, un plato de, un vaso de, la roja, Soy cocinero)
+     als kies-en-typ; klok → meerkeuze waarin alleen Es la / Son las verschilt; woordparen eten + bijvoeglijk naamwoord. */
+  S.reworked = S.reworked.concat([
+    Object.assign({ tag: 'stem-change', unit: 'a1-07', what: 'ANDERE AANPAK pedir ↔ poder: eerst de betekenis uit de zin kiezen (bestellen → pedir, kunnen + infinitief → poder), dan pas de vorm typen; regel erbij in de beslisregel-kaart' }, RW22),
+    Object.assign({ tag: 'articles', unit: 'a1-07', what: 'ANDERE AANPAK vaste uitdrukkingen met/zonder lidwoord bij eten (tacos al pastor, un plato de tacos, un vaso de agua, la roja, Soy cocinero): uitleg in a1-07 en a1-02 + kies-en-typ-zinnen' }, RW22),
+    Object.assign({ ids: ['x|a1-02|9'], what: 'uitleg vaste uitdrukkingen zonder lidwoord (Soy médico, un vaso de agua)' }, RW22),
+    Object.assign({ ids: ['x|a1-06|12', 'x|a1-06|5'], what: 'dicteezinnen waarin het lidwoord het signaal is voor gustan/encantan' }, RW22)
+  ]);
+
+  /* 🍽 pedir of poder? Eerst de betekenis */
+  const BET_P = 'bestellen / vragen om iets → pedir (e → i)', BET_O = 'kunnen + infinitief → poder (o → ue)';
+  const BETPRE = (isPedir, nxt) => ({ q: 'Wat betekent het gat hier: iets bestellen, of iets kunnen?', o: isPedir ? [BET_P, BET_O] : [BET_O, BET_P],
+    no: [isPedir ? 'Kijk wat er ná het gat staat: <b>' + nxt + '</b> is iets wat je bestelt, geen infinitief. Dus <b>pedir</b>.' : 'Na het gat staat een infinitief (<b>' + nxt + '</b>): iets kúnnen doen. Dus <b>poder</b>.'],
+    ok: isPedir ? 'Bestellen → <b>pedir</b>: e → i. Typ nu de vorm.' : 'Kunnen + infinitief → <b>poder</b>: o → ue. Typ nu de vorm.' });
+  const BP = (s, a, nl, isPedir, nxt) => ({ t: 'cloze', s, h: 'pedir of poder?', a: [a], nl, x: isPedir ? 'Bestellen = pedir (e → i).' : 'Kunnen + infinitief = poder (o → ue).', pre: BETPRE(isPedir, nxt),
+    fb: S.stemFb(isPedir ? 'pedir' : 'poder', a.toLowerCase()), card: KKp(isPedir ? ['pedir', 'poder'] : ['poder', 'pedir']), tag: 'stem-change' });
+  X('a1-07', {
+    ex: [
+      BP('Yo ___ un café.', 'pido', 'Ik bestel een koffie.', true, 'un café'),
+      BP('Ellos ___ sopa de pollo.', 'piden', 'Zij bestellen kippensoep.', true, 'sopa de pollo'),
+      BP('Ustedes ___ comer aquí.', 'pueden', 'Jullie kunnen hier eten.', false, 'comer'),
+      BP('¿___ ver el menú?', 'Puedo', 'Kan ik het menu zien?', false, 'ver'),
+      BP('¿Usted ___ la cuenta?', 'pide', 'Vraagt u om de rekening?', true, 'la cuenta')
+    ],
+    say: [['Yo pido un café.', 'Ik bestel een koffie.'], ['Ellos piden sopa de pollo.', 'Zij bestellen kippensoep.'], ['Ustedes pueden comer aquí.', 'Jullie kunnen hier eten.'], ['¿Puedo ver el menú?', 'Kan ik het menu zien?']]
+  });
+  {
+    const g = S.C.get('a1-07').grammar.find(x => /e of o in de stam/.test(x.t));
+    g.html += `
+<p>🍽 <b>Twijfel je tussen pedir en poder? Haal eerst de betekenis uit de zin.</b> Iets <b>bestellen</b> in een restaurant (un café, la cuenta, sopa) → <b>pedir</b> (i): <i>Yo pido un café.</i> Volgt er een <b>infinitief</b> (comer, pagar, ver) → <b>poder</b> (ue): <i>Ustedes pueden comer aquí.</i></p>`;
+  }
+
+  /* ❤️ gustan: dictee waarin het lidwoord het signaal is */
+  const DICT_G22 = '🎧 Schrijf de hele zin · let op het lidwoord: las/los = -n';
+  X('a1-06', {
+    ex: [
+      { t: 'dict', s: 'Me gustan los tacos.', nl: 'Ik hou van taco’s.', h: DICT_G22, x: 'los (-s) → gustan (-n).', fb: GUS19_FB, card: GUS22_CARD, tag: 'gustar' },
+      { t: 'dict', s: 'Me gusta el taco.', nl: 'Ik vind de taco lekker.', h: DICT_G22, x: 'el (geen -s) → gusta.', fb: GUS19_FB, card: GUS22_CARD, tag: 'gustar' },
+      { t: 'dict', s: 'Nos gustan las películas de terror.', nl: 'Wij houden van horrorfilms.', h: DICT_G22, x: 'las (-s) → gustan (-n).', fb: GUS19_FB, card: GUS22_CARD, tag: 'gustar' },
+      { t: 'dict', s: 'Le encantan los perros.', nl: 'Zij is dol op honden.', h: DICT_G22, x: 'los (-s) → encantan (-n).', fb: GUS19_FB.concat(GUS17_FB.slice(0, 1)), card: GUS22_CARD, tag: 'gustar' },
+      { t: 'dict', s: 'A mis padres les gustan las fiestas.', nl: 'Mijn ouders houden van feestjes.', h: DICT_G22, x: 'las (-s) → gustan (-n). A mis padres → les.', fb: GUS19_FB, card: GUS22_CARD, tag: 'gustar' }
+    ]
+  });
+
+  /* 🌮 vaste uitdrukkingen met en zonder lidwoord bij eten */
+  const VU = `<p>Sommige stukjes zeg je altijd op dezelfde manier. Leer ze als <b>één blok</b>:</p>
+<ul><li><b>tacos al pastor</b>: vaste naam van het gerecht, zonder «los» ervoor en altijd <b>al</b> (nooit <s>de pastor</s>).</li>
+<li><b>un plato de tacos · un vaso de agua · una taza de café</b>: na een hoeveelheid alleen <b>de</b>, géén lidwoord (nooit <s>de los tacos</s>, <s>del agua</s>).</li>
+<li><b>la roja</b>, <b>la verde</b>: wijs je één saus aan, dan blijft het lidwoord staan: <i>Solo <b>la</b> roja pica.</i></li>
+<li><b>Soy cocinero.</b> Beroep na ser: géén un/una.</li></ul>`;
+  S.C.get('a1-07').grammar.push({ t: 'Vaste blokken: al pastor, un plato de, un vaso de', es: 'Quiero tacos al pastor. Un vaso de agua, por favor.', html: VU,
+    table: [['zo zeg je het', 'niet'], ['tacos al pastor', 'los tacos de pastor'], ['un plato de tacos', 'un plato de los tacos'], ['un vaso de agua', 'un vaso del agua'], ['Solo la roja pica.', 'Solo roja pica.'], ['Soy cocinero.', 'Soy un cocinero.']],
+    sum: 'tacos al pastor · un plato de / un vaso de + zonder lidwoord · la roja · Soy cocinero' });
+  S.C.get('a1-02').grammar.push({ t: 'Vaste blokken zonder lidwoord (ook bij eten)', es: 'Soy médico. Un vaso de agua.', html: VU, sum: 'Soy médico · un vaso de agua · tacos al pastor' });
+  const VU_FB = [
+    { has: ['de los', 'del agua', 'de la sopa', 'del cafe'], tip: 'Na een hoeveelheid (un plato, un vaso, una taza) komt alleen <b>de</b>, zonder lidwoord: <b>un vaso de agua</b>, <b>un plato de tacos</b>.' },
+    { has: ['de pastor', 'a los pastor', 'los tacos al'], tip: '<b>Tacos al pastor</b> is de vaste naam: altijd <b>al</b>, en geen «los» ervoor als je ze bestelt.' }
+  ];
+  X('a1-07', {
+    ex: [
+      { t: 'cloze', s: 'Quiero tacos ___ pastor.', a: ['al'], o: ['al', 'de', 'a los'], nl: 'Ik wil tacos al pastor.', x: 'Vaste naam: tacos al pastor.', fb: VU_FB, tag: 'articles' },
+      { t: 'cloze', s: 'Un plato ___ tacos, por favor.', a: ['de'], o: ['de', 'de los', 'del'], nl: 'Een bord taco’s, alstublieft.', x: 'Na een hoeveelheid alleen de.', fb: VU_FB, tag: 'articles' },
+      { t: 'cloze', s: 'Un vaso ___ agua, por favor.', a: ['de'], o: ['de', 'del', 'de la'], nl: 'Een glas water, alstublieft.', x: 'Na een hoeveelheid alleen de.', fb: VU_FB, tag: 'articles' },
+      { t: 'cloze', s: '¿Cuál pica? —Solo ___ roja.', a: ['la'], o: ['la', 'una', 'lo'], nl: 'Welke is pittig? —Alleen de rode.', x: 'Je wijst één saus aan: la roja.', tag: 'articles' },
+      { t: 'mc', q: '«Ik ben kok.»', o: ['Soy cocinero.', 'Soy un cocinero.', 'Soy el cocinero.'], x: 'Beroep na ser: géén un/una.', tag: 'articles' },
+      { t: 'tr', nl: 'Ik wil tacos al pastor.', a: ['Quiero tacos al pastor.', 'Quiero unos tacos al pastor.', 'Yo quiero tacos al pastor.'], fb: VU_FB, tag: 'articles' },
+      { t: 'tr', nl: 'Een glas water, alstublieft.', a: ['Un vaso de agua, por favor.', 'Un vaso de agua por favor.'], fb: VU_FB, tag: 'articles' },
+      { t: 'tr', nl: 'Een bord taco’s, alstublieft.', a: ['Un plato de tacos, por favor.', 'Un plato de tacos por favor.'], fb: VU_FB, tag: 'articles' }
+    ],
+    say: [['Quiero tacos al pastor.', 'Ik wil tacos al pastor.'], ['Un plato de tacos, por favor.', 'Een bord taco’s, alstublieft.'], ['Un vaso de agua, por favor.', 'Een glas water, alstublieft.'], ['Solo la roja pica.', 'Alleen de rode is pittig.']]
+  });
+
+  /* 🕒 Es la / Son las: meerkeuze waarin alleen dat verschilt */
+  const ES_MC = (q, good, bad) => ({ t: 'mc', q, o: [good, bad], x: /^Es la/.test(good) ? 'Eén uur → Es la una.' : 'Twee uur of later → Son las.', fb: ESSON_FB, card: ESSON_CARD, tag: 'time' });
+  X('a1-05', {
+    ex: [
+      ES_MC('Hoe laat is het? 15:30', 'Son las tres y media.', 'Es las tres y media.'),
+      ES_MC('Hoe laat is het? 13:30', 'Es la una y media.', 'Son las una y media.'),
+      ES_MC('Hoe laat is het? 14:15', 'Son las dos y cuarto.', 'Es la dos y cuarto.'),
+      ES_MC('Hoe laat is het? 13:15', 'Es la una y cuarto.', 'Son la una y cuarto.')
+    ]
+  });
+
+  /* 🌶️ woordparen: eten + bijvoeglijk naamwoord */
+  X('a1-07', {
+    vocab: [
+      ['la salsa roja', 'de rode saus', '-a woord → -a: roja'], ['la cerveza oscura', 'het donkere bier', '-a woord → -a: oscura'],
+      ['la comida picante', 'het pittige eten', '⚠️ picante blijft gelijk (eindigt op -e)'], ['la sopa caliente', 'de hete soep', '⚠️ caliente blijft gelijk (eindigt op -e)']
+    ]
+  });
 })(window.SPT);
