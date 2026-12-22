@@ -1606,14 +1606,15 @@
     wrap.append(section('Advies van Lupe', adv));
     // voor de volgende update: herbeoordelingen + voorstellen van Lupe
     wrap.append(section('Voor de volgende update', updateCard(r)));
-    // terugkoppelen aan je coach
-    const text = M().asText(r);
-    wrap.append(section('Delen met je coach', h('div', { class: 'card' },
-      h('p', { class: 'small muted' }, 'Kopieer het rapport als tekst en plak het in je chat met je coach. Dan kunnen de lessen daarop worden aangepast.'),
+    // terugkoppelen aan je coach: één tekst met alles (goedgekeurde antwoorden + voorstellen van Lupe bovenaan, daarna het rapport)
+    const shareText = () => M().asText(M().report(repDays), { share: true });
+    const pre = h('pre', { class: 'small' }, shareText());
+    wrap.append(section('Delen met je coach', h('div', { class: 'card rep-share' },
+      h('p', { class: 'small muted' }, 'Eén tekst met alles: eerst de antwoorden die Lupe toch goed keurde en haar voorstellen voor de volgende update, daarna je fouten en zwakke punten. Plak hem in je chat met je coach, dan kan de app daarop worden verbeterd.'),
       h('div', { class: 'row gap wrap' },
-        h('button', { class: 'btn primary grow', type: 'button', onclick: () => shareReport(M().asText(M().report(repDays)), 'copy') }, '📋 Kopieer rapport'),
-        navigator.share ? h('button', { class: 'btn ghost grow', type: 'button', onclick: () => shareReport(M().asText(M().report(repDays)), 'share') }, '📤 Delen') : null),
-      h('details', { class: 'rep-text' }, h('summary', { class: 'small' }, 'Tekst bekijken'), h('pre', { class: 'small' }, text)))));
+        h('button', { class: 'btn primary grow', type: 'button', onclick: () => shareReport(shareText(), 'copy') }, '📋 Kopieer rapport'),
+        navigator.share ? h('button', { class: 'btn ghost grow', type: 'button', onclick: () => shareReport(shareText(), 'share') }, '📤 Delen') : null),
+      h('details', { class: 'rep-text' }, h('summary', { class: 'small' }, 'Tekst bekijken'), pre))));
     // laatste fouten
     if (r.recent.length) {
       wrap.append(section('Laatste fouten', h('div', { class: 'card' }, r.recent.map(e => h('details', { class: 'rep-recent' },
@@ -1634,7 +1635,7 @@
   /* Antwoorden die Lupe toch goed keurde (🤖 Toch goed?) en haar eigen voorstellen voor de volgende update. */
   function updateCard(r) {
     const card = h('div', { class: 'card rep-update' });
-    card.append(h('p', { class: 'small muted' }, 'Werd een vertaling fout gerekend en keurde Lupe hem toch goed (🤖 Toch goed?), dan staat hij hier. Ook Lupe zelf kan voorstellen wat er in de volgende update moet komen. Deel dit met je coach, dan kan de app verbeterd worden.'));
+    card.append(h('p', { class: 'small muted' }, 'Werd een vertaling fout gerekend en keurde Lupe hem toch goed (🤖 Toch goed?), dan staat hij hier. Ook Lupe zelf kan voorstellen wat er in de volgende update moet komen.'));
     if (r.fix.length) {
       card.append(h('h3', { class: 'rep-h' }, '✅ Toch goed volgens Lupe (' + r.fix.length + ')'));
       r.fix.slice(0, 12).forEach(e => {
@@ -1663,21 +1664,14 @@
           // eerst bijwerken: anders stelt Lupe dingen voor die in de nieuwste versie al verwerkt zijn
           if (await needsUpdate(box, btn, '✨ Nieuwe voorstellen')) return;
           btn.textContent = 'Lupe denkt na…';
-          try { const x = await M().proposeUpdate(); save(); draw(x); refreshTxt(); }
+          try { const x = await M().proposeUpdate(); save(); draw(x); const p = document.querySelector('.rep-share pre'); if (p) p.textContent = M().asText(M().report(repDays), { share: true }); }
           catch (e) { btn.disabled = false; btn.textContent = '✨ Probeer opnieuw'; S.toast('⚠️ ' + e.message, 4000); }
         };
         box.append(btn);
       }
     };
-    const pre = h('pre', { class: 'small' });
-    const refreshTxt = () => { pre.textContent = M().updateText(M().report(repDays)) || 'Nog niets om te delen.'; };
-    draw(r.update); refreshTxt();
-    const share = how => { const t = M().updateText(M().report(repDays)); if (!t) { S.toast('Nog niets om te delen.'); return; } shareReport(t, how); };
-    card.append(box,
-      h('div', { class: 'row gap wrap' },
-        h('button', { class: 'btn primary grow', type: 'button', onclick: () => share('copy') }, '📋 Kopieer voor de update'),
-        navigator.share ? h('button', { class: 'btn ghost grow', type: 'button', onclick: () => share('share') }, '📤 Delen') : null),
-      h('details', { class: 'rep-text' }, h('summary', { class: 'small' }, 'Tekst bekijken'), pre));
+    draw(r.update);
+    card.append(box, h('p', { class: 'small muted' }, '📋 Dit staat bovenaan de tekst bij «Delen met je coach» hieronder.'));
     return card;
   }
 
