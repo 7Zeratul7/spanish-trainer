@@ -2109,6 +2109,31 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   let err = null; try { await U2.publish(); } catch (e) { err = e.message; }
   ok(err && !/409/.test(err) && err !== U2.NO_RIGHT && /Opnieuw proberen/.test(err), 'update: blijft het misgaan, dan een begrijpelijke melding (geen tokenuitleg)');
 }
+{ // 📤 privé-rapport voor de dinsdag-update: alleen naar de PRIVÉ-repo, nooit naar de openbare
+  const mem = {}, ls = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+  const puts = []; let priv = true, exists = true;
+  const c = vm.createContext({ console, setTimeout, clearTimeout, localStorage: ls, atob, btoa, escape, unescape }); c.window = c; c.globalThis = c; c.self = c;
+  c.SPT = { course: { id: 'es-nl' }, Mistakes: { report: d => ({ d }), asText: (r, o) => 'Rapport van Profe Lupe\n- ser o estar [ser-estar]: «Yo soy cansado» → «Yo estoy cansado» ```' + (o.proposal === false ? '' : ' VOORSTEL') },
+    Sync: { FILE: 'f.json', readAll: async () => [], api: async (p, o = {}) => {
+      if (/^\/repos\/7Zeratul7\/spanish-trainer-rapport$/.test(p)) return exists ? { ok: true, status: 200, json: async () => ({ private: priv, default_branch: 'main' }) } : { ok: false, status: 404 };
+      if (o.method === 'PUT') { puts.push([p, JSON.parse(o.body)]); return { ok: true, status: 201 }; }
+      return { ok: false, status: 404 };
+    } } };
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/update.js'), 'utf8'), c, { filename: 'js/update.js' });
+  const U3 = c.SPT.Update;
+  await U3.publishReport();
+  const [pth, body] = puts[0] || [];
+  const txt = body ? Buffer.from(body.content, 'base64').toString() : '';
+  ok(puts.length === 1 && pth === '/repos/7Zeratul7/spanish-trainer-rapport/contents/rapport/es-nl.md' && body.branch === 'main' && !body.sha, 'privé-rapport: naar rapport/es-nl.md in de privé-repo');
+  ok(/Yo soy cansado/.test(txt) && /cursus: es-nl/.test(txt) && !/VOORSTEL/.test(txt) && (txt.match(/```/g) || []).length === 2 && U3.reportStatus().pushed > 0, 'privé-rapport: volledige rapporttekst zonder Lupe-voorstellen, codeblok blijft heel');
+  priv = false; puts.length = 0;
+  let err = null; try { await U3.publishReport(); } catch (e) { err = e.message; }
+  ok(err && /openbaar/.test(err) && !puts.length, 'privé-rapport: staat de opslag op openbaar, dan schrijft de app niets');
+  exists = false; err = null; try { await U3.publishReport(); } catch (e) { err = e.message; }
+  ok(err === U3.NO_PRIV && U3.reportStatus().error === U3.NO_PRIV && !puts.length, 'privé-rapport: opslag ontbreekt of geen recht → uitleg, niets geschreven');
+  ok(!/spanish-trainer\/contents\/rapport/.test(fs.readFileSync(path.join(root, 'js/update.js'), 'utf8')) && U3.PRIV_REPO !== U3.REPO, 'privé-rapport: nooit in de openbare repo');
+  ok(U3.reportPath('fr-nl') === 'rapport/fr-nl.md' && U3.reportPath('../x') === 'rapport/es-nl.md', 'privé-rapport: één bestand per cursus, veilig pad');
+}
 { // 🎭 cultuurmomenten: in elke cursus een stukje cultuur in de doeltaal, met uitleg (stap Toepassen + Naslag «Cultuur»)
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const files = [...html.matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]).filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));

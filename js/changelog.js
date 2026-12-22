@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.143.0', date: '2026-12-22',
+    nl: ['📤 Je Lupe-rapport staat nu vanzelf klaar voor de dinsdag-update, in je eigen privé-opslag. Claude bedenkt daar zelf de voorstellen: niet meer plakken, geen knop en geen AI-tegoed nodig.'],
+    es: [] },
   { v: '1.142.0', date: '2026-12-22',
     nl: ['🔤 Lupe-voorstellen 22 dec, derde set: bij la tarde, el tomate en cincuenta staan nu het lidwoord, een voorbeeldzin en een spellingtip. Nieuw spellingdictee (cerveza, empiezo, siempre, bicicleta, cuatro) met een tip bij precies jouw spelfout, en cincuenta ↔ quince en cuatro ↔ cuarto als meerkeuze.', '🙏 ¿Me puede traer la cuenta? Nieuwe uitleg in La comida: me staat vóór puede of vast achter de infinitief (¿Puede traerme…?, ook goed), nooit ertussen. Met 5 woordtegelzinnen voor beleefde verzoeken in het restaurant.'],
     es: ['🔤 Palabras con artículo y ejemplo: la tarde, el tomate, cincuenta. Dictado de ortografía y cincuenta ↔ quince, cuatro ↔ cuarto.', '🙏 ¿Me puede traer la cuenta? o ¿Puede traerme la cuenta?, nunca «puede me traer».'] },

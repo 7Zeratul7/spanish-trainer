@@ -87,3 +87,27 @@ Mark wil dat nieuwe video's bij zijn niveau passen (niet veel C2 terwijl hij op 
 - Geen titels of uitslagen (openbare repo).
 - **Voor de routine:** maak nieuwe video's en verhalen vooral op het niveau van `nu` en waar `gezien` dicht bij `totaal` komt;
   één niveau hoger mag, verder omhoog alleen als de lagere niveaus goed gevuld zijn.
+
+## Privé-rapport van Lupe (sinds 2026-12-22)
+
+Mark wil niet meer zelf het rapport plakken of op «✨ Nieuwe voorstellen» drukken (dat kost API-tegoed). De app zet
+daarom het **volledige rapport** (fouten mét zinnen, zwakke punten, goedgekeurde antwoorden, geprobeerde strategieën,
+wat al verwerkt is) in een **privé-repo**, en de routine bedenkt zelf de voorstellen.
+
+- repo **`7Zeratul7/spanish-trainer-rapport`** (privé), bestand **`rapport/<cursus>.md`** (bv. `rapport/es-nl.md`), standaardbranch
+- dezelfde tekst als de prompt van `proposeUpdate()` in js/mistakes.js: `asText(report(90), { advice: true, proposal: false })`
+- alleen het hoofdprofiel, één keer per dag vanzelf (en met de knop «📤 Nu klaarzetten» in `#/rapport`)
+- de app schrijft niets als die repo openbaar is, en zet dit **nooit** in de openbare repo of op branch `app-data`
+- zinnen van anderen komen er nooit in, ook niet bij «iedereen» (die staan alleen samengeteld in `wekelijkse-update.json`)
+
+**Voor de routine:**
+
+1. Lees het rapport (de repo moet aan de sessie gekoppeld zijn):
+   `gh api repos/7Zeratul7/spanish-trainer-rapport/contents/rapport/es-nl.md --jq .content | base64 -d`
+   Ontbreekt het of is `bijgewerkt` ouder dan 14 dagen: gebruik alleen `wekelijkse-update.json`.
+2. Bedenk zelf 3–6 voorstellen zoals de prompt van `proposeUpdate()` (js/mistakes.js) voorschrijft: «✔ al verwerkt»
+   en «vóór vX, negeren» niet opnieuw; bij hardnekkige onderwerpen een andere leerstrategie, niet meer van hetzelfde;
+   uitzonderingen altijd als uitzondering met reden benoemen. Controleer elk voorstel zelf (Lupe-voorstellen kloppen niet altijd).
+3. Verwerk ze zoals een ronde Lupe-voorstellen (content/oefeningen-plus.js, `fb`-tips, beslisregels) en zet ze in
+   `S.reworked` met `date` ≈ merge-tijd, zodat ze volgende week als «✔ al verwerkt» in het rapport staan.
+4. Zet de zinnen uit het rapport niet in PR-teksten, commits of de openbare repo, behalve als lesstof (gecorrigeerd).
