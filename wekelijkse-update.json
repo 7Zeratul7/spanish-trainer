@@ -1,8 +1,8 @@
 {
   "versie": 1,
-  "keuze": "iedereen",
-  "bijgewerkt": "2026-12-22T01:39:10.703Z",
-  "app": "1.138.3",
+  "keuze": "ik",
+  "bijgewerkt": "2026-12-22T01:59:35.505Z",
+  "app": "1.139.1",
   "ik": [
     {
       "cursus": "es-nl",
@@ -179,64 +179,5 @@
       "kaarten": []
     }
   ],
-  "anderen": {
-    "mensen": 1,
-    "cursussen": [
-      {
-        "cursus": "nl-es",
-        "leerlingen": 1,
-        "actief30": 1,
-        "zwak": [
-          {
-            "tag": "nl-zijn",
-            "label": "nl-zijn",
-            "leerlingen": 1,
-            "gemPct": 36,
-            "fouten30": 7
-          },
-          {
-            "tag": "nl-pron",
-            "label": "nl-pron",
-            "leerlingen": 1,
-            "gemPct": 50,
-            "fouten30": 4
-          },
-          {
-            "tag": "nl-q",
-            "label": "nl-q",
-            "leerlingen": 1,
-            "gemPct": 67,
-            "fouten30": 1
-          }
-        ],
-        "kaarten": [
-          {
-            "id": "x|nl-a1-01|0",
-            "leerlingen": 1,
-            "fout": 1
-          },
-          {
-            "id": "x|nl-a1-01|3",
-            "leerlingen": 1,
-            "fout": 1
-          },
-          {
-            "id": "x|nl-a1-01|7",
-            "leerlingen": 1,
-            "fout": 1
-          },
-          {
-            "id": "x|nl-a1-01|8",
-            "leerlingen": 1,
-            "fout": 1
-          },
-          {
-            "id": "x|nl-a1-01|13",
-            "leerlingen": 1,
-            "fout": 1
-          }
-        ]
-      }
-    ]
-  }
+  "anderen": null
 }
