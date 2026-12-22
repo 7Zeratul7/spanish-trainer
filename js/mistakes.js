@@ -284,6 +284,8 @@
     lines.push(`Lesniveau: ${p.level || '?'}${p.cur ? ' (' + p.cur.title + ')' : ''} · laatste ${r.days} dagen · ${r.total} fouten in gesprekken${r.prev ? ' (periode ervoor: ' + r.prev + ')' : ''} · ${r.exTotal || 0} fouten in oefeningen`);
     lines.push(`App ${((typeof self !== 'undefined' && self.SPT_VERSION) || {}).number || '?'} · cursus ${S.course.id || '?'}`);
     const les = u => u ? ' — les: ' + u.level + ' ' + u.title + ' (' + u.id + ')' : '';
+    // delen met de coach (opt.share): goedgekeurde antwoorden en voorstellen van Lupe bovenaan, zodat ze er altijd in staan, ook als een lange tekst onderweg wordt afgekapt
+    if (opt.share && opt.update !== false) { const u = updateText(r, opt); if (u) lines.push('', u, '', '— Rapport —'); }
     if (!r.total) lines.push('', 'Nog geen fouten uit gesprekken genoteerd.');
     let hidden = 0;
     const topics = r.topics.filter(t => settled(t.tag) ? (hidden++, false) : true);
@@ -325,10 +327,15 @@
     if (stx) lines.push('', stx);
     if ((S.reworked || []).length && opt.done !== false) {
       lines.push('', `Al verwerkt in eerdere updates van de app (niet opnieuw voorstellen, tenzij er ná die datum nieuwe fouten zijn)${hidden ? '. ' + hidden + ' punten hierboven weggelaten: al verwerkt en sindsdien geen nieuwe fouten' : ''}:`);
-      S.reworked.forEach(x => lines.push(`- v${x.v} (${fmtD(since(x))}) ${x.tag ? '[' + x.tag + ']' + (x.unit ? ' ' + x.unit : '') : (x.ids || []).join(', ')}: ${x.what}`));
+      // bij delen alleen de verwerkte punten die bij iets in dit rapport horen; de rest kent de coach uit de app (S.reworked)
+      const sofar = lines.join('\n');
+      const rel = x => x.tag ? sofar.includes('[' + x.tag + ']') : (x.ids || []).some(id => sofar.includes(id));
+      const list = opt.share ? S.reworked.filter(rel) : S.reworked;
+      list.forEach(x => lines.push(`- v${x.v} (${fmtD(since(x))}) ${x.tag ? '[' + x.tag + ']' + (x.unit ? ' ' + x.unit : '') : (x.ids || []).join(', ')}: ${x.what}`));
+      if (list.length < S.reworked.length) lines.push(`- … en nog ${S.reworked.length - list.length} eerder verwerkte punten die niet in dit rapport voorkomen (weggelaten om de tekst kort te houden).`);
     }
     if (r.advice && r.advice.text && opt.advice !== false) lines.push('', NM('Advies van Lupe') + ' (' + fmtD(r.advice.t) + '):', r.advice.text.replace(/\*\*/g, ''));
-    if (opt.update !== false) { const u = updateText(r, opt); if (u) lines.push('', u); }
+    if (opt.update !== false && !opt.share) { const u = updateText(r, opt); if (u) lines.push('', u); }
     return lines.join('\n');
   }
   /** Het deel voor de volgende update van de app: herbeoordelingen + voorstellen van Lupe. */

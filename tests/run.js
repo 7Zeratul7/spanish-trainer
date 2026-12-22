@@ -1075,6 +1075,14 @@ await micTests();
     ok(hd.some(x => x.id === 'x|a1-04|5' && x.unit === 'a1-04' && x.f === 4 && x.a), 'oefenfouten: vaak fout uit de herhaling, met antwoord');
     ok(Mi.asText(Mi.report(30)).includes('[x|a1-04|5]'), 'oefenfouten: vaak fout staat in de tekst');
     ok(Mi.asText(Mi.report(30)).includes('✔ al verwerkt in v') && Mi.asText(Mi.report(30)).includes('Al verwerkt in eerdere updates'), 'verwerkt: Lupe ziet wat al in de app zit');
+    { // delen met de coach: één tekst, voorstellen + goedgekeurde antwoorden bovenaan, verwerkte lijst ingekort
+      const L = St.state.lupe, U0 = L.update; L.update = { t: Date.now(), text: '- **Testvoorstel** (oefening)' };
+      const full = Mi.asText(Mi.report(30)), sh = Mi.asText(Mi.report(30), { share: true });
+      const iu = sh.indexOf('Testvoorstel'), ir = sh.indexOf('— Rapport —');
+      ok(iu > 0 && ir > iu && sh.indexOf('Testvoorstel', iu + 1) < 0, 'delen: voorstellen van Lupe staan één keer bovenaan');
+      ok(sh.length < full.length && sh.includes('eerder verwerkte punten die niet in dit rapport voorkomen'), 'delen: lijst «al verwerkt» ingekort');
+      L.update = U0;
+    }
     ok((S.reworked || []).every(x => (x.tag ? S.C.TAGS[x.tag] && S.C.get(x.unit) : x.ids.every(id => { const [k, a, b] = id.split('|'); return k === 'c' ? !!S.conj.table(a, b) : k === 'x' ? !!(S.C.get(a) && S.C.get(a).ex[+b]) : !!(S.C.get(a) && S.C.word(S.C.get(a), +b)); })) && /^\d{4}-\d\d-\d\d(T\d\d:\d\d:\d\dZ)?$/.test(x.date)), 'verwerkt: tags, units en woorden bestaan');
     { // Lupe 27 nov, negende ronde: gerichte tip bij een bekende fout + nieuwe antwoorden
       const u4b = S.C.get('a1-04'), T = S.Gen.tipFor, f = (s) => u4b.ex.find(e => (e.s === s || e.nl === s) && (e.fb || !/centro de la ciudad|Salvador/.test(s)));
