@@ -75,9 +75,12 @@
   const b64 = s => btoa(unescape(encodeURIComponent(s)));
   const unb64 = s => decodeURIComponent(escape(atob(String(s).replace(/\s/g, ''))));
   const NO_RIGHT = 'Het token mag nog niet in de repo schrijven. Geef het op GitHub ook «Contents: Read and write» voor spanish-trainer.';
+  const BUSY_ELSEWHERE = 'Het bestand werd net ook ergens anders bijgewerkt. Tik op «Opnieuw proberen».';
+  // Altijd vers ophalen: de browser bewaart dit antwoord anders tot een minuut, en met een oude sha weigert GitHub het opslaan (409).
   async function remote() {
-    const res = await S.Sync.api('/repos/' + REPO + '/contents/' + PATH + '?ref=' + BRANCH);
+    const res = await S.Sync.api('/repos/' + REPO + '/contents/' + PATH + '?ref=' + BRANCH, { cache: 'no-store' });
     if (res.status === 404) return null;
+    if (res.status === 401 || res.status === 403) throw new Error(NO_RIGHT);
     if (!res.ok) throw new Error('GitHub-fout ' + res.status);
     const j = await res.json();
     let data = null; try { data = JSON.parse(unb64(j.content || '')); } catch (e) { /* kapot bestand: overschrijven */ }
@@ -96,17 +99,22 @@
   }
   async function push(body) {
     await ensureBranch();
-    const cur = await remote().catch(() => null);
-    const res = await S.Sync.api('/repos/' + REPO + '/contents/' + PATH, { method: 'PUT', body: JSON.stringify({
-      message: 'Wekelijkse update: ' + (body.keuze === 'iedereen' ? 'iedereen' : 'alleen ik') + ' (vanuit de app)',
-      content: b64(JSON.stringify(body, null, 2) + '\n'), branch: BRANCH, sha: cur ? cur.sha : undefined }) });
-    if (res.status === 403 || res.status === 404 || res.status === 401) throw new Error(NO_RIGHT);
-    if (!res.ok) throw new Error('GitHub-fout ' + res.status);
+    // 409/422 = de sha klopt niet meer (ander apparaat, twee keer snel omgezet): opnieuw ophalen en nog eens proberen.
+    for (let poging = 1; ; poging++) {
+      const cur = await remote();
+      const res = await S.Sync.api('/repos/' + REPO + '/contents/' + PATH, { method: 'PUT', body: JSON.stringify({
+        message: 'Wekelijkse update: ' + (body.keuze === 'iedereen' ? 'iedereen' : 'alleen ik') + ' (vanuit de app)',
+        content: b64(JSON.stringify(body, null, 2) + '\n'), branch: BRANCH, sha: cur ? cur.sha : undefined }) });
+      if (res.ok) return;
+      if (res.status === 403 || res.status === 404 || res.status === 401) throw new Error(NO_RIGHT);
+      if ((res.status === 409 || res.status === 422) && poging < 3) { await new Promise(r => setTimeout(r, 600 * poging)); continue; }
+      throw new Error(res.status === 409 || res.status === 422 ? BUSY_ELSEWHERE : 'GitHub-fout ' + res.status);
+    }
   }
 
-  let busy = null;
+  let busy = null, again = false;
   const Update = {
-    REPO, BRANCH, PATH, digest, build,
+    REPO, BRANCH, PATH, NO_RIGHT, digest, build,
     /** Alleen voor het account waarop de repo staat: de routine leest alleen deze repo. */
     available: () => !!(S.Sync && S.Sync.enabled() && OWNERS.includes(String(S.Sync.status().login || '').toLowerCase())),
     scope: () => cfg.scope === 'iedereen' ? 'iedereen' : 'ik',
@@ -115,13 +123,17 @@
     set(scope) { cfg.scope = scope === 'iedereen' ? 'iedereen' : 'ik'; cfg.t = Date.now(); writeLocal(cfg); return Update.publish(); },
     /** Zwakke punten verzamelen en wekelijkse-update.json bijwerken. */
     publish() {
-      if (busy) return busy;
+      // Al bezig (bv. twee keer snel omgezet)? Dan daarna nog één keer, zodat de laatste keuze op GitHub komt.
+      if (busy) { again = true; return busy; }
       cfg.tried = Date.now(); writeLocal(cfg);
       busy = (async () => {
-        const all = await S.Sync.readAll();
-        await push(build(Update.scope(), all, S.Sync.FILE));
+        do {
+          again = false;
+          const all = await S.Sync.readAll();
+          await push(build(Update.scope(), all, S.Sync.FILE));
+        } while (again);
         cfg.pushed = Date.now(); cfg.error = ''; writeLocal(cfg);
-      })().catch(e => { cfg.error = e.message; writeLocal(cfg); throw e; }).finally(() => { busy = null; });
+      })().catch(e => { again = false; throw e; }).catch(e => { cfg.error = e.message; writeLocal(cfg); throw e; }).finally(() => { busy = null; });
       return busy;
     },
     /** Keuze van een ander apparaat overnemen als die nieuwer is. */
@@ -135,7 +147,7 @@
     init() {
       if (!Update.available() || !S.Profiles || S.Profiles.activeId() !== S.Profiles.MAIN) return;
       setTimeout(() => {
-        Update.pull().catch(() => false).then(() => { if (Date.now() - Math.max(cfg.pushed || 0, cfg.tried || 0) > 20 * 3600e3) Update.publish().catch(() => {}); });
+        Update.pull().catch(() => false).then(() => { if (cfg.error || Date.now() - Math.max(cfg.pushed || 0, cfg.tried || 0) > 20 * 3600e3) Update.publish().catch(() => {}); });
       }, 20000);
     }
   };

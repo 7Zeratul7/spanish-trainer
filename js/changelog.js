@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.138.4', date: '2026-12-22',
+    nl: ['Wekelijkse update: geen «GitHub-fout 409» meer bij snel omzetten of twee apparaten. De app haalt het bestand vers op en probeert het opnieuw; bij een andere fout dan tokenrechten staat er een knop «Opnieuw proberen».'],
+    es: [] },
   { v: '1.138.3', date: '2026-12-22',
     nl: ['In het Rapport van Lupe deel je nu alles met één knop: de antwoorden die Lupe toch goed keurde en haar voorstellen voor de volgende update staan bovenaan de tekst bij «Delen met je coach», daarna het rapport. De lange lijst «al verwerkt» is ingekort tot de punten die bij dit rapport horen.'],
     es: ['En el reporte de Lupe ahora compartes todo con un solo botón: las respuestas que Lupe aceptó y sus propuestas para la próxima actualización aparecen al principio del texto en «Compartir con tu coach», después el reporte. La larga lista de puntos ya resueltos se acortó a los que tienen que ver con este reporte.'] },
