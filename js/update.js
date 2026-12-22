@@ -87,14 +87,19 @@
   const NO_RIGHT = 'Het token mag nog niet in de repo schrijven. Geef het op GitHub ook «Contents: Read and write» voor spanish-trainer.';
   const BUSY_ELSEWHERE = 'Het bestand werd net ook ergens anders bijgewerkt. Tik op «Opnieuw proberen».';
   // Altijd vers ophalen: de browser bewaart dit antwoord anders tot een minuut, en met een oude sha weigert GitHub het opslaan (409).
-  async function remote() {
-    const res = await S.Sync.api('/repos/' + REPO + '/contents/' + PATH + '?ref=' + BRANCH, { cache: 'no-store' });
+  async function remoteAt(repo, path, branch, noRight) {
+    const res = await S.Sync.api('/repos/' + repo + '/contents/' + path + (branch ? '?ref=' + branch : ''), { cache: 'no-store' });
     if (res.status === 404) return null;
-    if (res.status === 401 || res.status === 403) throw new Error(NO_RIGHT);
+    if (res.status === 401 || res.status === 403) throw new Error(noRight);
     if (!res.ok) throw new Error('GitHub-fout ' + res.status);
     const j = await res.json();
-    let data = null; try { data = JSON.parse(unb64(j.content || '')); } catch (e) { /* kapot bestand: overschrijven */ }
+    let data = null; try { data = unb64(j.content || ''); } catch (e) { /* kapot bestand: overschrijven */ }
     return { sha: j.sha, data };
+  }
+  async function remote() {
+    const r = await remoteAt(REPO, PATH, BRANCH, NO_RIGHT);
+    if (r) { try { r.data = JSON.parse(r.data); } catch (e) { r.data = null; } }
+    return r;
   }
   // De branch app-data bestaat nog niet: maak hem vanaf main (alleen de eerste keer).
   async function ensureBranch() {
@@ -107,24 +112,55 @@
     if (c.status === 403 || c.status === 404 || c.status === 401) throw new Error(NO_RIGHT);
     if (!c.ok && c.status !== 422) throw new Error('GitHub-fout ' + c.status); // 422 = bestaat al
   }
-  async function push(body) {
-    await ensureBranch();
-    // 409/422 = de sha klopt niet meer (ander apparaat, twee keer snel omgezet): opnieuw ophalen en nog eens proberen.
+  /** Eén bestand opslaan. 409/422 = de sha klopt niet meer (ander apparaat, twee keer snel omgezet): opnieuw ophalen en nog eens proberen. */
+  async function putFile(repo, path, branch, text, message, noRight) {
     for (let poging = 1; ; poging++) {
-      const cur = await remote();
-      const res = await S.Sync.api('/repos/' + REPO + '/contents/' + PATH, { method: 'PUT', body: JSON.stringify({
-        message: 'Wekelijkse update: ' + (body.keuze === 'iedereen' ? 'iedereen' : 'alleen ik') + ' (vanuit de app)',
-        content: b64(JSON.stringify(body, null, 2) + '\n'), branch: BRANCH, sha: cur ? cur.sha : undefined }) });
+      const cur = await remoteAt(repo, path, branch, noRight);
+      const res = await S.Sync.api('/repos/' + repo + '/contents/' + path, { method: 'PUT', body: JSON.stringify({
+        message, content: b64(text), branch: branch || undefined, sha: cur ? cur.sha : undefined }) });
       if (res.ok) return;
-      if (res.status === 403 || res.status === 404 || res.status === 401) throw new Error(NO_RIGHT);
+      if (res.status === 403 || res.status === 404 || res.status === 401) throw new Error(noRight);
       if ((res.status === 409 || res.status === 422) && poging < 3) { await new Promise(r => setTimeout(r, 600 * poging)); continue; }
       throw new Error(res.status === 409 || res.status === 422 ? BUSY_ELSEWHERE : 'GitHub-fout ' + res.status);
     }
   }
+  async function push(body) {
+    await ensureBranch();
+    await putFile(REPO, PATH, BRANCH, JSON.stringify(body, null, 2) + '\n', 'Wekelijkse update: ' + (body.keuze === 'iedereen' ? 'iedereen' : 'alleen ik') + ' (vanuit de app)', NO_RIGHT);
+  }
+
+  /* ---------- 📋 privé-rapport voor de dinsdag-update (Mark 2026-12-22) ----------
+     Het volledige Lupe-rapport (fouten mét zinnen, zwakke punten, wat al verwerkt is) gaat naar een PRIVÉ-repo,
+     zodat Claude in de dinsdag-update zelf de voorstellen bedenkt: geen plakken, geen knop, geen API-tegoed.
+     Nooit naar de openbare repo. Alleen het hoofdprofiel (Marks eigen gegevens), nooit zinnen van anderen. */
+  const PRIV_REPO = OWNER + '/spanish-trainer-rapport';
+  const NO_PRIV = 'De privé-opslag «spanish-trainer-rapport» is nog niet bereikbaar: hij bestaat nog niet, of je token mag er nog niet in schrijven.';
+  const PUBLIC_PRIV = '«spanish-trainer-rapport» staat op openbaar. Zet hem op GitHub op privé; tot dan zet de app er niets in.';
+  const reportPath = cursus => 'rapport/' + (/^[a-z]{2}-[a-z]{2}$/.test(cursus || '') ? cursus : 'es-nl') + '.md';
+  /** De tekst van het privé-rapport: dezelfde tekst die Lupe krijgt bij «✨ Nieuwe voorstellen», met een kop erboven. */
+  function reportText(now = Date.now()) {
+    const M = S.Mistakes, app = ((typeof self !== 'undefined' && self.SPT_VERSION) || {}).number || '';
+    const body = M.asText(M.report(90), { advice: true, proposal: false });
+    return ['<!-- Automatisch klaargezet door de app (js/update.js). Uitleg: docs/wekelijkse-update.md -->',
+      '# Rapport voor de dinsdag-update', '',
+      '- bijgewerkt: ' + new Date(now).toISOString(), '- app: ' + app, '- cursus: ' + ((S.course && S.course.id) || 'es-nl'), '- profiel: hoofdprofiel', '',
+      '```text', body.replace(/```/g, '´´´'), '```', ''].join('\n');
+  }
+  async function pushReport(now = Date.now()) {
+    // eerst kijken of de privé-repo er is en echt privé is
+    const r = await S.Sync.api('/repos/' + PRIV_REPO, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status === 404 || r.status === 401 || r.status === 403 ? NO_PRIV : 'GitHub-fout ' + r.status);
+    const j = await r.json().catch(() => ({}));
+    if (!j || j.private !== true) throw new Error(PUBLIC_PRIV);
+    await putFile(PRIV_REPO, reportPath(S.course && S.course.id), j.default_branch || '', reportText(now), 'Rapport bijgewerkt (vanuit de app)', NO_PRIV);
+  }
+  let rep = (() => { try { return Object.assign({ pushed: 0, tried: 0, error: '' }, JSON.parse(localStorage.getItem(KEY + '.rapport') || '{}')); } catch (e) { return { pushed: 0, tried: 0, error: '' }; } })();
+  const saveRep = () => { try { localStorage.setItem(KEY + '.rapport', JSON.stringify(rep)); } catch (e) { /* opslag vol of geblokkeerd */ } };
+  let repBusy = null;
 
   let busy = null, again = false;
   const Update = {
-    REPO, BRANCH, PATH, NO_RIGHT, digest, build, videos,
+    REPO, BRANCH, PATH, NO_RIGHT, PRIV_REPO, NO_PRIV, digest, build, videos, reportText, reportPath,
     /** Alleen voor het account waarop de repo staat: de routine leest alleen deze repo. */
     available: () => !!(S.Sync && S.Sync.enabled() && OWNERS.includes(String(S.Sync.status().login || '').toLowerCase())),
     scope: () => cfg.scope === 'iedereen' ? 'iedereen' : 'ik',
@@ -146,6 +182,15 @@
       })().catch(e => { again = false; throw e; }).catch(e => { cfg.error = e.message; writeLocal(cfg); throw e; }).finally(() => { busy = null; });
       return busy;
     },
+    /** Privé-rapport: status en meteen klaarzetten (knop in #/rapport en één keer per dag vanzelf). */
+    reportStatus: () => Object.assign({}, rep, { busy: !!repBusy }),
+    publishReport() {
+      if (repBusy) return repBusy;
+      rep.tried = Date.now(); saveRep();
+      repBusy = pushReport().then(() => { rep.pushed = Date.now(); rep.error = ''; saveRep(); })
+        .catch(e => { rep.error = e.message; saveRep(); throw e; }).finally(() => { repBusy = null; });
+      return repBusy;
+    },
     /** Keuze van een ander apparaat overnemen als die nieuwer is. */
     async pull() {
       const r = await remote();
@@ -158,6 +203,8 @@
       if (!Update.available() || !S.Profiles || S.Profiles.activeId() !== S.Profiles.MAIN) return;
       setTimeout(() => {
         Update.pull().catch(() => false).then(() => { if (cfg.error || Date.now() - Math.max(cfg.pushed || 0, cfg.tried || 0) > 20 * 3600e3) Update.publish().catch(() => {}); });
+        // privé-rapport: één keer per dag (de update is wekelijks); na een fout ook hooguit één keer per dag opnieuw
+        if (S.Mistakes && Date.now() - Math.max(rep.pushed || 0, rep.tried || 0) > 20 * 3600e3) Update.publishReport().catch(() => {});
       }, 20000);
     }
   };

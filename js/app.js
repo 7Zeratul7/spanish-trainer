@@ -1665,7 +1665,7 @@
     // delen met je coach, in hetzelfde vak: één tekst met alles (goedgekeurde antwoorden + voorstellen bovenaan, daarna het rapport)
     const shareText = () => M().asText(M().report(repDays), { share: true });
     const pre = h('pre', { class: 'small' }, shareText());
-    card.append(box, h('div', { class: 'rep-share' },
+    card.append(box, reportReady(), h('div', { class: 'rep-share' },
       h('h3', { class: 'rep-h' }, '📋 Delen met je coach'),
       h('p', { class: 'small muted' }, 'Eén tekst met alles: eerst de antwoorden die Lupe toch goed keurde en haar voorstellen voor de volgende update, daarna je fouten en zwakke punten. Plak hem in je chat met je coach, dan kan de app daarop worden verbeterd.'),
       h('div', { class: 'row gap wrap' },
@@ -2539,6 +2539,33 @@
     };
     draw();
     return card;
+  }
+  /* 📤 Privé-rapport voor de dinsdag-update (js/update.js): de app zet het rapport zelf klaar, Claude bedenkt de voorstellen.
+     Alleen voor het hoofdprofiel op Marks account (dezelfde voorwaarde als de schakelaar). */
+  function reportReady() {
+    const Up = S.Update;
+    if (!Up || !Up.available() || !S.Profiles || S.Profiles.activeId() !== S.Profiles.MAIN) return null;
+    const box = h('div', { class: 'rep-ready' });
+    const go = () => { Up.publishReport().then(() => S.toast('📤 Rapport klaargezet voor de dinsdag-update')).catch(() => {}).finally(draw); draw(); };
+    const draw = () => {
+      const s = Up.reportStatus();
+      box.innerHTML = '';
+      box.append(h('h3', { class: 'rep-h' }, '📤 Klaar voor de dinsdag-update'));
+      box.append(h('p', { class: 'small muted' }, 'De app zet dit rapport elke dag vanzelf in je eigen privé-opslag op GitHub. Elke dinsdag leest Claude het en bedenkt zelf de voorstellen. Je hoeft niets te plakken, niet op «✨ Nieuwe voorstellen» te drukken en er geen AI-tegoed voor te gebruiken.'));
+      box.append(s.busy ? h('small', { class: 'muted' }, '🔄 Rapport klaarzetten…')
+        : s.error ? h('small', { class: 'warn' }, '⚠️ ' + s.error)
+        : s.pushed ? h('small', { class: 'muted' }, '✅ Klaargezet ' + ago(s.pushed) + '.')
+        : h('small', { class: 'muted' }, 'Nog niet klaargezet.'));
+      if (s.error === Up.NO_PRIV) box.append(h('details', { class: 'small upd-help' }, h('summary', null, 'Wat moet ik nog doen?'),
+        h('ol', null,
+          h('li', null, 'Er moet op GitHub een privé-opslag ', h('b', null, 'spanish-trainer-rapport'), ' zijn. Claude kan die voor je aanmaken, of je maakt hem zelf ', h('a', { href: 'https://github.com/new?name=spanish-trainer-rapport&visibility=private', target: '_blank', rel: 'noopener' }, 'hier'), ' aan (kies «Private»).'),
+          h('li', null, 'Open ', h('a', { href: 'https://github.com/settings/personal-access-tokens', target: '_blank', rel: 'noopener' }, 'Fine-grained tokens'), ' en kies het token dat je voor synchroniseren gebruikt.'),
+          h('li', null, 'Voeg bij ', h('b', null, 'Repository access'), ' ook ', h('b', null, 'spanish-trainer-rapport'), ' toe (naast spanish-trainer). «Contents: Read and write» staat er al; sla op. Het token zelf blijft hetzelfde.'),
+          h('li', null, 'Kom terug en tik op ', h('b', null, 'Nu klaarzetten'), '.'))));
+      if (!s.busy) box.append(h('button', { class: 'btn ghost small', type: 'button', onclick: go }, s.error ? 'Opnieuw proberen' : '📤 Nu klaarzetten'));
+    };
+    draw();
+    return box;
   }
   /* Schakelaar «Wekelijkse update: alleen ik / iedereen» (js/update.js). Staat bij «Overzicht van iedereen». */
   function updateSwitch() {
