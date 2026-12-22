@@ -2011,6 +2011,20 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   const t = S.Gen.stepSession(S.C.get('a1-04'), 'test').items.find(i => i.src);
   ok(t && t.src.reading && t.skill === 'read' && S.Gen.stepSession(S.C.get('a1-04'), 'read').items.slice(1).some(i => i.skill === 'read' && i.kind === 'mc'), 'tekst naast vraag: leesvragen herkenbaar (src of skill read)');
 }
+{ // 🧭 Kijken en zeggen bij ser/estar (Lupe 22 dec): gevoel = está, beroep/vlag = es, speld = está, feest = es (uitzondering)
+  const P = S.Pic, old = S.course; S.course = { target: 'es', ui: 'nl' };
+  const its = P.serEstarItems(8);
+  ok(its.length === 8 && its.every(i => i.tag === 'ser-estar' && i.x && !/undefined|</.test(i.x)), 'plaatjes ser/estar: 8 vragen met uitleg in platte tekst');
+  ok(its.every(i => i.kind !== 'type' || (i.sentence.split('___').length === 2 && /^(Es|Está|está)$/.test(i.answers[0]) && !/___tá/.test(i.sentence))), 'plaatjes ser/estar: typvragen met één gat voor es/está');
+  ok(its.every(i => i.kind !== 'mc' || (i.options.includes(i.answer) && new Set(i.options).size === i.options.length)), 'plaatjes ser/estar: meerkeuze met het goede antwoord en geen dubbele keuzes');
+  ok(its.some(i => /fiesta es/.test(i.answer || '') && /Uitzondering/.test(i.x) && /Reden/.test(i.x)), 'plaatjes ser/estar: feest = es als uitzondering met reden');
+  ok(P.has('ser-estar') && /Uitzondering/.test(P.intro('ser-estar')) && P.byKey('se:cansado:lucia').includes('cansada') && P.byKey('se:bestaatniet:x') === '', 'plaatjes ser/estar: strategie, uitleg en vaste plaatjes (picKey)');
+  const fx = S.C.get('a1-04').ex.filter(e => e.picKey);
+  ok(fx.length >= 6 && fx.every(e => P.byKey(e.picKey)), 'plaatjes ser/estar: vaste oefeningen in a1-04 hebben een bestaand plaatje');
+  ok(/subjuntivo/.test(S.Gen.tipFor('piense', S.stemFb('pensar', 'piensa'))) && /klinker/.test(S.Gen.tipFor('sirvs', S.stemFb('servir', 'sirves'))), 'stamwisselaars: tip bij piense en sirvs');
+  ok(/ustedes/.test(S.Gen.tipFor('vosotros', S.C.get('a1-01').ex.find(e => e.q === 'Hoe zeg je «jullie» in Latijns-Amerika?').fb)), 'jullie = ustedes: tip bij vosotros');
+  S.course = old;
+}
 { // 🖼️ Kijken en zeggen (js/plaatjes.js): klok en straatje
   const P = S.Pic;
   const T = [[15, 30, 'Son las tres y media.'], [13, 15, 'Es la una y cuarto.'], [15, 45, 'Son las cuatro menos cuarto.'], [12, 45, 'Es la una menos cuarto.'], [0, 0, 'Son las doce.'], [20, 50, 'Son las nueve menos diez.'], [9, 20, 'Son las nueve y veinte.'], [1, 0, 'Es la una.']];

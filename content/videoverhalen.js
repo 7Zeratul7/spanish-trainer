@@ -941,6 +941,33 @@
           { q: 'Hoeveel gaat Diego vandaag verliezen?', o: ['Tweehonderd pesos', 'Twintig pesos', 'Tweeduizend pesos'], at: [9, 9] },
           { q: 'Waarom verliest hij dat geld?', o: ['Zo veel kost het kaartlezen', 'Hij wordt beroofd', 'Hij verliest zijn portemonnee'], at: [10, 11] },
           { q: 'Wat stond er niet in de kaarten?', o: ['Dat het ging regenen', 'Dat Diego zou betalen', 'De reis'], at: [14, 15] }
+        ] },
+
+      { id: 'sopa', lv: ['A1'], t: 'El cocinero está enfermo', place: '🇲🇽 Monterrey', bg: 'oficina', cast: ['diego', 'doctora'], nv: 'es-US-AlonsoNeural',
+        nl: 'Diego voelt zich niet goed en gaat naar de dokter. Zij geeft hem een goed advies… maar luistert Diego ook?',
+        lines: [
+          ['nar', 'Diego es cocinero en Monterrey. Hoy no está bien. Va al consultorio.'],
+          ['doctora', 'Buenos días. Soy la doctora Ríos. ¿Cómo está usted?'],
+          ['diego', 'Buenos días, doctora. Estoy muy mal. Estoy cansado y tengo frío.'],
+          ['doctora', '¿Usted trabaja mucho?'],
+          ['diego', 'Sí. Soy cocinero. Trabajo en un restaurante de seis de la mañana a once de la noche.'],
+          ['doctora', '¡Uf! Usted necesita dormir. Y comer bien: una sopa caliente, fruta y mucha agua.'],
+          ['diego', '¿Una sopa? ¡Mi sopa de pollo es la mejor de Monterrey!'],
+          ['doctora', '¿Ah, sí? ¿Y dónde está su restaurante?'],
+          ['diego', 'Está en el centro, al lado del parque.'],
+          ['doctora', 'Mmm… Yo también estoy un poco enferma. ¿Su sopa es cara?'],
+          ['diego', 'No, doctora, es barata. Pero hoy el restaurante está cerrado. El cocinero está enfermo.'],
+          ['nar', 'Al día siguiente, la doctora va al restaurante. ¿Y quién está en la cocina? Diego, con una olla enorme de sopa.'],
+          ['doctora', '¡Diego! ¡Usted necesita dormir!'],
+          ['diego', 'Sí, doctora. Pero mi sopa es medicina. Para usted… y para mí.']
+        ],
+        q: [
+          { q: 'Wat is Diego van beroep?', o: ['Kok', 'Arts', 'Ober'], at: [4, 4] },
+          { q: 'Hoe voelt Diego zich?', o: ['Moe, en hij heeft het koud', 'Blij en uitgerust', 'Hij heeft alleen honger'], at: [2, 2] },
+          { q: 'Wat raadt de dokter aan?', o: ['Slapen en goed eten, zoals warme soep', 'Meer werken', 'Veel koffie drinken'], at: [5, 5] },
+          { q: 'Waar is het restaurant van Diego?', o: ['In het centrum, naast het park', 'Naast het ziekenhuis', 'Aan het strand'], at: [8, 8] },
+          { q: 'Waarom is het restaurant vandaag dicht?', o: ['De kok is ziek', 'Het is zondag', 'Er is geen soep meer'], at: [10, 10] },
+          { q: 'Wat ziet de dokter de volgende dag?', o: ['Diego staat soep te koken in het restaurant', 'Diego ligt in bed', 'Het restaurant is nog dicht'], at: [11, 13] }
         ] }
 
     ],

@@ -2140,4 +2140,121 @@ ${S.conj.laars([['pedir', 'i'], ['poder', 'ue'], ['preferir', 'ie']])}
     ],
     say: [['¿Me puede traer la cuenta?', 'Kunt u mij de rekening brengen?'], ['¿Puede traerme la cuenta?', 'Kunt u mij de rekening brengen?'], ['¿Me trae un vaso de agua?', 'Brengt u mij een glas water?'], ['¿Nos puede traer más salsa?', 'Kunt u ons meer saus brengen?']]
   });
+  /* ---------- Lupe-rapport 22 dec (dinsdag-update, voorstellen door Claude uit het privé-rapport): zestiende ronde ----------
+     ser/estar (36% goed, alleen de beslisregel geprobeerd) → ANDERE AANPAK: kijken in plaats van redeneren, plaatjes bij de vraag
+       (gevoel = estar, beroep/vlag = ser, speld = estar; ook als strategie «Kijken en zeggen», js/plaatjes.js);
+     «jullie» = vosotros gekozen (2× bij dezelfde vraag) → kaartje + tip, en ustedes met werkwoord in zinnen;
+     stamwisselaars -ar met -e (subjuntivo-vorm) en een weggevallen klinker → gerichte tips bij elke Vervoeg-vraag;
+     mi + meervoud → eerst het ding aantikken (zelfde idee als gusta/gustan: het ding beslist);
+     manejar (auto) ↔ montar en bici (fiets) als minimaal paar. */
+  const RW22d = { v: '1.144.0', date: '2026-12-22T21:30:00Z' };
+  S.reworked = S.reworked.concat([
+    Object.assign({ tag: 'ser-estar', unit: 'a1-04', what: 'ANDERE AANPAK ser/estar: kijken en zeggen met tekeningen (Zzz/thermometer/zonnetje = hoe het nu is → está, beroep/vlag = wie iemand is → es, speld = waar → está, ⚠️ feest = es), 8 vaste oefeningen met plaatje in a1-04 + strategie «Kijken en zeggen»' }, RW22d),
+    Object.assign({ ids: ['x|a1-01|9'], tag: 'pronouns', unit: 'a1-01', what: 'kaartje «jullie = ustedes, vosotros alleen in Spanje» na een fout (uitzondering met reden) + 5 oefeningen ustedes + werkwoord op -n' }, RW22d),
+    Object.assign({ ids: ['c|pensar|pres', 'c|servir|pres'], tag: 'stem-change', unit: 'a1-07', what: 'gerichte tip bij -e aan het eind van een -ar-stamwisselaar (piense → piensa) en bij een weggevallen klinker (sirvs → sirves); 4 invulzinnen met pensar' }, RW22d),
+    Object.assign({ tag: 'possessive', unit: 'a1-03', what: 'ANDERE AANPAK mi/mis: eerst het ding aantikken (één → mi, meer → mis), 6 invulzinnen + kaartje' }, RW22d),
+    Object.assign({ ids: ['w|a1-06|32'], what: 'minimaal paar manejar (auto) ↔ montar en bicicleta (fiets), spelling ma-ne-jar' }, RW22d)
+  ]);
+
+  /* 🧭 ser / estar met een plaatje (S.Pic.byKey tekent het, veld picKey) */
+  const SE_FB = [
+    { has: ['es cansad', 'es enferm', 'es content'], tip: 'Kijk naar het plaatje: moe, ziek of blij is hoe het <b>nu</b> gaat → <b>está</b>. Morgen kan het anders zijn.' },
+    { has: ['esta medic', 'esta cociner', 'esta de '], tip: 'Kijk naar het plaatje: een beroep of een vlag zegt <b>wie</b> iemand is → <b>es</b>.' },
+    { has: ['es un', 'es una'], tip: 'Beroep na ser: géén un/una. <b>Es médico.</b>' }
+  ];
+  const SEP = (who, k, nm, f, ok, nl) => ({ t: 'cloze', s: nm + ' ___ ' + (f ? S.Pic_SE_F[k] : S.Pic_SE_M[k]) + '.', a: [ok], o: ok === 'es' ? ['es', 'está'] : ['está', 'es'], nl, picKey: 'se:' + k + ':' + who, fb: SE_FB,
+    x: ok === 'está' ? 'Het plaatje toont hoe het nu gaat → está.' : 'Het plaatje toont wie iemand is (beroep of land) → es.', tag: 'ser-estar' });
+  S.Pic_SE_M = { cansado: 'cansado', enfermo: 'enfermo', contento: 'contento', medico: 'médico', cocinero: 'cocinero', mexico: 'de México', colombia: 'de Colombia', argentina: 'de Argentina' };
+  S.Pic_SE_F = Object.assign({}, S.Pic_SE_M, { cansado: 'cansada', enfermo: 'enferma', contento: 'contenta', medico: 'médica', cocinero: 'cocinera' });
+  X('a1-04', {
+    ex: [
+      SEP('lucia', 'cansado', 'Lucía', true, 'está', 'Lucía is moe.'),
+      SEP('mateo', 'medico', 'Mateo', false, 'es', 'Mateo is arts.'),
+      SEP('diego', 'enfermo', 'Diego', false, 'está', 'Diego is ziek.'),
+      SEP('juliana', 'colombia', 'Juliana', true, 'es', 'Juliana komt uit Colombia.'),
+      SEP('catalina', 'contento', 'Catalina', true, 'está', 'Catalina is blij.'),
+      SEP('andres', 'cocinero', 'Andrés', false, 'es', 'Andrés is kok.'),
+      { t: 'dict', s: 'Sofía está cansada y Facundo es de Argentina.', nl: 'Sofía is moe en Facundo komt uit Argentinië.', h: '🎧 Schrijf de hele zin', fb: SE_FB, x: 'Moe = hoe het nu gaat → está · uit Argentinië = wie hij is → es.', tag: 'ser-estar' },
+      { t: 'mc', q: '⚠️ Uitzondering: «Het feest is in het park.»', o: ['La fiesta es en el parque.', 'La fiesta está en el parque.'], x: 'Uitzondering: een feest of evenement «vindt plaats» → es. Reden: het gaat om waar iets gebeurt, niet om waar een ding staat.', tag: 'ser-estar' }
+    ]
+  });
+
+  /* 🌎 jullie = ustedes */
+  const UDS_CARD = '<b>Jullie = ustedes</b> (in heel Latijns-Amerika, ook tegen vrienden). Werkwoord zoals bij ellos, met <b>-n</b>: <i>ustedes son, hablan, viven</i>.<br>⚠️ Uitzondering: <i>vosotros</i> hoor je alleen in Spanje. Reden: in Latijns-Amerika is die vorm al eeuwen geleden verdwenen; ustedes is daar zowel vriendelijk als beleefd.';
+  const UDS_FB = [
+    { has: ['vosotros', 'sois', 'habláis', 'hablais', 'vivís', 'vivis', 'tenéis', 'teneis'], tip: 'Dat is Spanje-Spaans. In Latijns-Amerika zeg je <b>ustedes</b>, met het werkwoord op <b>-n</b>: <i>ustedes son, ustedes hablan</i>.' },
+    { has: ['ustedes es', 'ustedes habla ', 'ustedes vive '], tip: 'Ustedes is meer dan één persoon → werkwoord met <b>-n</b>: <i>son, hablan, viven</i>.' }
+  ];
+  (function () {
+    const e = find('a1-01', 'Hoe zeg je «jullie» in Latijns-Amerika?', 'mc');
+    e.card = UDS_CARD; e.fb = UDS_FB; e.x = 'In Latijns-Amerika: ustedes. Vosotros alleen in Spanje (uitzondering).';
+  })();
+  X('a1-01', {
+    ex: [
+      { t: 'mc', q: 'Je praat met twee vrienden in Bogotá: «Waar komen jullie vandaan?»', o: ['¿De dónde son ustedes?', '¿De dónde sois vosotros?', '¿De dónde es usted?'], x: 'Tegen twee vrienden in Latijns-Amerika: ustedes + son.', fb: UDS_FB, card: UDS_CARD, tag: 'pronouns' },
+      { t: 'cloze', s: '¿Ustedes ___ español?', h: 'hablar', a: ['hablan'], nl: 'Spreken jullie Spaans?', x: 'Ustedes → -n: hablan.', fb: UDS_FB, card: UDS_CARD, tag: 'pronouns' },
+      { t: 'cloze', s: 'Chicos, ¿dónde ___ ustedes?', h: 'vivir', a: ['viven'], nl: 'Jongens, waar wonen jullie?', x: 'Ustedes → -n: viven.', fb: UDS_FB, card: UDS_CARD, tag: 'pronouns' },
+      { t: 'cloze', s: '___ son mis amigos.', a: ['Ustedes'], o: ['Ustedes', 'Vosotros', 'Usted'], nl: 'Jullie zijn mijn vrienden.', x: 'Jullie = ustedes, ook tegen vrienden.', fb: UDS_FB, card: UDS_CARD, tag: 'pronouns' },
+      { t: 'tr', nl: 'Waar wonen jullie?', a: ['¿Dónde viven ustedes?', '¿Dónde viven?', '¿Ustedes dónde viven?'], x: 'Ustedes + viven (met -n).', fb: UDS_FB, card: UDS_CARD, tag: 'pronouns' }
+    ]
+  });
+
+  /* 🥾 stamwisselaars: -e aan het eind bij -ar, of een klinker vergeten (piense, sirvs) */
+  const stemFb0 = S.stemFb;
+  S.stemFb = function (verb, ok) {
+    const base = stemFb0(verb, ok);
+    if (!KK[verb] || !ok) return base;
+    const out = [], okb = S.check.bare(S.check.norm(ok));
+    if (/ar$/.test(verb) && /a(s|n)?$/.test(okb)) {
+      const e = okb.replace(/a(s|n)?$/, m => 'e' + m.slice(1));
+      out.push({ has: e, tip: 'Een <b>-e</b> op het eind (<i>' + e + '</i>) is de subjuntivo («dat hij …»). Een -ar-werkwoord eindigt in een gewone zin op <b>-a</b>: <b>' + ok + '</b>. 🧠 pensar → piens<b>a</b>, net als habl<b>a</b>.' });
+    }
+    const miss = okb.replace(/[aeiou](s|n|mos)$/, '$1');
+    if (miss !== okb) out.push({ has: miss, not: okb, tip: 'Er mist een klinker vóór de uitgang: <b>' + ok + '</b>. De uitgang is <b>-' + okb.match(/([aeiou](s|n|mos))$/)[1] + '</b>.' });
+    return out.concat(base);
+  };
+  const PENS = (s, a, nl, wie) => ({ t: 'cloze', s, h: 'pensar', a: [a], nl, x: 'PIEN-s' + a.slice(-1 * (a.length - 5)) + ': e → ie, en een -ar-werkwoord houdt zijn -a.', fb: S.stemFb('pensar', a), card: S.klinkerKaart ? S.klinkerKaart('pensar') : undefined, tag: 'stem-change' });
+  X('a1-07', {
+    ex: [
+      PENS('Mi esposa ___ que los tacos están muy buenos.', 'piensa', 'Mijn vrouw vindt de taco’s erg lekker.'),
+      PENS('¿Tú qué ___?', 'piensas', 'Wat vind jij?'),
+      PENS('Ellos ___ que el restaurante es caro.', 'piensan', 'Zij vinden het restaurant duur.'),
+      PENS('Nosotros ___ comer aquí mañana.', 'pensamos', 'Wij denken erover morgen hier te eten.')
+    ]
+  });
+
+  /* 👪 mi / mis: het ding beslist (net als gusta / gustan) */
+  const MIS_Q = 'Tik eerst het ding aan waar het over gaat.';
+  const MIS_FB = [
+    { has: ['mi amigos', 'mi hermanos', 'mi hijos', 'mi padres', 'mi papas', 'tu amigos', 'tu hermanos', 'su hijos'], tip: 'Meer dingen of mensen → <b>mis / tus / sus</b>, met een s, net als het woord erachter: <i>mis amigos</i>.' },
+    { has: ['mis amigo ', 'mis hermana ', 'mis casa', 'tus casa'], tip: 'Eén ding of persoon → <b>mi / tu / su</b>, zonder s: <i>mi casa</i>.' }
+  ];
+  const MIS = (s, a, w, nl) => ({ t: 'cloze', s, a: [a], o: [a, a.endsWith('s') ? a.slice(0, -1) : a + 's'], nl, fb: MIS_FB, tag: 'possessive',
+    x: (/s$/.test(w) ? 'Meer dan één (' + w + ') → ' : 'Eén (' + w + ') → ') + a + '.',
+    mark: { w, q: MIS_Q, bad: 'Zoek het woord ná het gat: wie of wat is van mij?', ok: '<b>' + w + '</b> is ' + (/s$/.test(w) ? 'meervoud → met s: <b>' + a + '</b>.' : 'enkelvoud → zonder s: <b>' + a + '</b>.') } });
+  X('a1-03', {
+    grammar: [{ t: 'mi of mis? Het ding beslist', es: 'mi amigo · mis amigos', html: '<p>Kijk niet naar jezelf, maar naar het <b>ding of de persoon erachter</b>, net als bij <i>gusta / gustan</i>:</p><ul><li>één → <b>mi / tu / su</b>: <i>mi amigo, tu casa, su hijo</i></li><li>meer → <b>mis / tus / sus</b>: <i>mis amigos, tus casas, sus hijos</i></li></ul><p>🧠 De s van <b>mis</b> en de s van ami<b>gos</b> horen bij elkaar: staat er een s achter, dan ook ervoor.</p>', table: [['één', 'meer'], ['mi amigo', 'mis amigos'], ['tu hermana', 'tus hermanas'], ['su hijo', 'sus hijos']], sum: 'mi/tu/su + één · mis/tus/sus + meer' }],
+    ex: [
+      MIS('Te presento a ___ amigos.', 'mis', 'amigos', 'Ik stel je voor aan mijn vrienden.'),
+      MIS('___ hermana vive en Utrecht.', 'Mi', 'hermana', 'Mijn zus woont in Utrecht.'),
+      MIS('¿Dónde viven ___ papás?', 'tus', 'papás', 'Waar wonen je ouders?'),
+      MIS('___ hijos tienen ocho y diez años.', 'Mis', 'hijos', 'Mijn kinderen zijn acht en tien.'),
+      MIS('Ella vive con ___ abuela.', 'su', 'abuela', 'Zij woont bij haar oma.'),
+      MIS('Los sábados juego con ___ amigos.', 'mis', 'amigos', 'Op zaterdag speel ik met mijn vrienden.')
+    ]
+  });
+
+  /* 🚲 manejar ↔ montar en bicicleta */
+  const MAN_FB = [
+    { has: ['manejar el bici', 'manejar la bici', 'manejo la bici', 'manejar bici', 'monejar'], tip: '<b>Manejar</b> (ma-ne-jar) is autorijden. Fietsen = <b>montar en bicicleta</b> (MX/AR ook: <i>andar en bici</i>).' },
+    { has: ['montar en carro', 'monto en carro', 'monto el carro'], tip: 'Een auto <b>manejas</b>: <i>manejo el carro</i>. Montar en … is voor een fiets of een paard.' }
+  ];
+  X('a1-06', {
+    ex: [
+      { t: 'mc', q: '«Ik fiets graag.»', o: ['Me gusta montar en bicicleta.', 'Me gusta manejar la bicicleta.', 'Me gusta manejar.'], x: 'Fietsen = montar en bicicleta. Manejar = autorijden.', fb: MAN_FB, tag: 'vocab' },
+      { t: 'mc', q: '«Ik rij elke dag in de auto naar mijn werk.»', o: ['Manejo al trabajo todos los días.', 'Monto en bicicleta al trabajo todos los días.'], x: 'Autorijden = manejar (Spanje: conducir).', fb: MAN_FB, tag: 'vocab' },
+      { t: 'cloze', s: 'Los domingos me gusta ___ en bicicleta.', a: ['montar', 'andar'], nl: 'Op zondag fiets ik graag.', x: 'montar en bicicleta (MX/AR ook andar en bici).', fb: MAN_FB, tag: 'vocab' },
+      { t: 'dict', s: 'Mi papá maneja y yo monto en bicicleta.', nl: 'Mijn vader rijdt auto en ik fiets.', h: '🎧 Schrijf de hele zin · ma-ne-ja', x: 'maneja (ma-ne-ja) · monto en bicicleta.', fb: MAN_FB.concat(SPELL), noTypo: true, tag: 'vocab' }
+    ]
+  });
 })(window.SPT);
