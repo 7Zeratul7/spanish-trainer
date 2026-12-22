@@ -175,6 +175,63 @@
     });
     return el;
   }
+  /* 👆 Eerst denken, dan antwoorden (Lupe-voorstellen 22 dec). Een oefening kan een stap vóór het antwoord hebben:
+     - mark: { w, q?, ok? } → tik in de zin op het woord dat beslist (bv. het lidwoord las/los ná gustar);
+     - pre:  { q, o: [goed, fout…], no?: [uitleg per fout], ok? } → kies eerst de reden (bv. «p-e-dir: e → i»).
+     Pas daarna gaat het invulveld (of de keuzeknoppen) open. Een foute tik telt niet als fout antwoord: je probeert opnieuw.
+     preStep(it, sent, onDone) → { el, done(), keys } of null. */
+  const plainW = w => S.check.bare(String(w || '').toLowerCase()).replace(/[^a-zñ]/g, '');
+  function preStep(it, sent, onDone) {
+    if (!it.mark && !it.pre) return null;
+    const box = h('div', { class: 'pre-step', 'data-notr': '' });
+    const st = h('div', { class: 'pre-st small', 'aria-live': 'polite' });
+    let finished = false, keys = null;
+    const finish = (msg) => {
+      if (finished) return; finished = true;
+      box.classList.add('pre-done'); st.className = 'pre-st small pre-ok'; st.innerHTML = '✅ ' + msg;
+      onDone();
+    };
+    if (it.mark && sent) {
+      const m = it.mark, want = [].concat(m.w).map(plainW);
+      box.append(h('div', { class: 'pre-q' }, '👆 ' + (m.q || 'Tik eerst in de zin op het woord dat beslist.')));
+      sent.classList.add('mk-sent');
+      [...sent.childNodes].forEach(n => {
+        if (n.nodeType !== 3) return;
+        const frag = document.createDocumentFragment();
+        String(n.textContent).split(/([A-Za-zÀ-ÿñÑ]+)/).forEach((p, i) => {
+          if (!p) return;
+          if (i % 2 === 0) { frag.append(p); return; }
+          const b = h('button', { class: 'mk-w', type: 'button', lang: 'es', onclick: () => {
+            if (finished) return;
+            if (want.includes(plainW(p))) {
+              b.classList.add('mk-ok'); sent.querySelectorAll('.mk-w').forEach(x => { x.disabled = true; });
+              finish(m.ok || ('Goed: <b>' + p + '</b> beslist.'));
+            } else {
+              b.classList.add('mk-bad'); setTimeout(() => b.classList.remove('mk-bad'), 600);
+              st.className = 'pre-st small pre-bad'; st.innerHTML = '🤔 <b>' + p + '</b> is het niet. ' + (m.bad || 'Kijk naar het woord ná het gat.');
+            }
+          } }, p);
+          frag.append(b);
+        });
+        n.replaceWith(frag);
+      });
+    } else if (it.pre) {
+      const p = it.pre, good = p.o[0];
+      const order = U.shuffle(p.o.map((o, i) => [o, i]));
+      box.append(h('div', { class: 'pre-q' }, '🤔 ' + p.q));
+      const opts = h('div', { class: 'options one-col pre-opts' });
+      const btns = order.map(([o, i], k) => h('button', { class: 'opt', type: 'button', onclick: () => {
+        if (finished || btns[k].disabled) return;
+        if (o === good) { btns.forEach(x => { x.disabled = true; if (x !== btns[k]) x.hidden = true; }); btns[k].classList.add('right'); finish(p.ok || ('Goed gekozen: ' + o)); }
+        else { btns[k].classList.add('wrong'); btns[k].disabled = true; st.className = 'pre-st small pre-bad'; st.innerHTML = '🤔 ' + ((p.no && p.no[i - 1]) || 'Dat is het niet. Kies nog eens.'); }
+      } }, h('span', { class: 'k' }, k + 1), h('span', {}, o)));
+      opts.append(...btns); box.append(opts);
+      keys = k => { const n = +k; if (!finished && n >= 1 && n <= btns.length) btns[n - 1].click(); };
+    } else return null;
+    box.append(st);
+    return { el: box, done: () => finished, keys };
+  }
+
   /* Hint en "Ik weet het niet" onder een typvraag. Onthulvolgorde (eerste letter + streepjes, dan klinkers,
      dan één medeklinker per woord per hint) staat in js/hint.js, voor alle cursussen. */
   const hintMask = (ans, n) => S.Hint.mask(ans, n);
@@ -665,16 +722,19 @@
     if (it.nl && it.sentence) wrap.append(h('div', { class: 'nl-hint' }, it.nl));
     const opts = h('div', { class: 'options' + (it.pic || it.options.some(o => o.length > 28) ? ' one-col' : '') });
     const btns = it.options.map((o, i) => h('button', { class: 'opt', type: 'button', 'data-k': i + 1, onclick: () => choose(o, btns[i]) }, h('span', { class: 'k' }, i + 1), h('span', { lang: 'es' }, o)));
+    // 👆 eerst het beslissende woord aantikken of de reden kiezen, dan pas de keuzeknoppen
+    const pre = preStep(it, sent, () => { btns.forEach(b => { b.disabled = false; }); opts.classList.remove('pre-wait'); });
+    if (pre) { wrap.append(pre.el); btns.forEach(b => { b.disabled = true; }); opts.classList.add('pre-wait'); }
     opts.append(...btns); wrap.append(opts);
     function choose(o, b) {
-      if (ctx.answered()) return;
+      if (ctx.answered() || (pre && !pre.done())) return;
       const ok = o === it.answer;
       btns.forEach(x => { x.disabled = true; if (x.lastChild.textContent === it.answer) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       if (sent) { const bl = sent.querySelector('.blank'); if (bl) { bl.textContent = it.answer; bl.classList.add('filled'); } }
       ctx.submit({ ok, user: o, expected: it.answer, x: it.x });
     }
-    ctx.keys = k => { const n = +k; if (n >= 1 && n <= btns.length) btns[n - 1].click(); };
+    ctx.keys = k => { if (pre && !pre.done()) { if (pre.keys) pre.keys(k); return; } const n = +k; if (n >= 1 && n <= btns.length) btns[n - 1].click(); };
     ctx.auto();
     return wrap;
   };
@@ -735,9 +795,16 @@
       inp.addEventListener('input', () => ctx.can(inp.value.trim().length > 0));
       wrap.append(inp, bar, help.el);
     }
+    // 👆 eerst het beslissende woord aantikken of de reden kiezen; daarna gaat het typveld open (focus binnen die tik: toetsenbord op iPad)
+    const pre = preStep(it, sent, () => { field().disabled = false; bar.hidden = false; help.el.hidden = false; ctx.keys = null; ctx.focusField(); });
+    if (pre) {
+      (part ? part.el : inp).before(pre.el);
+      field().disabled = true; bar.hidden = true; help.el.hidden = true;
+      if (pre.keys) ctx.keys = k => pre.keys(k);
+    }
     // iPad: het toetsenbord komt alleen als de focus binnen je tik valt. show() roept focusField daarom meteen aan
     // (binnen de tik op «Verder»); de timer hieronder is reserve voor als de vraag zonder tik verschijnt.
-    ctx.focusField = () => field().focus({ preventScroll: true });
+    ctx.focusField = () => { if (!pre || pre.done()) field().focus({ preventScroll: true }); };
     setTimeout(() => { const f = field(), el = f && (f.el || f); if (el && !ctx.answered() && !el.contains(document.activeElement)) ctx.focusField(); }, 80);
     ctx.evaluate = () => {
       help.done();
