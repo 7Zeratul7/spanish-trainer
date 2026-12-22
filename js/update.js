@@ -43,12 +43,22 @@
     const days = Object.keys(d.days || {}).filter(k => (d.days[k].min || 0) > 0 || (d.days[k].items || 0) > 0).sort();
     return { laatst: days[days.length - 1] || null, nu: d.current || null, zwak: zwak.slice(0, 12), kaarten };
   }
+  /** Bekeken video's en videoverhalen (Mark 2026-12-22): aantallen per niveau en welke, zodat de dinsdag-routine nieuwe
+      video's op Marks niveau maakt. Openbare repo: alleen id's, niveaus en aantallen, geen uitslagen of titels. */
+  function videos(d, cursus) {
+    if (!S.Kijken || !S.Kijken.overview) return null;
+    const tl = String(cursus || 'es-nl').split('-')[0], o = S.Kijken.overview(tl, (d && d.kijk) || {});
+    if (!o.totaal) return null;
+    return { gezien: o.gezien, totaal: o.totaal,
+      perNiveau: o.per.map(p => ({ niveau: p.lv, gezien: p.gezien, totaal: p.totaal, youtube: p.yt, verhalen: p.vv })),
+      gezienLijst: o.lijst.slice(0, 200).map(x => ({ id: x.id, soort: x.soort === 'vv' ? 'verhaal' : 'youtube', niveau: x.lv.join('–'), datum: x.t ? new Date(x.t).toISOString().slice(0, 10) : null })) };
+  }
   const courseOf = (file, fallback) => { const m = /--([a-z]{2}-[a-z]{2})\.json$/.exec(file || ''); return m ? m[1] : fallback; };
   /** Het bestand dat de routine leest. all = [{ file, base, data }] (Sync.readAll); main = hoofdbestand van het hoofdprofiel. */
   function build(scope, all, main, now = Date.now()) {
     scope = scope === 'iedereen' ? 'iedereen' : 'ik';
     const ok = (all || []).filter(r => r && r.data && !r.error);
-    const ik = ok.filter(r => r.base === main).map(r => Object.assign({ cursus: courseOf(r.file, 'es-nl') }, digest(r.data, now)));
+    const ik = ok.filter(r => r.base === main).map(r => { const cursus = courseOf(r.file, 'es-nl'); return Object.assign({ cursus }, digest(r.data, now), { videos: videos(r.data, cursus) }); });
     let anderen = null;
     if (scope === 'iedereen') {
       const per = {}, people = new Set();
@@ -106,7 +116,7 @@
 
   let busy = null;
   const Update = {
-    REPO, BRANCH, PATH, digest, build,
+    REPO, BRANCH, PATH, digest, build, videos,
     /** Alleen voor het account waarop de repo staat: de routine leest alleen deze repo. */
     available: () => !!(S.Sync && S.Sync.enabled() && OWNERS.includes(String(S.Sync.status().login || '').toLowerCase())),
     scope: () => cfg.scope === 'iedereen' ? 'iedereen' : 'ik',

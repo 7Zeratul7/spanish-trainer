@@ -68,3 +68,22 @@ gebruik geen gegevens van anderen.
 3. Alleen als `keuze` = `"iedereen"`: neem ook `anderen.cursussen[].zwak` en `kaarten` mee. Wat bij meerdere
    leerlingen misgaat, weegt het zwaarst. Is `keuze` = `"ik"`, gebruik dan niets van anderen.
 4. Noem in het bericht aan Mark welke keuze er stond en welke zwakke punten je hebt aangepakt.
+
+## Bekeken video's (sinds 2026-12-22)
+
+Mark wil dat nieuwe video's bij zijn niveau passen (niet veel C2 terwijl hij op A1 zit). Daarom staat in elk `ik`-item ook
+`videos` (js/update.js `videos()`, gegevens uit `state.kijk` via `S.Kijken.overview`):
+
+```json
+"videos": {
+  "gezien": 12, "totaal": 69,
+  "perNiveau": [{ "niveau": "A1", "gezien": 9, "totaal": 31, "youtube": 3, "verhalen": 6 }],
+  "gezienLijst": [{ "id": "vv-gato-perro", "soort": "verhaal", "niveau": "A1", "datum": "2026-12-22" }]
+}
+```
+
+- YouTube-id's zijn de `id` uit content/kijken.js; verhalen hebben `vv-` + de `id` uit content/videoverhalen.js.
+- Een YouTube-video telt als bekeken zodra hij afgespeeld is (ook zonder «hoeveel begreep je»).
+- Geen titels of uitslagen (openbare repo).
+- **Voor de routine:** maak nieuwe video's en verhalen vooral op het niveau van `nu` en waar `gezien` dicht bij `totaal` komt;
+  één niveau hoger mag, verder omhoog alleen als de lagere niveaus goed gevuld zijn.

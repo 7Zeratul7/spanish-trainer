@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, setTimeout, clearTimeout });
 ctx.window = ctx; ctx.globalThis = ctx;
-for (const f of ['js/core.js', 'js/getallen.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/stemlive.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/plaatjes.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'js/hint.js']) {
+for (const f of ['js/core.js', 'js/getallen.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/stemlive.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/plaatjes.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'content/kijken.js', 'js/kijken.js', 'content/videoverhalen.js', 'js/hint.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 const S = ctx.SPT;
@@ -2073,6 +2073,17 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   const txt = JSON.stringify(ied);
   ok(!/Mark|Vriend|vriend-ab12|mijn eigen zin|geheim/.test(txt), 'update: geen namen, bestandsnamen, eigen zinnen of eigen woorden in het bestand');
   ok(U.build('raar', all, 'x', now).keuze === 'ik', 'update: onbekende keuze wordt alleen ik');
+  // 📊 bekeken video's (Mark 2026-12-22): aantallen per niveau en welke, alleen id's en niveaus (openbare repo)
+  if (S.Kijken && S.Kijken.overview) {
+    const yt0 = S.KIJKEN.es[0], vv0 = S.VERHALEN.es[0];
+    const me2 = Object.assign({}, me, { kijk: { ['es:' + yt0.id]: { t: now, r: 2 }, ['es:vv-' + vv0.id]: { t: now - 864e5, q: 4, n: 5 }, 'fr:onbekend': { t: now, r: 1 } } });
+    const b = U.build('ik', [Object.assign({}, all[0], { data: me2 })], 'espanol-latino-voortgang.json', now), v = b.ik[0].videos;
+    ok(v && v.gezien === 2 && v.totaal === S.KIJKEN.es.length + S.VERHALEN.es.length && v.gezienLijst[0].id === yt0.id && v.gezienLijst[1].id === 'vv-' + vv0.id && v.gezienLijst[1].soort === 'verhaal', 'update: bekeken video\'s met id en niveau');
+    ok(v.perNiveau.find(p => p.niveau === vv0.lv[0]).verhalen === 1 && v.perNiveau.reduce((a, p) => a + p.totaal, 0) >= v.totaal, 'update: bekeken video\'s per niveau');
+    ok(!/titel|"q"|"r"/.test(JSON.stringify(v)), 'update: geen titels of uitslagen van video\'s in het openbare bestand');
+    const o = S.Kijken.overview('es', me2.kijk);
+    ok(o.lijst.length === 2 && o.lijst[0].r === 2 && o.lijst[1].q === 4, 'kijken: overzicht van bekeken video\'s met uitslag');
+  } else ok(false, 'kijken: S.Kijken.overview geladen');
 }
 { // 🎭 cultuurmomenten: in elke cursus een stukje cultuur in de doeltaal, met uitleg (stap Toepassen + Naslag «Cultuur»)
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');

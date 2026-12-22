@@ -2221,3 +2221,12 @@ button.cando-line:active { transform: scale(.99); background: var(--teal-soft); 
 .laars-svg .lz-ch { fill: var(--accent); }
 .laars-svg .lz-inf { font: italic 700 15px var(--serif); fill: var(--ink); }
 .laars-cap { text-align: center; font-size: .92rem; color: var(--ink2); margin-top: .2rem; }
+/* 📊 Wat je al bekeken hebt (js/kijken.js summary) */
+.kk-sum { margin-top: .7rem; }
+.kk-sum > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.kk-sum-lv { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
+.kk-sum-chip { font-size: .8rem; color: var(--muted); font-weight: 600; padding: .1rem .45rem; border-radius: 999px; background: var(--teal-soft); opacity: .7; }
+.kk-sum-chip.on { opacity: 1; background: var(--teal-soft); color: var(--teal); font-weight: 600; }
+.kk-sum-list { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .35rem; max-height: 22rem; overflow: auto; }
+.kk-sum-list li { line-height: 1.35; }
+.kk-sum-tag { display: inline-block; min-width: 2rem; text-align: center; font-size: .75rem; font-weight: 700; border-radius: .4rem; padding: 0 .3rem; background: var(--teal-soft); }
