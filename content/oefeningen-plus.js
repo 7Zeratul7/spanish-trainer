@@ -2071,7 +2071,7 @@ ${S.conj.laars([['pedir', 'i'], ['poder', 'ue'], ['preferir', 'ie']])}
      woordenschat (149× fout, nog geen aanpak) → lidwoord en voorbeeldzin bij la tarde / el tomate / cincuenta, spellingdictee van
        woorden die vaak fout gespeld worden, contrast cincuenta ↔ quince en cuatro ↔ cuarto;
      ¿Me puede traer…? → regel «me staat vóór puede, of vast achter de infinitief (traerme), nooit ertussen» + woordtegels. */
-  const RW22c = { v: '1.140.0', date: '2026-12-22T14:00:00Z' };
+  const RW22c = { v: '1.142.0', date: '2026-12-22T14:00:00Z' };
   S.reworked = S.reworked.concat([
     Object.assign({ ids: ['w|a1-05|13', 'w|a1-07|33', 'w|a1-03|28'], what: 'lidwoord en voorbeeldzin bij het woord (Por la tarde…, un tomate, cincuenta años) + spellingdictee' }, RW22c),
     Object.assign({ tag: 'numbers', unit: 'a1-03', what: 'ANDERE AANPAK getallen: contrast cincuenta (50) ↔ quince (15) en cuatro (4) ↔ cuarto (kwart/kamer) als meerkeuze + dictee' }, RW22c),
