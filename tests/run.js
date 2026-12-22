@@ -2074,6 +2074,30 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(!/Mark|Vriend|vriend-ab12|mijn eigen zin|geheim/.test(txt), 'update: geen namen, bestandsnamen, eigen zinnen of eigen woorden in het bestand');
   ok(U.build('raar', all, 'x', now).keuze === 'ik', 'update: onbekende keuze wordt alleen ik');
 }
+{ // 🗓️ wekelijkse update: 409 (oude sha, bv. twee keer snel omgezet) → vers ophalen en opnieuw; laatste keuze wint
+  const mem = {}, ls = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+  let sha = 's1', file = null; const calls = [];
+  const c = vm.createContext({ console, setTimeout, clearTimeout, localStorage: ls, atob, btoa, escape, unescape }); c.window = c; c.globalThis = c; c.self = c;
+  c.SPT = { Sync: { FILE: 'f.json', readAll: async () => [], api: async (p, o = {}) => {
+    calls.push([o.method || 'GET', o.cache || '', p]);
+    if (/\/git\/ref\//.test(p)) return { ok: true, status: 200, json: async () => ({ object: { sha: 'm' } }) };
+    if (o.method === 'PUT') {
+      const b = JSON.parse(o.body);
+      if (b.sha !== sha || calls.filter(x => x[0] === 'PUT').length === 1) { sha = 's' + (+sha.slice(1) + 1); return { ok: false, status: 409 }; } // eerste keer: iemand anders was net eerder
+      file = JSON.parse(Buffer.from(b.content, 'base64').toString()); sha = 's' + (+sha.slice(1) + 1); return { ok: true, status: 200 };
+    }
+    return { ok: true, status: 200, json: async () => ({ sha, content: Buffer.from(JSON.stringify(file || { keuze: 'iedereen' })).toString('base64') }) };
+  } } };
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/update.js'), 'utf8'), c, { filename: 'js/update.js' });
+  const U2 = c.SPT.Update;
+  const p1 = U2.set('iedereen'), p2 = U2.set('ik');
+  await p1; await p2;
+  ok(file && file.keuze === 'ik' && !U2.status().error, 'update: na een 409 opnieuw ophalen en opslaan; twee keer snel omzetten → de laatste keuze staat op GitHub');
+  ok(calls.some(x => x[0] === 'GET' && /contents/.test(x[2])) && calls.filter(x => x[0] === 'GET' && /contents/.test(x[2]) && x[1] !== 'no-store').length === 0, 'update: bestand altijd vers ophalen (cache: no-store), anders oude sha en 409');
+  c.SPT.Sync.api = async (p, o = {}) => /\/git\/ref\//.test(p) ? { ok: true, status: 200, json: async () => ({}) } : o.method === 'PUT' ? { ok: false, status: 409 } : { ok: true, status: 200, json: async () => ({ sha: 'x', content: '' }) };
+  let err = null; try { await U2.publish(); } catch (e) { err = e.message; }
+  ok(err && !/409/.test(err) && err !== U2.NO_RIGHT && /Opnieuw proberen/.test(err), 'update: blijft het misgaan, dan een begrijpelijke melding (geen tokenuitleg)');
+}
 { // 🎭 cultuurmomenten: in elke cursus een stukje cultuur in de doeltaal, met uitleg (stap Toepassen + Naslag «Cultuur»)
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const files = [...html.matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]).filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));
