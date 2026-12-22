@@ -2066,4 +2066,78 @@ ${S.conj.laars([['pedir', 'i'], ['poder', 'ue'], ['preferir', 'ie']])}
       ['la comida picante', 'het pittige eten', '⚠️ picante blijft gelijk (eindigt op -e)'], ['la sopa caliente', 'de hete soep', '⚠️ caliente blijft gelijk (eindigt op -e)']
     ]
   });
+
+  /* ---------- Lupe-rapport 22 dec, derde set: alleen wat nog niet in v1.139.0 zat ----------
+     woordenschat (149× fout, nog geen aanpak) → lidwoord en voorbeeldzin bij la tarde / el tomate / cincuenta, spellingdictee van
+       woorden die vaak fout gespeld worden, contrast cincuenta ↔ quince en cuatro ↔ cuarto;
+     ¿Me puede traer…? → regel «me staat vóór puede, of vast achter de infinitief (traerme), nooit ertussen» + woordtegels. */
+  const RW22c = { v: '1.140.0', date: '2026-12-22T14:00:00Z' };
+  S.reworked = S.reworked.concat([
+    Object.assign({ ids: ['w|a1-05|13', 'w|a1-07|33', 'w|a1-03|28'], what: 'lidwoord en voorbeeldzin bij het woord (Por la tarde…, un tomate, cincuenta años) + spellingdictee' }, RW22c),
+    Object.assign({ tag: 'numbers', unit: 'a1-03', what: 'ANDERE AANPAK getallen: contrast cincuenta (50) ↔ quince (15) en cuatro (4) ↔ cuarto (kwart/kamer) als meerkeuze + dictee' }, RW22c),
+    Object.assign({ tag: 'object-pron', unit: 'a1-07', what: 'regel «¿Me puede traer…? of ¿Puede traerme…?, nooit puede me traer» + 5 woordtegel-zinnen voor beleefde verzoeken in het restaurant (ook in a2-07)' }, RW22c),
+    Object.assign({ tag: 'pres-regular', unit: 'a1-07', what: 'tip «¿Me trae…?» (vorm van usted), niet «me traer»' }, RW22c)
+  ]);
+
+  /* 🔤 woorden met lidwoord + voorbeeldzin (de opmerking verschijnt bij het woord) */
+  [['a1-05', 'la tarde', 'altijd LA tarde (vrouwelijk, net als la noche) · Por la tarde como una ensalada.'],
+   ['a1-07', 'el tomate / el jitomate', 'EL tomate (mannelijk, eindigt op -e) · jitomate: MX · Quiero un tomate para la salsa.'],
+   ['a1-03', 'cincuenta', 'cin-CUEN-ta = 50 (niet quince = 15) · Tengo cincuenta años.']].forEach(([u, es, note]) => {
+    const w = S.C.get(u).vocab.find(v => v[0] === es); if (w) w[2] = note;
+  });
+  const SPELL = [
+    { has: ['el tarde'], tip: 'Het is <b>la tarde</b>, vrouwelijk (net als <i>la noche</i>). Ezelsbrug: de middag en de nacht zijn allebei «la».' },
+    { has: ['tomado', 'tomato', 'la tomate'], tip: '<b>el tomate</b>: met een <b>-e</b> op het eind en mannelijk. <i>Tomado</i> betekent «gedronken/genomen».' },
+    { has: ['cerversa', 'servesa', 'cervesa', 'serveza'], tip: '<b>cerveza</b>: c-e-r-v-e-<b>z</b>-a. Eén r, en een <b>z</b> (geen s).' },
+    { has: ['empenzar', 'empensar', 'empesar', 'empenzo'], tip: '<b>empezar</b>: e-m-p-e-<b>z</b>-a-r, zonder n in het midden.' },
+    { has: ['biciklete', 'bisicleta', 'bicicleta'.replace('ta', 'te')], tip: '<b>bicicleta</b>: met c\'s (bi-ci-cle-ta) en een <b>-a</b> op het eind. De Spaanse k komt bijna alleen in leenwoorden voor.' },
+    { has: ['ejempre', 'siempe', 'siempra'], tip: '<b>siempre</b>: si-em-pre, met een <b>r</b> vóór de laatste e.' },
+    { has: ['quarto', 'cuarto hijos', 'quatro'], tip: 'Het getal 4 is <b>cuatro</b> (cua-<b>TRO</b>). <i>Cuarto</i> (cuar-TO) is een kwart of een kamer. En nooit met qu.' },
+    { has: ['quince anos', 'quince años'], tip: '<b>cincuenta</b> = 50 (cin-CUEN-ta), <b>quince</b> = 15. Ezelsbrug: cin-<b>cuen</b>-ta lijkt op cin-co (5) → vijftig.' }
+  ];
+  const DICT_SP = '🎧 Schrijf de hele zin · let op de spelling';
+  const SD = (unit, s, nl, x, tag) => X(unit, { ex: [{ t: 'dict', s, nl, h: DICT_SP, x, fb: SPELL, noTypo: true, tag: tag || 'vocab' }] });
+  SD('a1-05', 'Por la tarde como una ensalada.', '’s Middags eet ik een salade.', 'la tarde: vrouwelijk.');
+  SD('a1-05', 'Siempre empiezo a las ocho.', 'Ik begin altijd om acht uur.', 'siempre · empiezo (empezar, met z).', 'stem-change');
+  SD('a1-07', 'Quiero un tomate para la salsa.', 'Ik wil een tomaat voor de saus.', 'un tomate: mannelijk, met -e.');
+  SD('a1-07', 'Quiero una cerveza fría.', 'Ik wil een koud biertje.', 'cerveza: met z.');
+  SD('a1-03', 'Tengo cincuenta años.', 'Ik ben vijftig jaar.', 'cincuenta = 50.', 'numbers');
+  SD('a1-03', 'Mi hermano tiene cuatro hijos.', 'Mijn broer heeft vier kinderen.', 'cuatro = 4 (niet cuarto).', 'numbers');
+  SD('a1-06', 'Me gusta montar en bicicleta.', 'Ik fiets graag.', 'bicicleta: met c\'s en -a.');
+  X('a1-03', {
+    ex: [
+      { t: 'mc', q: 'Welk getal is «cincuenta»?', o: ['50', '15', '5'], x: 'cin-CUEN-ta = 50 · quince = 15 · cinco = 5.', tag: 'numbers' },
+      { t: 'mc', q: '«vijftien» in het Spaans:', o: ['quince', 'cincuenta', 'cinco'], x: 'quince = 15 · cincuenta = 50.', tag: 'numbers' },
+      { t: 'mc', q: '«Mijn broer heeft vier kinderen.»', o: ['Mi hermano tiene cuatro hijos.', 'Mi hermano tiene cuarto hijos.'], x: 'cuatro = 4 · cuarto = kwart / kamer.', fb: SPELL, tag: 'numbers' },
+      { t: 'mc', q: '«Het is kwart over vier.»', o: ['Son las cuatro y cuarto.', 'Son las cuarto y cuatro.'], x: 'Eerst het uur (cuatro = 4), dan het kwart (cuarto).', tag: 'numbers' }
+    ]
+  });
+
+  /* 🙏 ¿Me puede traer…? */
+  const MEP = `<p>Bij een beleefd verzoek staat het woordje <b>me / nos</b> op één van twee plekken, <b>nooit ertussen</b>:</p>
+<ul><li><b>vóór puede</b>: <i>¿<b>Me</b> puede traer la cuenta?</i></li>
+<li><b>vast achter de infinitief</b>: <i>¿Puede traer<b>me</b> la cuenta?</i> Ook helemaal goed.</li></ul>
+<p>Nooit <s>puede me traer</s>: <i>me</i> mag niet los tussen de twee werkwoorden staan.</p>
+<p>Zonder puede is het nog korter: <b>¿Me trae…?</b> (vorm van usted), niet <s>me traer</s>. De infinitief (traer) gebruik je alleen ná puede.</p>`;
+  const MEP_FB = [
+    { has: ['puede me', 'puedes me', 'pueden me', 'puede nos'], tip: 'Het woordje <b>me</b> staat vóór puede (<b>¿Me puede traer…?</b>) of vast achter de infinitief (<b>¿Puede traerme…?</b>), nooit los ertussen.' },
+    { has: ['me traer', 'nos traer'], not: ['puede traer', 'puedes traer'], tip: 'Zonder puede vervoeg je traer: <b>¿Me trae…?</b> (usted). De infinitief <i>traer</i> komt alleen ná puede.' }
+  ];
+  S.C.get('a1-07').grammar.push({ t: '¿Me puede traer…? Waar staat me?', es: '¿Me puede traer la cuenta? · ¿Puede traerme la cuenta?', html: MEP,
+    table: [['goed', 'ook goed', 'fout'], ['¿Me puede traer la cuenta?', '¿Puede traerme la cuenta?', 'Puede me traer…'], ['¿Nos puede traer más salsa?', '¿Puede traernos más salsa?', 'Puede nos traer…'], ['¿Me trae un vaso de agua?', '—', 'Me traer…']],
+    sum: 'me vóór puede of vast achter de infinitief · ¿Me trae…?' });
+  S.C.get('a2-07').grammar.push({ t: '¿Me puede traer…? Waar staat me?', es: '¿Me puede traer la cuenta? · ¿Puede traerme la cuenta?', html: MEP, sum: 'me vóór puede of vast achter de infinitief' });
+  X('a1-07', {
+    ex: [
+      { t: 'order', s: '¿Me puede traer la cuenta?', nl: 'Kunt u mij de rekening brengen?', tag: 'object-pron' },
+      { t: 'order', s: '¿Me trae un vaso de agua?', nl: 'Brengt u mij een glas water?', tag: 'object-pron' },
+      { t: 'order', s: '¿Me puede recomendar un plato?', nl: 'Kunt u mij een gerecht aanraden?', tag: 'object-pron' },
+      { t: 'order', s: '¿Nos puede traer más salsa?', nl: 'Kunt u ons meer saus brengen?', tag: 'object-pron' },
+      { t: 'order', s: '¿Me puede ayudar?', nl: 'Kunt u mij helpen?', tag: 'object-pron' },
+      { t: 'tr', nl: 'Kunt u mij de rekening brengen?', a: ['¿Me puede traer la cuenta?', '¿Puede traerme la cuenta?', '¿Me podría traer la cuenta?', '¿Podría traerme la cuenta?'], x: 'Allebei goed: ¿Me puede traer…? en ¿Puede traerme…?', fb: MEP_FB, tag: 'object-pron' },
+      { t: 'tr', nl: 'Kunt u ons meer saus brengen?', a: ['¿Nos puede traer más salsa?', '¿Puede traernos más salsa?'], x: 'Allebei goed: ¿Nos puede traer…? en ¿Puede traernos…?', fb: MEP_FB, tag: 'object-pron' },
+      { t: 'tr', nl: 'Brengt u mij een glas water?', a: ['¿Me trae un vaso de agua?', '¿Me trae un vaso de agua, por favor?'], x: 'Zonder puede: ¿Me trae…? (usted).', fb: MEP_FB, tag: 'pres-regular' }
+    ],
+    say: [['¿Me puede traer la cuenta?', 'Kunt u mij de rekening brengen?'], ['¿Puede traerme la cuenta?', 'Kunt u mij de rekening brengen?'], ['¿Me trae un vaso de agua?', 'Brengt u mij een glas water?'], ['¿Nos puede traer más salsa?', 'Kunt u ons meer saus brengen?']]
+  });
 })(window.SPT);

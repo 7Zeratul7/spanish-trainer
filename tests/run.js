@@ -2347,6 +2347,9 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
     ok(mk6.length >= 7 && mk7.length >= 6 && mk6.concat(mk7).every(e => [].concat(e.mark.w).some(w => words(e.s).includes(S.check.bare(w)))), 'mark: het aan te tikken woord staat in de zin');
     ok(d5.length >= 5 && d5.every(e => e.card && e.fb), 'a1-05: 5 dicteezinnen Es la / Son las met kaartje');
     ok(u7.grammar.some(g => /Un agua/.test(g.t) && /Uitzondering[\s\S]*Reden:/.test(g.html)) && u7.grammar.some(g => /-o of -a/.test(g.t) && /Uitzondering[\s\S]*Reden:/.test(g.html)), 'a1-07: un agua en picante als uitzondering mét reden');
+    const u7c = S.C.get('a1-07');
+    ok(u7c.grammar.some(g => /Me puede traer/.test(g.t) && /traer<b>me<\/b>/.test(g.html)) && u7c.ex.filter(e => e.t === 'order' && /^¿(Me|Nos) /.test(e.s)).length >= 5 && u7c.ex.some(e => e.t === 'tr' && e.a.includes('¿Puede traerme la cuenta?')), 'a1-07: ¿Me puede traer…? met woordtegels, ¿Puede traerme…? ook goed');
+    ok(/la tarde/i.test(S.C.get('a1-05').vocab.find(v => v[0] === 'la tarde')[2] || '') && S.C.get('a1-03').ex.some(e => e.t === 'dict' && /cincuenta/.test(e.s)), 'woordenschat: lidwoord + voorbeeldzin en spellingdictee');
   }
 
   const acc = S.C.get('a1-04').ex.filter(e => e.strict);
