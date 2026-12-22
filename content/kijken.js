@@ -25,6 +25,10 @@
         nl: 'Lola reist naar Bolivia en ontdekt wat daar te zien is.' },
       { id: 'ps-carrera', yt: 'Eb7Ai2tt5aE', lv: ['A1', 'A2'], land: 'mx', t: 'Plaza Sésamo: Abelardo se prepara para la carrera de Elmo',
         nl: 'Abelardo traint voor de hardloopwedstrijd van Elmo. Veel korte zinnen over bewegen, rennen en moe zijn.' },
+      { id: 'ps-ovejas', yt: 'QEXtJGXek6k', lv: ['A1', 'A2'], land: 'mx', t: 'Plaza Sésamo: ¡Ayuda a Elmo a encontrar las ovejas!',
+        nl: 'Elmo zoekt de schaapjes en jij helpt mee zoeken. Kort en eenvoudig, met veel herhaling.' },
+      { id: 'ps-salsa', yt: 'dXvFCsK7VPU', lv: ['A1', 'A2'], land: 'mx', t: 'Plaza Sésamo: ¡Abelardo aprende a bailar salsa!',
+        nl: 'Abelardo leert salsa dansen. Muziek, bewegen en korte zinnen.' },
       // A2–B1: koken op een ranch in Michoacán (echte YouTube-kookvideo's, rustig gesproken)
       { id: 'rancho-carnitas-pollo', yt: '5rmw1WKAJ8Q', lv: ['A2', 'B1'], land: 'mx', t: 'Pollo a las Carnitas | Hoy Las Hicimos Con Mi Hijo El Chino',
         nl: 'De mi rancho a tu cocina: doña Ángela kookt buiten op haar ranch in Michoacán, samen met haar zoon. Rustig, alledaags Mexicaans Spaans.' },
@@ -45,6 +49,8 @@
         nl: 'Kipatla, de allereerste aflevering: Cristina heeft een talent, maar niet iedereen gelooft in haar.' },
       { id: 'kipatla-carlos', yt: 'B_nr_IFIBtc', lv: ['B1', 'B2'], land: 'mx', story: true, t: 'Kipatla – Los tenis de Carlos',
         nl: 'Kipatla: Carlos en zijn gympen. Gesprekken thuis, op school en tussen vrienden.' },
+      { id: 'kipatla-paula', yt: 'TtPzBiahWy4', lv: ['B1', 'B2'], land: 'mx', story: true, t: 'Kipatla – En los zapatos de Paula',
+        nl: 'Kipatla: een aflevering over Paula. De titel betekent «In de schoenen van Paula»: je verplaatsen in een ander.' },
       // B2–C1: een onderwerp in het Spaans (geen taalles)
       { id: 'aztecas-mayas', yt: '9yc4JIMcZQg', lv: ['B2', 'C1'], min: 5, land: 'mx', t: '¿Qué diferencia a los aztecas de los mayas?',
         nl: 'Korte video over het verschil tussen de Azteken en de Maya’s.' },

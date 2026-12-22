@@ -325,7 +325,81 @@
     }
     return out;
   }
-  const MAKERS = { time: timeItems, contractions: placeItems, gustar: gustarItems, 'c|llamarse|pres': llamarseItems };
+  /* ---------- 🧭 ser of estar: iemand met een plaatje ernaast (gevoel, beroep, vlag) of een straatje met een speld ----------
+     Andere aanpak voor ser/estar (Lupe-rapport 22 dec: 36% goed, alleen de beslisregel geprobeerd): niet redeneren
+     maar kijken. Een tekening van een gevoel (Zzz, thermometer, zonnetje) = hoe het nu is → estar. Een beroep of
+     een vlag = wie of wat iemand is → ser. Een speld op de kaart = waar iets staat → estar. ⚠️ Een feest = ser. */
+  const BADGE = {
+    cansado: '<text x="6" y="30" font-size="20" font-weight="800" fill="#3a78d6" font-family="sans-serif">Z</text><text x="20" y="20" font-size="14" font-weight="800" fill="#5f8fe0" font-family="sans-serif">z</text><text x="29" y="12" font-size="10" font-weight="800" fill="#8fb0ee" font-family="sans-serif">z</text><path d="M8 38q6-4 12 0" stroke="#3a78d6" stroke-width="2" fill="none"/>',
+    enfermo: '<rect x="17" y="4" width="7" height="24" rx="3.5" fill="#fffaf0" stroke="#9aa0a8" stroke-width="1.6"/><rect x="19" y="12" width="3" height="16" fill="#e2412f"/><circle cx="20.5" cy="31" r="6" fill="#e2412f"/><path d="M28 9h5M28 15h4M28 21h5" stroke="#9aa0a8" stroke-width="1.4"/>',
+    contento: '<circle cx="20" cy="20" r="11" fill="#f6c343"/><g stroke="#f6a623" stroke-width="2.4" stroke-linecap="round"><path d="M20 2v4M20 34v4M2 20h4M34 20h4M7 7l3 3M30 30l3 3M7 33l3-3M30 10l3-3"/></g><circle cx="16" cy="18" r="1.6" fill="#5b4a2e"/><circle cx="24" cy="18" r="1.6" fill="#5b4a2e"/><path d="M15 23q5 5 10 0" stroke="#5b4a2e" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+    medico: '<path d="M10 4v12a10 10 0 0 0 20 0V4" stroke="#5b6b7a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M20 26v4a6 6 0 0 0 12 0v-6" stroke="#5b6b7a" stroke-width="2.6" fill="none"/><circle cx="32" cy="22" r="4" fill="#3a78d6"/><circle cx="10" cy="4" r="2" fill="#5b6b7a"/><circle cx="30" cy="4" r="2" fill="#5b6b7a"/>',
+    cocinero: '<path d="M10 26 C2 24 3 12 11 13 C11 5 22 3 24 10 C30 6 38 13 32 20 C34 23 32 26 30 26z" fill="#fffaf0" stroke="#c9ccd2" stroke-width="1.6"/><rect x="11" y="25" width="19" height="9" rx="2" fill="#fffaf0" stroke="#c9ccd2" stroke-width="1.6"/>',
+    mexico: '<rect x="3" y="9" width="11" height="22" fill="#1f7a43"/><rect x="14" y="9" width="12" height="22" fill="#fff"/><rect x="26" y="9" width="11" height="22" fill="#c8202f"/><circle cx="20" cy="20" r="3" fill="#a8742a"/>',
+    colombia: '<rect x="3" y="9" width="34" height="11" fill="#f6c800"/><rect x="3" y="20" width="34" height="5.5" fill="#1d4fa0"/><rect x="3" y="25.5" width="34" height="5.5" fill="#c8202f"/>',
+    argentina: '<rect x="3" y="9" width="34" height="7.3" fill="#74acdf"/><rect x="3" y="16.3" width="34" height="7.4" fill="#fff"/><rect x="3" y="23.7" width="34" height="7.3" fill="#74acdf"/><circle cx="20" cy="20" r="2.6" fill="#f6b40e"/>',
+    fiesta: '<path d="M10 24v14M22 20v18M31 26v12" stroke="#9aa0a8" stroke-width="1"/><ellipse cx="10" cy="15" rx="6" ry="8" fill="#e2557f"/><ellipse cx="22" cy="11" rx="6" ry="8" fill="#3a78d6"/><ellipse cx="31" cy="18" rx="5.5" ry="7.5" fill="#f6c343"/>'
+  };
+  const badgeSvg = k => '<svg viewBox="0 0 40 40" width="46" height="46" aria-hidden="true">' + BADGE[k] + '</svg>';
+  const FLAGBOX = k => '<svg viewBox="0 0 40 40" width="46" height="46" aria-hidden="true"><rect x="2" y="8" width="36" height="24" rx="3" fill="#fff" stroke="#c9ccd2"/>' + BADGE[k] + '</svg>';
+  // [badge, mannelijk, vrouwelijk, ser|estar, nl, waarom]
+  const SE = {
+    cansado: ['cansado', 'cansada', 'estar', 'moe', 'hoe het nú met iemand gaat (moe) → estar'],
+    enfermo: ['enfermo', 'enferma', 'estar', 'ziek', 'hoe het nú met iemand gaat (ziek) → estar'],
+    contento: ['contento', 'contenta', 'estar', 'blij', 'een gevoel van nu (blij) → estar'],
+    medico: ['médico', 'médica', 'ser', 'arts', 'wat iemand is (beroep) → ser, zonder un/una'],
+    cocinero: ['cocinero', 'cocinera', 'ser', 'kok', 'wat iemand is (beroep) → ser, zonder un/una'],
+    mexico: ['de México', 'de México', 'ser', 'uit Mexico', 'waar iemand vandaan komt → ser de'],
+    colombia: ['de Colombia', 'de Colombia', 'ser', 'uit Colombia', 'waar iemand vandaan komt → ser de'],
+    argentina: ['de Argentina', 'de Argentina', 'ser', 'uit Argentinië', 'waar iemand vandaan komt → ser de']
+  };
+  const SE_ES = {
+    estar: 'cómo está ahora → estar', ser: 'qué o quién es, o de dónde es → ser'
+  };
+  function seScene(who, k, bubble) {
+    const flag = /mexico|colombia|argentina/.test(k), w = SE[k] ? (who[2] === 'f' ? SE[k][1] : SE[k][0]) : '';
+    return '<div class="pic pic-people pic-se"><div class="pp-row">' + person(who, { tag: false, bubble }) +
+      '<div class="gu-side se-side se-' + (SE[k] ? SE[k][2] : 'ser') + '">' + (flag ? FLAGBOX(k) : badgeSvg(k)) + '<div class="gu-lbl" lang="es">' + esc(w) + '</div></div></div></div>';
+  }
+  /** Zin bij een plaatje: «Está cansada.» / «Es médico.» */
+  const seSent = (who, k) => (SE[k][2] === 'estar' ? 'Está ' : 'Es ') + (who[2] === 'f' ? SE[k][1] : SE[k][0]) + '.';
+  const seWhy = (who, k) => plain(L('Kijk naar het plaatje: ' + SE[k][4] + '. ', 'Mira el dibujo: ' + SE_ES[SE[k][2]] + '. ') + (SE[k][2] === 'estar' ? L('🧠 eSTar = hoe je erbij STaat.', '🧠 eSTar = cómo estás ahora.') : L('🧠 ser = wie je bent, dat verandert niet zomaar.', '🧠 ser = quién eres.')));
+  /** Eén vraag bij een plaatje. type: true = zelf typen (Es/Está), anders kiezen. */
+  function seItem(who, k, type) {
+    const good = seSent(who, k), wrong = (SE[k][2] === 'estar' ? 'Es ' : 'Está ') + good.replace(/^(Es|Está) /, '');
+    const base = { tag: 'ser-estar', skill: 'grammar', speakAnswer: true, picKind: 'ser-estar', x: seWhy(who, k) };
+    if (type) {
+      const gap = good.replace(/^(Está|Es)/, '___');
+      return Object.assign(base, { kind: 'type', sentence: gap, answers: [good.split(' ')[0]], pic: seScene(who, k, gap), nl: L(who[1] + ' is ' + SE[k][3] + '.', who[1] + ': ' + SE[k][3]) });
+    }
+    const extra = SE[k][2] === 'ser' && !/^de /.test(SE[k][0]) ? 'Es un' + (who[2] === 'f' ? 'a ' : ' ') + good.replace(/^Es /, '') : 'Estás ' + good.replace(/^(Es|Está) /, '');
+    return Object.assign(base, { kind: 'mc', q: L('Kijk naar ' + who[1] + '. Wat zeg je?', 'Mira a ' + who[1] + '. ¿Qué dices?'), pic: seScene(who, k), options: shuffle([good, wrong, extra]), answer: good });
+  }
+  /** Straatje: «¿Dónde ___ el banco?» → está (een plek is altijd estar). */
+  function seStreet() {
+    const row = randomRow(), p = row[1];
+    return { kind: 'type', sentence: '¿Dónde ___ ' + withArt(p) + '?', answers: ['está'], pic: streetPic(row, { hi: 1 }), nl: L('Waar is ' + NL[p] + '?', '¿Dónde está?'), tag: 'ser-estar', skill: 'grammar', speakAnswer: true, picKind: 'ser-estar',
+      x: plain(L('De speld wijst een plek aan: waar iets staat → <b>está</b>. Nooit «¿Dónde es…?» bij een gebouw.', 'El alfiler marca un lugar: dónde está algo → <b>está</b>.')) };
+  }
+  /** ⚠️ Uitzondering: een feest «is» ergens (ser). */
+  function seParty() {
+    const p = rnd(['parque', 'restaurante', 'museo']);
+    return { kind: 'mc', q: L('⚠️ Uitzondering: waar is het feest?', '⚠️ Excepción: ¿dónde es la fiesta?'), pic: '<div class="pic pic-people pic-se"><div class="pp-row"><div class="gu-side se-side se-ser">' + badgeSvg('fiesta') + '<div class="gu-lbl" lang="es">la fiesta</div></div>' + streetPic([p, 'farmacia', 'banco'].filter((x, i, a) => a.indexOf(x) === i), { hi: 0 }).replace('class="pic ', 'class="') + '</div></div>',
+      options: shuffle(['La fiesta es en el ' + p + '.', 'La fiesta está en el ' + p + '.']), answer: 'La fiesta es en el ' + p + '.', tag: 'ser-estar', skill: 'grammar', speakAnswer: true, picKind: 'ser-estar',
+      x: plain(L('⚠️ Uitzondering: een feest of evenement «vindt plaats» → <b>es</b>. Reden: het gaat om wanneer en waar iets gebeurt, niet om waar een ding staat.', '⚠️ Excepción: una fiesta «tiene lugar» → <b>es</b>.')) };
+  }
+  function serEstarItems(n = 8) {
+    const P = shuffle(PEOPLE), feel = shuffle(['cansado', 'enfermo', 'contento']), who = shuffle(['medico', 'cocinero', 'mexico', 'colombia', 'argentina']);
+    const plan = [[feel[0], 0], [who[0], 0], [feel[1], 1], [who[1], 1], 'street', [who[2], 0], [feel[2], 1], 'party'];
+    return shuffle(plan.slice(0, n).map((x, i) => x === 'street' ? seStreet() : x === 'party' ? seParty() : seItem(P[i % P.length], x[0], !!x[1])));
+  }
+  /** Vaste oefening met een plaatje (veld picKey in de lesstof): 'se:<plaatje>:<persoon-id>'. */
+  function byKey(key) {
+    const m = /^se:(\w+):([\w-]+)$/.exec(key || ''); if (!m || !SE[m[1]]) return '';
+    const who = PEOPLE.find(p => p[0] === m[2]) || PEOPLE[0];
+    return seScene(who, m[1]);
+  }
+  const MAKERS = { time: timeItems, contractions: placeItems, gustar: gustarItems, 'c|llamarse|pres': llamarseItems, 'ser-estar': serEstarItems };
   /** Kan «Kijken en zeggen» bij dit onderwerp? */
   const has = key => on() && !!MAKERS[key];
   function items(key, n) { return has(key) ? MAKERS[key](n) : []; }
@@ -337,16 +411,20 @@
       '<p>Ves una calle. El alfiler rosa está en el lugar de la pregunta. Mira qué hay al lado y fíjate en la palabrita de antes:</p><p><i>el</i> banco → al lado <b>del</b> banco (de + el = del)<br><i>la</i> farmacia → al lado <b>de la</b> farmacia (nada se junta)</p><p>¿Alguien va a algún lugar? Entonces: <i>Va <b>al</b> mercado</i> (a + el = al) · <i>Va <b>a la</b> iglesia</i>.</p>') + streetPic(['banco', 'farmacia', 'parque'], { hi: 1 });
     if (key === 'c|llamarse|pres') return tl('<p>Je ziet mensen met een naamkaartje en soms een spreekballon. Kijk eerst <b>wie</b> er praat en <b>over wie</b>:</p><p>over jezelf → <b>me llamo</b> · tegen een ander → <b>te llamas</b> · over hem/haar of tegen <i>usted</i> → <b>se llama</b><br>samen over jullie → <b>nos llamamos</b> · over twee anderen → <b>se llaman</b></p>',
       '<p>Ves personas con una etiqueta y a veces un globo de diálogo. Mira primero <b>quién</b> habla y <b>de quién</b>:</p><p>de ti → <b>me llamo</b> · a otra persona → <b>te llamas</b> · de él/ella o a <i>usted</i> → <b>se llama</b><br>juntos de ustedes → <b>nos llamamos</b> · de otros dos → <b>se llaman</b></p>') + scene(person(PEOPLE[0], { bubble: '¡Hola! Me llamo Sofía.' }) + person(PEOPLE[1], { hi: true }), 'pp-small') + '<p class="small muted pic-cap" lang="es">Me llamo Sofía. · Él se llama Mateo.</p>';
+    if (key === 'ser-estar') return tl('<p>Niet nadenken over regels, maar <b>kijken</b>. Naast iemand staat een tekening:</p><p>😴 🤒 ☀️ een gevoel of toestand van <b>nu</b> → <b>está</b> (está cansada, está enfermo, está contenta)<br>🩺 👨‍🍳 🚩 een beroep of een vlag: <b>wie</b> iemand is → <b>es</b> (es médico, es de México)<br>📍 een speld op de kaart: <b>waar</b> iets staat → <b>está</b> (¿Dónde está el banco?)</p><p>⚠️ Uitzondering: 🎈 een feest «is» ergens: <i>La fiesta <b>es</b> en el parque.</i> Reden: een feest vindt plaats, het staat nergens.</p>',
+      '<p>No pienses en reglas: <b>mira</b>. Al lado de cada persona hay un dibujo:</p><p>😴 🤒 ☀️ cómo está <b>ahora</b> → <b>está</b> (está cansada, está enfermo)<br>🩺 👨‍🍳 🚩 una profesión o una bandera: <b>quién</b> es → <b>es</b> (es médico, es de México)<br>📍 un alfiler en el mapa: <b>dónde</b> está algo → <b>está</b></p><p>⚠️ Excepción: 🎈 <i>La fiesta <b>es</b> en el parque.</i> Una fiesta tiene lugar.</p>') + '<div class="se-intro">' + seScene(PEOPLE[2], 'cansado') + seScene(PEOPLE[1], 'medico') + '</div><p class="small muted pic-cap" lang="es">Lucía está cansada. · Mateo es médico.</p>';
     if (key === 'gustar') return tl('<p>Je ziet iemand met een hartje (lekker) of een doorgestreept hartje (niet lekker), en één of meer dingen. Kijk naar het aantal:</p><p>één ding → <b>le gusta el</b> mango · meer dingen → <b>le gustan los</b> mangos<br>Het lidwoord komt er altijd bij. Niet lekker? <b>No</b> vooraan: <i>No le gustan las fresas.</i></p>',
       '<p>Ves a alguien con un corazón (le gusta) o un corazón tachado (no le gusta), y una o más cosas. Fíjate en cuántas son:</p><p>una cosa → <b>le gusta el</b> mango · más cosas → <b>le gustan los</b> mangos<br>Siempre con artículo. ¿No le gusta? <b>No</b> al principio: <i>No le gustan las fresas.</i></p>') + gustarScene(PEOPLE[1], 'mango', true, true);
     return '';
   }
   /** Plaatje bij een gewone oefening: een klok bij klokkijken als er een tijd in de vraag staat. */
   function forItem(it) {
-    if (!on() || !it || it.pic || it.tag !== 'time') return '';
+    if (!on() || !it || it.pic) return '';
+    if (it.picKey) return byKey(it.picKey);
+    if (it.tag !== 'time') return '';
     const t = timeIn([it.q, it.prompt, it.nl, it.audio ? '' : ''].filter(Boolean).join(' '));
     return t ? clockPic(t[0], t[1]) : '';
   }
 
-  S.Pic = { PEOPLE, FOOD, gustarItems, llamarseItems, has, items, intro, forItem, clock, clockPic, street, streetPic, timeEs, timeWrong, timeWhy, timeIn, parts, randomRow, deArt, aArt, PLACES, NL };
+  S.Pic = { PEOPLE, FOOD, SE, gustarItems, llamarseItems, serEstarItems, byKey, has, items, intro, forItem, clock, clockPic, street, streetPic, timeEs, timeWrong, timeWhy, timeIn, parts, randomRow, deArt, aArt, PLACES, NL };
 })(window.SPT);
