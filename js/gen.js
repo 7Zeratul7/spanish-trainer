@@ -145,7 +145,7 @@
   /* ---------- content-oefeningen normaliseren ---------- */
   function normEx(e, unit, idx, opts = {}) {
     const id = unit && idx != null ? 'x|' + unit.id + '|' + idx : null;
-    const base = { srsId: opts.noSrs ? null : id, tag: e.tag || 'vocab', x: e.x, i: e.i, uitz: e.uitz, fb: e.fb, card: e.card, strict: e.strict, skill: 'grammar' }; // card = 🃏 geheugenkaartje na een fout · strict = accent telt (sí/si)
+    const base = { srsId: opts.noSrs ? null : id, tag: e.tag || 'vocab', x: e.x, i: e.i, uitz: e.uitz, fb: e.fb, card: e.card, strict: e.strict, mark: e.mark, pre: e.pre, skill: 'grammar' }; // mark/pre = 👆 eerst het beslissende woord aantikken of de reden kiezen (js/lesson.js preStep) // card = 🃏 geheugenkaartje na een fout · strict = accent telt (sí/si)
     switch (e.t) {
       case 'mc': return { ...base, kind: 'mc', q: e.q, options: U.shuffle(e.o), answer: e.o[0], skill: opts.skill || base.skill };
       case 'cloze':

@@ -1811,4 +1811,166 @@
     ],
     say: [['¿Quieres tacos? —Sí, me gustan.', 'Wil je taco’s? —Ja, ik hou ervan.'], ['Si quieres, vamos.', 'Als je wilt, gaan we.'], ['El banco está aquí.', 'De bank is hier.'], ['Esta semana trabajo mucho.', 'Deze week werk ik veel.'], ['Quiero más agua.', 'Ik wil meer water.']]
   });
+
+  /* ---------- Lupe-rapport 22 dec, vijftiende ronde: eerst denken, dan typen ----------
+     Nieuw in de lessen: 👆 een stap vóór het antwoord (preStep in js/lesson.js):
+       pre  = eerst de reden kiezen (bv. «p-e-dir: e → i»), mark = eerst in de zin het woord aantikken dat beslist.
+     stamwisselaars → beslisregel-kaart «welke klinker staat er in de stam: e of o?» met de laars-tekeningen van pedir/poder/preferir;
+       bij de bestaande en 7 nieuwe invulzinnen (veel usted/ustedes-vragen) eerst de reden kiezen, dan pas typen;
+     gustar → ezelsbrug «de -n van gustan staat voor de -s van las/los» + eerst het lidwoord achter het gat aantikken;
+     klokkijken → 5 dicteezinnen waarin Es la / Son las als vast blok met het uur meeverandert;
+     bijvoeglijk naamwoord bij eten/drinken → eerst het zelfstandig naamwoord aantikken (el/la), dan -o of -a typen; picante als uitzondering;
+     un agua (uitzondering mét reden) + bestelzinnen met «Sí,» waarin het accent telt. */
+  const RW22 = { v: '1.139.0', date: '2026-12-22T12:00:00Z' };
+  S.reworked = S.reworked.concat([
+    Object.assign({ tag: 'stem-change', unit: 'a1-07', what: 'ANDERE AANPAK stamwisselaars: beslisregel-kaart «welke klinker staat er in de stam: e of o?» (pedir e → i, poder o → ue, preferir/recomendar e → ie) met laars-tekeningen; bij 12 invulzinnen eerst de reden kiezen en pas daarna typen' }, RW22),
+    Object.assign({ ids: ['x|a1-07|2', 'x|a1-07|3', 'x|a1-07|4', 'x|a1-07|15', 'x|a1-07|22'], what: 'eerst de reden kiezen (welke klinker in de stam) en dan pas typen' }, RW22),
+    Object.assign({ tag: 'gustar', unit: 'a1-06', what: 'ANDERE AANPAK gustar: ezelsbrug «de -n van gustan staat voor de -s van las/los» + eerst het lidwoord achter het gat aantikken, dan pas antwoorden (6 nieuwe invulzinnen)' }, RW22),
+    Object.assign({ ids: ['x|a1-06|1'], what: 'eerst het lidwoord achter het gat aantikken' }, RW22),
+    Object.assign({ tag: 'time', unit: 'a1-05', what: 'ANDERE AANPAK Es/Son: 5 dicteezinnen waarin alleen het uur verandert, zodat Es la / Son las als vast blok met het uur meekomt; kaartje na een fout' }, RW22),
+    Object.assign({ ids: ['x|a1-05|7', 'x|a1-05|25'], what: 'kaartje «Es la / Son las: één blok met het uur» na een fout' }, RW22),
+    Object.assign({ tag: 'adj-agree', unit: 'a1-07', what: 'ANDERE AANPAK geslacht bij eten en drinken: eerst het zelfstandig naamwoord aantikken (la salsa, una cerveza), dan -o of -a typen; 6 invulzinnen, picante als uitzondering' }, RW22),
+    Object.assign({ tag: 'gender', unit: 'a1-07', what: 'uitleg un agua / el agua (vrouwelijk, maar un/el; uitzondering mét reden) + invulzin «Sí, un agua»' }, RW22),
+    Object.assign({ ids: ['w|a1-06|46'], what: 'bestelzinnen met «Sí,» waarin het accent telt' }, RW22)
+  ]);
+
+  /* 👢 stamwisselaars: welke klinker staat er in de stam? Eerst de reden, dan typen. */
+  const STAM = { pedir: ['p<b>e</b>dir', 'e', 'i'], servir: ['s<b>e</b>rvir', 'e', 'i'], poder: ['p<b>o</b>der', 'o', 'ue'], preferir: ['pref<b>e</b>rir', 'e', 'ie'], recomendar: ['recom<b>e</b>ndar', 'e', 'ie'], querer: ['qu<b>e</b>rer', 'e', 'ie'] };
+  const R_I = 'een e → wordt i', R_UE = 'een o → wordt ue', R_IE = 'een e → wordt ie', R_NOS = 'nosotros: buiten de laars, de stam blijft gewoon';
+  /** pre-stap voor een stamwisselaar: kies eerst de reden. nos = het is nosotros (geen wissel). */
+  const STAMPRE = (verb, nos) => {
+    const [sy, van, naar] = STAM[verb], plain = sy.replace(/<[^>]+>/g, '');
+    const good = nos ? R_NOS : naar === 'i' ? R_I : naar === 'ue' ? R_UE : R_IE;
+    const wrong = [R_I, R_UE, R_IE, R_NOS].filter(r => r !== good && !(nos ? false : r === R_NOS)).slice(0, nos ? 2 : 2);
+    const why = r => r === R_NOS ? 'Het is geen nosotros: de vorm staat ín de laars, dus de klinker verandert wél.'
+      : nos ? 'Bij <b>nosotros</b> verandert er niets: die staat buiten de laars (' + plain.replace(/(ar|er|ir)$/, '') + '-imos/-emos/-amos).'
+      : r === R_UE ? '<b>' + plain + '</b> heeft een <b>' + van + '</b> in de stam (' + sy + '). Alleen een <b>o</b> wordt ue (p<b>o</b>der → puede).'
+      : van === 'o' ? '<b>' + plain + '</b> heeft een <b>o</b> in de stam (' + sy + '), en een o wordt altijd <b>ue</b>.'
+      : r === R_I ? 'Allebei een e, maar <b>' + plain + '</b> hoort bij de ie-groep (net als querer, preferir, recomendar). De i-groep is klein: <b>pedir, servir, repetir</b>.'
+      : 'Allebei een e, maar <b>' + plain + '</b> hoort bij de kleine i-groep: <b>pedir, servir, repetir</b> → p<b>i</b>de.';
+    return { q: 'Welke klinker staat er in de stam van ' + plain + ': e of o? En wat wordt hij?', o: [good].concat(wrong), no: wrong.map(why),
+      ok: nos ? 'Nosotros staat buiten de laars: de stam blijft <b>' + plain.replace(/(ar|er|ir)$/, '') + '-</b>. Typ nu de vorm.' : sy + ': ' + van + ' → <b>' + naar + '</b>. Typ nu de vorm.' };
+  };
+  S.C.get('a1-07').grammar.unshift(
+    { t: 'Beslisregel: e of o in de stam? (pedir of poder)', es: 'pedir → pide · poder → puede · preferir → prefiere',
+      html: `<p>Stel jezelf vóór het typen één vraag: <b>welke klinker staat er in de stam: e of o?</b> Kijk daarvoor naar de infinitief, niet naar wat je denkt te horen.</p>
+<ul><li><b>o</b> → altijd <b>ue</b>: p<b>o</b>der → p<b>ue</b>de, p<b>ue</b>den. Een o wordt nooit i.</li>
+<li><b>e</b> → meestal <b>ie</b>: pref<b>e</b>rir → pref<b>ie</b>ren, recom<b>e</b>ndar → recom<b>ie</b>ndo, qu<b>e</b>rer → qu<b>ie</b>ro.</li>
+<li><b>e</b> → <b>i</b> in een klein groepje -ir-werkwoorden: p<b>e</b>dir → p<b>i</b>de, s<b>e</b>rvir → s<b>i</b>rve, rep<b>e</b>tir → rep<b>i</b>te.</li></ul>
+<p>🧠 <b>pedir of poder?</b> Bestellen = p<b>e</b>dir: een <b>e</b>, dus nooit <s>pueden</s>. Kunnen = p<b>o</b>der: een <b>o</b>, dus nooit <s>pide</s>. Wie de klinker van de stam ziet, kan ze niet meer verwisselen.</p>
+<p>👆 Bij de oefeningen kies je daarom <b>eerst de reden</b> (e → i, o → ue of e → ie) en typ je pas daarna. En dan nog de laars: <b>nosotros</b> blijft altijd gewoon.</p>
+${S.conj.laars([['pedir', 'i'], ['poder', 'ue'], ['preferir', 'ie']])}
+<p>Let ook op de <b>-n</b>: <i>¿Usted pide…?</i> (één) ↔ <i>¿Ustedes piden…?</i> (meer). En een -ir-werkwoord eindigt op <b>-en</b>, niet <s>-an</s>: <b>prefieren</b>, niet <s>prefieran</s>.</p>`,
+      table: [['klinker in de stam', 'wordt', 'voorbeelden'], ['o (poder)', 'ue', 'puedo, puede, pueden'], ['e (preferir, recomendar, querer)', 'ie', 'prefiero, recomienda, quieren'], ['e (pedir, servir, repetir)', 'i', 'pido, pide, sirven'], ['nosotros', 'niets', 'podemos, pedimos, preferimos']],
+      sum: 'o → ue · e → ie · e → i (pedir, servir, repetir) · nosotros blijft gewoon' }
+  );
+  [['¿___ pagar con tarjeta?', 'poder'], ['Mi hermana siempre ___ pescado.', 'pedir'], ['¿Ustedes ___ té o café?', 'preferir'], ['Yo ___ el pollo con arroz.', 'pedir'], ['Te ___ los tacos al pastor.', 'recomendar']]
+    .forEach(([k, v]) => S.C.get('a1-07').ex.filter(e => e.s === k && e.t === 'cloze' && !e.o).forEach(e => { e.pre = STAMPRE(v); }));
+  const PF = { prefieran: 'Een -ir-werkwoord eindigt bij ustedes op <b>-en</b>: <b>prefieren</b>. <i>Prefieran</i> (met -an) is een andere wijs (subjuntivo).' };
+  const SP = (s, verb, a, nl, nos, x) => ({ t: 'cloze', s, h: verb, a: [a], nl, x: x || STAMPRE(verb, nos).ok.replace(/<[^>]+>/g, '').replace(' Typ nu de vorm.', ''), pre: STAMPRE(verb, nos),
+    fb: S.stemFb(verb, a).concat(verb === 'preferir' ? [{ has: ['prefieran', 'prefiera', 'preferan'], tip: PF.prefieran }] : []), card: KKp(verb), tag: 'stem-change' });
+  X('a1-07', {
+    ex: [
+      SP('¿Qué ___ ustedes?', 'pedir', 'piden', 'Wat bestellen jullie?'),
+      SP('¿___ ustedes pagar aquí?', 'poder', 'Pueden', 'Kunnen jullie hier betalen?'),
+      SP('¿Usted ___ el pollo o el pescado?', 'preferir', 'prefiere', 'Heeft u liever de kip of de vis?'),
+      SP('¿___ usted repetir, por favor?', 'poder', 'Puede', 'Kunt u dat herhalen, alstublieft?'),
+      SP('¿Usted ___ la sopa del día?', 'pedir', 'pide', 'Bestelt u de soep van de dag?'),
+      SP('¿Qué nos ___ usted?', 'recomendar', 'recomienda', 'Wat raadt u ons aan?'),
+      SP('Nosotros ___ dos cervezas.', 'pedir', 'pedimos', 'Wij bestellen twee biertjes.', true)
+    ],
+    say: [['¿Qué piden ustedes?', 'Wat bestellen jullie?'], ['¿Pueden ustedes pagar aquí?', 'Kunnen jullie hier betalen?'], ['¿Usted prefiere el pollo o el pescado?', 'Heeft u liever de kip of de vis?'], ['¿Qué nos recomienda usted?', 'Wat raadt u ons aan?']]
+  });
+
+  /* ❤️ gustan: de -n van gustan staat voor de -s van las/los. Eerst het lidwoord aantikken. */
+  const GUS22_CARD = '<span class="kk-t">🃏 Ezelsbrug: de -n van gustan = de -s van las/los</span><span class="kk-v">Me gusta<b>n</b> la<b>s</b> películas · Me gusta la película.</span><span class="kk-n">Lees eerst het lidwoord ná het werkwoord. Zie je <b>las</b> of <b>los</b> (met -s)? Dan <b>gustan</b> (met -n). Zie je <b>la</b>, <b>el</b> of een infinitief? Dan <b>gusta</b>.</span>';
+  const GMQ = 'Tik eerst op het woord ná het gat dat beslist: las/los, la/el of een infinitief?';
+  const GMB = 'Zoek het woord dat ná het gat komt: het lidwoord (las, los, la, el) of een werkwoord.';
+  const GM = { las: '<b>las</b> eindigt op -s → meer dingen → gusta<b>n</b>. De -s van las = de -n van gustan.', los: '<b>los</b> eindigt op -s → meer dingen → gusta<b>n</b>. De -s van los = de -n van gustan.', la: '<b>la</b>: geen -s → één ding → <b>gusta</b>, zonder -n.', el: '<b>el</b>: geen -s → één ding → <b>gusta</b>, zonder -n.' };
+  {
+    const g = S.C.get('a1-06').grammar[0];
+    g.html += `
+<p>🔤 <b>Ezelsbrug: de -n van gusta<u>n</u> staat voor de -s van la<u>s</u> / lo<u>s</u>.</b> Lees eerst het lidwoord <b>ná</b> het werkwoord. Zie je <i>las</i> of <i>los</i>? Dan schrijf je gusta<b>n</b>. Zie je <i>la</i>, <i>el</i> of een infinitief (<i>cocinar</i>)? Dan gusta, zonder -n. In de oefeningen tik je dat lidwoord eerst aan, en pas dan kies of typ je.</p>`;
+  }
+  const GU = (s, a, nl, w, h) => ({ t: 'cloze', s, h: h || 'gustar', a: [a], nl, x: GM[w] ? GM[w].replace(/<[^>]+>/g, '') : 'Een infinitief telt als één ding → ' + a + '.', mark: { w, q: GMQ, bad: GMB, ok: GM[w] || '<b>' + w + '</b> is een infinitief: dat telt als één ding → <b>' + a + '</b>.' },
+    fb: GUS19_FB.concat(GUS17_FB.slice(0, 1)), card: GUS22_CARD, tag: 'gustar' });
+  X('a1-06', {
+    ex: [
+      GU('Me ___ las películas de terror.', 'gustan', 'Ik hou van horrorfilms.', 'las'),
+      GU('Me ___ la película de terror.', 'gusta', 'Ik vind de horrorfilm leuk.', 'la'),
+      GU('Nos ___ los tacos.', 'gustan', 'Wij houden van taco’s.', 'los'),
+      GU('Le ___ cocinar.', 'encanta', 'Zij is dol op koken.', 'cocinar', 'encantar'),
+      GU('¿Te ___ los perros?', 'gustan', 'Hou je van honden?', 'los'),
+      GU('A mi hermana le ___ el café.', 'gusta', 'Mijn zus houdt van koffie.', 'el')
+    ],
+    say: [['Me gustan las películas de terror.', 'Ik hou van horrorfilms.'], ['Me gusta la película de terror.', 'Ik vind de horrorfilm leuk.'], ['Nos gustan los tacos.', 'Wij houden van taco’s.'], ['A mi hermana le gusta el café.', 'Mijn zus houdt van koffie.']]
+  });
+  { const e = S.C.get('a1-06').ex[1]; if (e.s === 'Me ___ las películas de terror.') { e.mark = { w: 'las', q: GMQ, bad: GMB, ok: GM.las }; e.card = GUS22_CARD; } }
+
+  /* 🕒 Es la / Son las: één blok met het uur, als dictee */
+  const ESSON_CARD = '<span class="kk-t">🃏 Es la · Son las: één blok met het uur</span><span class="kk-v">Es la una y media · Son las dos y media · Son las tres y media</span><span class="kk-n">Het blok hangt alleen aan het <b>uur</b>: één uur → <b>Es la</b> una; twee uur of later → <b>Son las</b>. De minuten (y media, y cuarto) veranderen er niets aan.</span>';
+  const ESSON_FB = [
+    { has: ['es las'], tip: '<b>Es</b> en <b>la</b> horen samen, net als <b>Son</b> en <b>las</b>: nooit <s>Es las</s>. Twee uur of later → <b>Son las</b> tres.' },
+    { has: ['son las una', 'son la una', 'es las una'], tip: '⚠️ <b>Uitzondering</b>: bij één uur is het enkelvoud → <b>Es la una</b>. Reden: het is maar één uur (la hora una).' },
+    { has: ['es la dos', 'es la tres', 'es la siete', 'son la dos', 'son la tres', 'son la siete'], tip: 'Twee uur of later is meervoud: <b>Son las</b> dos / tres / siete, allebei met s-klank.' },
+    { has: ['la uno', 'las uno'], tip: 'Bij de klok is het <b>una</b> (la hora): <b>Es la una</b>.' }
+  ];
+  const DICT_K = '🎧 Schrijf de hele zin · Es la of Son las?';
+  X('a1-05', {
+    ex: [
+      { t: 'dict', s: 'Es la una y media.', nl: 'Het is half twee.', h: DICT_K, x: 'Eén uur → Es la una.', fb: ESSON_FB, card: ESSON_CARD, tag: 'time' },
+      { t: 'dict', s: 'Son las dos y media.', nl: 'Het is half drie.', h: DICT_K, x: 'Twee uur → Son las dos.', fb: ESSON_FB, card: ESSON_CARD, tag: 'time' },
+      { t: 'dict', s: 'Son las tres y media.', nl: 'Het is half vier.', h: DICT_K, x: 'Drie uur → Son las tres.', fb: ESSON_FB, card: ESSON_CARD, tag: 'time' },
+      { t: 'dict', s: 'Es la una y cuarto.', nl: 'Het is kwart over één.', h: DICT_K, x: 'Eén uur → Es la una, ook met y cuarto.', fb: ESSON_FB, card: ESSON_CARD, tag: 'time' },
+      { t: 'dict', s: 'Son las siete y media.', nl: 'Het is half acht.', h: DICT_K, x: 'Zeven uur → Son las siete.', fb: ESSON_FB, card: ESSON_CARD, tag: 'time' }
+    ]
+  });
+  [7, 25].forEach(i => { const e = S.C.get('a1-05').ex[i]; if (e && e.tag === 'time') e.card = ESSON_CARD; });
+
+  /* 🌶️ bijvoeglijk naamwoord bij eten en drinken: eerst het zelfstandig naamwoord aantikken */
+  S.C.get('a1-07').grammar.push(
+    { t: 'Eten en drinken: -o of -a?', es: 'La salsa es roja. Quiero una cerveza oscura.',
+      html: `<p>Het <b>zelfstandig naamwoord beslist</b>. Is het <b>la / una</b> (vrouwelijk)? Dan eindigt het bijvoeglijk naamwoord op <b>-a</b>: <i>la salsa roj<b>a</b>, una cerveza oscur<b>a</b>, la sopa frí<b>a</b></i>. Is het <b>el / un</b>? Dan <b>-o</b>: <i>el café frí<b>o</b>, el pollo ric<b>o</b></i>.</p>
+<p>👆 In de oefeningen tik je daarom eerst het zelfstandig naamwoord aan (<i>salsa</i>, <i>cerveza</i>) en typ je pas daarna.</p>
+<p>⚠️ <b>Uitzondering:</b> bijvoeglijke naamwoorden op <b>-e</b> blijven gelijk: <i>el pollo picant<b>e</b>, la salsa picant<b>e</b></i>. Reden: woorden op -e hebben geen aparte vrouwelijke vorm; alleen woorden op -o krijgen -a.</p>`,
+      table: [['vrouwelijk (la / una)', 'mannelijk (el / un)'], ['la salsa roja', 'el chile rojo'], ['una cerveza oscura', 'un café oscuro'], ['la sopa fría', 'el café frío'], ['la salsa picante', 'el pollo picante']],
+      sum: 'la → -a · el → -o · -e blijft gelijk (picante)' }
+  );
+  const AJQ = 'Tik eerst op het woord dat beslist: welk zelfstandig naamwoord (met el/la) hoort erbij?';
+  const AJ = (s, h, a, nl, noun, art, fem, wrong) => ({ t: 'cloze', s, h, a: [a], nl,
+    x: fem == null ? '⚠️ Uitzondering: picante eindigt op -e en blijft gelijk. Reden: woorden op -e hebben geen aparte vrouwelijke vorm.' : (art + ' ' + noun + ' is ' + (fem ? 'vrouwelijk → -a: ' : 'mannelijk → -o: ') + a + '.'),
+    mark: { w: [noun, art], q: AJQ, bad: 'Zoek het eten of drinken waar het over gaat.', ok: fem == null ? '<b>' + noun + '</b> is vrouwelijk, maar <i>picante</i> eindigt op -e: dat blijft gelijk.' : '<b>' + art + ' ' + noun + '</b> is ' + (fem ? 'vrouwelijk → typ het woord met <b>-a</b>.' : 'mannelijk → typ het woord met <b>-o</b>.') },
+    fb: [{ has: wrong, tip: fem == null ? '⚠️ <b>Uitzondering:</b> <i>picante</i> blijft gelijk: la salsa picante. Reden: woorden op -e hebben geen aparte vrouwelijke vorm.' : '<b>' + noun + '</b> is ' + (fem ? 'vrouwelijk (' + art + ' ' + noun + '), dus <b>' + a + '</b>.' : 'mannelijk (' + art + ' ' + noun + '), dus <b>' + a + '</b>.') }], tag: 'adj-agree' });
+  X('a1-07', {
+    ex: [
+      AJ('La salsa es ___.', 'rojo', 'roja', 'De saus is rood.', 'salsa', 'la', true, ['rojo']),
+      AJ('Quiero una cerveza ___.', 'oscuro', 'oscura', 'Ik wil een donker biertje.', 'cerveza', 'una', true, ['oscuro']),
+      AJ('Me gusta la comida ___.', 'mexicano', 'mexicana', 'Ik hou van Mexicaans eten.', 'comida', 'la', true, ['mexicano']),
+      AJ('El café está ___.', 'frío', 'frío', 'De koffie is koud.', 'café', 'el', false, ['fria']),
+      AJ('La sopa está ___.', 'frío', 'fría', 'De soep is koud.', 'sopa', 'la', true, ['frio']),
+      AJ('La salsa verde es muy ___.', 'picante', 'picante', 'De groene saus is erg pittig.', 'salsa', 'la', null, ['picanta'])
+    ],
+    say: [['La salsa es roja.', 'De saus is rood.'], ['Quiero una cerveza oscura.', 'Ik wil een donker biertje.'], ['El café está frío.', 'De koffie is koud.'], ['La sopa está fría.', 'De soep is koud.']]
+  });
+
+  /* 💧 un agua + «Sí,» bij het bestellen */
+  const AGUA = '⚠️ <b>Uitzondering:</b> <i>agua</i> is vrouwelijk, maar krijgt <b>un / el</b>: <b>un agua fría</b>. Reden: agua begint met een beklemtoonde a (Á-gua); «una agua» zou klinken als één lange a.';
+  const SI = 'Ja = <b>sí</b>, mét accent. <i>Si</i> zonder accent betekent «als».';
+  S.C.get('a1-07').grammar.push(
+    { t: 'Un agua, el agua (en «Sí,» bij het bestellen)', es: 'Un agua fría, por favor. — Sí, los tacos, por favor.',
+      html: `<p>⚠️ <b>Uitzondering:</b> <i>agua</i> is vrouwelijk, maar in het enkelvoud zeg je <b>un agua</b> en <b>el agua</b>. Het bijvoeglijk naamwoord blijft wél vrouwelijk: <i>un agua <b>fría</b></i>. In het meervoud is het gewoon <b>las aguas</b>. Reden: agua begint met een beklemtoonde a (<b>Á</b>-gua); «una agua» of «la agua» zou klinken als één lange a, daarom zeg je un/el.</p>
+<p>✍️ <b>«Sí,» bij het bestellen:</b> zeg je ja op een vraag van de mesero, dan schrijf je <b>sí</b> mét accent en een komma: <i>¿Los tacos? — <b>Sí,</b> los tacos, por favor.</i> Zonder accent is <i>si</i> «als».</p>`,
+      table: [['', 'enkelvoud', 'meervoud'], ['agua (Á-gua)', 'un agua fría · el agua', 'unas aguas frías · las aguas'], ['sopa (gewoon)', 'una sopa fría · la sopa', 'unas sopas · las sopas']],
+      sum: 'un agua fría · el agua · las aguas · Sí (ja) / si (als)' }
+  );
+  X('a1-07', {
+    ex: [
+      { t: 'tr', nl: 'Een koud water, alstublieft.', a: ['Un agua fría, por favor.', 'Quiero un agua fría, por favor.', 'Me da un agua fría, por favor.', '¿Me da un agua fría, por favor?'], x: 'agua: un/el, maar fría (vrouwelijk).', fb: [{ has: ['una agua', 'la agua'], tip: AGUA }, { has: ['agua frio'], tip: 'Agua blijft vrouwelijk, alleen het lidwoord is un/el: <b>un agua fría</b>.' }], tag: 'gender' },
+      { t: 'cloze', s: '¿Quiere agua? —Sí, ___ agua.', a: ['un'], nl: 'Wilt u water? —Ja, een water.', x: 'un agua: uitzondering door de beklemtoonde a.', fb: [{ has: ['una', 'la'], tip: AGUA }], tag: 'gender' },
+      { t: 'cloze', s: '¿Los tacos? —___, los tacos, por favor.', a: ['Sí'], nl: 'De taco’s? —Ja, de taco’s graag.', x: 'Ja = sí, met accent.', strict: true, fb: [{ has: 'si', tip: SI }] },
+      { t: 'cloze', s: '¿Quiere la sopa? —___, quiero la sopa.', a: ['Sí'], nl: 'Wilt u de soep? —Ja, ik wil de soep.', x: 'Ja = sí, met accent.', strict: true, fb: [{ has: 'si', tip: SI }] },
+      { t: 'tr', nl: 'Ja, de taco’s graag.', a: ['Sí, los tacos, por favor.', 'Sí, los tacos por favor.', 'Sí, los tacos.'], x: 'Ja = sí, met accent.', strict: true, fb: [{ has: 'si los', tip: SI }] }
+    ],
+    say: [['Un agua fría, por favor.', 'Een koud water, alstublieft.'], ['Sí, los tacos, por favor.', 'Ja, de taco’s graag.'], ['¿Quiere agua? —Sí, un agua.', 'Wilt u water? —Ja, een water.'], ['Sí, quiero la sopa.', 'Ja, ik wil de soep.']]
+  });
 })(window.SPT);

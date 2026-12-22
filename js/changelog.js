@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.139.0', date: '2026-12-22',
+    nl: ['👆 Eerst denken, dan typen (Lupe-voorstellen 22 dec): bij sommige vragen kies je eerst de reden of tik je in de zin het woord aan dat beslist. Pas daarna gaat het typveld open.', '👢 Pedir of poder? Nieuwe beslisregel bovenaan La comida: welke klinker staat er in de stam, e of o? Met de laars van pedir, poder en preferir, en bij 12 zinnen (veel met usted/ustedes) kies je eerst e → i, o → ue of e → ie.', '❤️ Gustan: ezelsbrug «de -n van gustan staat voor de -s van las/los». Je tikt eerst het lidwoord achter het gat aan. 🕒 Vijf dicteezinnen met Es la una / Son las dos … y media.', '🌶️ La salsa roja, una cerveza oscura: eerst het eten of drinken aantikken, dan -o of -a (picante blijft gelijk, als uitzondering). 💧 Un agua fría (uitzondering mét reden) en bestelzinnen met «Sí,» waarin het accent telt.'],
+    es: ['👆 Primero piensa, luego escribe: en algunas preguntas eliges primero el motivo o tocas la palabra que decide.', '👢 ¿Pedir o poder? Nueva regla: ¿qué vocal hay en la raíz, e u o?', '❤️ Gustan: la -n de gustan es la -s de las/los. 🕒 Cinco dictados con Es la una / Son las dos.', '🌶️ La salsa roja, una cerveza oscura. 💧 Un agua fría y «Sí,» con tilde.'] },
   { v: '1.138.2', date: '2026-12-22',
     nl: ['👢 De laars is nu echt getekend bij de stamwisselaars (La comida en de beslisregel): links yo, tú en usted, onderaan ustedes als neus van de laars, en nosotros steekt er rechtsboven uit. De klinker die verandert is gekleurd.'],
     es: ['👢 La bota ahora está dibujada en los verbos con cambio de raíz: nosotros queda fuera de la bota.'] },

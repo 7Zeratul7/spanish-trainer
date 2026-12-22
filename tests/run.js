@@ -2329,7 +2329,18 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(['pedir', 'servir', 'poder', 'querer', 'preferir', 'empezar', 'recomendar'].every(v => /Klinkerkaart/.test(S.Gen.conjItem(v, 'pres', 0).card || '')) && !S.Gen.conjItem('hablar', 'pres', 0).card, 'klinkerkaart bij Vervoeg-vragen van stamwisselaars');
   ok(/poder/.test(tip('pedir', 4, 'pueden')) && /pedir/.test(tip('poder', 4, 'piden')) && /subjuntivo/.test(tip('servir', 2, 'sirva')) && /-n/.test(tip('poder', 2, 'pueden')) && /nosotros/.test(tip('querer', 3, 'quieremos')), 'stamwisselaars: gerichte tips (pueden ↔ piden, sirva, usted ↔ ustedes, nosotros)');
   const u7 = S.C.get('a1-07');
-  ok(/Geheugensteun/.test(u7.grammar[0].t) && u7.ex.filter(e => e.t === 'dict' && e.card).length >= 6 && u7.ex.filter(e => e.tag === 'conj' && e.card).length >= 12, 'a1-07: versjes, dictee en typvragen met klinkerkaart');
+  ok(u7.grammar.slice(0, 2).some(g => /Geheugensteun/.test(g.t)) && u7.ex.filter(e => e.t === 'dict' && e.card).length >= 6 && u7.ex.filter(e => e.tag === 'conj' && e.card).length >= 12, 'a1-07: versjes, dictee en typvragen met klinkerkaart');
+  // 👆 Lupe 22 dec: eerst de reden kiezen / het beslissende woord aantikken, dan pas typen
+  {
+    const pre = u7.ex.filter(e => e.pre), mk6 = S.C.get('a1-06').ex.filter(e => e.mark), mk7 = u7.ex.filter(e => e.mark), d5 = S.C.get('a1-05').ex.filter(e => e.t === 'dict' && /^(Es la|Son las)/.test(e.s));
+    ok(/e of o in de stam/.test(u7.grammar[0].t) && /laars-svg/.test(u7.grammar[0].html), 'a1-07: beslisregel e of o met laars-tekening bovenaan');
+    ok(pre.length >= 12 && pre.every(e => e.pre.o.length >= 3 && new Set(e.pre.o).size === e.pre.o.length && e.pre.no.length === e.pre.o.length - 1), 'a1-07: 12 stamwisselaar-zinnen met eerst de reden (uniek, met uitleg per foute keuze)');
+    const words = s => (s.match(/[A-Za-zÀ-ÿñÑ]+/g) || []).map(w => S.check.bare(w.toLowerCase()));
+    ok(mk6.length >= 7 && mk7.length >= 6 && mk6.concat(mk7).every(e => [].concat(e.mark.w).some(w => words(e.s).includes(S.check.bare(w)))), 'mark: het aan te tikken woord staat in de zin');
+    ok(d5.length >= 5 && d5.every(e => e.card && e.fb), 'a1-05: 5 dicteezinnen Es la / Son las met kaartje');
+    ok(u7.grammar.some(g => /Un agua/.test(g.t) && /Uitzondering[\s\S]*Reden:/.test(g.html)) && u7.grammar.some(g => /-o of -a/.test(g.t) && /Uitzondering[\s\S]*Reden:/.test(g.html)), 'a1-07: un agua en picante als uitzondering mét reden');
+  }
+
   const acc = S.C.get('a1-04').ex.filter(e => e.strict);
   ok(acc.length >= 8 && acc.every(e => { const it = S.Gen.normEx(e, S.C.get('a1-04'), 0); return !S.Gen.checkType(({ Si: 'Sí', Esta: 'Está' })[e.a[0]] || S.check.bare(e.a[0]), it).ok && S.Gen.checkType(e.a[0], it).ok; }), 'accentparen: het accent telt (sí/si, está/esta, más/mas)');
   ok(S.C.get('a1-08').ex.filter(e => e.t === 'match' && e.nog && e.tag === 'reflexive').length >= 2, 'wederkerend: koppeloefening');
