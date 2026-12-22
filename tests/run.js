@@ -2085,6 +2085,30 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
     ok(o.lijst.length === 2 && o.lijst[0].r === 2 && o.lijst[1].q === 4, 'kijken: overzicht van bekeken video\'s met uitslag');
   } else ok(false, 'kijken: S.Kijken.overview geladen');
 }
+{ // 🗓️ wekelijkse update: 409 (oude sha, bv. twee keer snel omgezet) → vers ophalen en opnieuw; laatste keuze wint
+  const mem = {}, ls = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+  let sha = 's1', file = null; const calls = [];
+  const c = vm.createContext({ console, setTimeout, clearTimeout, localStorage: ls, atob, btoa, escape, unescape }); c.window = c; c.globalThis = c; c.self = c;
+  c.SPT = { Sync: { FILE: 'f.json', readAll: async () => [], api: async (p, o = {}) => {
+    calls.push([o.method || 'GET', o.cache || '', p]);
+    if (/\/git\/ref\//.test(p)) return { ok: true, status: 200, json: async () => ({ object: { sha: 'm' } }) };
+    if (o.method === 'PUT') {
+      const b = JSON.parse(o.body);
+      if (b.sha !== sha || calls.filter(x => x[0] === 'PUT').length === 1) { sha = 's' + (+sha.slice(1) + 1); return { ok: false, status: 409 }; } // eerste keer: iemand anders was net eerder
+      file = JSON.parse(Buffer.from(b.content, 'base64').toString()); sha = 's' + (+sha.slice(1) + 1); return { ok: true, status: 200 };
+    }
+    return { ok: true, status: 200, json: async () => ({ sha, content: Buffer.from(JSON.stringify(file || { keuze: 'iedereen' })).toString('base64') }) };
+  } } };
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/update.js'), 'utf8'), c, { filename: 'js/update.js' });
+  const U2 = c.SPT.Update;
+  const p1 = U2.set('iedereen'), p2 = U2.set('ik');
+  await p1; await p2;
+  ok(file && file.keuze === 'ik' && !U2.status().error, 'update: na een 409 opnieuw ophalen en opslaan; twee keer snel omzetten → de laatste keuze staat op GitHub');
+  ok(calls.some(x => x[0] === 'GET' && /contents/.test(x[2])) && calls.filter(x => x[0] === 'GET' && /contents/.test(x[2]) && x[1] !== 'no-store').length === 0, 'update: bestand altijd vers ophalen (cache: no-store), anders oude sha en 409');
+  c.SPT.Sync.api = async (p, o = {}) => /\/git\/ref\//.test(p) ? { ok: true, status: 200, json: async () => ({}) } : o.method === 'PUT' ? { ok: false, status: 409 } : { ok: true, status: 200, json: async () => ({ sha: 'x', content: '' }) };
+  let err = null; try { await U2.publish(); } catch (e) { err = e.message; }
+  ok(err && !/409/.test(err) && err !== U2.NO_RIGHT && /Opnieuw proberen/.test(err), 'update: blijft het misgaan, dan een begrijpelijke melding (geen tokenuitleg)');
+}
 { // 🎭 cultuurmomenten: in elke cursus een stukje cultuur in de doeltaal, met uitleg (stap Toepassen + Naslag «Cultuur»)
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const files = [...html.matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]).filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));
@@ -2348,7 +2372,18 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(['pedir', 'servir', 'poder', 'querer', 'preferir', 'empezar', 'recomendar'].every(v => /Klinkerkaart/.test(S.Gen.conjItem(v, 'pres', 0).card || '')) && !S.Gen.conjItem('hablar', 'pres', 0).card, 'klinkerkaart bij Vervoeg-vragen van stamwisselaars');
   ok(/poder/.test(tip('pedir', 4, 'pueden')) && /pedir/.test(tip('poder', 4, 'piden')) && /subjuntivo/.test(tip('servir', 2, 'sirva')) && /-n/.test(tip('poder', 2, 'pueden')) && /nosotros/.test(tip('querer', 3, 'quieremos')), 'stamwisselaars: gerichte tips (pueden ↔ piden, sirva, usted ↔ ustedes, nosotros)');
   const u7 = S.C.get('a1-07');
-  ok(/Geheugensteun/.test(u7.grammar[0].t) && u7.ex.filter(e => e.t === 'dict' && e.card).length >= 6 && u7.ex.filter(e => e.tag === 'conj' && e.card).length >= 12, 'a1-07: versjes, dictee en typvragen met klinkerkaart');
+  ok(u7.grammar.slice(0, 2).some(g => /Geheugensteun/.test(g.t)) && u7.ex.filter(e => e.t === 'dict' && e.card).length >= 6 && u7.ex.filter(e => e.tag === 'conj' && e.card).length >= 12, 'a1-07: versjes, dictee en typvragen met klinkerkaart');
+  // 👆 Lupe 22 dec: eerst de reden kiezen / het beslissende woord aantikken, dan pas typen
+  {
+    const pre = u7.ex.filter(e => e.pre), mk6 = S.C.get('a1-06').ex.filter(e => e.mark), mk7 = u7.ex.filter(e => e.mark), d5 = S.C.get('a1-05').ex.filter(e => e.t === 'dict' && /^(Es la|Son las)/.test(e.s));
+    ok(/e of o in de stam/.test(u7.grammar[0].t) && /laars-svg/.test(u7.grammar[0].html), 'a1-07: beslisregel e of o met laars-tekening bovenaan');
+    ok(pre.length >= 17 && pre.every(e => e.pre.o.length >= 2 && new Set(e.pre.o).size === e.pre.o.length && e.pre.no.length === e.pre.o.length - 1), 'a1-07: 12 stamwisselaar-zinnen met eerst de reden (uniek, met uitleg per foute keuze)');
+    const words = s => (s.match(/[A-Za-zÀ-ÿñÑ]+/g) || []).map(w => S.check.bare(w.toLowerCase()));
+    ok(mk6.length >= 7 && mk7.length >= 6 && mk6.concat(mk7).every(e => [].concat(e.mark.w).some(w => words(e.s).includes(S.check.bare(w)))), 'mark: het aan te tikken woord staat in de zin');
+    ok(d5.length >= 5 && d5.every(e => e.card && e.fb), 'a1-05: 5 dicteezinnen Es la / Son las met kaartje');
+    ok(u7.grammar.some(g => /Un agua/.test(g.t) && /Uitzondering[\s\S]*Reden:/.test(g.html)) && u7.grammar.some(g => /-o of -a/.test(g.t) && /Uitzondering[\s\S]*Reden:/.test(g.html)), 'a1-07: un agua en picante als uitzondering mét reden');
+  }
+
   const acc = S.C.get('a1-04').ex.filter(e => e.strict);
   ok(acc.length >= 8 && acc.every(e => { const it = S.Gen.normEx(e, S.C.get('a1-04'), 0); return !S.Gen.checkType(({ Si: 'Sí', Esta: 'Está' })[e.a[0]] || S.check.bare(e.a[0]), it).ok && S.Gen.checkType(e.a[0], it).ok; }), 'accentparen: het accent telt (sí/si, está/esta, más/mas)');
   ok(S.C.get('a1-08').ex.filter(e => e.t === 'match' && e.nog && e.tag === 'reflexive').length >= 2, 'wederkerend: koppeloefening');

@@ -1842,6 +1842,22 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .fb-card .kk-v { display: block; font-style: italic; letter-spacing: .01em; }
 .fb-card .kk-n { display: block; font-size: .88rem; opacity: .85; margin-top: .2rem; }
 .fb-card s { color: var(--bad); }
+/* 👆 Eerst denken, dan antwoorden: woord in de zin aantikken of de reden kiezen (preStep in js/lesson.js) */
+.pre-step { margin: .6rem 0 .4rem; padding: .55rem .8rem; border-radius: 14px; background: var(--gold-soft); border: 2px solid color-mix(in srgb, var(--gold) 55%, transparent); }
+.pre-step.pre-done { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.pre-q { font-weight: 700; font-size: 1rem; line-height: 1.4; }
+.pre-step .pre-opts { margin-top: .55rem; }
+.pre-step .pre-opts .opt { min-height: 48px; padding: .65rem .8rem; font-size: .98rem; }
+.pre-st:empty { display: none; }
+.pre-st { margin-top: .4rem; line-height: 1.45; }
+.pre-st.pre-bad { color: var(--ink); }
+.options.pre-wait { opacity: .45; }
+.mk-sent .mk-w { font: inherit; color: inherit; background: none; border: 0; padding: 0 .08em; margin: 0; border-radius: 6px; cursor: pointer;
+  text-decoration: underline dotted color-mix(in srgb, var(--gold) 80%, transparent); text-underline-offset: .25em; text-decoration-thickness: 2px; }
+.mk-sent .mk-w:disabled { cursor: default; text-decoration: none; }
+.mk-sent .mk-w.mk-ok { background: color-mix(in srgb, var(--gold) 55%, transparent); text-decoration: none; box-shadow: 0 0 0 2px var(--gold); }
+.mk-sent .mk-w.mk-bad { background: var(--bad-soft); animation: mkshake .35s; }
+@keyframes mkshake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 
 /* 🧪 Andere aanpak bij hardnekkige fouten (js/strategie.js) */
 .st-block { margin-top: .6rem; padding: .65rem .7rem; border-radius: 12px; background: var(--bg2); display: flex; flex-direction: column; gap: .5rem; }
@@ -1951,6 +1967,7 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .sc-alt { display: block; margin-top: .45rem; }
 /* Schakelaar «Wekelijkse update: alleen ik / iedereen» (js/update.js) */
 .upd-box { display: flex; flex-direction: column; gap: .55rem; }
+.upd-box > .btn { align-self: flex-start; }
 .prof-lock .upd-box { margin-top: .5rem; padding-top: .7rem; border-top: 1px dashed var(--line); }
 .upd-slider { display: inline-flex; align-items: center; gap: .7rem; align-self: flex-start; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 99px; background: var(--card); cursor: pointer; }
 .upd-side { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; color: var(--muted); transition: color .2s; }
