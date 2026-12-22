@@ -34,6 +34,27 @@
     S.Store.save();
     return m[k] ? r : 0;
   }
+  /** Afspelen telt al als bekeken (ook zonder «hoeveel begreep je»), zodat het overzicht klopt. */
+  function played(x, tl) {
+    const k = key(x, tl), m = kijk();
+    if (!m[k]) { m[k] = { t: Date.now(), r: 0 }; S.Store.save(); }
+  }
+  /** Overzicht van wat je al bekeken hebt (Mark 2026-12-22: hoeveel en welke video's, met niveau, zodat nieuwe video's
+      bij je niveau passen). YouTube en eigen verhalen samen; ook gebruikt in wekelijkse-update.json (js/update.js).
+      m = state.kijk (standaard die van nu). Geeft { gezien, totaal, per: [{ lv, gezien, totaal, yt, vv }], lijst: [...] }. */
+  function overview(tl = target(), m = kijk()) {
+    const yt = list(tl).map(x => ({ soort: 'yt', id: x.id, lv: x.lv, titel: x.t, v: m[tl + ':' + x.id] }));
+    const vv = ((S.VERHALEN && S.VERHALEN[tl]) || []).map(x => ({ soort: 'vv', id: 'vv-' + x.id, lv: x.lv, titel: x.t, v: m[tl + ':vv-' + x.id] }));
+    const all = yt.concat(vv).map(x => Object.assign(x, { v: x.v == null ? null : typeof x.v === 'number' ? { t: x.v } : x.v }));
+    const seenAll = all.filter(x => x.v);
+    const per = LV.map(lv => {
+      const here = all.filter(x => x.lv.includes(lv)), g = here.filter(x => x.v);
+      return { lv, gezien: g.length, totaal: here.length, yt: g.filter(x => x.soort === 'yt').length, vv: g.filter(x => x.soort === 'vv').length };
+    }).filter(p => p.totaal);
+    const lijst = seenAll.sort((a, b) => (b.v.t || 0) - (a.v.t || 0)).map(x => ({ soort: x.soort, id: x.id, lv: x.lv, titel: x.titel, t: x.v.t || 0,
+      r: x.soort === 'yt' ? x.v.r || 0 : undefined, q: x.soort === 'vv' ? x.v.q : undefined, n: x.soort === 'vv' ? x.v.n : undefined }));
+    return { gezien: seenAll.length, totaal: all.length, per, lijst };
+  }
   /** Advies per niveau: na 2 video's «bijna alles» → hoger; na 2 «weinig» → lager. */
   function advice(lvl, tl = target()) {
     const rs = forLevel(lvl, tl).map(x => get(x, tl)).filter(v => v && v.r).map(v => v.r);
@@ -65,6 +86,7 @@
       h('span', { class: 'kk-play', 'aria-hidden': 'true' }, '▶'),
       x.min ? h('span', { class: 'kk-min' }, '±' + x.min + ' min') : null);
     media.onclick = () => {
+      played(x, tl); paint();
       const fr = h('iframe', { class: 'kk-frame', src: embed(x) + '&autoplay=1', title: x.t, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' });
       media.replaceWith(h('div', { class: 'kk-media kk-playing' }, fr));
     };
@@ -72,7 +94,7 @@
     const paint = () => {
       const v = get(x, tl); rates.innerHTML = '';
       art.classList.toggle('seen', !!v);
-      rates.append(h('span', { class: 'small muted kk-rq' }, v ? L('✓ Bekeken · zoveel begreep je:', '✓ Visto · entendiste:') : L('Gekeken? Hoeveel begreep je?', '¿Lo viste? ¿Cuánto entendiste?')));
+      rates.append(h('span', { class: 'small muted kk-rq' }, v && v.r ? L('✓ Bekeken · zoveel begreep je:', '✓ Visto · entendiste:') : v ? L('✓ Bekeken · hoeveel begreep je?', '✓ Visto · ¿cuánto entendiste?') : L('Gekeken? Hoeveel begreep je?', '¿Lo viste? ¿Cuánto entendiste?')));
       RATE.forEach(([r, ic, nl, es]) => rates.append(h('button', { class: 'chip toggle kk-r' + (v && v.r === r ? ' on' : ''), type: 'button', 'aria-pressed': String(!!(v && v.r === r)),
         onclick: () => { rate(x, r, tl); paint(); if (onRate) onRate(); } }, ic + ' ' + (ES ? es : nl))));
     };
@@ -85,6 +107,21 @@
         rates));
     return art;
   }
+  /** Kaart «Wat je al bekeken hebt»: aantal per niveau en de lijst, nieuwste eerst. */
+  function summary(tl) {
+    const o = overview(tl);
+    const box = h('details', { class: 'card kk-sum' });
+    const chips = h('span', { class: 'kk-sum-lv' }, o.per.map(p => h('span', { class: 'kk-sum-chip' + (p.gezien ? ' on' : '') }, h('b', null, p.lv), ' ' + p.gezien + '/' + p.totaal)));
+    box.append(h('summary', null, h('b', null, L('📊 Bekeken: ', '📊 Vistos: ') + o.gezien + L(' van ', ' de ') + o.totaal), chips));
+    if (!o.lijst.length) { box.append(h('p', { class: 'small muted' }, L('Nog niets bekeken. Tik op een video of verhaal om te beginnen.', 'Todavía no has visto nada. Toca un video o una historia para empezar.'))); return box; }
+    const res = x => x.soort === 'vv' ? (x.n ? ' · ' + x.q + '/' + x.n + L(' goed', ' bien') : '') : (x.r ? ' · ' + RATE[x.r - 1][1] : '');
+    const day = t => { try { return new Date(t).toLocaleDateString(ES ? 'es' : 'nl', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
+    box.append(h('ul', { class: 'kk-sum-list' }, o.lijst.map(x => h('li', null,
+      h('span', { class: 'kk-sum-tag' }, x.lv[0]), ' ', x.soort === 'vv' ? '🎬 ' : '📺 ', h('span', { lang: tl }, x.titel),
+      h('small', { class: 'muted' }, (x.t ? ' · ' + day(x.t) : '') + res(x))))));
+    return box;
+  }
+
   function page(arg) {
     const tl = target();
     const wrap = h('div', { class: 'page kk-page' });
@@ -125,7 +162,7 @@
       drawTip();
     };
     draw();
-    wrap.append(lvBar, tip, out,
+    wrap.append(lvBar, tip, summary(tl), out,
       h('details', { class: 'card kk-how' },
         h('summary', null, h('b', null, L('💡 Zo haal je er het meeste uit', '💡 Cómo sacarle más provecho'))),
         h('ul', { class: 'kk-tips' },
@@ -136,5 +173,5 @@
     return wrap;
   }
 
-  S.Kijken = { LV, list, forLevel, get, seen, rate, advice, startLevel, embed, page };
+  S.Kijken = { LV, list, forLevel, get, seen, rate, played, overview, advice, startLevel, embed, page };
 })(window.SPT);

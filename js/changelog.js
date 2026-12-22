@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.141.0', date: '2026-12-22',
+    nl: ['🎬 16 nieuwe grappige videoverhalen: 10 op A1 en 6 op A2 (o.a. de kat van Toño die Perro heet, een salsa die «niet pikant» is en een oma die hartjes naar de loodgieter stuurt)', '📊 Bij Video\'s kijken zie je nu hoeveel en welke video\'s je al bekeek, per niveau. Een YouTube-video telt als bekeken zodra je hem afspeelt.'],
+    es: ['🎬 16 historias nuevas y divertidas: 10 de A1 y 6 de A2 (por ejemplo, el gato de Toño que se llama Perro, una salsa que «no pica» y una abuela que le manda corazones al plomero)', '📊 En Ver videos ahora ves cuántos videos y cuáles ya viste, por nivel. Un video de YouTube cuenta como visto en cuanto lo reproduces.'] },
   { v: '1.139.1', date: '2026-12-22',
     nl: ['Wekelijkse update: geen «GitHub-fout 409» meer bij snel omzetten of twee apparaten. De app haalt het bestand vers op en probeert het opnieuw; bij een andere fout dan tokenrechten staat er een knop «Opnieuw proberen».'],
     es: [] },
