@@ -1605,16 +1605,7 @@
     drawAdv(r.advice);
     wrap.append(section('Advies van Lupe', adv));
     // voor de volgende update: herbeoordelingen + voorstellen van Lupe
-    wrap.append(section('Voor de volgende update', updateCard(r)));
-    // terugkoppelen aan je coach: één tekst met alles (goedgekeurde antwoorden + voorstellen van Lupe bovenaan, daarna het rapport)
-    const shareText = () => M().asText(M().report(repDays), { share: true });
-    const pre = h('pre', { class: 'small' }, shareText());
-    wrap.append(section('Delen met je coach', h('div', { class: 'card rep-share' },
-      h('p', { class: 'small muted' }, 'Eén tekst met alles: eerst de antwoorden die Lupe toch goed keurde en haar voorstellen voor de volgende update, daarna je fouten en zwakke punten. Plak hem in je chat met je coach, dan kan de app daarop worden verbeterd.'),
-      h('div', { class: 'row gap wrap' },
-        h('button', { class: 'btn primary grow', type: 'button', onclick: () => shareReport(shareText(), 'copy') }, '📋 Kopieer rapport'),
-        navigator.share ? h('button', { class: 'btn ghost grow', type: 'button', onclick: () => shareReport(shareText(), 'share') }, '📤 Delen') : null),
-      h('details', { class: 'rep-text' }, h('summary', { class: 'small' }, 'Tekst bekijken'), pre))));
+    wrap.append(section('Voor de volgende update en je coach', updateCard(r)));
     // laatste fouten
     if (r.recent.length) {
       wrap.append(section('Laatste fouten', h('div', { class: 'card' }, r.recent.map(e => h('details', { class: 'rep-recent' },
@@ -1627,7 +1618,7 @@
   routes.rapport.tab = 'perfil';
   /* #/rapport/update en #/rapport/advies: meteen naar dat blok (snelknoppen in Perfil). */
   function rapportJump(wrap, arg) {
-    const want = { update: 'Voor de volgende update', advies: 'Advies van Lupe' }[arg]; if (!want) return;
+    const want = { update: 'Voor de volgende update en je coach', advies: 'Advies van Lupe' }[arg]; if (!want) return;
     const t = [...wrap.querySelectorAll('.sec-title')].find(x => x.textContent.trim() === want);
     if (t) t.closest('.sec').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -1664,14 +1655,23 @@
           // eerst bijwerken: anders stelt Lupe dingen voor die in de nieuwste versie al verwerkt zijn
           if (await needsUpdate(box, btn, '✨ Nieuwe voorstellen')) return;
           btn.textContent = 'Lupe denkt na…';
-          try { const x = await M().proposeUpdate(); save(); draw(x); const p = document.querySelector('.rep-share pre'); if (p) p.textContent = M().asText(M().report(repDays), { share: true }); }
+          try { const x = await M().proposeUpdate(); save(); draw(x); pre.textContent = shareText(); }
           catch (e) { btn.disabled = false; btn.textContent = '✨ Probeer opnieuw'; S.toast('⚠️ ' + e.message, 4000); }
         };
         box.append(btn);
       }
     };
     draw(r.update);
-    card.append(box, h('p', { class: 'small muted' }, '📋 Dit staat bovenaan de tekst bij «Delen met je coach» hieronder.'));
+    // delen met je coach, in hetzelfde vak: één tekst met alles (goedgekeurde antwoorden + voorstellen bovenaan, daarna het rapport)
+    const shareText = () => M().asText(M().report(repDays), { share: true });
+    const pre = h('pre', { class: 'small' }, shareText());
+    card.append(box, h('div', { class: 'rep-share' },
+      h('h3', { class: 'rep-h' }, '📋 Delen met je coach'),
+      h('p', { class: 'small muted' }, 'Eén tekst met alles: eerst de antwoorden die Lupe toch goed keurde en haar voorstellen voor de volgende update, daarna je fouten en zwakke punten. Plak hem in je chat met je coach, dan kan de app daarop worden verbeterd.'),
+      h('div', { class: 'row gap wrap' },
+        h('button', { class: 'btn primary grow', type: 'button', onclick: () => shareReport(shareText(), 'copy') }, '📋 Kopieer rapport'),
+        navigator.share ? h('button', { class: 'btn ghost grow', type: 'button', onclick: () => shareReport(shareText(), 'share') }, '📤 Delen') : null),
+      h('details', { class: 'rep-text' }, h('summary', { class: 'small' }, 'Tekst bekijken'), pre)));
     return card;
   }
 
