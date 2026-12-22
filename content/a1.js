@@ -482,10 +482,10 @@ y cuarto (kwart over) · y media (half … later!) · menos cuarto (kwart voor)<
     ],
     grammar: [
       { t: 'Stamwisseling e → ie', es: 'Verbos con cambio e → ie',
-        html: `<p>Bij sommige werkwoorden verandert de klinker in de stam als er nadruk op valt. Dat gebeurt in alle vormen <b>behalve nosotros</b>. Als je die vier vormen in een tabel omcirkelt, krijg je de vorm van een laars. Daarom heten ze ook wel <i>boot verbs</i>.</p>`,
+        html: `<p>Bij sommige werkwoorden verandert de klinker in de stam als er nadruk op valt. Dat gebeurt in alle vormen <b>behalve nosotros</b>. Zet je de vormen in twee kolommen en trek je een lijn om die vier vormen, dan krijg je de vorm van een laars. Daarom heten ze ook wel <i>boot verbs</i>.</p>${S.conj.laars([['querer', 'ie']])}`,
         table: [['', 'querer', 'preferir', 'pensar'], ['yo', 'quiero', 'prefiero', 'pienso'], ['tú', 'quieres', 'prefieres', 'piensas'], ['él / usted', 'quiere', 'prefiere', 'piensa'], ['nosotros', '<b>queremos</b>', '<b>preferimos</b>', '<b>pensamos</b>'], ['ellos / ustedes', 'quieren', 'prefieren', 'piensan']] },
       { t: 'Stamwisseling o → ue en e → i', es: 'Cambio o → ue · e → i',
-        html: `<p>Bij <b>o → ue</b> horen bijvoorbeeld <i>poder, costar, almorzar, volver</i> en <i>dormir</i>. Jugar gaat op dezelfde manier: <b>u → ue</b> (<i>juego</i>).<br>Bij <b>e → i</b> horen <i>pedir, servir</i> en <i>repetir</i>.</p>`,
+        html: `<p>Bij <b>o → ue</b> horen bijvoorbeeld <i>poder, costar, almorzar, volver</i> en <i>dormir</i>. Jugar gaat op dezelfde manier: <b>u → ue</b> (<i>juego</i>).<br>Bij <b>e → i</b> horen <i>pedir, servir</i> en <i>repetir</i>. Ook hier: alleen nosotros staat buiten de laars.</p>${S.conj.laars([['poder', 'ue'], ['pedir', 'i']])}`,
         table: [['', 'poder', 'almorzar', 'pedir'], ['yo', 'puedo', 'almuerzo', 'pido'], ['tú', 'puedes', 'almuerzas', 'pides'], ['él / usted', 'puede', 'almuerza', 'pide'], ['nosotros', '<b>podemos</b>', '<b>almorzamos</b>', '<b>pedimos</b>'], ['ellos / ustedes', 'pueden', 'almuerzan', 'piden']] },
       { t: 'Beleefd bestellen', es: 'Pedir en un restaurante',
         html: `<p>✅ <b>Quisiera</b> un café, por favor. · <b>¿Me trae</b> la cuenta? · <b>Para mí</b>, el pollo. · <b>¿Me da</b> una cerveza? · <b>¿Nos trae</b> agua?</p>

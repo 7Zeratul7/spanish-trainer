@@ -294,7 +294,29 @@
   function personNl(tense, p) { return (tense === 'imper' || tense === 'neg' ? PERSONS_NL_IMPER : PERSONS_NL)[p] || ''; }
   function info(inf) { return VERBS[inf] || VERBS[parse(inf).base] || null; }
 
-  S.conj = { table, conj, alternatives, PERSONS, TENSES, VERBS, personsFor, personLabel, personNl, PERSONS_NL, info, gerundio: inf => gerundio(parse(inf)), participio: inf => participio(parse(inf)),
+  /* 👢 De laars (Marks wens 22 dec): stamwisselaars getekend als laars. Links yo, tú, él; onder ellos/ustedes = de voet;
+     nosotros staat rechtsboven buiten de laars. Geen vosotros-rij (Latijns-Amerikaans). Alles SVG als tekst (getest in tests/run.js).
+     laars([['querer', 'ie'], ['poder', 'ue']]) → html met één laars per werkwoord; de veranderde klinker is gekleurd. */
+  function laarsOne(inf, ch) {
+    const f = table(inf, 'pres'); if (!f) return '';
+    const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const form = (w, mark) => { const i = mark ? w.indexOf(ch) : -1; return i < 0 ? esc(w) : esc(w.slice(0, i)) + '<tspan class="lz-ch">' + esc(ch) + '</tspan>' + esc(w.slice(i + ch.length)); };
+    const cell = (x, y, who, w, out) => `<g${out ? ' class="lz-out"' : ''}><rect class="lz-cell" x="${x}" y="${y}" width="108" height="44" rx="9"/>` +
+      `<text class="lz-who" x="${x + 54}" y="${y + 15}" text-anchor="middle">${who}</text><text class="lz-f" x="${x + 54}" y="${y + 35}" text-anchor="middle"${w.length > 11 ? ' style="font-size:13px"' : w.length > 9 ? ' style="font-size:14.5px"' : ''}>${form(w, !out)}</text></g>`;
+    return `<svg class="laars-svg" viewBox="0 0 262 226" role="img" aria-label="${esc(inf)}: laars">` +
+      `<text class="lz-inf" x="71" y="14" text-anchor="middle">${esc(inf)}</text>` +
+      `<path class="lz-boot" d="M10,30 H134 V146 H214 Q254,150 254,186 V204 Q254,210 248,210 H16 Q10,210 10,204 Z"/>` +
+      `<rect class="lz-cuff" x="5" y="22" width="134" height="14" rx="6"/>` +
+      `<rect class="lz-sole" x="10" y="210" width="244" height="6" rx="3"/><rect class="lz-sole" x="10" y="210" width="46" height="13" rx="3"/>` +
+      cell(18, 44, 'yo', f[0]) + cell(18, 98, 'tú', f[1]) + cell(18, 156, 'él · ella · usted', f[2]) +
+      cell(142, 44, 'nosotros', f[3], true) + cell(142, 156, 'ellos · ustedes', f[4]) + '</svg>';
+  }
+  function laars(list) {
+    return '<div class="laars-row" lang="es">' + list.map(([v, ch]) => laarsOne(v, ch)).join('') + '</div>' +
+      '<div class="laars-cap">👢 <b>In de laars</b> verandert de klinker (gekleurd). <b>Nosotros</b> steekt eruit: daar blijft de stam gewoon.</div>';
+  }
+
+  S.conj = { table, laars, conj, alternatives, PERSONS, TENSES, VERBS, personsFor, personLabel, personNl, PERSONS_NL, info, gerundio: inf => gerundio(parse(inf)), participio: inf => participio(parse(inf)),
     /* zoals een volledig regelmatig werkwoord het zou doen (voor «⚠️ Uitzondering», js/uitzonderingen.js) */
     plainTable: (inf, tense) => table(inf, tense, true), plainGerundio: inf => gerundio(parse(inf, true)), plainParticipio: inf => participio(parse(inf, true)) };
 })(typeof window !== 'undefined' ? (window.SPT = window.SPT || {}) : (globalThis.SPT = globalThis.SPT || {}));

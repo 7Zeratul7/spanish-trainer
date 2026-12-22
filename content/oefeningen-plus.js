@@ -1461,7 +1461,7 @@
       html: `<p>Stel jezelf één vraag: <b>is het nosotros?</b></p>
 <p><b>Nee</b> (yo, tú, usted/hij/zij, ustedes/zij) → de e wordt <b>ie</b>: <i>qu<b>ie</b>ro, qu<b>ie</b>res, qu<b>ie</b>re, qu<b>ie</b>ren · emp<b>ie</b>zo, emp<b>ie</b>zan · ¿Qué recom<b>ie</b>nda?</i></p>
 <p><b>Ja</b> (nosotros) → de stam blijft <b>gewoon</b>, precies zoals in de infinitief: <i>querer → <b>que</b>remos · empezar → <b>empe</b>zamos</i>.</p>
-<p>🧠 <b>Ezelsbruggetje: de laars.</b> Zet de vormen in een rijtje en trek een lijn om de vormen met ie: dat lijkt op een laars (of schoen). <b>Nosotros staat buiten de laars</b>. Wil je het zeker weten? Haal -ar/-er van de infinitief af: <i>empez-ar</i> → bij nosotros hoor je diezelfde stam terug: <b>empez</b>amos (nooit <s>empazamos</s>).</p>`,
+<p>🧠 <b>Ezelsbruggetje: de laars.</b> Zet de vormen in twee kolommen: links yo, tú en usted/hij/zij, rechts nosotros en ustedes/zij. Trek een lijn om de vormen met ie: dat is een laars. De linkerkolom is de schacht, ustedes/zij onderaan is de neus. <b>Nosotros steekt rechtsboven uit: die staat buiten de laars</b>.</p>${S.conj.laars([['querer', 'ie'], ['empezar', 'ie'], ['recomendar', 'ie']])}<p> Wil je het zeker weten? Haal -ar/-er van de infinitief af: <i>empez-ar</i> → bij nosotros hoor je diezelfde stam terug: <b>empez</b>amos (nooit <s>empazamos</s>).</p>`,
       table: [['wie', 'querer', 'empezar', 'recomendar'], ['yo', 'quiero', 'empiezo', 'recomiendo'], ['tú', 'quieres', 'empiezas', 'recomiendas'], ['usted / él / ella', 'quiere', 'empieza', 'recomienda'], ['nosotros (buiten de laars)', 'queremos', 'empezamos', 'recomendamos'], ['ustedes / ellos', 'quieren', 'empiezan', 'recomiendan']],
       sum: 'yo/tú/usted/ustedes → ie · nosotros → gewoon (queremos, empezamos)' }
   );

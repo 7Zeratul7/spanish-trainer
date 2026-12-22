@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.138.2', date: '2026-12-22',
+    nl: ['👢 De laars is nu echt getekend bij de stamwisselaars (La comida en de beslisregel): links yo, tú en usted, onderaan ustedes als neus van de laars, en nosotros steekt er rechtsboven uit. De klinker die verandert is gekleurd.'],
+    es: ['👢 La bota ahora está dibujada en los verbos con cambio de raíz: nosotros queda fuera de la bota.'] },
   { v: '1.138.1', date: '2026-12-21',
     nl: ['Cursor blijft in het typveld na een tik op 🔊, na «Terug naar de vraag» en na het sluiten van Lupe\'s paneel (ook op iPad)'],
     es: [] },

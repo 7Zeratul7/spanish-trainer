@@ -2206,3 +2206,18 @@ button.cando-line:active { transform: scale(.99); background: var(--teal-soft); 
 .wn-watch.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .wn-found:empty { display: none; }
 .wn-found { margin: 0; }
+
+/* 👢 De laars bij stamwisselaars (S.conj.laars, js/conjugate.js) */
+.laars-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; margin: .7rem 0 .2rem; }
+.laars-svg { width: 100%; max-width: 250px; height: auto; font-family: var(--font); }
+.laars-svg .lz-boot { fill: #c98a52; fill-opacity: .22; stroke: #9a5b2e; stroke-width: 3; stroke-linejoin: round; }
+.laars-svg .lz-cuff { fill: #9a5b2e; }
+.laars-svg .lz-sole { fill: #6e3f1f; }
+.laars-svg .lz-cell { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.laars-svg .lz-out .lz-cell { fill: var(--bg2); stroke: var(--teal); stroke-dasharray: 5 4; stroke-width: 2; }
+.laars-svg .lz-who { font-size: 10.5px; fill: var(--muted); }
+.laars-svg .lz-f { font-size: 16px; font-weight: 700; fill: var(--ink); }
+.laars-svg .lz-out .lz-f { fill: var(--teal); }
+.laars-svg .lz-ch { fill: var(--accent); }
+.laars-svg .lz-inf { font: italic 700 15px var(--serif); fill: var(--ink); }
+.laars-cap { text-align: center; font-size: .92rem; color: var(--ink2); margin-top: .2rem; }

@@ -91,6 +91,7 @@
 <p>⚠️ Uitzondering: woorden op <b>-e</b> of een medeklinker (<i>grande, verde, azul, fácil</i>) blijven gelijk voor mannelijk en vrouwelijk: <i>un carro verde, una casa verde</i>. Reden: alleen woorden op -o hebben een aparte vrouwelijke vorm.</p>
 <p>⚠️ Uitzondering: nationaliteiten op een medeklinker krijgen wél een -a: <i>español → española, alemán → alemana</i>. Reden: ze worden behandeld als woorden voor personen, die een vrouwelijke vorm hebben.</p>` },
     'stem-change': { t: 'Beslisregel: stamwisselaars (quiero, puedo, pido)', html: `<p>Bij stamwisselaars verandert de klinker in de stam (<b>e → ie</b>, <b>o → ue</b>, <b>e → i</b>). Teken de vormen als een <b>laars</b>:</p>
+${S.conj.laars([['querer', 'ie'], ['poder', 'ue'], ['pedir', 'i']])}
 <div class="table-wrap"><table class="gtable"><tr><th>in de laars (verandert)</th><th>buiten de laars (blijft)</th></tr><tr><td>quiero, quieres, quiere, quieren</td><td>queremos</td></tr><tr><td>puedo, puedes, puede, pueden</td><td>podemos</td></tr><tr><td>pido, pides, pide, piden</td><td>pedimos</td></tr></table></div>
 <p>🧠 Ezelsbruggetje: <b>alleen nosotros blijft buiten de laars</b>. Daar ligt de klemtoon niet op de stam (que-RE-mos), dus hoeft die ook niet te veranderen.</p>
 <p>⚠️ Uitzondering: <b>jugar</b> gaat van <b>u → ue</b>: <i>juego, juegas, jugamos</i>. Reden: jugar kwam van het oude jogar, en die o-klank leeft voort in ue.</p>
