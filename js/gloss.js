@@ -24,6 +24,7 @@ WORD GLOSS (required, invisible): right after the <fix> line, add one line <glos
 - Give the meaning in THIS sentence and context, in natural ${NL} (not a literal dictionary translation): e.g. "¿Qué onda?" → "Hoe is het?", "te queda" in "te queda bien" → "staat je".
 - Keep fixed expressions, idioms and multi-word verb forms together as one item (e.g. "por favor", "me gustaría", "hay que", "se me olvidó", "está bien"); otherwise one word per item.
 - Keep meanings short (max ~6 words). For a verb form you may add the infinitive in brackets, e.g. "quieres" → "wil je (querer)".
+- NEVER just repeat the ${TL} word as its meaning (wrong: "la taquería" → "de taquería"). For food, places and cultural words without a ${NL} equivalent, explain briefly what it is: "la taquería" → "het tacorestaurant", "al pastor" → "van het draaispit", "el mole" → "Mexicaanse chocoladesaus". Only words that really are the same in ${NL} (hotel, taxi) may stay the same.
 - Valid JSON, no comments. Never mention this list in your visible text.`;
   }
 
@@ -195,6 +196,7 @@ WORD GLOSS (required, invisible): right after the <fix> line, add one line <glos
     if (S.Words && S.Store && S.Store.state) try { S.Words.mine().forEach(w => put(w.es, w.nl)); } catch (e) { /* geen eigen woorden */ }
     if (S.course.target === 'es' && S.course.ui === 'nl') {
       Object.keys(SMALL).forEach(k => put1(k, { t: k, m: SMALL[k] }));
+      Object.keys(CULT).forEach(k => put(k, CULT[k]));
       if (S.conj) Object.keys(S.conj.VERBS).forEach(k => { const nl = S.conj.VERBS[k].nl; if (nl) put1(k, { t: k, m: nl.replace(/,\s*/g, ' / ') }); });
     }
     // vervoegde vormen van alle werkwoorden uit de lessen (alleen Spaans): «está» → estar
@@ -255,6 +257,22 @@ WORD GLOSS (required, invisible): right after the <fix> line, add one line <glos
     });
     return found.sort((a, b) => a.i - b.i).map(({ t, m }) => ({ t, m, les: true }));
   }
+  /** Herhaalt de «vertaling» alleen het woord zelf? «la taquería» → «de taquería»: dan is het geen echte vertaling. */
+  const NL_ART = /^(de|het|een|the|a|an|el|la|los|las|un|una|le|les|der|die|das|bir)\s+/i;
+  const core = s => bare(String(s || '').replace(/\s*\([^)]*\)/g, '').trim().replace(NL_ART, '')).replace(/[^\p{L}\p{N}]+/gu, '');
+  function echo(t, m) { const a = core(t), b = core(m); return !!a && a.length > 2 && (a === b || a + 's' === b || a === b + 's'); }
+  /* Eten, plekken en cultuurwoorden uit Mexico en Latijns-Amerika die in het Nederlands geen eigen woord hebben:
+     een korte uitleg in plaats van het Spaanse woord nog eens (alleen Spaans → Nederlands; de lesstof gaat voor). */
+  const CULT = {
+    'taquería': 'tacorestaurant / tacotent', taquero: 'tacoverkoper / tacokok', taco: 'taco (gevulde maïstortilla)', 'tortillería': 'tortillabakkerij',
+    tortilla: 'tortilla (plat maïsbroodje)', 'al pastor': 'van het draaispit (gemarineerd varkensvlees)', trompo: 'draaispit (voor tacos al pastor)', 'con todo': 'met alles erop (ui en koriander)',
+    salsa: 'saus', 'salsa verde': 'groene saus (pittig)', cilantro: 'koriander', cebolla: 'ui', guacamole: 'avocadodip', quesadilla: 'tortilla met gesmolten kaas',
+    torta: 'Mexicaans broodje', tamal: 'gestoomd pakketje van maïsdeeg', tamales: 'gestoomde pakketjes van maïsdeeg', elote: 'maïskolf', esquites: 'maïskorrels in een bekertje',
+    horchata: 'rijstdrank met kaneel', 'agua fresca': 'vruchtenlimonade', mole: 'Mexicaanse saus met chocolade en pepers', chile: 'chilipeper', chiles: 'chilipepers', jalapeño: 'jalapeñopeper',
+    antojito: 'hapje / snack', antojitos: 'hapjes / snacks', cantina: 'Mexicaanse kroeg', fonda: 'eenvoudig eethuisje', mercado: 'markt', tianguis: 'straatmarkt (wekelijks)',
+    puesto: 'kraampje', 'cafetería': 'koffiezaak / café', 'panadería': 'bakkerij', 'carnicería': 'slagerij', 'pollería': 'kipwinkel', 'paletería': 'ijsjeszaak (waterijs)', paleta: 'waterijsje', churro: 'gefrituurde deegstaaf', churros: 'gefrituurde deegstaven',
+    arepa: 'maïsbroodje (Colombia/Venezuela)', empanada: 'gevuld deegpasteitje', mate: 'kruidenthee uit een kalebas', asado: 'barbecue (Argentinië)', ceviche: 'rauwe vis in limoensap'
+  };
   /* Kleine woordjes die als los woord niet in de woordenlijsten staan (alleen Spaans → Nederlands). */
   const SMALL = {
     a: 'naar / aan / om', al: 'naar de / aan de', de: 'van / uit', del: 'van de', en: 'in / op', con: 'met', sin: 'zonder', por: 'door / via / voor', para: 'voor / om te',
@@ -285,7 +303,7 @@ WORD GLOSS (required, invisible): right after the <fix> line, add one line <glos
     const { TL, NL } = lang();
     const p = (async () => {
       const txt = await S.AI.ask({ system: `You are a concise ${TL}–${NL} dictionary inside a learning app. Reply ONLY with JSON.`,
-        prompt: `Sentence: "${sentence}"\nWord: "${word}"\nWhat does this word mean in THIS sentence? Reply {"m":"short meaning in natural ${NL} for this context (max 6 words)","p":"the fixed expression it belongs to in this sentence, or empty","pm":"meaning of that expression in ${NL}, or empty"}`, maxTokens: 200 });
+        prompt: `Sentence: "${sentence}"\nWord: "${word}"\nWhat does this word mean in THIS sentence? Never just repeat the word itself: for food, places and cultural words without a ${NL} equivalent, briefly say what it is (e.g. "taquería" → "tacorestaurant"). Reply {"m":"short meaning in natural ${NL} for this context (max 6 words)","p":"the fixed expression it belongs to in this sentence, or empty","pm":"meaning of that expression in ${NL}, or empty"}`, maxTokens: 200 });
       const a = txt.indexOf('{'), z = txt.lastIndexOf('}');
       const j = a >= 0 ? JSON.parse(txt.slice(a, z + 1)) : null;
       if (!j || !j.m) throw new Error('Geen vertaling gevonden.');
@@ -347,15 +365,19 @@ WORD GLOSS (required, invisible): right after the <fix> line, add one line <glos
       h('span', { class: 'gp-sent-l small muted' }, 'Hele zin'), h('span', { class: 'gp-sent-t' }, ctx.sentence));
     const NOTE = { les: 'uit je lessen', vorm: 'vervoeging' };
     if (e && e.les) { const l = lookup(word); fill(Object.assign({}, e, { w: l && l.src === 'les' && !l.w && bare(l.t) !== bare(e.t) ? l.m : '' }), NOTE.les); }
-    else if (e) fill(e, 'in deze zin');
+    else if (e && !echo(e.t, e.m)) fill(e, 'in deze zin');
     else {
-      const l = lookup(word);
+      // Lupe herhaalde alleen het woord («la taquería» = «de taquería»): zoek een echte betekenis op
+      const q = e && words(e.t.replace(ART, '')).length === 1 ? e.t.replace(ART, '') : word;
+      const l = lookup(q), echoed = !!e;
       if (l) fill(l, NOTE[l.src] || NOTE.les);
-      if (S.AI.enabled() && !(l && ctx.lessonFirst)) {
+      if (S.AI.enabled() && !(l && (ctx.lessonFirst || echoed))) {
         if (!l) { body.append(h('div', { class: 'gp-m muted' }, h('span', { class: 'typing' }, '…'), ' Lupe zoekt het op')); if (ctx.sentence) body.append(sentenceRow()); }
         const me = pop;
-        ai(word, sentence).then(r => { if (pop === me) fill(r, 'in deze zin'); }).catch(err => { if (pop === me && !l) { body.innerHTML = ''; body.append(h('div', { class: 'gp-m warn small' }, '⚠️ ' + err.message)); if (ctx.sentence) body.append(sentenceRow()); place(sp); } });
-      } else if (!l) { body.append(h('div', { class: 'gp-m muted small' }, sp.dataset.name ? 'Een naam (van een persoon of plaats).' : 'Dit woord staat niet in je lessen.')); if (ctx.sentence) body.append(sentenceRow()); }
+        ai(q, sentence).then(r => { if (pop === me) fill(r, 'in deze zin'); })
+          .catch(err => { if (pop !== me || l) return; if (echoed) return fill(e, 'in deze zin'); body.innerHTML = ''; body.append(h('div', { class: 'gp-m warn small' }, '⚠️ ' + err.message)); if (ctx.sentence) body.append(sentenceRow()); place(sp); });
+      } else if (!l && echoed) fill(e, 'in deze zin');
+      else if (!l) { body.append(h('div', { class: 'gp-m muted small' }, sp.dataset.name ? 'Een naam (van een persoon of plaats).' : 'Dit woord staat niet in je lessen.')); if (ctx.sentence) body.append(sentenceRow()); }
     }
     document.body.append(pop); place(sp);
     setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);
@@ -365,5 +387,5 @@ WORD GLOSS (required, invisible): right after the <fix> line, add one line <glos
   }
 
   const local = lookup;
-  S.Gloss = { promptRule, strip, parseGloss, parseFix, words, align, tokens, diff, summary, diffView, decorate, close, local, lookup, phrases };
+  S.Gloss = { promptRule, echo, strip, parseGloss, parseFix, words, align, tokens, diff, summary, diffView, decorate, close, local, lookup, phrases };
 })(window.SPT);

@@ -1014,6 +1014,8 @@ await micTests();
     ok(L('cuadras').t === 'cuadra' && L('casas').t === 'casa', 'woordtik: meervoud terug naar enkelvoud');
     ok(L('hay').m && L('muy').m && L('dos').m, 'woordtik: kleine woordjes');
     ok(G.lookup('xyzzy') === null, 'woordtik: onbekend woord = null');
+    ok(G.echo('la taquería', 'de taquería') && G.echo('los tacos', "de taco's") && G.echo('taquería', 'taqueria') && !G.echo('la taquería', 'het tacorestaurant') && !G.echo('el', 'de'), 'woordtik: herhaling van het woord herkend');
+    ok(/tacorestaurant/.test(L('taquería').m) && /draaispit/.test((G.phrases('tacos al pastor')[0] || {}).m || ''), 'woordtik: taquería en al pastor met echte uitleg');
     const ph = G.phrases('Con mucho gusto.');
     ok(ph.length === 1 && ph[0].t === 'mucho gusto' && ph[0].les, 'woordtik: uitdrukking uit de les gevonden');
     ok(G.align(G.words('Con mucho gusto.'), ph)[2].g === 0, 'woordtik: uitdrukking licht samen op');

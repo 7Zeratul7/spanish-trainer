@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.144.1', date: '2026-12-23',
+    nl: ['Tik je in een gesprek met Lupe op een woord als «la taquería», dan krijg je nu een echte Nederlandse betekenis («tacorestaurant / tacotent») in plaats van alleen het Spaanse woord opnieuw. Geldt ook voor andere eet- en cultuurwoorden.'],
+    es: [] },
   { v: '1.144.0', date: '2026-12-22',
     nl: ['Lupe-voorstellen van deze week: ser of estar met tekeningen (gevoel = está, beroep of vlag = es, speld = está, ⚠️ feest = es), jullie = ustedes met kaartje, tips bij piense/sirvs, mi/mis door eerst het ding aan te tikken, manejar ↔ montar en bicicleta', '📺 Drie nieuwe video\'s (twee Plaza Sésamo, één Kipatla) en een nieuw grappig videoverhaal A1: «El cocinero está enfermo»'],
     es: ['Propuestas de Lupe de esta semana: ser o estar con dibujos (sentimiento = está, profesión o bandera = es, alfiler = está, ⚠️ fiesta = es), ustedes en vez de vosotros, pistas para piense/sirvs, mi/mis, manejar ↔ montar en bicicleta', '📺 Tres videos nuevos (dos de Plaza Sésamo, uno de Kipatla) y una nueva historia en video A1: «El cocinero está enfermo»'] },
