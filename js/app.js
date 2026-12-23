@@ -1270,7 +1270,36 @@
   /* ================= DOCENTE (AI) ================= */
   const chat = { mode: 'roleplay', scenario: null, messages: [], busy: false, ctrl: null };
   function unitScenario(u) { return { id: 'unit-' + u.id, unit: u, icon: u.icon, title: u.title, place: u.dialogue && u.dialogue.place, role: u.scenario.role, goal: u.scenario.goal, nl: u.scenario.nl }; }
-  function startRoleplay(sc) { chat.mode = 'roleplay'; chat.scenario = sc; chat.messages = []; chat.autostart = true; chat.turns = 0; }
+  function startRoleplay(sc) { chat.mode = 'roleplay'; chat.scenario = sc; chat.messages = []; chat.autostart = true; chat.turns = 0; chat.resumed = false; ChatSave.clear(); }
+  /* Onafgemaakt rollenspel bewaren op dit apparaat (niet in de sync), zodat je na een update, verversen of afsluiten
+     verdergaat waar je was, met je beurtenteller. «Nieuw gesprek», «Andere situatie» of een ander gesprek wist het. */
+  const TURNS = 3; // drie beurten = spreken afgevinkt in je dagplan
+  const ChatSave = {
+    key: S.Profiles.chatKey(S.Profiles.activeId(), S.course.id),
+    put() {
+      if (chat.mode !== 'roleplay' || !chat.scenario || !chat.messages.some(m => m.role === 'assistant' && !m.streaming && m.content)) return;
+      const sc = Object.assign({}, chat.scenario); if (sc.unit) { sc.unitId = sc.unit.id; delete sc.unit; }
+      const messages = chat.messages.filter(m => !m.streaming && m.content).map(m => ({ role: m.role, content: m.content, hidden: m.hidden || undefined, mode: m.mode, user: m.user || undefined, logged: m.logged || undefined }));
+      try { localStorage.setItem(this.key, JSON.stringify({ t: Date.now(), sc, turns: chat.turns || 0, messages })); } catch (e) { /* opslag vol of geblokkeerd */ }
+    },
+    clear() { try { localStorage.removeItem(this.key); } catch (e) { /* negeer */ } },
+    get() {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem(this.key) || 'null'); } catch (e) { d = null; }
+      if (!d || !d.sc || !Array.isArray(d.messages) || !d.messages.length) return null;
+      if (Date.now() - (d.t || 0) > 14 * 864e5) { this.clear(); return null; } // na twee weken begin je fris
+      if (d.sc.unitId) { d.sc.unit = S.C.get(d.sc.unitId); delete d.sc.unitId; if (!d.sc.unit) delete d.sc.unit; }
+      // een gesprek moet om de beurt gaan: een losse vraag zonder antwoord (verbinding weg) valt weg
+      while (d.messages.length && d.messages[d.messages.length - 1].role === 'user') d.messages.pop();
+      return d.messages.length ? d : null;
+    },
+    restore() {
+      const d = this.get(); if (!d) return false;
+      Object.assign(chat, { mode: 'roleplay', scenario: d.sc, messages: d.messages, turns: d.turns || 0, autostart: false, resumed: true });
+      return true;
+    }
+  };
+  ChatSave.restore();
   S.startRoleplay = startRoleplay;
 
   routes.docente = function () {
@@ -1293,7 +1322,7 @@
     }
     wrap.append(tutorHead());
     const modes = h('div', { class: 'seg' },
-      [['roleplay', '🎭 Rollenspel'], ['ask', '❓ Vraag het'], ['write', '✍️ Correctie']].map(([m, l]) => h('button', { class: chat.mode === m ? 'on' : '', type: 'button', onclick: () => { if (chat.mode !== m) { chat.mode = m; chat.messages = []; render(); } } }, l)));
+      [['roleplay', '🎭 Rollenspel'], ['ask', '❓ Vraag het'], ['write', '✍️ Correctie']].map(([m, l]) => h('button', { class: chat.mode === m ? 'on' : '', type: 'button', onclick: () => { if (chat.mode !== m) { chat.mode = m; chat.messages = []; if (m === 'roleplay') ChatSave.restore(); render(); } } }, l)));
     wrap.append(modes);
 
     if (chat.mode === 'roleplay' && !chat.scenario) {
@@ -1302,17 +1331,26 @@
       const scs = (cur.scenario ? [unitScenario(cur)] : []).concat(cur.cultura ? [culturaScenario(cur)] : [], S.scenarios);
       scs.forEach(sc => list.append(h('button', { class: 'scen', type: 'button', onclick: () => { startRoleplay(sc); render(); } },
         h('span', { class: 'qi' }, sc.unit && S.Icons && S.Icons.unit ? S.Icons.unit(sc.unit) : sc.icon), h('div', { class: 'grow' }, h('b', null, sc.title || sc.nl), h('small', null, (sc.place || '') + (sc.lv ? ' · ' + sc.lv : sc.cultura ? (S.course.ui === 'es' ? ' · cultura, unidad actual' : ' · cultuur, huidige unit') : ' · huidige unit')), h('small', { class: 'muted' }, '🎯 ' + sc.goal)))));
-      wrap.append(section('Kies een situatie', h('div', null, h('p', { class: 'small muted privacy-note' }, '🔒 Je speelt altijd een verzonnen rol: Lupe vraagt niet naar je echte familie of privézaken, en geeft je zo nodig een rolkaartje met namen. Van gesprekken bewaart de app alleen je fouten (het foute stukje met de verbetering), niet wat je schreef.'), list,
+      wrap.append(section('Kies een situatie', h('div', null, h('p', { class: 'small muted privacy-note' }, '🔒 Je speelt altijd een verzonnen rol: Lupe vraagt niet naar je echte familie of privézaken, en geeft je zo nodig een rolkaartje met namen. Een onafgemaakt gesprek blijft alleen op dit apparaat staan, zodat je later verder kunt; daarnaast bewaart de app alleen je fouten (het foute stukje met de verbetering) voor je rapport.'), list,
         S.Mundo && S.Mundo.talks().length ? h('a', { class: 'scen scen-mundo', href: '#/mundo' }, h('span', { class: 'qi' }, '🗺️'), h('div', { class: 'grow' }, h('b', null, 'Gesprekken per land'), h('small', null, 'Op reis · ' + S.Mundo.talks().length + ' landen'), h('small', { class: 'muted' }, '🎯 Kies een land op de kaart en praat zoals ze het daar zeggen.'))) : null)));
       return wrap;
     }
-    if (chat.mode === 'roleplay') wrap.append(h('div', { class: 'scen-head' }, h('span', null, (chat.scenario.icon || '🎭') + ' ' + (chat.scenario.title || chat.scenario.nl) + (chat.scenario.place ? ' · ' + chat.scenario.place : '')), h('small', null, '🎯 ' + chat.scenario.goal),
-      h('button', { class: 'btn link small', type: 'button', onclick: () => { chat.scenario = null; chat.messages = []; render(); } }, 'Andere situatie')));
+    // beurtenteller: na drie beurten is spreken afgevinkt in je dagplan
+    const ES = S.course.ui === 'es';
+    const turnTxt = () => { const n = chat.turns || 0; return n >= TURNS ? (ES ? '✅ ' + n + ' turnos: ¡meta cumplida! Puedes seguir platicando.' : '✅ ' + n + ' beurten: doel gehaald! Je mag gewoon doorpraten.') : (ES ? '🗣️ Turno ' + n + ' de ' + TURNS : '🗣️ ' + n + ' van minimaal ' + TURNS + ' beurten'); };
+    const turnEl = chat.mode === 'roleplay' ? h('small', { class: 'scen-turns' + ((chat.turns || 0) >= TURNS ? ' done' : '') }, turnTxt()) : null;
+    if (chat.mode === 'roleplay') wrap.append(h('div', { class: 'scen-head' }, h('span', null, (chat.scenario.icon || '🎭') + ' ' + (chat.scenario.title || chat.scenario.nl) + (chat.scenario.place ? ' · ' + chat.scenario.place : '')), h('small', null, '🎯 ' + chat.scenario.goal), turnEl,
+      h('button', { class: 'btn link small', type: 'button', onclick: () => { chat.scenario = null; chat.messages = []; chat.resumed = false; ChatSave.clear(); render(); } }, 'Andere situatie')));
     if (chat.mode === 'ask') wrap.append(h('p', { class: 'muted small' }, !NLX || !ASK_EX[S.course.target] ? 'Stel elke vraag over Spaans, bijvoorbeeld: «Wanneer gebruik ik por en wanneer para?» of «Wat betekent “¿qué onda?”»'
       : 'Stel elke vraag over Spaans, bijvoorbeeld: ' + ASK_EX[S.course.target]));
     if (chat.mode === 'write') wrap.append(h('p', { class: 'muted small' }, 'Plak of schrijf een Spaanse tekst (e-mail, appje, dagboek). Je krijgt een verbeterde versie met uitleg.'));
 
     const log = h('div', { class: 'chat-log', 'aria-live': 'polite' });
+    const restart = () => { chat.messages = []; chat.turns = 0; chat.resumed = false; ChatSave.clear(); if (chat.mode === 'roleplay') chat.autostart = true; render(); };
+    // terug na een update of afsluiten: laten zien dat het gesprek gewoon doorloopt
+    const resumeNote = chat.mode === 'roleplay' && chat.resumed && chat.messages.length ? h('div', { class: 'resume-note' }, h('span', null, ES ? '↩️ Sigues donde te quedaste.' : '↩️ Je gaat verder waar je gebleven was.'),
+      h('button', { class: 'btn link small', type: 'button', onclick: restart }, ES ? 'Empezar de nuevo' : 'Opnieuw beginnen')) : null;
+    if (resumeNote) log.append(resumeNote);
     chat.messages.forEach((m, i) => { if (!(i === 0 && m.hidden)) log.append(bubble(m)); });
     if (!chat.messages.length && LUPE_HELLO[chat.mode]) log.append(bubble({ role: 'assistant', content: LUPE_HELLO[chat.mode], mode: chat.mode, local: true }));
     const CH = NLX && CHAT[S.course.target] || CHAT.es;
@@ -1322,6 +1360,7 @@
     const doSend = async (text, hidden) => {
       text = (text || '').trim(); if (!text || chat.busy) return;
       if (st().settings.tutorVoice && !hidden) Speech.unlock();
+      if (resumeNote && !hidden) { chat.resumed = false; resumeNote.remove(); }
       const um = { role: 'user', content: text, hidden };
       chat.messages.push(um); if (!hidden) log.append(bubble(um));
       inp.value = '';
@@ -1345,10 +1384,11 @@
         fillBubble(b, am);
         st().done.ai = (st().done.ai || 0) + 1; award('ai'); checkBadges(); if (!hidden) Store.skill(chat.mode === 'write' ? 'write' : 'speak', !found || !found.length); Store.today().min += 0.5; Store.touchStreak();
         // drie beurten in een rollenspel = de spreektaak van je dagplan
-        if (chat.mode === 'roleplay' && !hidden && (chat.turns = (chat.turns || 0) + 1) >= 3 && !Store.today().done.speak) {
+        if (chat.mode === 'roleplay' && !hidden) { chat.turns = (chat.turns || 0) + 1; if (turnEl) { turnEl.textContent = turnTxt(); turnEl.classList.toggle('done', chat.turns >= TURNS); } }
+        if (chat.mode === 'roleplay' && !hidden && chat.turns >= TURNS && !Store.today().done.speak) {
           Store.today().done.speak = true; S.Sound.good(); S.toast('🗣️ Gesprek gevoerd: spreken is afgevinkt in je dagplan ✓', 3200);
         }
-        save();
+        save(); ChatSave.put();
         if (st().settings.tutorVoice && !said) S.Tutor.say(S.Tutor.spoken(full, am.mode));
       } catch (e) {
         chat.messages.pop(); if (!hidden) { /* laat de vraag staan */ }
@@ -1378,7 +1418,7 @@
       micBtn.classList.remove('rec'); micBtn.title = 'Inspreken';
     };
     wrap.append(log, micLive.el, h('div', { class: 'chat-bar' }, inp, h('div', { class: 'chat-actions' }, micBtn, send)), S.Lesson.accentBar(inp),
-      h('div', { class: 'row gap between' }, h('span'), h('button', { class: 'btn link small', type: 'button', onclick: () => { chat.messages = []; if (chat.mode === 'roleplay') chat.autostart = true; render(); } }, '🗑 Nieuw gesprek')));
+      h('div', { class: 'row gap between' }, h('span'), h('button', { class: 'btn link small', type: 'button', onclick: restart }, '🗑 Nieuw gesprek')));
     if (chat.mode === 'roleplay' && chat.autostart && !chat.messages.length) { chat.autostart = false; setTimeout(() => doSend(CH.start, true), 50); }
     setTimeout(scrollLog, 30);
     return wrap;

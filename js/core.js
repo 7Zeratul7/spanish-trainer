@@ -131,6 +131,8 @@
       return 'spt.p.' + id + '.' + course;
     },
     syncKey: id => id === MAIN ? 'spt.sync' : 'spt.p.' + id + '.sync',
+    /* Onafgemaakt rollenspel met de docent (alleen op dit apparaat, gaat niet mee in de sync). */
+    chatKey(id, course) { return this.storeKey(id, course) + '.chat'; },
     /* De AI-sleutel (Lupe) hoort bij het profiel, niet bij een cursus: wie van taal wisselt, houdt hem.
        Hij blijft op dit apparaat (de sync stuurt hem nooit mee). */
     aiKeyKey: id => id === MAIN ? 'spt.aikey' : 'spt.p.' + id + '.aikey',
@@ -197,7 +199,7 @@
     /* Profiel en zijn gegevens van dit apparaat halen. Het eerste profiel kan niet weg. */
     remove(id) {
       if (id === MAIN || !this.get(id)) return false;
-      try { this.get(id).courses.forEach(c => localStorage.removeItem(this.storeKey(id, c))); localStorage.removeItem(this.syncKey(id)); localStorage.removeItem(this.aiKeyKey(id)); } catch (e) { /* negeer */ }
+      try { this.get(id).courses.forEach(c => { localStorage.removeItem(this.storeKey(id, c)); localStorage.removeItem(this.chatKey(id, c)); }); localStorage.removeItem(this.syncKey(id)); localStorage.removeItem(this.aiKeyKey(id)); } catch (e) { /* negeer */ }
       this.reg.list = this.reg.list.filter(p => p.id !== id);
       if (this.reg.active === id) this.reg.active = MAIN;
       this.write(); return true;
@@ -208,7 +210,7 @@
     removeCourse(id, course) {
       if (!this.canRemoveCourse(id, course)) return false;
       const p = this.get(id);
-      try { localStorage.removeItem(this.storeKey(id, course)); } catch (e) { /* negeer */ }
+      try { localStorage.removeItem(this.storeKey(id, course)); localStorage.removeItem(this.chatKey(id, course)); } catch (e) { /* negeer */ }
       p.courses = p.courses.filter(c => c !== course);
       if (p.course === course) p.course = p.courses[0];
       this.write(); return true;
