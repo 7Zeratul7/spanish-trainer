@@ -1,21 +1,14 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-22T22:41:18.048Z",
-  "app": "1.144.0",
+  "bijgewerkt": "2026-12-23T16:24:42.510Z",
+  "app": "1.145.0",
   "ik": [
     {
       "cursus": "es-nl",
-      "laatst": "2026-12-21",
+      "laatst": "2026-12-22",
       "nu": "a1-07",
       "zwak": [
-        {
-          "tag": "reflexive",
-          "label": "wederkerende werkwoorden",
-          "pct": 0,
-          "n": 6,
-          "fouten30": 6
-        },
         {
           "tag": "obligation",
           "label": "tener que / hay que / deber",
@@ -31,18 +24,25 @@
           "fouten30": 2
         },
         {
+          "tag": "reflexive",
+          "label": "wederkerende werkwoorden",
+          "pct": 36,
+          "n": 14,
+          "fouten30": 9
+        },
+        {
           "tag": "time",
           "label": "klokkijken",
-          "pct": 64,
-          "n": 70,
-          "fouten30": 11
+          "pct": 65,
+          "n": 71,
+          "fouten30": 10
         },
         {
           "tag": "stem-change",
           "label": "stamwisselaars",
-          "pct": 66,
-          "n": 112,
-          "fouten30": 37
+          "pct": 70,
+          "n": 135,
+          "fouten30": 40
         },
         {
           "tag": "ser-estar",
@@ -56,28 +56,21 @@
           "label": "lidwoorden",
           "pct": 72,
           "n": 107,
-          "fouten30": 13
+          "fouten30": 12
         },
         {
           "tag": "gustar",
           "label": "gustar e.d.",
-          "pct": 74,
-          "n": 137,
-          "fouten30": 21
+          "pct": 75,
+          "n": 138,
+          "fouten30": 17
         },
         {
           "tag": "conj",
           "label": "vervoegen",
-          "pct": 75,
-          "n": 292,
-          "fouten30": 19
-        },
-        {
-          "tag": "contractions",
-          "label": "al / del",
-          "pct": 54,
-          "n": 121,
-          "fouten30": 4
+          "pct": 76,
+          "n": 299,
+          "fouten30": 20
         },
         {
           "tag": "pres-regular",
@@ -87,11 +80,18 @@
           "fouten30": 8
         },
         {
-          "tag": "gender",
-          "label": "mannelijk/vrouwelijk",
-          "pct": 67,
-          "n": 48,
-          "fouten30": 5
+          "tag": "numbers",
+          "label": "getallen",
+          "pct": 62,
+          "n": 42,
+          "fouten30": 4
+        },
+        {
+          "tag": "contractions",
+          "label": "al / del",
+          "pct": 54,
+          "n": 121,
+          "fouten30": 2
         }
       ],
       "kaarten": [
