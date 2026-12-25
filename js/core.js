@@ -41,14 +41,17 @@
      arts = lidwoorden aan het begin van een woord (null = de taal heeft geen lidwoorden).
      Optionele haken voor talen met eigen letters: lower(s) / upper(s) (bijv. Turks İ/ı), fold(s) = vorm zonder speciale tekens
      voor «bijna goed» (bijv. Duits ß → ss), letters = extra letters naast a–z in de woordspellen, plain(s) = hoofdletters voor
-     de woordspellen (standaard: zonder accenten), gender(lidwoord, woord) = tekst bij een fout lidwoord. */
+     de woordspellen (standaard: zonder accenten), gender(lidwoord, woord) = tekst bij een fout lidwoord.
+     ends = uitgangen die de grammatica veranderen (persoon, meervoud, geslacht): add = letter die achteraan bij kan komen of weg kan vallen,
+     swap = laatste letters die voor elkaar in de plaats kunnen komen. Zo'n verschil is nooit een «kleine typfout» (recomienda ↔ recomiendas).
+     Bewust níet: Spaans -o/-a en Frans -e, want mannelijk/vrouwelijk blijkt vaak niet uit het Nederlands («Ik ben moe» = cansado én cansada). */
   const LANGS = {
-    es: { nl: 'Spaans', es: 'español', en: 'Spanish', flag: '🌎', arts: /^(el|la|los|las|un|una)\s+/i, letters: 'áéíóúüñ' },
-    en: { nl: 'Engels', es: 'inglés', en: 'English', flag: '🇺🇸', arts: /^(the|a|an)\s+/i },
-    nl: { nl: 'Nederlands', es: 'neerlandés', en: 'Dutch', flag: '🇳🇱', arts: /^(de|het|een)\s+/i, letters: 'éëïöüè' },
-    de: { nl: 'Duits', es: 'alemán', en: 'German', flag: '🇩🇪', arts: /^(der|die|das|ein|eine)\s+/i, letters: 'äöüß', fold: s => s.replace(/ß/g, 'ss'),
+    es: { nl: 'Spaans', es: 'español', en: 'Spanish', flag: '🌎', arts: /^(el|la|los|las|un|una)\s+/i, letters: 'áéíóúüñ', ends: { add: 'snr', afterVowel: 'nr', swap: 'ae' } },
+    en: { nl: 'Engels', es: 'inglés', en: 'English', flag: '🇺🇸', arts: /^(the|a|an)\s+/i, ends: { add: 's' } },
+    nl: { nl: 'Nederlands', es: 'neerlandés', en: 'Dutch', flag: '🇳🇱', arts: /^(de|het|een)\s+/i, letters: 'éëïöüè', ends: { add: 'tens' } },
+    de: { nl: 'Duits', es: 'alemán', en: 'German', flag: '🇩🇪', arts: /^(der|die|das|ein|eine)\s+/i, letters: 'äöüß', fold: s => s.replace(/ß/g, 'ss'), ends: { add: 'etnsr', swap: 'enrsmt' },
       gender: a => ({ der: 'mannelijk (der)', die: 'vrouwelijk of meervoud (die)', das: 'onzijdig (das)' })[a] || '' },
-    fr: { nl: 'Frans', es: 'francés', en: 'French', flag: '🇫🇷', arts: /^(?:(le|la|les|un|une|des)\s+|(l)['’]\s*)/i, letters: 'àâæçéèêëîïôœùûüÿ',
+    fr: { nl: 'Frans', es: 'francés', en: 'French', flag: '🇫🇷', arts: /^(?:(le|la|les|un|une|des)\s+|(l)['’]\s*)/i, letters: 'àâæçéèêëîïôœùûüÿ', ends: { add: 'sxt', swap: 'szt' },
       // «bijna goed»: ook accent grave, circonflexe en cedille mogen ontbreken (è, ê, ç), en œ mag als oe
       fold: s => s.normalize('NFD').replace(/[\u0300\u0302\u0327]/g, '').normalize('NFC').replace(/œ/g, 'oe').replace(/æ/g, 'ae'),
       gender: a => ({ le: 'mannelijk (le)', la: 'vrouwelijk (la)', un: 'mannelijk (un)', une: 'vrouwelijk (une)' })[a] || '' },
@@ -621,6 +624,25 @@
     }
     return prev[n];
   }
+  /** Verschillen twee antwoorden alleen in de uitgang van één woord, op een manier die de grammatica verandert?
+      (recomienda ↔ recomiendas, habla ↔ hablan, bonito ↔ bonita, loop ↔ loopt.) → { u: woord van de gebruiker, e: verwacht woord } of null.
+      Welke uitgangen tellen staat per taal in S.lang.ends; een taal zonder ends (Turks) houdt de gewone typfout-marge. */
+  function formDiff(user, answer, shown) {
+    const E = S.lang.ends; if (!E) return null;
+    const uw = bare(user).split(' ').filter(Boolean), aw = bare(answer).split(' ').filter(Boolean);
+    if (uw.length !== aw.length) return null;
+    const diff = uw.map((w, i) => w === aw[i] ? -1 : i).filter(i => i >= 0);
+    if (diff.length !== 1) return null;
+    const u = uw[diff[0]], e = aw[diff[0]];
+    const V = /[aeiouy]$/;
+    const added = (long, short) => long.length === short.length + 1 && long.startsWith(short) && short.length >= 2 && long.slice(-1) !== short.slice(-1) &&
+      (E.add || '').includes(long.slice(-1)) && (!(E.afterVowel || '').includes(long.slice(-1)) || V.test(short));
+    const swapped = u.length === e.length && u.length >= 2 && u.slice(0, -1) === e.slice(0, -1) &&
+      (E.swap || '').includes(u.slice(-1)) && (E.swap || '').includes(e.slice(-1));
+    if (!(added(u, e) || added(e, u) || swapped)) return null;
+    const raw = String(user).normalize('NFC').match(/[\p{L}\p{N}]+/gu) || [], rawA = String(shown || answer).normalize('NFC').match(/[\p{L}\p{N}]+/gu) || [];
+    return { u: raw.find(w => bare(w) === u) || u, e: rawA.find(w => bare(w) === e) || e };
+  }
   function check(user, answers, opts = {}) {
     const strict = opts.strict ?? Store.state.settings.strictAccents;
     const list = (Array.isArray(answers) ? answers : [answers]).filter(Boolean);
@@ -638,15 +660,20 @@
       }
     }
     // kleine typfout bij langere antwoorden
-    let best = null, bestD = 99;
+    let best = null, bestD = 99, bestC = '';
     // een ander lidwoord (el idioma ↔ la idioma) is geen typfout
     const art = s => (s.match(ARTS) || [''])[0].trim();
     for (const [c, orig] of cands) {
       if (art(c) && art(u) && art(c) !== art(u)) continue;
-      const d = lev(bare(c), bare(uNoPron)); if (d < bestD) { bestD = d; best = orig; }
+      const d = lev(bare(c), bare(uNoPron)); if (d < bestD) { bestD = d; best = orig; bestC = c; }
     }
     const len = bare(best || '').length;
-    if (best && len >= 7 && bestD === 1 && !opts.noTypo) return { ok: true, exact: false, warn: 'typo', best };
+    if (best && len >= 7 && bestD === 1 && !opts.noTypo) {
+      // een andere uitgang (recomiendas i.p.v. recomienda: je-vorm i.p.v. u-vorm) is een andere vorm, geen typfout
+      const f = formDiff(uNoPron, bestC, best);
+      if (f) return { ok: false, warn: 'form', best, form: f, dist: 1 };
+      return { ok: true, exact: false, warn: 'typo', best };
+    }
     return { ok: false, best: list[0], dist: bestD };
   }
   function similarity(a, b) { a = bare(a); b = bare(b); const L = Math.max(a.length, b.length) || 1; return 1 - lev(a, b) / L; }
@@ -693,7 +720,7 @@
   }
   /** Bruikbaar om bij de herhaling de goede woorden al in te vullen: minstens één goed en één fout woord. */
   function partsUsable(p) { return !!(p && p.a && p.k && p.k.length && p.k.length < (words(p.a).length - 1) / 2); }
-  S.check = { check, norm, bare, similarity, lev, words, parts, partsUsable, british, variants: rawVariants };
+  S.check = { check, formDiff, norm, bare, similarity, lev, words, parts, partsUsable, british, variants: rawVariants };
 
   /* ================= Spraak ================= */
   const Speech = {
