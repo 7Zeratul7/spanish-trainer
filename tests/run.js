@@ -104,6 +104,17 @@ ok(C('arquitectur', ['arquitectura']).warn === 'typo', 'kleine typfout herkend')
 ok(!C('soy', ['eres']).ok, 'fout antwoord');
 ok(!C('tengo', ['tienes'], { noTypo: true }).ok, 'geen typfout-coulance bij vervoegen');
 ok(C('ano', ['año']).warn === 'enye', 'ñ-waarschuwing');
+// een andere uitgang (persoon, meervoud, geslacht) is geen typfout maar fout
+{ const r = C('que recomiendas', ['¿Qué recomienda?', '¿Qué me recomienda?']); ok(!r.ok && r.warn === 'form' && r.form.u === 'recomiendas' && r.form.e === 'recomienda', 'tú-vorm i.p.v. usted is geen typfout'); }
+ok(!C('que recomienda', ['¿Qué recomiendas?']).ok, 'usted-vorm i.p.v. tú is geen typfout');
+ok(C('ellos hablan mucho', ['Ellos hablan mucho']).ok, 'goed blijft goed');
+ok(!C('ustedes habla', ['Ustedes hablan']).ok && C('ustedes habla', ['Ustedes hablan']).warn === 'form', 'ustedes zonder -n is fout');
+ok(C('estoy cansada', ['Estoy cansado']).ok, 'o/a blijft coulant: geslacht blijkt vaak niet uit het Nederlands');
+ok(!C('que hable', ['¿Qué habla?']).ok, 'a/e-uitgang is geen typfout');
+ok(C('que recomenda', ['¿Qué recomienda?']).warn === 'typo', 'letter vergeten midden in woord blijft typfout');
+ok(C('arquitectua', ['arquitectura']).warn === 'typo', 'letter vergeten blijft typfout');
+ok(C('trabajamoss', ['trabajamos']).warn === 'typo', 'dubbele letter achteraan blijft typfout');
+ok(C('qué recomienda usted', ['¿Qué recomienda usted?']).exact, 'precies goed');
 
 /* ---------- lesstof ---------- */
 const units = S.C.all();

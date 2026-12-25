@@ -818,7 +818,7 @@
       if (part) { part.mark(user, it.answers); const w = wrap.querySelector('.p-whole'); if (w) w.remove(); }
       if (sent) { const bl = sent.querySelector('.blank'); if (bl) { bl.textContent = r.ok ? user : (r.best || it.answers[0]); bl.classList.add('filled'); } }
       const parts = it.translate && !r.ok ? S.check.parts(user, it.answers) : null;
-      return { ok: r.ok, user, expected: r.best || it.answers[0], warn: r.warn, gender: r.gender, synonym: r.synonym, main: it.word ? it.word.es : it.answers[0], x: it.x, alts: it.answers, hinted: help.hints(), alt: r.alt, parts, hint: r.hint };
+      return { ok: r.ok, user, expected: r.best || it.answers[0], warn: r.warn, gender: r.gender, synonym: r.synonym, main: it.word ? it.word.es : it.answers[0], x: it.x, alts: it.answers, hinted: help.hints(), alt: r.alt, parts, hint: r.hint, form: r.form };
     };
     return wrap;
   };
@@ -867,6 +867,9 @@
       const r = S.check.check(user, answers, it.noTypo ? { noTypo: true } : {});
       if (r.ok) return { ok: true, user, expected: it.text, warn: r.warn, nl: it.nl, hinted };
       const sim = Math.max(...answers.map(a => S.check.similarity(user, a)));
+      // een andere uitgang (hablas i.p.v. habla) is ook in een dictee geen typfout
+      const form = r.form || answers.map(a => S.check.formDiff(user, a)).find(Boolean);
+      if (form) return { ok: false, user, expected: it.text, nl: it.nl, hinted, warn: 'form', form, parts: S.check.parts(user, [it.text]) };
       if (sim >= 0.88 && !it.noTypo) return { ok: true, user, expected: it.text, warn: 'typo', nl: it.nl, hinted }; // noTypo: spellingdictee, daar telt elke letter
       // per woord: wat had je al goed? (groen/rood in de feedback, en bij de herkansing alvast ingevuld)
       return { ok: false, user, expected: it.text, nl: it.nl, hinted, parts: S.check.parts(user, [it.text]) };
@@ -1555,6 +1558,23 @@
       return findNotes(text, { extra: it.i, noUitz: true });
     }
 
+    /* Andere uitgang dan verwacht (recomiendas i.p.v. recomienda): geen typfout, want de uitgang verandert de betekenis.
+       Bij het Spaans met je/u/jullie in de vraag: uitleg over tú, usted en ustedes. */
+    function formNote(it, r) {
+      const u = r.form.u, e = r.form.e, B = (w) => h('b', { lang: S.course.target }, w);
+      const q = String(it.prompt || it.nl || '').toLowerCase(), has = re => re.test(q);
+      const bu = S.check.bare(u), be = S.check.bare(e);
+      let why = null;
+      if (S.course.target === 'es' && S.course.ui === 'nl') {
+        if (bu === be + 's' && has(/(^|[^\p{L}])u([^\p{L}]|$)/u)) why = ['👔 «u» is beleefd (usted): dan krijgt het werkwoord de vorm van hij/zij, zónder -s: ', B(e), '. Met -s (', B(u), ') is het de je-vorm (tú).'];
+        else if (be === bu + 's' && has(/(^|[^\p{L}])(je|jij)([^\p{L}]|$)/u)) why = ['🙂 «je/jij» is informeel (tú): het werkwoord krijgt een -s: ', B(e), '. Zonder -s (', B(u), ') is het de u-vorm (usted) of hij/zij.'];
+        else if (be === bu + 'n' && has(/(^|[^\p{L}])jullie([^\p{L}]|$)/u)) why = ['👥 «jullie» is ustedes: het werkwoord eindigt op -n: ', B(e), '. Zonder -n (', B(u), ') is het enkelvoud (usted, hij/zij).'];
+      }
+      return h('div', { class: 'fb-incomplete fb-tip', 'data-notr': '' },
+        h('div', null, '🔤 Geen typfout: ', B(u), ' is een andere vorm dan ', B(e), '. De uitgang bepaalt wie het doet, enkelvoud of meervoud, of mannelijk of vrouwelijk.'),
+        why ? h('div', { class: 'small' }, ...why) : null);
+    }
+
     function renderFeedback(it, r) {
       foot.classList.add(r.ok ? 'ok' : 'bad');
       fb.className = 'ls-fb show';
@@ -1598,6 +1618,7 @@
         if (tip) fb.append(h('div', { class: 'fb-incomplete fb-tip', html: '🎯 ' + tip }));
         // 🃏 geheugenkaartje (klinkerkaart, koppelkaart) uit de lesstof: altijd na een fout
         if (it.card) fb.append(h('div', { class: 'fb-card', 'data-notr': '', html: it.card }));
+        if (r.warn === 'form' && r.form) fb.append(formNote(it, r));
         if (r.warn === 'incomplete' && r.hint) fb.append(h('div', { class: 'fb-incomplete' }, '🧩 Bijna! Je mist een stukje: «', h('b', { lang: 'es' }, r.hint), '». Leer de hele uitdrukking.'));
         if (r.warn === 'article-wrong') {
           const noun = r.expected.replace(S.Gen.ART, '');

@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.145.1', date: '2026-12-25',
+    nl: ['Een andere uitgang (recomiendas i.p.v. recomienda, je-vorm i.p.v. u-vorm) telt niet meer als kleine typfout maar als fout, met uitleg over tú, usted en ustedes.'],
+    es: [] },
   { v: '1.145.0', date: '2026-12-23',
     nl: ['Onafgemaakt rollenspel met Lupe blijft op je apparaat staan: na een update, verversen of afsluiten ga je verder waar je was. Nieuw: teller «2 van minimaal 3 beurten».'],
     es: [] },
