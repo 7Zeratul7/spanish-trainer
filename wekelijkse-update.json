@@ -1,12 +1,12 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-25T19:19:40.082Z",
-  "app": "1.145.0",
+  "bijgewerkt": "2026-12-26T03:14:02.902Z",
+  "app": "1.145.1",
   "ik": [
     {
       "cursus": "es-nl",
-      "laatst": "2026-12-22",
+      "laatst": "2026-12-25",
       "nu": "a1-07",
       "zwak": [
         {
@@ -34,15 +34,15 @@
           "tag": "time",
           "label": "klokkijken",
           "pct": 65,
-          "n": 71,
-          "fouten30": 10
+          "n": 72,
+          "fouten30": 9
         },
         {
           "tag": "stem-change",
           "label": "stamwisselaars",
-          "pct": 70,
-          "n": 135,
-          "fouten30": 40
+          "pct": 71,
+          "n": 151,
+          "fouten30": 43
         },
         {
           "tag": "ser-estar",
@@ -55,28 +55,35 @@
           "tag": "articles",
           "label": "lidwoorden",
           "pct": 72,
-          "n": 107,
-          "fouten30": 12
+          "n": 109,
+          "fouten30": 11
         },
         {
           "tag": "gustar",
           "label": "gustar e.d.",
           "pct": 75,
-          "n": 138,
-          "fouten30": 17
+          "n": 141,
+          "fouten30": 14
         },
         {
           "tag": "conj",
           "label": "vervoegen",
           "pct": 76,
-          "n": 299,
+          "n": 308,
           "fouten30": 20
+        },
+        {
+          "tag": "contractions",
+          "label": "al / del",
+          "pct": 54,
+          "n": 124,
+          "fouten30": 3
         },
         {
           "tag": "pres-regular",
           "label": "presente regelmatig",
           "pct": 79,
-          "n": 110,
+          "n": 112,
           "fouten30": 8
         },
         {
@@ -85,13 +92,6 @@
           "pct": 62,
           "n": 42,
           "fouten30": 4
-        },
-        {
-          "tag": "contractions",
-          "label": "al / del",
-          "pct": 54,
-          "n": 121,
-          "fouten30": 2
         }
       ],
       "kaarten": [
@@ -101,7 +101,7 @@
         },
         {
           "id": "x|a1-04|14",
-          "fout": 15
+          "fout": 16
         },
         {
           "id": "c|estar|pres",
@@ -120,7 +120,19 @@
           "fout": 6
         },
         {
+          "id": "w|a1-02|21",
+          "fout": 6
+        },
+        {
           "id": "w|a1-02|39",
+          "fout": 6
+        },
+        {
+          "id": "w|a1-03|15",
+          "fout": 6
+        },
+        {
+          "id": "w|a1-04|35",
           "fout": 6
         },
         {
@@ -136,19 +148,7 @@
           "fout": 5
         },
         {
-          "id": "w|a1-02|21",
-          "fout": 5
-        },
-        {
           "id": "w|a1-02|31",
-          "fout": 5
-        },
-        {
-          "id": "x|a1-02|17",
-          "fout": 5
-        },
-        {
-          "id": "w|a1-03|15",
           "fout": 5
         },
         {
