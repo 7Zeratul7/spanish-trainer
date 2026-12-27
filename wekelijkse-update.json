@@ -1,12 +1,12 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-27T01:32:24.750Z",
+  "bijgewerkt": "2026-12-27T02:14:21.247Z",
   "app": "1.145.1",
   "ik": [
     {
       "cursus": "es-nl",
-      "laatst": "2026-12-25",
+      "laatst": "2026-12-26",
       "nu": "a1-07",
       "zwak": [
         {
@@ -31,13 +31,6 @@
           "fouten30": 9
         },
         {
-          "tag": "stem-change",
-          "label": "stamwisselaars",
-          "pct": 71,
-          "n": 151,
-          "fouten30": 43
-        },
-        {
           "tag": "ser-estar",
           "label": "ser vs. estar",
           "pct": 36,
@@ -45,39 +38,39 @@
           "fouten30": 3
         },
         {
+          "tag": "stem-change",
+          "label": "stamwisselaars",
+          "pct": 71,
+          "n": 154,
+          "fouten30": 43
+        },
+        {
           "tag": "articles",
           "label": "lidwoorden",
           "pct": 72,
-          "n": 109,
-          "fouten30": 11
+          "n": 111,
+          "fouten30": 12
         },
         {
           "tag": "gustar",
           "label": "gustar e.d.",
-          "pct": 75,
-          "n": 141,
+          "pct": 76,
+          "n": 143,
           "fouten30": 14
         },
         {
           "tag": "conj",
           "label": "vervoegen",
           "pct": 76,
-          "n": 308,
-          "fouten30": 20
+          "n": 310,
+          "fouten30": 19
         },
         {
           "tag": "contractions",
           "label": "al / del",
           "pct": 54,
-          "n": 124,
+          "n": 125,
           "fouten30": 3
-        },
-        {
-          "tag": "pres-regular",
-          "label": "presente regelmatig",
-          "pct": 79,
-          "n": 112,
-          "fouten30": 8
         },
         {
           "tag": "numbers",
@@ -92,6 +85,13 @@
           "pct": 67,
           "n": 49,
           "fouten30": 4
+        },
+        {
+          "tag": "pres-regular",
+          "label": "presente regelmatig",
+          "pct": 80,
+          "n": 113,
+          "fouten30": 6
         }
       ],
       "kaarten": [
@@ -136,6 +136,10 @@
           "fout": 6
         },
         {
+          "id": "w|a1-04|39",
+          "fout": 6
+        },
+        {
           "id": "x|a1-06|1",
           "fout": 6
         },
@@ -144,15 +148,11 @@
           "fout": 6
         },
         {
+          "id": "w|a1-01|30",
+          "fout": 5
+        },
+        {
           "id": "w|a1-02|19",
-          "fout": 5
-        },
-        {
-          "id": "w|a1-02|31",
-          "fout": 5
-        },
-        {
-          "id": "w|a1-03|32",
           "fout": 5
         }
       ],
