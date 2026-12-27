@@ -1,7 +1,7 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-26T03:14:02.902Z",
+  "bijgewerkt": "2026-12-27T01:32:24.750Z",
   "app": "1.145.1",
   "ik": [
     {
@@ -15,13 +15,6 @@
           "pct": 0,
           "n": 3,
           "fouten30": 3
-        },
-        {
-          "tag": "object-pron",
-          "label": "lijdend/meewerkend vnw.",
-          "pct": 0,
-          "n": 2,
-          "fouten30": 2
         },
         {
           "tag": "reflexive",
@@ -91,6 +84,13 @@
           "label": "getallen",
           "pct": 62,
           "n": 42,
+          "fouten30": 4
+        },
+        {
+          "tag": "gender",
+          "label": "mannelijk/vrouwelijk",
+          "pct": 67,
+          "n": 49,
           "fouten30": 4
         }
       ],
