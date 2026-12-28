@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.145.2', date: '2026-12-28',
+    nl: ['Hoy: de kaart Herhaling toont ook hoeveel herhalingen er in totaal klaarstaan (bv. «25 van 145 items»).'],
+    es: [] },
   { v: '1.145.1', date: '2026-12-25',
     nl: ['Een andere uitgang (recomiendas i.p.v. recomienda, je-vorm i.p.v. u-vorm) telt niet meer als kleine typfout maar als fout, met uitleg over tú, usted en ustedes.'],
     es: [] },

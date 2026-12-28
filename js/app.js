@@ -856,7 +856,7 @@
     items.push(T.review.done
       ? task('review', '🔁', 'Herhaling', T.review.free ? 'Vandaag niets te herhalen' : 'Klaar voor vandaag', due ? { label: `Nog ${revN}`, fn: () => startReview(25) } : null,
         T.review.free ? 'Je woorden zitten goed. Morgen staan er weer nieuwe klaar.' : due ? `Er ${due === 1 ? 'is' : 'zijn'} intussen ${U.plural(due, 'nieuwe herhaling', 'nieuwe herhalingen')} bij gekomen. Mag, hoeft niet.` : 'Alles herhaald. ¡Bien hecho!')
-      : task('review', '🔁', 'Herhaling', `${U.plural(revN, 'item', 'items')} · ±${revMin} min`, { label: 'Start', fn: () => startReview(25) }, 'Spaced repetition: woorden, grammatica en werkwoorden precies op het juiste moment.'));
+      : task('review', '🔁', 'Herhaling', `${due > revN ? revN + ' van ' + due + ' items' : U.plural(revN, 'item', 'items')} · ±${revMin} min`, { label: 'Start', fn: () => startReview(25) }, (due > revN ? `Er staan nu ${due} herhalingen klaar; deze ronde doe je er ${revN}. ` : '') + 'Spaced repetition: woorden, grammatica en werkwoorden precies op het juiste moment.'));
     // 2. nieuwe stof
     const learnDesc = `${u.level} · unit ${C.unitsOf(u.level).indexOf(u) + 1} — ${u.nl}`;
     if (T.learn.done) {
