@@ -1,13 +1,13 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-27T02:14:21.247Z",
+  "bijgewerkt": "2026-12-28T02:24:59.667Z",
   "app": "1.145.1",
   "ik": [
     {
       "cursus": "es-nl",
       "laatst": "2026-12-26",
-      "nu": "a1-07",
+      "nu": "a1-08",
       "zwak": [
         {
           "tag": "obligation",
@@ -40,9 +40,9 @@
         {
           "tag": "stem-change",
           "label": "stamwisselaars",
-          "pct": 71,
-          "n": 154,
-          "fouten30": 43
+          "pct": 72,
+          "n": 160,
+          "fouten30": 44
         },
         {
           "tag": "articles",
@@ -52,6 +52,13 @@
           "fouten30": 12
         },
         {
+          "tag": "conj",
+          "label": "vervoegen",
+          "pct": 75,
+          "n": 319,
+          "fouten30": 23
+        },
+        {
           "tag": "gustar",
           "label": "gustar e.d.",
           "pct": 76,
@@ -59,11 +66,11 @@
           "fouten30": 14
         },
         {
-          "tag": "conj",
-          "label": "vervoegen",
-          "pct": 76,
-          "n": 310,
-          "fouten30": 19
+          "tag": "object-pron",
+          "label": "lijdend/meewerkend vnw.",
+          "pct": 33,
+          "n": 3,
+          "fouten30": 1
         },
         {
           "tag": "contractions",
@@ -85,13 +92,6 @@
           "pct": 67,
           "n": 49,
           "fouten30": 4
-        },
-        {
-          "tag": "pres-regular",
-          "label": "presente regelmatig",
-          "pct": 80,
-          "n": 113,
-          "fouten30": 6
         }
       ],
       "kaarten": [
