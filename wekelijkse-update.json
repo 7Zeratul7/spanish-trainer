@@ -1,12 +1,12 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-28T23:31:03.736Z",
-  "app": "1.145.1",
+  "bijgewerkt": "2026-12-29T00:56:54.670Z",
+  "app": "1.146.0",
   "ik": [
     {
       "cursus": "es-nl",
-      "laatst": "2026-12-26",
+      "laatst": "2026-12-28",
       "nu": "a1-08",
       "zwak": [
         {
@@ -41,29 +41,29 @@
           "tag": "stem-change",
           "label": "stamwisselaars",
           "pct": 72,
-          "n": 160,
-          "fouten30": 44
+          "n": 168,
+          "fouten30": 46
         },
         {
           "tag": "articles",
           "label": "lidwoorden",
-          "pct": 72,
-          "n": 111,
+          "pct": 73,
+          "n": 113,
           "fouten30": 12
+        },
+        {
+          "tag": "gustar",
+          "label": "gustar e.d.",
+          "pct": 75,
+          "n": 148,
+          "fouten30": 14
         },
         {
           "tag": "conj",
           "label": "vervoegen",
           "pct": 75,
-          "n": 319,
+          "n": 330,
           "fouten30": 23
-        },
-        {
-          "tag": "gustar",
-          "label": "gustar e.d.",
-          "pct": 76,
-          "n": 143,
-          "fouten30": 14
         },
         {
           "tag": "object-pron",
@@ -73,13 +73,6 @@
           "fouten30": 1
         },
         {
-          "tag": "contractions",
-          "label": "al / del",
-          "pct": 54,
-          "n": 125,
-          "fouten30": 3
-        },
-        {
           "tag": "numbers",
           "label": "getallen",
           "pct": 62,
@@ -87,10 +80,17 @@
           "fouten30": 4
         },
         {
+          "tag": "contractions",
+          "label": "al / del",
+          "pct": 55,
+          "n": 126,
+          "fouten30": 2
+        },
+        {
           "tag": "gender",
           "label": "mannelijk/vrouwelijk",
-          "pct": 67,
-          "n": 49,
+          "pct": 68,
+          "n": 50,
           "fouten30": 4
         }
       ],
@@ -117,6 +117,10 @@
         },
         {
           "id": "c|ser|pres",
+          "fout": 6
+        },
+        {
+          "id": "w|a1-02|19",
           "fout": 6
         },
         {
@@ -149,10 +153,6 @@
         },
         {
           "id": "w|a1-01|30",
-          "fout": 5
-        },
-        {
-          "id": "w|a1-02|19",
           "fout": 5
         }
       ],
