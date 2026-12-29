@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const ctx = vm.createContext({ console, setTimeout, clearTimeout });
 ctx.window = ctx; ctx.globalThis = ctx;
-for (const f of ['js/core.js', 'js/getallen.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/stemlive.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'content/beslisregels.js', 'js/plaatjes.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'content/kijken.js', 'js/kijken.js', 'content/videoverhalen.js', 'js/hint.js']) {
+for (const f of ['js/core.js', 'js/getallen.js', 'js/badges.js', 'js/i18n.js', 'js/i18n-es.js', 'js/conjugate.js', 'js/curriculum.js', 'content/a1.js', 'content/a2.js', 'content/a1-plus.js', 'content/a2-plus.js', 'content/b1.js', 'content/b2.js', 'content/b2-2.js', 'content/cultura.js', 'content/extra.js', 'content/landen.js', 'content/landen-praten.js', 'content/kaarten/es.js', 'content/oefeningen-plus.js', 'content/synoniemen.js', 'content/uitleg.js', 'js/uitzonderingen.js', 'content/regiowoorden.js', 'js/regio.js', 'js/gen.js', 'js/games.js', 'js/words.js', 'js/vocab.js', 'js/woordtoets.js', 'js/dagplan.js', 'js/gloss.js', 'js/mistakes.js', 'js/docenten.js', 'js/tutor.js', 'js/stemlive.js', 'js/ai.js', 'js/mundo.js', 'js/begrippen.js', 'js/begrippen-fr.js', 'js/begrippen-de.js', 'js/begrippen-tr.js', 'js/zwak.js', 'js/inzien.js', 'content/beslisregels.js', 'js/plaatjes.js', 'js/strategie.js', 'js/methodes.js', 'js/update.js', 'content/kijken.js', 'js/kijken.js', 'content/videoverhalen.js', 'js/hint.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 const S = ctx.SPT;
@@ -2442,6 +2442,25 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   const acc = S.C.get('a1-04').ex.filter(e => e.strict);
   ok(acc.length >= 8 && acc.every(e => { const it = S.Gen.normEx(e, S.C.get('a1-04'), 0); return !S.Gen.checkType(({ Si: 'Sí', Esta: 'Está' })[e.a[0]] || S.check.bare(e.a[0]), it).ok && S.Gen.checkType(e.a[0], it).ok; }), 'accentparen: het accent telt (sí/si, está/esta, más/mas)');
   ok(S.C.get('a1-08').ex.filter(e => e.t === 'match' && e.nog && e.tag === 'reflexive').length >= 2, 'wederkerend: koppeloefening');
+}
+
+/* ---------- 👀 voortgang van iemand anders inzien (js/inzien.js) ---------- */
+{
+  const I = S.Inzien, u = S.C.get('a1-01');
+  const d = { name: 'Ana', srs: { ['w|a1-01|0']: { i: 30, d: 0, g: 5, f: 1, l: 1 }, ['w|a1-01|1']: { i: 10, d: 0 }, ['w|a1-01|2']: { i: 1, d: 0, l: 3 } },
+    tags: { ser: { ok: 2, no: 8 }, gustar: { ok: 9, no: 1 } }, units: { 'a1-01': { steps: { learn: 1 }, best: 0.9 } }, myWords: { x: { es: 'el perro', nl: 'de hond' } } };
+  const a = I.analyse(d, [u], { tag: S.C.tag, steps: S.Gen.STEPS, today: 1 });
+  ok(a.tot.mastered === 1 && a.tot.known === 1 && a.tot.learning === 1 && a.tot.total === u.vocab.length && a.words.length === 3, 'inzien: woorden per status');
+  ok(a.tags[0].k === 'ser' && a.tags[0].pct === 20 && a.hard[0].l === 3 && a.units[0].best === 0.9 && a.units[0].started && a.due === 3, 'inzien: grammatica, lastige woorden, units, herhalingen');
+  ok(I.guessCourse('x--en-es.json', {}) === 'en-es' && I.guessCourse('x.json', { srs: { 'w|nl-a1-02|1': {} } }) === 'nl-es' && I.guessCourse('x.json', { srs: { 'w|a1-02|1': {} } }) === 'es-nl' && I.guessCourse('x.json', {}, 'fr-nl') === 'fr-nl', 'inzien: cursus raden');
+  // lesstof van een andere cursus los inlezen, zonder de app te raken
+  const n0 = S.C.all().length;
+  const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(content\/[^"?]+\.js)/g)].map(m => fs.readFileSync(path.join(root, m[1]), 'utf8')).filter(t => /addUnit|extendUnit/.test(t));
+  for (const c of ['en-es', 'nl-es', 'de-nl', 'tr-nl', 'fr-nl', 'en-nl']) {
+    const r = I.sandboxUnits(files, c, S.C.TAGS);
+    ok(r.units.length >= 30 && r.units.every(x => x.vocab.length) && !r.errors.length, 'inzien: lesstof ' + c + ' los ingelezen (' + r.units.length + ' units' + (r.errors.length ? ', fouten: ' + r.errors.slice(0, 2).join('; ') : '') + ')');
+  }
+  ok(S.C.all().length === n0 && S.course.id === 'es-nl', 'inzien: app-lesstof onveranderd');
 }
 
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
