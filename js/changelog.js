@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.147.0', date: '2026-12-29',
+    nl: ['Lupe-voorstellen van deze week: wederkerende werkwoorden met tekeningen van je dag (wie doet het? me / se / nos), «Te ___» = aan wie (niet wie het doet), beslisregels voor jugar, pensar, poder en llegar, gerichte tips bij gustar en bij -ando', '📺 Drie nieuwe video\'s (twee Plaza Sésamo, één Kipatla) en een nieuw grappig verhaal A1: «El despertador desaparecido» met Yunior de goochelaar'],
+    es: ['Propuestas de Lupe de esta semana: verbos reflexivos con dibujos de tu día (¿quién lo hace? me / se / nos), «Te ___» = a quién (no quién lo hace), reglas para jugar, pensar, poder y llegar, pistas para gustar y para -ando', '📺 Tres videos nuevos (dos de Plaza Sésamo, uno de Kipatla) y una nueva historia A1: «El despertador desaparecido» con Yunior el mago'] },
   { v: '1.146.0', date: '2026-12-29',
     nl: ['👀 Overzicht van iedereen: tik bij een profiel op «Bekijk woorden en voortgang». Je ziet dan alle woorden die die persoon heeft geleerd met 🌱/🌳/⭐ (te filteren en te doorzoeken), welke grammatica goed en minder goed gaat, de units met toetsscores, niveautests en examens, en hoeveel minuten er de laatste 14 dagen geoefend is. Ook voor andere cursussen, zoals Engels. Alleen bekijken: de voortgang van de ander verandert niet.'],
     es: [] },

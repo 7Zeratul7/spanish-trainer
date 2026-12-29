@@ -164,6 +164,24 @@ ${S.conj.laars([['querer', 'ie'], ['poder', 'ue'], ['pedir', 'i']])}
 <p>⚠️ Uitzondering: <b>usted</b> betekent «u» (tegen jou gezegd) maar vervoegt als «hij/zij». Reden: usted komt van <i>vuestra merced</i> («uwe genade»), en daarover praatte je vroeger in de derde persoon. Daarom ook <b>ustedes</b> = <i>ellos</i>-vorm: <i>ustedes hablan</i>.</p>` },
     'c|vivir|pres': { html: `<p>🧠 Ezelsbruggetje: -ir gaat precies als -er (<i>vivo, vives, vive, viven</i>), <b>behalve bij nosotros</b>: daar komt de <b>i</b> van viv<b>i</b>r terug → <b>vivimos</b> (niet <s>vivemos</s>). Zo ook <i>escribimos, abrimos, salimos</i>.</p>
 <p>En let op wie het doet: <i>yo</i> → <b>-o</b> (vivo, escribo), <i>usted / él</i> → <b>-e</b> (vive, escribe).</p>` },
+    /* Lupe 29 dec: werkwoorden die apart hardnekkig zijn (de app stelde een beslisregel voor, die er nog niet was) */
+    'c|jugar|pres': { t: 'Beslisregel: jugar (juego, juegas)', html: `<p><b>Jugar</b> is het enige werkwoord met <b>u → ue</b>. Binnen de laars (yo, tú, usted/él, ustedes/ellos) wordt de u een <b>ue</b>, nosotros blijft gewoon.</p>
+${S.conj.laars([['jugar', 'ue']])}
+<p>🥁 <b>JUE</b>-go, <b>JUE</b>-gas, <b>JUE</b>-ga, <b>JUE</b>-gan … maar wij: ju-<b>GA</b>-mos.</p>
+<p>⚠️ Uitzondering: jugar is het énige werkwoord met u → ue. Reden: in het oude Spaans was het «jogar», met een o, en o wordt ue (zoals poder → puedo).</p>
+<p>Bij een sport zeg je in Latijns-Amerika vaak gewoon <i>juego fútbol</i>; <i>juego al fútbol</i> is ook goed.</p>` },
+    'c|pensar|pres': { t: 'Beslisregel: pensar (pienso, piensa)', html: `<p><b>Pensar</b> is een laarswerkwoord met <b>e → ie</b>, en het blijft een gewoon <b>-ar</b>-werkwoord: de uitgang is <b>-o, -as, -a, -amos, -an</b>.</p>
+${S.conj.laars([['pensar', 'ie']])}
+<p>🧠 Twee stappen: 1. binnen de laars? → <b>pien-</b>, nosotros → <b>pens-</b>. 2. uitgang van -ar: piens<b>a</b> (niet <s>piense</s>, dat is de subjuntivo).</p>
+<p>⚠️ Uitzondering: <i>pensar en</i> = denken aan (<i>pienso en ti</i>), <i>pensar que</i> = vinden (<i>pienso que es caro</i>). Reden: het voorzetsel verandert de betekenis, niet de vorm.</p>` },
+    'c|poder|pres': { t: 'Beslisregel: poder (puedo, puede)', html: `<p><b>Poder</b> (kunnen) heeft <b>o → ue</b> binnen de laars en komt bijna altijd met een <b>infinitief</b> erachter.</p>
+${S.conj.laars([['poder', 'ue']])}
+<p>🧠 Twee vragen: 1. wie? → yo <b>puedo</b>, usted <b>puede</b>, ustedes <b>pueden</b>, nosotros <b>podemos</b>. 2. wat komt erachter? Een infinitief: <i>¿Puedo pagar con tarjeta?</i></p>
+<p>⚠️ Uitzondering: <b>podemos</b> heeft geen ue. Reden: nosotros staat buiten de laars (de klemtoon ligt niet op de stam: po-DE-mos).</p>` },
+    'c|llegar|pres': { t: 'Beslisregel: llegar (llego, llegas)', html: `<p><b>Llegar</b> (aankomen) is <b>helemaal regelmatig</b>: de stam <b>lleg-</b> verandert nooit, je plakt alleen de uitgang van -ar erachter.</p>
+<div class="table-wrap"><table class="gtable"><tr><th>wie</th><th>vorm</th></tr><tr><td>yo</td><td>lleg<b>o</b></td></tr><tr><td>tú</td><td>lleg<b>as</b></td></tr><tr><td>usted / él / ella</td><td>lleg<b>a</b></td></tr><tr><td>nosotros</td><td>lleg<b>amos</b></td></tr><tr><td>ustedes / ellos</td><td>lleg<b>an</b></td></tr></table></div>
+<p>🧠 Het is géén laarswerkwoord: nooit <s>lluego</s> of <s>llueges</s>. Spelling: twee l'en vooraan (ll), en <b>g</b>: lle-go.</p>
+<p>⚠️ Uitzondering: in de verleden tijd wordt het <i>yo llegué</i> (met u). Reden: zonder u zou «llegé» klinken als «lleHé» (g vóór e is een j-klank); de u houdt de g hard. In het presente speelt dat niet.</p>` },
     'reflexive': { t: 'Beslisregel: me levanto of levantarme?', html: `<p>Stel jezelf één vraag: <b>staat er al een vervoegd werkwoord vóór</b> (tengo que, quiero, voy a, puedo, necesito, antes de)?</p>
 <ul><li><b>Nee</b>: je vervoegt het werkwoord zelf, en het voornaamwoord staat <b>vóór</b>: <i><b>Me levanto</b> a las seis. <b>Me despierto</b> a las siete.</i></li>
 <li><b>Ja</b>: dan komt de <b>infinitief</b>, en het voornaamwoord <b>plakt erachter</b>: <i>Tengo que <b>levantarme</b> temprano. Quiero <b>acostarme</b> a las diez.</i></li></ul>
@@ -201,4 +219,29 @@ ${S.conj.laars([['querer', 'ie'], ['poder', 'ue'], ['pedir', 'i']])}
 <p>⚠️ Uitzondering: veintidós, veintitrés en veintiséis krijgen een accent, de andere 21–29 niet. Reden: de klemtoon valt op de laatste lettergreep en het woord eindigt op een klinker of -s.</p>` };
   S.beslis.reflexive = Object.assign({}, S.beslis.reflexive, { html: `<p>🎧 <b>Tip: yo = me … -o.</b> Over jezelf zeg je altijd twee stukjes: <b>me</b> vooraan, <b>-o</b> achteraan: <i>Me levanto. Me ducho. Me acuesto.</i> Mi hermano → <i>se levanta</i>.</p>
 ` + S.beslis.reflexive.html });
+  /* Lupe 29 dec: bij regelmatige -ar in het presente ook een tip bij -ando erin (bailandamos) en bij een klinkerwissel
+     die er niet hoort (llueges): dat werkwoord is geen laarswerkwoord. */
+  if (S.conjFb && S.conj && S.conj.alternatives) {
+    const fb0 = S.conjFb;
+    S.conjFb = function (verb, tense, p, answers) {
+      const base = fb0(verb, tense, p, answers) || [];
+      if (tense !== 'pres' || !/ar$/.test(verb) || !answers || !answers.length || p > 4) return base.length ? base : undefined;
+      const ok = answers[0], stem = verb.slice(0, -2), END = ['o', 'as', 'a', 'amos', 'an'];
+      const regular = [0, 1, 2, 3, 4].every(q => (S.conj.alternatives(verb, 'pres', q) || [])[0] === stem + END[q]);
+      if (!regular) return base.length ? base : undefined;
+      const bare = x => S.check.bare(S.check.norm(x)), out = [];
+      out.push({ has: [stem + 'ando', stem + 'andamos', stem + 'andas', stem + 'andan', stem + 'anda'].map(bare), tip: '<b>-ando</b> is het gerundio («aan het …»). In het presente plak je alleen de uitgang aan de stam: <b>' + ok + '</b>.' });
+      const i = stem.search(/[eo](?=[^aeiou]*$)/);
+      if (i >= 0) {
+        const fake = stem[i] === 'e' ? ['ie', 'ue'] : ['ue'];
+        const forms = [];
+        fake.forEach(f => END.forEach(e => forms.push(bare(stem.slice(0, i) + f + stem.slice(i + 1) + e))));
+        // ook met e/es aan het eind (llueges)
+        fake.forEach(f => ['e', 'es', 'en'].forEach(e => forms.push(bare(stem.slice(0, i) + f + stem.slice(i + 1) + e))));
+        if (/^ll/.test(stem)) forms.slice().forEach(f => forms.push(f.replace(/^ll/, 'l'))); // lueges: ook met één l
+        out.push({ has: forms, tip: '<b>' + verb + '</b> is regelmatig, geen laarswerkwoord: de stam <b>' + stem + '-</b> blijft altijd hetzelfde → <b>' + ok + '</b>.' });
+      }
+      return out.concat(base);
+    };
+  }
 })(window.SPT);
