@@ -33,6 +33,12 @@
         nl: 'Elmo geeft een groot dansfeest en jij doet de passen mee. Muziek en korte opdrachten.' },
       { id: 'ps-orquesta', yt: 'luE-Y_6ow-4', lv: ['A1', 'A2'], land: 'mx', t: 'Plaza Sésamo: ¿Conoces a la gran orquesta de Elmo?',
         nl: 'Elmo stelt zijn grote orkest voor. Muziek en instrumenten.' },
+      { id: 'ps-dormir', yt: 'NMXmME0lkOc', lv: ['A1', 'A2'], land: 'mx', t: 'Plaza Sésamo: Lola y Abelardo y la rutina perfecta para dormir',
+        nl: 'Lola en Abelardo laten een goede routine voor het slapengaan zien. Hetzelfde onderwerp als Mi rutina.' },
+      { id: 'ps-invento', yt: '4g8m_ql2_44', lv: ['A1', 'A2'], land: 'mx', t: 'Plaza Sésamo: Abelardo descubre el nuevo invento de Pancho',
+        nl: 'Een hele aflevering: Abelardo ontdekt de nieuwe uitvinding van Pancho.' },
+      { id: 'ps-loteria', yt: 'FCyjhPOwxtw', lv: ['A1', 'A2'], land: 'mx', t: 'Plaza Sésamo: ¡Juega con Lola y Abelardo lotería!',
+        nl: 'Lola en Abelardo spelen lotería, het Mexicaanse plaatjesbingo.' },
       // A2–B1: koken op een ranch in Michoacán (echte YouTube-kookvideo's, rustig gesproken)
       { id: 'rancho-carnitas-pollo', yt: '5rmw1WKAJ8Q', lv: ['A2', 'B1'], land: 'mx', t: 'Pollo a las Carnitas | Hoy Las Hicimos Con Mi Hijo El Chino',
         nl: 'De mi rancho a tu cocina: doña Ángela kookt buiten op haar ranch in Michoacán, samen met haar zoon. Rustig, alledaags Mexicaans Spaans.' },
