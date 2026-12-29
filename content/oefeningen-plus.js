@@ -2265,7 +2265,7 @@ ${S.conj.laars([['pedir', 'i'], ['poder', 'ue'], ['preferir', 'ie']])}
      gustar: «A nosotros les», «me gusta a pintar», «nos gustamos» → gerichte tips;
      regelmatige -ar met -ando of een valse klinkerwissel (bailandamos, llueges) → tip bij elke Vervoeg-vraag;
      «Ustedes eres» → tip; videojuegos als één woord. Beslisregels voor jugar, pensar, poder en llegar staan in beslisregels.js. */
-  const RW29 = { v: '1.146.0', date: '2026-12-29T02:30:00Z' };
+  const RW29 = { v: '1.147.0', date: '2026-12-29T02:30:00Z' };
   S.reworked = S.reworked.concat([
     Object.assign({ tag: 'reflexive', unit: 'a1-08', what: 'ANDERE AANPAK wederkerend: kijken en zeggen met tekeningen van de routine (opstaan, douchen, tanden poetsen, aankleden, naar bed): wie doet het? → me/se/nos, met tengo que → levantarme; 7 vaste oefeningen met plaatje in a1-08 + strategie «Kijken en zeggen»' }, RW29),
     Object.assign({ ids: ['x|a1-08|15', 'x|a1-08|20', 'x|a1-08|12'], what: 'gerichte tip bij «cepillarse» (vervoegen: se cepillan) en vertaalhulp me visto' }, RW29),
