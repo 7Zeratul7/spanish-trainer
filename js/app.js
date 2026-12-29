@@ -557,7 +557,7 @@
     document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === (fn.tab || name)));
     updateTopbar();
     const v = view(); v.innerHTML = '';
-    const showOnboarding = !st().placement.done && !Object.keys(st().units).length && name !== 'toets' && name !== 'ajustes' && name !== 'beheer';
+    const showOnboarding = !st().placement.done && !Object.keys(st().units).length && name !== 'toets' && name !== 'ajustes' && name !== 'beheer' && name !== 'inzien';
     v.append(showOnboarding ? routes.welkom() : fn(arg));
     v.scrollTop = 0; window.scrollTo(0, 0);
     // ⭐ mijlpaal (100/250/500 woorden beheerst): feestscherm met de docent, één keer, niet midden in een les of over een ander venster
@@ -2668,8 +2668,14 @@
     const courseOf = f => { const m = /--([a-z]{2}-[a-z]{2})\.json$/.exec(f); return CNAME(m ? m[1] : 'es-nl'); };
     // welke voortgang hoort bij welk profiel op dit apparaat (dat profiel gaat bij verwijderen ook hier weg)
     const Pr = S.Profiles, local = {};
-    if (Pr) Pr.list().forEach(p => { const b = S.Sync.localBase(p.id) || (p.id === Pr.activeId() ? S.Sync.baseOf(S.Sync.status().file) : ''); if (b) local[b] = p.id; });
-    const load = () => S.Sync.overview().then(list => {
+    const localCourse = {};
+    if (Pr) Pr.list().forEach(p => { const b = S.Sync.localBase(p.id) || (p.id === Pr.activeId() ? S.Sync.baseOf(S.Sync.status().file) : ''); if (b) { local[b] = p.id; if (p.courses) localCourse[b] = p.courses[0]; } });
+    // 👀 lijst ook bewaren voor de inzage-pagina (js/inzien.js), zodat die niet alles opnieuw hoeft op te halen
+    const load = () => S.Sync.readAll().then(raw => {
+      if (S.Inzien) S.Inzien.remember(raw);
+      return raw.map(r => r.error ? r : Object.assign(S.Sync.summary(r.data), { file: r.file, base: r.base, updated: r.updated, mine: r.mine,
+        course: S.Inzien ? S.Inzien.guessCourse(r.file, r.data, localCourse[r.base]) : null }));
+    }).then(list => {
       box.innerHTML = '';
       if (!list.length) { box.append(h('p', { class: 'muted' }, 'Nog geen voortgangen gevonden.')); return; }
       const delBtn = r => {
@@ -2686,10 +2692,11 @@
         if (r.error) { box.append(h('div', { class: 'card admin-card' }, h('b', null, r.file), h('p', { class: 'small warn' }, '⚠️ ' + r.error), h('div', { class: 'row end' }, delBtn(r)))); return; }
         const stat = (v, l) => h('div', { class: 'admin-stat' }, h('b', null, v), h('small', { class: 'muted' }, l));
         box.append(h('div', { class: 'card admin-card' },
-          h('div', { class: 'row gap between wrap' }, h('div', null, h('b', { class: 'admin-name' }, r.name || 'Zonder naam'), r.mine ? h('span', { class: 'chip ok' }, 'dit profiel') : null, h('small', { class: 'muted', style: { display: 'block' } }, courseOf(r.file) + (r.unit ? ' · nu bij ' + r.unit : ''))),
+          h('div', { class: 'row gap between wrap' }, h('div', null, h('b', { class: 'admin-name' }, r.name || 'Zonder naam'), r.mine ? h('span', { class: 'chip ok' }, 'dit profiel') : null, h('small', { class: 'muted', style: { display: 'block' } }, (r.course ? CNAME(r.course) : courseOf(r.file)) + (r.unit ? ' · nu bij ' + r.unit : ''))),
             h('span', { class: 'chip' }, r.level || '–')),
           h('div', { class: 'admin-stats' }, stat('🔥 ' + r.streak, 'dagen op rij (record ' + r.best + ')'), stat(fmtDay(r.lastDay), 'laatst geoefend'), stat(r.weekMin + ' min', 'deze week'), stat('⭐ ' + r.xp, U.plural(r.words, 'woord', 'woorden') + ' · ' + U.plural(r.unitsDone, 'unit', 'units'))),
           r.weak.length ? h('div', { class: 'small' }, h('b', null, '🎯 Zwakke punten: '), r.weak.map(w => w.label + ' (' + w.pct + '%)').join(', ')) : h('div', { class: 'small muted' }, 'Nog geen zwakke punten.'),
+          S.Inzien ? h('a', { class: 'btn primary wide iz-open', href: '#/inzien/' + encodeURIComponent(r.file) }, '👀 Bekijk woorden en voortgang') : null,
           h('div', { class: 'row gap between wrap admin-foot' }, h('small', { class: 'muted' }, 'Gesynchroniseerd ' + ago(r.updated)), delBtn(r))));
       });
     }).catch(e => { box.innerHTML = ''; box.append(h('p', { class: 'warn' }, '⚠️ ' + e.message)); });
@@ -2697,6 +2704,9 @@
     return wrap;
   };
   routes.beheer.tab = 'perfil';
+  /* 👀 Voortgang van één persoon inzien: woorden met 🌱/🌳/⭐, grammatica, units en toetsen (js/inzien.js). */
+  routes.inzien = arg => S.Inzien ? S.Inzien.page(arg) : routes.beheer();
+  routes.inzien.tab = 'perfil';
   /* Na het token: kies welke voortgang bij dit profiel hoort, of begin een nieuwe. */
   function chooseRemote(r, myName, finish, cancel) {
     const root = document.getElementById('modal-root');
