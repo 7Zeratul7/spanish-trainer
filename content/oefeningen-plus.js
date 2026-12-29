@@ -2257,4 +2257,84 @@ ${S.conj.laars([['pedir', 'i'], ['poder', 'ue'], ['preferir', 'ie']])}
       { t: 'dict', s: 'Mi papá maneja y yo monto en bicicleta.', nl: 'Mijn vader rijdt auto en ik fiets.', h: '🎧 Schrijf de hele zin · ma-ne-ja', x: 'maneja (ma-ne-ja) · monto en bicicleta.', fb: MAN_FB.concat(SPELL), noTypo: true, tag: 'vocab' }
     ]
   });
+  /* ---------- Lupe-rapport 29 dec (dinsdag-update, voorstellen door Claude uit het privé-rapport): zeventiende ronde ----------
+     wederkerend (36%, al: beslisregel, dictee, koppelkaart) → ANDERE AANPAK: kijken wie het doet, met tekeningen van de
+       dagelijkse routine (S.Pic.reflexiveItems, vaste oefeningen met picKey 'rx:…' in a1-08);
+     recomendar met te/le vóór het gat («Te ___» → recomiendas) → het woordje vóór het gat is níet wie het doet: eerst de
+       doener aantikken; ustedes → -n;
+     gustar: «A nosotros les», «me gusta a pintar», «nos gustamos» → gerichte tips;
+     regelmatige -ar met -ando of een valse klinkerwissel (bailandamos, llueges) → tip bij elke Vervoeg-vraag;
+     «Ustedes eres» → tip; videojuegos als één woord. Beslisregels voor jugar, pensar, poder en llegar staan in beslisregels.js. */
+  const RW29 = { v: '1.146.0', date: '2026-12-29T02:30:00Z' };
+  S.reworked = S.reworked.concat([
+    Object.assign({ tag: 'reflexive', unit: 'a1-08', what: 'ANDERE AANPAK wederkerend: kijken en zeggen met tekeningen van de routine (opstaan, douchen, tanden poetsen, aankleden, naar bed): wie doet het? → me/se/nos, met tengo que → levantarme; 7 vaste oefeningen met plaatje in a1-08 + strategie «Kijken en zeggen»' }, RW29),
+    Object.assign({ ids: ['x|a1-08|15', 'x|a1-08|20', 'x|a1-08|12'], what: 'gerichte tip bij «cepillarse» (vervoegen: se cepillan) en vertaalhulp me visto' }, RW29),
+    Object.assign({ tag: 'stem-change', unit: 'a1-07', ids: ['x|a1-07|21', 'x|a1-07|22', 'x|a1-07|36'], what: 'ANDERE AANPAK: het woordje vóór het gat (te/le/les) is níet wie het doet: eerst de doener aantikken, dan vervoegen (Te recomiendo = ik raad jou aan); 5 nieuwe invulzinnen; tip ustedes → -n' }, RW29),
+    Object.assign({ ids: ['x|a1-06|4', 'x|a1-06|18', 'x|a1-06|27'], what: 'gerichte tip bij «A nosotros les», «me gusta a pintar» en «nos gustamos»' }, RW29),
+    Object.assign({ ids: ['c|llegar|pres', 'c|bailar|pres', 'c|jugar|pres', 'c|pensar|pres', 'c|poder|pres', 'x|a1-01|5', 'w|a1-06|11'], what: 'beslisregels jugar/pensar/poder/llegar, tip bij -ando en valse klinkerwissel in het presente, «Ustedes eres» → son, videojuegos als één woord' }, RW29)
+  ]);
+
+  /* ⏰ wederkerend met een plaatje */
+  const RX_FB = [
+    { has: ['levantarme', 'ducharme', 'vestirme', 'acostarme', 'despertarme', 'cepillarme'], not: ['tengo que', 'quiero', 'voy a', 'necesito'], tip: 'Er staat géén tengo que / quiero vóór → zelf vervoegen, met <b>me</b> ervoor: <i>me levanto</i>.' },
+    { has: ['levantarse', 'ducharse', 'vestirse', 'acostarse', 'cepillarse', 'despertarse'], tip: 'De vorm op <b>-se</b> is de woordenboekvorm. Kijk wie het doet en vervoeg: ellos → <b>se cepillan</b>, yo → <b>me</b> cepillo.' },
+    { has: ['me levanta', 'me ducha', 'me viste', 'me acuesta'], tip: 'Bij <b>me</b> (ik) hoort de vorm op <b>-o</b>: <i>me levanto, me ducho, me visto, me acuesto</i>.' },
+    { has: ['se cepilla', 'se levanta', 'se ducha', 'se acuesta', 'se viste'], not: ['se cepillan', 'se levantan', 'se duchan', 'se acuestan', 'se visten'], tip: 'Twee mensen of meer → vorm op <b>-n</b>: <i>se cepillan, se levantan</i>.' }
+  ];
+  const RXP = (key, s, a, nl, x) => ({ t: 'cloze', s, a: [a], nl, picKey: key, fb: RX_FB, x, tag: 'reflexive' });
+  X('a1-08', {
+    ex: [
+      RXP('rx:levantarse:sofia:6:30', '—¿A qué hora te levantas? —___ a las seis y media.', 'Me levanto', '—Hoe laat sta je op? —Ik sta om half zeven op.', 'Je praat over jezelf → me levanto.'),
+      RXP('rx:ducharse:mateo', 'Mateo ___ por la mañana.', 'se ducha', 'Mateo doucht ’s ochtends.', 'Eén ander → se ducha.'),
+      RXP('rx:cepillarse:lucia,diego', 'Lucía y Diego ___ los dientes.', 'se cepillan', 'Lucía en Diego poetsen hun tanden.', 'Twee mensen → se cepillan.'),
+      RXP('rx:vestirse:andres', 'Primero ___ y después desayuno.', 'me visto', 'Eerst kleed ik me aan en daarna ontbijt ik.', 'Yo → me visto (vestir: e → i, ⚠️ uitzondering: stamwisselaar).'),
+      RXP('rx:acostarse:juliana,facundo', 'Nosotros ___ a las once.', 'nos acostamos', 'Wij gaan om elf uur naar bed.', 'Nosotros → nos acostamos (buiten de laars: geen ue).'),
+      RXP('rx:despertarse:catalina:5:00', 'Mañana tengo que ___ a las cinco.', 'despertarme', 'Morgen moet ik om vijf uur wakker worden.', 'Na tengo que → infinitief met me erachter.'),
+      { t: 'mc', q: '«Hoe laat gaan jullie naar bed?»', o: ['¿A qué hora se acuestan ustedes?', '¿A qué hora os acostáis?', '¿A qué hora se acuesta usted?'], picKey: 'rx:acostarse:mateo,lucia', x: 'Jullie = ustedes → se acuestan (met -n).', fb: UDS_FB, tag: 'reflexive' }
+    ]
+  });
+  (function () {
+    const e15 = S.C.get('a1-08').ex[15]; if (e15 && e15.s === 'Mis hijos ___ los dientes después de comer.') { e15.fb = RX_FB.concat(e15.fb || []); e15.x = e15.x || 'Mis hijos = ellos → se cepillan.'; }
+    const e12 = S.C.get('a1-08').ex[12]; if (e12 && e12.t === 'tr') e12.x = e12.x || 'zich aankleden = vestirse → yo: me visto (e → i). ontbijten = desayunar → desayuno.';
+  })();
+
+  /* 👉 wie doet het? Het woordje vóór het gat (te/le/les/me) is níet de doener */
+  const DOER_Q = 'Tik eerst aan wie het dóét.';
+  const DOER_CARD = '<b>Te / le / les / me vóór het werkwoord = aan wie</b> (wie het krijgt), niet wie het doet.<br><i>Te recomiendo</i> = <b>ik</b> raad <b>jou</b> aan. Wie het doet zie je aan de uitgang (-o = ik) of aan het woord in de zin (ustedes, yo).';
+  const DOER = (s, a, h, nl, doer, bad) => ({ t: 'cloze', s, h, a: [a], nl, tag: 'stem-change', card: DOER_CARD,
+    fb: [{ has: bad, tip: 'Het woordje vóór het gat is aan wíe. Wie doet het? <b>' + doer + '</b> → <b>' + a + '</b>.' }].concat(S.stemFb(h.split(',')[0], a)),
+    mark: { w: doer === 'yo (ik)' ? (/^\S+ /.exec(s) || [s.split(' ')[0]])[0].trim() : doer.split(' ')[0], q: DOER_Q, bad: 'Zoek wie het doet, niet aan wie.', ok: 'Juist: <b>' + doer + '</b> doet het → <b>' + a + '</b>.' } });
+  X('a1-07', {
+    ex: [
+      DOER('Le ___ la sopa de tortilla.', 'recomiendo', 'recomendar, yo', 'Ik raad u de tortillasoep aan.', 'yo (ik)', ['recomienda', 'recomiendas']),
+      DOER('Les ___ el pollo con mole.', 'recomiendo', 'recomendar, yo', 'Ik raad jullie de kip met mole aan.', 'yo (ik)', ['recomiendan', 'recomienda']),
+      DOER('Te ___ un café, ¿sí?', 'pido', 'pedir, yo', 'Ik bestel een koffie voor je, goed?', 'yo (ik)', ['pides', 'pide']),
+      DOER('¿Qué nos ___ ustedes?', 'recomiendan', 'recomendar', 'Wat raden jullie ons aan?', 'ustedes', ['recomienda', 'recomendamos']),
+      DOER('¿Me ___ usted más agua?', 'sirve', 'servir', 'Schenkt u mij meer water in?', 'usted', ['sirvo', 'sirves'])
+    ]
+  });
+  // de mark-stap zoekt een woord in de zin: bij «yo» staat de doener er niet, dan tik je het woordje vóór het gat aan als «niet de doener»
+  S.C.get('a1-07').ex.slice(-5).forEach(e => { if (/^yo/.test(e.h.split(', ')[1] || '')) e.mark = { w: e.s.split(' ')[0], q: 'Tik het woordje aan dat zegt aan wíe (niet wie het doet).', bad: 'Zoek het woordje vóór het gat: te, le, les.', ok: '<b>' + e.s.split(' ')[0] + '</b> = aan wie. Wie doet het dan? Ik (yo) → <b>' + e.a[0] + '</b>.' }; });
+  (function () {
+    const ex = S.C.get('a1-07').ex;
+    const e22 = ex.find(e => e.s === 'Te ___ los tacos al pastor.'), e21 = ex.find(e => e.s === '¿Qué ___ ustedes?');
+    if (e22) { e22.fb = [{ has: 'recomiendas', tip: '<b>Te</b> = aan jóú. Wie raadt aan? Ik (yo) → <b>recomiendo</b>.' }].concat(e22.fb || []); e22.card = DOER_CARD; }
+    if (e21) e21.fb = [{ has: 'recomienda', tip: '<b>Ustedes</b> is meer dan één persoon → met <b>-n</b>: <b>recomiendan</b>.' }].concat(e21.fb || []);
+    const e36 = ex[36]; if (e36 && e36.t === 'tr') e36.fb = [{ has: ['recomianda', 'recomenda', 'recomende', 'recomiende'], tip: 'recomendar: e → <b>ie</b>, en usted eindigt op <b>-a</b>: <b>¿Qué recomienda?</b> (re-co-MIEN-da). <i>Usted</i> mag weg.' }].concat(e36.fb || []);
+  })();
+
+  /* 💗 gustar: drie gerichte tips */
+  (function () {
+    const ex = S.C.get('a1-06').ex;
+    const e4 = ex[4], e18 = ex[18], e27 = ex[27];
+    if (e4 && e4.s === 'A nosotros ___ encanta viajar.') e4.fb = [{ has: 'les', tip: '<b>A nosotros</b> → <b>nos</b>. 🧠 Zelfde begin: <b>nos</b>otros ↔ <b>nos</b>. Les is voor ellos/ustedes.' }].concat(e4.fb || []);
+    if (e18 && e18.t === 'tr') e18.fb = [{ has: ['gusta a', 'encanta a'], tip: 'Na <b>me gusta</b> komt de infinitief meteen, zonder <i>a</i>: <b>me gusta pintar</b>.' }].concat(e18.fb || []);
+    if (e27 && e27.t === 'tr') e27.fb = [{ has: ['gustamos', 'gustan el', 'encantamos'], tip: 'Gustar vervoeg je niet naar wie het leuk vindt. Wij → <b>nos</b>, en het ding (el fútbol, één ding) → <b>gusta</b>: <b>Nos gusta el fútbol.</b>' }].concat(e27.fb || []);
+  })();
+
+  /* 👥 Ustedes eres → son */
+  (function () { const e = S.C.get('a1-01').ex[5]; if (e && e.s === 'Ustedes ___ de Colombia.') { e.fb = [{ has: 'eres', tip: '<b>Eres</b> is voor tú (één persoon). <b>Ustedes</b> = meer personen → <b>son</b>, met -n.' }].concat(UDS_FB); e.card = UDS_CARD; } })();
+
+  /* 🎮 videojuegos */
+  (function () { const w = S.C.get('a1-06').vocab[11]; if (w && w[0] === 'los videojuegos') w[2] = 'één woord: video + juegos (juego = spel) · Me gustan los videojuegos.'; })();
 })(window.SPT);

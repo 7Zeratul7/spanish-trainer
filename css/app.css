@@ -2260,3 +2260,4 @@ button.cando-line:active { transform: scale(.99); background: var(--teal-soft); 
 .pic-se .pic-street-w { flex: 1 1 220px; min-width: 0; max-width: 340px; }
 .se-intro { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
 .se-intro .pic { margin: 0; }
+.rx-time { font-weight: 800; font-size: .85rem; color: #3a78d6; font-variant-numeric: tabular-nums; }

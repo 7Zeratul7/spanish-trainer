@@ -2024,6 +2024,19 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   const t = S.Gen.stepSession(S.C.get('a1-04'), 'test').items.find(i => i.src);
   ok(t && t.src.reading && t.skill === 'read' && S.Gen.stepSession(S.C.get('a1-04'), 'read').items.slice(1).some(i => i.skill === 'read' && i.kind === 'mc'), 'tekst naast vraag: leesvragen herkenbaar (src of skill read)');
 }
+{ // ⏰ Kijken en zeggen bij wederkerende werkwoorden (Lupe 29 dec)
+  const P = S.Pic, old = S.course; S.course = { target: 'es', ui: 'nl' };
+  const its = P.reflexiveItems(10);
+  ok(its.length === 10 && its.every(i => i.tag === 'reflexive' && i.pic && i.x && !/undefined|</.test(i.x)), 'plaatjes wederkerend: vragen met plaatje en platte uitleg');
+  ok(its.every(i => i.kind !== 'type' || i.sentence.split('___').length === 2), 'plaatjes wederkerend: typvragen met één gat');
+  ok(its.every(i => i.kind !== 'mc' || (i.options.includes(i.answer) && new Set(i.options).size === i.options.length)), 'plaatjes wederkerend: meerkeuze zonder dubbele keuzes');
+  ok(P.has('reflexive') && /Uitzondering/.test(P.intro('reflexive')) && /Reden/.test(P.intro('reflexive')) && P.byKey('rx:cepillarse:lucia,diego') && P.byKey('rx:ducharse:mateo:7:00').includes('7:00'), 'plaatjes wederkerend: strategie, uitleg en vaste plaatjes');
+  ok(S.C.get('a1-08').ex.filter(e => /^rx:/.test(e.picKey || '')).every(e => P.byKey(e.picKey)) && S.C.get('a1-08').ex.filter(e => e.picKey).length >= 6, 'plaatjes wederkerend: vaste oefeningen in a1-08');
+  ['c|jugar|pres', 'c|pensar|pres', 'c|poder|pres', 'c|llegar|pres'].forEach(k => ok(S.beslis[k] && /Uitzondering/.test(S.beslis[k].html) && /Reden/.test(S.beslis[k].html), 'beslisregel ' + k));
+  ok(/regelmatig/.test(S.Gen.tipFor('llueges', S.conjFb('llegar', 'pres', 1, ['llegas']))) && /gerundio/.test(S.Gen.tipFor('bailandamos', S.conjFb('bailar', 'pres', 3, ['bailamos']))), 'vervoegen: tip bij valse klinkerwissel en -ando');
+  ok(/aan j/.test(S.Gen.tipFor('recomiendas', S.C.get('a1-07').ex.find(e => e.s === 'Te ___ los tacos al pastor.').fb)), 'Te ___: tip dat te niet de doener is');
+  S.course = old;
+}
 { // 🧭 Kijken en zeggen bij ser/estar (Lupe 22 dec): gevoel = está, beroep/vlag = es, speld = está, feest = es (uitzondering)
   const P = S.Pic, old = S.course; S.course = { target: 'es', ui: 'nl' };
   const its = P.serEstarItems(8);

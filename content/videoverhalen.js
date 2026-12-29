@@ -968,6 +968,33 @@
           { q: 'Waar is het restaurant van Diego?', o: ['In het centrum, naast het park', 'Naast het ziekenhuis', 'Aan het strand'], at: [8, 8] },
           { q: 'Waarom is het restaurant vandaag dicht?', o: ['De kok is ziek', 'Het is zondag', 'Er is geen soep meer'], at: [10, 10] },
           { q: 'Wat ziet de dokter de volgende dag?', o: ['Diego staat soep te koken in het restaurant', 'Diego ligt in bed', 'Het restaurant is nog dicht'], at: [11, 13] }
+        ] },
+
+      { id: 'despertador', lv: ['A1'], t: 'El despertador desaparecido', place: '🇩🇴 Santo Domingo', bg: 'calle', cast: ['yokasta', 'yunior'], nv: 'es-MX-JorgeNeural',
+        nl: 'Yokasta heeft haast: haar wekker gaat niet af. Gelukkig woont haar buurman Yunior, de goochelaar, naast haar… of juist niet gelukkig?',
+        lines: [
+          ['nar', 'Es lunes. Yokasta es enfermera y normalmente se levanta a las seis. Pero hoy el despertador no suena.'],
+          ['yokasta', '¡Ay, no! ¡Son las siete y media! ¿Dónde está mi despertador?'],
+          ['nar', 'Yokasta se ducha en dos minutos, se viste muy rápido y no desayuna.'],
+          ['yokasta', '¿Y mis llaves? ¡Siempre pierdo las llaves!'],
+          ['nar', 'En la puerta está su vecino Yunior, el mago.'],
+          ['yunior', '¡Buenos días, Yokasta! ¿Por qué tienes tanta prisa?'],
+          ['yokasta', 'Mi despertador no suena. Y no encuentro mis llaves.'],
+          ['yunior', 'Ah… Tu despertador está en mi casa. Es mi truco nuevo.'],
+          ['yokasta', '¿Otra vez, Yunior? ¿Y mis llaves?'],
+          ['yunior', 'Tus llaves están aquí, en mi sombrero. Uno, dos, tres… ¡Mira!'],
+          ['nar', 'Del sombrero no salen las llaves. Sale un gato.'],
+          ['yokasta', '¡Yunior! ¡Llego tarde al hospital!'],
+          ['yunior', 'Tranquila. Hoy te llevo en mi moto. Y mañana te despierto yo: me levanto a las cinco para practicar.'],
+          ['nar', 'Yokasta llega al hospital a las ocho. Las llaves están en su bolsillo. Y el gato ahora vive con Yunior.']
+        ],
+        q: [
+          { q: 'Hoe laat staat Yokasta normaal op?', o: ['Om zes uur', 'Om half acht', 'Om vijf uur'], at: [0, 0] },
+          { q: 'Hoe laat is het als Yokasta wakker wordt?', o: ['Half acht', 'Zes uur', 'Acht uur'], at: [1, 1] },
+          { q: 'Wat doet Yokasta die ochtend níet?', o: ['Ontbijten', 'Douchen', 'Zich aankleden'], at: [2, 2] },
+          { q: 'Waar is de wekker?', o: ['Bij Yunior thuis, voor een nieuwe truc', 'Onder het bed', 'In het ziekenhuis'], at: [7, 7] },
+          { q: 'Wat komt er uit de hoed?', o: ['Een kat', 'De sleutels', 'De wekker'], at: [9, 10] },
+          { q: 'Waar zijn de sleutels uiteindelijk?', o: ['In haar eigen zak', 'In de hoed', 'Bij de kat'], at: [13, 13] }
         ] }
 
     ],

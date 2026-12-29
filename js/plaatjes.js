@@ -395,11 +395,59 @@
   }
   /** Vaste oefening met een plaatje (veld picKey in de lesstof): 'se:<plaatje>:<persoon-id>'. */
   function byKey(key) {
+    if (/^rx:/.test(key || '')) return rxByKey(key);
     const m = /^se:(\w+):([\w-]+)$/.exec(key || ''); if (!m || !SE[m[1]]) return '';
     const who = PEOPLE.find(p => p[0] === m[2]) || PEOPLE[0];
     return seScene(who, m[1]);
   }
-  const MAKERS = { time: timeItems, contractions: placeItems, gustar: gustarItems, 'c|llamarse|pres': llamarseItems, 'ser-estar': serEstarItems };
+  /* ---------- ⏰ wederkerend (me levanto): iemand met een plaatje van de dagelijkse routine ----------
+     Andere aanpak (Lupe-rapport 29 dec: reflexive 36%, al geprobeerd: beslisregel, dictee, koppelkaart): niet nadenken
+     over «-se» maar kijken wie het doet. Eén persoon die zelf praat → me, je kijkt naar één ander → se …-a, twee mensen
+     → se …-an, samen → nos …-amos. Staat er «tengo que» in de spreekballon, dan plakt het woordje erachter (levantarme). */
+  const RX = {
+    levantarse: ['levantarme', ['me levanto', 'te levantas', 'se levanta', 'nos levantamos', 'se levantan'], 'opstaan', '<path d="M4 30h32v6H4z" fill="#c79a6a"/><rect x="6" y="24" width="12" height="6" rx="3" fill="#fffaf0" stroke="#c9ccd2"/><circle cx="28" cy="12" r="6" fill="#f6c343"/><path d="M28 2v3M28 19v3M18 12h3M35 12h3M21 5l2 2M33 17l2 2M21 19l2-2M33 7l2-2" stroke="#f6a623" stroke-width="1.6" stroke-linecap="round"/>'],
+    despertarse: ['despertarme', ['me despierto', 'te despiertas', 'se despierta', 'nos despertamos', 'se despiertan'], 'wakker worden', '<circle cx="20" cy="22" r="12" fill="#fffaf0" stroke="#e2412f" stroke-width="3"/><path d="M20 15v7l5 3" stroke="#5b4a2e" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="9" cy="9" r="4" fill="#e2412f"/><circle cx="31" cy="9" r="4" fill="#e2412f"/><path d="M12 34l-3 4M28 34l3 4" stroke="#e2412f" stroke-width="2.4" stroke-linecap="round"/>'],
+    ducharse: ['ducharme', ['me ducho', 'te duchas', 'se ducha', 'nos duchamos', 'se duchan'], 'douchen', '<path d="M8 6h14a6 6 0 0 1 6 6v2" stroke="#9aa0a8" stroke-width="2.6" fill="none"/><path d="M20 14h16l-3 4H23z" fill="#9aa0a8"/><g stroke="#3a78d6" stroke-width="2" stroke-linecap="round"><path d="M24 22l-2 5M29 22l-1 6M34 22l0 5M26 31l-1 4M32 31l0 4"/></g>'],
+    cepillarse: ['cepillarme los dientes', ['me cepillo los dientes', 'te cepillas los dientes', 'se cepilla los dientes', 'nos cepillamos los dientes', 'se cepillan los dientes'], 'tanden poetsen', '<rect x="4" y="22" width="26" height="5" rx="2.5" fill="#3a78d6" transform="rotate(-25 17 24)"/><rect x="24" y="9" width="10" height="7" rx="2" fill="#fffaf0" stroke="#9aa0a8" transform="rotate(-25 29 12)"/><circle cx="33" cy="6" r="2.4" fill="#bfe3f7"/><circle cx="36" cy="12" r="1.8" fill="#bfe3f7"/>'],
+    vestirse: ['vestirme', ['me visto', 'te vistes', 'se viste', 'nos vestimos', 'se visten'], 'zich aankleden', '<path d="M13 6 L4 12 L8 19 L12 17 V36 H28 V17 L32 19 L36 12 L27 6 Q20 11 13 6z" fill="#e2557f" stroke="#b33d62" stroke-width="1.2"/><path d="M16 6 Q20 13 24 6" fill="#fffaf0"/>'],
+    acostarse: ['acostarme', ['me acuesto', 'te acuestas', 'se acuesta', 'nos acostamos', 'se acuestan'], 'naar bed gaan', '<path d="M4 30h32v6H4z" fill="#7a6a9e"/><rect x="6" y="24" width="12" height="6" rx="3" fill="#fffaf0" stroke="#c9ccd2"/><path d="M30 4a9 9 0 1 0 6 14a8 8 0 0 1-6-14z" fill="#f6d36a"/><text x="20" y="14" font-size="8" font-weight="800" fill="#8fb0ee" font-family="sans-serif">z</text>']
+  };
+  const rxBadge = (v, time) => '<div class="gu-side se-side se-estar rx-side"><svg viewBox="0 0 40 40" width="46" height="46" aria-hidden="true">' + RX[v][3] + '</svg>' + (time ? '<div class="rx-time">' + time + '</div>' : '') + '</div>';
+  const rxScene = (people, v, time, bubble) => '<div class="pic pic-people pic-se"><div class="pp-row">' + people.map((p, i) => person(p, { tag: false, bubble: i === 0 ? bubble : undefined, hi: !bubble })).join('') + rxBadge(v, time) + '</div></div>';
+  const RXWHY = [
+    L('Je praat over jezelf → <b>me</b> + vorm op <b>-o</b>.', 'Hablas de ti → <b>me</b> + forma en <b>-o</b>.'), '',
+    L('Je kijkt naar één ander → <b>se</b> + vorm van él/ella.', 'Miras a otra persona → <b>se</b> + forma de él/ella.'),
+    L('Samen, met jezelf erbij → <b>nos</b> + <b>-amos/-imos</b>.', 'Juntos, contigo → <b>nos</b> + <b>-amos/-imos</b>.'),
+    L('Twee anderen → <b>se</b> + vorm op <b>-n</b>.', 'Otras dos personas → <b>se</b> + forma en <b>-n</b>.')
+  ];
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  function reflexiveItems(n = 8) {
+    const P = shuffle(PEOPLE), V = shuffle(Object.keys(RX)), T = ['6:30', '7:00', '7:15', '22:30', '23:00', '8:00'];
+    const base = { tag: 'reflexive', skill: 'grammar', speakAnswer: true, picKind: 'reflexive' };
+    const mk = [
+      i => { const v = V[i % V.length], f = RX[v][1][0], gap = '___ ' + (v === 'cepillarse' ? 'los dientes ' : '') + (v === 'acostarse' ? 'por la noche' : 'por la mañana') + '.';
+        return { kind: 'type', sentence: gap, answers: [cap(f.replace(' los dientes', ''))], pic: rxScene([P[0]], v, v === 'acostarse' ? '23:00' : T[i % 3], gap), nl: L(P[0][1] + ' vertelt over de ochtend of avond.', P[0][1] + ' habla de su rutina.'), x: plain(RXWHY[0]) }; },
+      i => { const v = V[i % V.length], good = cap(RX[v][1][2]) + '.';
+        return { kind: 'mc', q: L('Wat doet ' + P[1][1] + '?', '¿Qué hace ' + P[1][1] + '?'), pic: rxScene([P[1]], v), options: shuffle([good, cap(RX[v][1][0]) + '.', cap(v.replace('se', '')) + (v === 'cepillarse' ? ' los dientes' : '') + '.']), answer: good, x: plain(RXWHY[2]) }; },
+      i => { const v = V[i % V.length], good = RX[v][1][4];
+        return { kind: 'type', sentence: P[2][1] + ' y ' + P[3][1] + ' ___' + (v === 'cepillarse' ? ' los dientes' : '') + '.', answers: [good.replace(' los dientes', '')], pic: rxScene([P[2], P[3]], v), nl: L('Wat doen ze allebei?', '¿Qué hacen los dos?'), x: plain(RXWHY[4]) }; },
+      i => { const v = V[i % V.length], good = cap(RX[v][1][3]) + (v === 'cepillarse' ? '' : v === 'acostarse' ? ' a las once' : ' a las siete') + '.', bubble = '___';
+        return { kind: 'mc', q: L(P[4][1] + ' en ' + P[5][1] + ' vertellen samen. Wat zeggen ze?', P[4][1] + ' y ' + P[5][1] + ' hablan juntos. ¿Qué dicen?'), pic: rxScene([P[4], P[5]], v, null, bubble), options: shuffle([good, good.replace(/^Nos \w+/, m => 'Se ' + RX[v][1][4].split(' ')[1]), cap(good.replace(/^Nos /, ''))]), answer: good, x: plain(RXWHY[3]) }; },
+      i => { const v = V[(i + 1) % V.length], gap = 'Mañana tengo que ___ temprano.';
+        return { kind: 'type', sentence: gap, answers: [RX[v][0].replace(' los dientes', '')], pic: rxScene([P[6]], v, '5:00', gap), nl: L('Met «tengo que» ervoor.', 'Con «tengo que» antes.'),
+          x: plain(L('Er staat al een vervoegd werkwoord (<b>tengo que</b>) → infinitief met <b>me</b> erachter: ' + RX[v][0] + '.', 'Ya hay un verbo conjugado (<b>tengo que</b>) → infinitivo con <b>me</b> detrás.')) }; }
+    ];
+    const out = [];
+    for (let i = 0; out.length < n; i++) out.push(Object.assign({}, base, mk[i % mk.length](i)));
+    return shuffle(out);
+  }
+  /** Vaste oefening: 'rx:<werkwoord>:<cast-id>[,<cast-id>]:<tijd?>' */
+  function rxByKey(key) {
+    const m = /^rx:(\w+):([\w,-]+)(?::([\d:]+))?$/.exec(key || ''); if (!m || !RX[m[1]]) return '';
+    const ppl = m[2].split(',').map(id => PEOPLE.find(p => p[0] === id) || PEOPLE[0]);
+    return rxScene(ppl, m[1], m[3] || null);
+  }
+  const MAKERS = { time: timeItems, contractions: placeItems, gustar: gustarItems, 'c|llamarse|pres': llamarseItems, 'ser-estar': serEstarItems, reflexive: reflexiveItems };
   /** Kan «Kijken en zeggen» bij dit onderwerp? */
   const has = key => on() && !!MAKERS[key];
   function items(key, n) { return has(key) ? MAKERS[key](n) : []; }
@@ -413,6 +461,8 @@
       '<p>Ves personas con una etiqueta y a veces un globo de diálogo. Mira primero <b>quién</b> habla y <b>de quién</b>:</p><p>de ti → <b>me llamo</b> · a otra persona → <b>te llamas</b> · de él/ella o a <i>usted</i> → <b>se llama</b><br>juntos de ustedes → <b>nos llamamos</b> · de otros dos → <b>se llaman</b></p>') + scene(person(PEOPLE[0], { bubble: '¡Hola! Me llamo Sofía.' }) + person(PEOPLE[1], { hi: true }), 'pp-small') + '<p class="small muted pic-cap" lang="es">Me llamo Sofía. · Él se llama Mateo.</p>';
     if (key === 'ser-estar') return tl('<p>Niet nadenken over regels, maar <b>kijken</b>. Naast iemand staat een tekening:</p><p>😴 🤒 ☀️ een gevoel of toestand van <b>nu</b> → <b>está</b> (está cansada, está enfermo, está contenta)<br>🩺 👨‍🍳 🚩 een beroep of een vlag: <b>wie</b> iemand is → <b>es</b> (es médico, es de México)<br>📍 een speld op de kaart: <b>waar</b> iets staat → <b>está</b> (¿Dónde está el banco?)</p><p>⚠️ Uitzondering: 🎈 een feest «is» ergens: <i>La fiesta <b>es</b> en el parque.</i> Reden: een feest vindt plaats, het staat nergens.</p>',
       '<p>No pienses en reglas: <b>mira</b>. Al lado de cada persona hay un dibujo:</p><p>😴 🤒 ☀️ cómo está <b>ahora</b> → <b>está</b> (está cansada, está enfermo)<br>🩺 👨‍🍳 🚩 una profesión o una bandera: <b>quién</b> es → <b>es</b> (es médico, es de México)<br>📍 un alfiler en el mapa: <b>dónde</b> está algo → <b>está</b></p><p>⚠️ Excepción: 🎈 <i>La fiesta <b>es</b> en el parque.</i> Una fiesta tiene lugar.</p>') + '<div class="se-intro">' + seScene(PEOPLE[2], 'cansado') + seScene(PEOPLE[1], 'medico') + '</div><p class="small muted pic-cap" lang="es">Lucía está cansada. · Mateo es médico.</p>';
+    if (key === 'reflexive') return tl('<p>Je ziet wie er iets doet en een tekening van wat: ☀️ opstaan, ⏰ wakker worden, 🚿 douchen, 🪥 tanden poetsen, 👕 aankleden, 🌙 naar bed. Kijk eerst <b>wie</b>:</p><p>praat iemand over zichzelf → <b>me</b> levanto · één ander → <b>se</b> levanta · twee anderen → <b>se</b> levantan · samen → <b>nos</b> levantamos</p><p>Staat er <b>tengo que</b> (of quiero, voy a) vóór? Dan plakt het woordje erachter: <i>Tengo que levantar<b>me</b>.</i></p><p>⚠️ Uitzondering: me desp<b>ie</b>rto, me ac<b>ue</b>sto, me v<b>i</b>sto veranderen hun klinker (stamwisselaars). Reden: dezelfde laars als bij querer en poder.</p>',
+      '<p>Ves quién hace algo y un dibujo de qué. Mira primero <b>quién</b>:</p><p>habla de sí → <b>me</b> levanto · otra persona → <b>se</b> levanta · dos personas → <b>se</b> levantan · juntos → <b>nos</b> levantamos</p><p>¿Hay <b>tengo que</b> antes? Entonces va detrás: <i>Tengo que levantar<b>me</b>.</i></p>') + rxScene([PEOPLE[0]], 'levantarse', '7:00', '¡Me levanto a las siete!');
     if (key === 'gustar') return tl('<p>Je ziet iemand met een hartje (lekker) of een doorgestreept hartje (niet lekker), en één of meer dingen. Kijk naar het aantal:</p><p>één ding → <b>le gusta el</b> mango · meer dingen → <b>le gustan los</b> mangos<br>Het lidwoord komt er altijd bij. Niet lekker? <b>No</b> vooraan: <i>No le gustan las fresas.</i></p>',
       '<p>Ves a alguien con un corazón (le gusta) o un corazón tachado (no le gusta), y una o más cosas. Fíjate en cuántas son:</p><p>una cosa → <b>le gusta el</b> mango · más cosas → <b>le gustan los</b> mangos<br>Siempre con artículo. ¿No le gusta? <b>No</b> al principio: <i>No le gustan las fresas.</i></p>') + gustarScene(PEOPLE[1], 'mango', true, true);
     return '';
@@ -426,5 +476,5 @@
     return t ? clockPic(t[0], t[1]) : '';
   }
 
-  S.Pic = { PEOPLE, FOOD, SE, gustarItems, llamarseItems, serEstarItems, byKey, has, items, intro, forItem, clock, clockPic, street, streetPic, timeEs, timeWrong, timeWhy, timeIn, parts, randomRow, deArt, aArt, PLACES, NL };
+  S.Pic = { PEOPLE, FOOD, SE, RX, reflexiveItems, gustarItems, llamarseItems, serEstarItems, byKey, has, items, intro, forItem, clock, clockPic, street, streetPic, timeEs, timeWrong, timeWhy, timeIn, parts, randomRow, deArt, aArt, PLACES, NL };
 })(window.SPT);
