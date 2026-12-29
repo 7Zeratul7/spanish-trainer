@@ -244,4 +244,16 @@ ${S.conj.laars([['poder', 'ue']])}
       return out.concat(base);
     };
   }
+  /* Lupe 29 dec (tweede run): wederkerende -er/-ir met -a/-an (se vistan) → dat is de subjuntivo */
+  if (S.conjFb) {
+    const fb1 = S.conjFb;
+    S.conjFb = function (verb, tense, p, answers) {
+      const base = fb1(verb, tense, p, answers) || [];
+      if (tense !== 'pres' || !/[ei]rse$/.test(verb) || !answers || !answers.length || p > 4) return base.length ? base : undefined;
+      const ok = answers[0], m = /^(\w+) (\S+?)(o|es|e|emos|imos|en)$/.exec(ok);
+      if (!m) return base.length ? base : undefined;
+      const st = m[2], pr = m[1], bare = x => S.check.bare(S.check.norm(x));
+      return [{ has: [pr + ' ' + st + 'a', pr + ' ' + st + 'an', pr + ' ' + st + 'as'].map(bare), tip: 'Een <b>-a</b> aan het eind (<i>' + st + 'a / ' + st + 'an</i>) is de subjuntivo («dat …»). ' + verb.replace(/se$/, '') + ' is een -' + verb.slice(-4, -2) + '-werkwoord: in een gewone zin <b>' + ok + '</b>.' }].concat(base);
+    };
+  }
 })(window.SPT);

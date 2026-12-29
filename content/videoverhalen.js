@@ -995,6 +995,33 @@
           { q: 'Waar is de wekker?', o: ['Bij Yunior thuis, voor een nieuwe truc', 'Onder het bed', 'In het ziekenhuis'], at: [7, 7] },
           { q: 'Wat komt er uit de hoed?', o: ['Een kat', 'De sleutels', 'De wekker'], at: [9, 10] },
           { q: 'Waar zijn de sleutels uiteindelijk?', o: ['In haar eigen zak', 'In de hoed', 'Bij de kat'], at: [13, 13] }
+        ] },
+
+      { id: 'donde-perro', lv: ['A1'], t: '¿Dónde está Perro?', place: '🇲🇽 Guadalajara', bg: 'casa', cast: ['sofia', 'daniel'], nv: 'es-MX-JorgeNeural',
+        nl: 'Weet je nog, de zwarte kat van Toño die Perro heet? Hij is zoek. Sofía en Daniel zoeken overal: op, onder, achter… Let goed op wáár ze kijken.',
+        lines: [
+          ['nar', 'Es sábado. Sofía está otra vez en casa de Daniel, en Guadalajara. Daniel está un poco nervioso.'],
+          ['daniel', 'Sofía, ¿me ayudas? No encuentro a Perro, el gato de Toño.'],
+          ['sofia', '¿El gato que se llama Perro? Claro. ¿Está en su caja?'],
+          ['daniel', 'No, la caja está vacía. Y Toño llega a las seis.'],
+          ['sofia', '¿Está encima de la mesa? A los gatos les gusta estar arriba.'],
+          ['daniel', 'No. Encima de la mesa solo están mis llaves.'],
+          ['sofia', '¿Y debajo de la cama?'],
+          ['daniel', 'Debajo de la cama está Chocolate. Pero Chocolate no es un gato, es el perro.'],
+          ['sofia', '¿Detrás del sofá?'],
+          ['daniel', 'Tampoco. Detrás del sofá hay un calcetín y una pizza vieja.'],
+          ['nar', 'Entonces Sofía mira la cama del perro, al lado de la puerta.'],
+          ['sofia', '¡Daniel, mira! Perro está en la cama del perro.'],
+          ['daniel', 'Claro. Y el perro está debajo de la cama. Este gato cree que es un perro.'],
+          ['nar', 'A las seis llega Toño. Mira al gato y al perro, y dice: «Perfecto. Desde hoy, el perro se llama Gato».']
+        ],
+        q: [
+          { q: 'Wie is er zoek?', o: ['De kat Perro', 'De hond Chocolate', 'Toño'], at: [1, 1] },
+          { q: 'Hoe laat komt Toño thuis?', o: ['Om zes uur', 'Om zeven uur', 'Om vijf uur'], at: [3, 3] },
+          { q: 'Wat ligt er op de tafel?', o: ['De sleutels van Daniel', 'De kat', 'Een oude pizza'], at: [5, 5] },
+          { q: 'Wie ligt er onder het bed?', o: ['De hond Chocolate', 'De kat Perro', 'Toño'], at: [6, 7] },
+          { q: 'Wat ligt er achter de bank?', o: ['Een sok en een oude pizza', 'De kat', 'De sleutels'], at: [8, 9] },
+          { q: 'Waar is de kat?', o: ['In het bed van de hond, naast de deur', 'In zijn doos', 'Onder de tafel'], at: [10, 11] }
         ] }
 
     ],

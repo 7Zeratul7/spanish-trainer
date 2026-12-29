@@ -2337,4 +2337,30 @@ ${S.conj.laars([['pedir', 'i'], ['poder', 'ue'], ['preferir', 'ie']])}
 
   /* 🎮 videojuegos */
   (function () { const w = S.C.get('a1-06').vocab[11]; if (w && w[0] === 'los videojuegos') w[2] = 'één woord: video + juegos (juego = spel) · Me gustan los videojuegos.'; })();
+  /* ---------- Lupe-rapport 29 dec, tweede run (21:00): alleen wat sinds vannacht nieuw is ----------
+     debajo ↔ encima verwisseld (meerkeuze, na v1.69.1) → ANDERE AANPAK: kijken waar de kat zit (tekening, S.Pic.prepItems)
+       in plaats van vertalen; ezelsbrug de-BA-jo = naar beneden, en-CI-ma = de top (cima);
+     «se vistan» (vestirse) → tip: -a/-an is de subjuntivo, -ir in het presente eindigt op -e/-en (zie beslisregels.js). */
+  const RW29b = { v: '1.148.0', date: '2026-12-29T21:30:00Z' };
+  S.reworked = S.reworked.concat([
+    Object.assign({ tag: 'prepositions', unit: 'a1-04', ids: ['x|a1-04|17'], what: 'ANDERE AANPAK plaatswoorden: kijk waar de kat zit (getekend: encima / debajo / al lado / detrás / delante de la mesa), ezelsbrug de-BA-jo = naar beneden; 6 vaste oefeningen met plaatje + strategie «Kijken en zeggen»' }, RW29b),
+    Object.assign({ ids: ['c|vestirse|pres'], what: 'tip bij -a/-an aan het eind van een wederkerend -ir-werkwoord (se vistan → se visten)' }, RW29b)
+  ]);
+  const PR_FB = [
+    { has: 'encima', tip: '<b>Encima de</b> = óp (bovenop). Zit de kat eronder? Dan <b>debajo de</b>. 🧠 de-BA-jo = naar beneden.' },
+    { has: 'debajo', tip: '<b>Debajo de</b> = onder. Zit de kat erop? Dan <b>encima de</b>. 🧠 en-CI-ma: de top (cima) van een berg.' },
+    { has: 'hay', tip: 'Waar een bekend ding of dier is (<i>el gato</i>) → <b>está</b>, niet hay.' }
+  ];
+  const PRP = (pos, a, nl) => ({ t: 'cloze', s: 'El gato está ___ la mesa.', a: [a], nl, picKey: 'pr:' + pos, fb: PR_FB, x: 'Kijk naar de tekening: ' + nl.toLowerCase(), tag: 'prepositions' });
+  X('a1-04', {
+    ex: [
+      PRP('debajo', 'debajo de', 'De kat zit onder de tafel.'),
+      PRP('encima', 'encima de', 'De kat zit op de tafel.'),
+      PRP('lado', 'al lado de', 'De kat zit naast de tafel.'),
+      PRP('detras', 'detrás de', 'De kat zit achter de tafel.'),
+      { t: 'mc', q: '¿Dónde está el gato?', o: ['Debajo de la mesa.', 'Encima de la mesa.', 'Al lado de la mesa.'], picKey: 'pr:debajo', fb: PR_FB, x: 'Onder = debajo de.', tag: 'prepositions' },
+      { t: 'mc', q: '¿Dónde está el gato?', o: ['Encima de la mesa.', 'Debajo de la mesa.', 'Detrás de la mesa.'], picKey: 'pr:encima', fb: PR_FB, x: 'Op = encima de.', tag: 'prepositions' }
+    ]
+  });
+  (function () { const e = S.C.get('a1-04').ex[17]; if (e && e.q === 'De kat zit ónder de tafel:') { e.picKey = 'pr:debajo'; e.fb = PR_FB; } })();
 })(window.SPT);

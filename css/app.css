@@ -2289,3 +2289,6 @@ button.cando-line:active { transform: scale(.99); background: var(--teal-soft); 
 .se-intro { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
 .se-intro .pic { margin: 0; }
 .rx-time { font-weight: 800; font-size: .85rem; color: #3a78d6; font-variant-numeric: tabular-nums; }
+.pic-pr-w { display: flex; justify-content: center; }
+.pic-pr { max-width: 100%; height: auto; border-radius: 14px; }
+.pic-row .pic-pr { width: 150px; }

@@ -2024,6 +2024,15 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   const t = S.Gen.stepSession(S.C.get('a1-04'), 'test').items.find(i => i.src);
   ok(t && t.src.reading && t.skill === 'read' && S.Gen.stepSession(S.C.get('a1-04'), 'read').items.slice(1).some(i => i.skill === 'read' && i.kind === 'mc'), 'tekst naast vraag: leesvragen herkenbaar (src of skill read)');
 }
+{ // 🐱 plaatswoorden met een kat en een tafel (Lupe 29 dec, tweede run)
+  const P = S.Pic, old = S.course; S.course = { target: 'es', ui: 'nl' };
+  const its = P.prepItems(10);
+  ok(its.length === 10 && its.every(i => i.pic && i.x && !/undefined|</.test(i.x) && (i.kind !== 'mc' || (i.options.includes(i.answer) && new Set(i.options).size === i.options.length))), 'plaatjes plaatswoorden: vragen met plaatje, uitleg en geldige keuzes');
+  ok(its.filter(i => i.kind === 'mc' && /debajo/.test(i.answer)).every(i => i.options.some(o => /encima/.test(o))), 'plaatjes plaatswoorden: bij onder staat op er altijd bij als keuze');
+  ok(P.has('prepositions') && P.byKey('pr:debajo') && P.byKey('pr:bestaatniet') === '' && S.C.get('a1-04').ex.filter(e => /^pr:/.test(e.picKey || '')).length >= 6, 'plaatjes plaatswoorden: strategie en vaste oefeningen');
+  ok(/subjuntivo/.test(S.Gen.tipFor('se vistan', S.conjFb('vestirse', 'pres', 4, ['se visten']))), 'vervoegen: tip bij se vistan');
+  S.course = old;
+}
 { // ⏰ Kijken en zeggen bij wederkerende werkwoorden (Lupe 29 dec)
   const P = S.Pic, old = S.course; S.course = { target: 'es', ui: 'nl' };
   const its = P.reflexiveItems(10);

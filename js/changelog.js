@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.148.0', date: '2026-12-29',
+    nl: ['Plaatswoorden met een getekende kat: zit hij op, onder, naast, achter of vóór de tafel? (encima de / debajo de …), tip bij «se vistan»', '📺 Drie nieuwe Plaza Sésamo-filmpjes en een nieuw grappig verhaal A1: «¿Dónde está Perro?», het vervolg op de kat die Perro heet'],
+    es: ['Preposiciones de lugar con un gato dibujado: ¿está encima, debajo, al lado, detrás o delante de la mesa?, pista para «se vistan»', '📺 Tres videos nuevos de Plaza Sésamo y una nueva historia A1: «¿Dónde está Perro?», la continuación del gato que se llama Perro'] },
   { v: '1.147.0', date: '2026-12-29',
     nl: ['Lupe-voorstellen van deze week: wederkerende werkwoorden met tekeningen van je dag (wie doet het? me / se / nos), «Te ___» = aan wie (niet wie het doet), beslisregels voor jugar, pensar, poder en llegar, gerichte tips bij gustar en bij -ando', '📺 Drie nieuwe video\'s (twee Plaza Sésamo, één Kipatla) en een nieuw grappig verhaal A1: «El despertador desaparecido» met Yunior de goochelaar'],
     es: ['Propuestas de Lupe de esta semana: verbos reflexivos con dibujos de tu día (¿quién lo hace? me / se / nos), «Te ___» = a quién (no quién lo hace), reglas para jugar, pensar, poder y llegar, pistas para gustar y para -ando', '📺 Tres videos nuevos (dos de Plaza Sésamo, uno de Kipatla) y una nueva historia A1: «El despertador desaparecido» con Yunior el mago'] },

@@ -396,6 +396,7 @@
   /** Vaste oefening met een plaatje (veld picKey in de lesstof): 'se:<plaatje>:<persoon-id>'. */
   function byKey(key) {
     if (/^rx:/.test(key || '')) return rxByKey(key);
+    if (/^pr:/.test(key || '')) return PR[key.slice(3)] ? prScene(key.slice(3)) : '';
     const m = /^se:(\w+):([\w-]+)$/.exec(key || ''); if (!m || !SE[m[1]]) return '';
     const who = PEOPLE.find(p => p[0] === m[2]) || PEOPLE[0];
     return seScene(who, m[1]);
@@ -447,7 +448,50 @@
     const ppl = m[2].split(',').map(id => PEOPLE.find(p => p[0] === id) || PEOPLE[0]);
     return rxScene(ppl, m[1], m[3] || null);
   }
-  const MAKERS = { time: timeItems, contractions: placeItems, gustar: gustarItems, 'c|llamarse|pres': llamarseItems, 'ser-estar': serEstarItems, reflexive: reflexiveItems };
+  /* ---------- 🐱 plaatswoorden: een kat bij een tafel (Lupe-rapport 29 dec: debajo ↔ encima verwisseld) ----------
+     Kijken in plaats van vertalen: de kat zit op, onder, naast, achter of vóór de tafel. */
+  const PR = {
+    encima: ['encima de', 'op', [100, 38]], debajo: ['debajo de', 'onder', [100, 96]], lado: ['al lado de', 'naast', [190, 92]],
+    detras: ['detrás de', 'achter', [112, 58]], delante: ['delante de', 'vóór', [112, 112]]
+  };
+  function cat(x, y, o = {}) {
+    const s = o.s || 1, c = '#f2a65a';
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"' + (o.op ? ' opacity="' + o.op + '"' : '') + '>' +
+      '<path d="M14 2 q14 -4 10 -16" stroke="' + c + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="0" cy="0" rx="17" ry="11" fill="' + c + '"/><circle cx="-16" cy="-12" r="10" fill="' + c + '"/>' +
+      '<path d="M-24 -18 l2 -10 l7 7z M-10 -19 l1 -10 l-8 6z" fill="' + c + '"/>' +
+      '<circle cx="-19" cy="-13" r="1.6" fill="#3a2a1a"/><circle cx="-12" cy="-13" r="1.6" fill="#3a2a1a"/><path d="M-17 -8 q1.5 1.5 3 0" stroke="#3a2a1a" stroke-width="1" fill="none"/>' +
+      '<path d="M-6 -2 q4 4 0 8 M4 -2 q4 4 0 8" stroke="#d98a3e" stroke-width="2" fill="none"/></g>';
+  }
+  function table(cloth) {
+    // cloth: tafelkleed dat tot bijna op de grond hangt, zodat je bij «detrás» alleen het kopje boven de tafel ziet
+    const legs = '<rect x="48" y="62" width="8" height="46" fill="#8f5f33"/><rect x="144" y="62" width="8" height="46" fill="#8f5f33"/>';
+    return '<g>' + legs + '<rect x="40" y="52" width="120" height="10" rx="3" fill="#b07a45"/>' + (cloth ? '<path d="M38 56 h124 v40 q-10 6 -20 0 q-10 6 -21 0 q-10 6 -21 0 q-10 6 -21 0 q-10 6 -21 0 q-10 6 -20 0z" fill="#3a6fb0"/><path d="M38 66 h124" stroke="#f6c343" stroke-width="2" stroke-dasharray="6 5"/>' : '') + '</g>';
+  }
+  function prScene(pos) {
+    const [x, y] = PR[pos][2];
+    let s = '<svg class="pic-pr" viewBox="0 0 220 128" width="260" height="151" role="img" aria-label="' + PR[pos][1] + '"><rect x="0" y="108" width="220" height="20" fill="#e8d9bf"/><rect x="0" y="0" width="220" height="108" fill="#f6efe2"/>';
+    if (pos === 'detras') s += cat(x, y) + table(true);
+    else if (pos === 'delante') s += '<g transform="translate(28 27) scale(.75)">' + table() + '</g>' + cat(x, y, { s: 1.35 });
+    else s += table() + cat(x, y);
+    return '<div class="pic pic-pr-w">' + s + '</svg></div>';
+  }
+  function prepItems(n = 8) {
+    const keys = Object.keys(PR), out = [];
+    for (let i = 0; out.length < n; i++) {
+      const pos = keys[i % keys.length], good = 'El gato está ' + PR[pos][0] + ' la mesa.';
+      const x = plain(L('Kijk waar de kat zit: ' + PR[pos][1] + ' de tafel → <b>' + PR[pos][0] + '</b>. 🧠 encima = boven-op, debajo = onder (de-BA-jo: naar beneden).', 'Mira dónde está el gato → <b>' + PR[pos][0] + '</b>.'));
+      if (i % 3 === 2) out.push({ kind: 'type', sentence: 'El gato está ___ la mesa.', answers: [PR[pos][0]], pic: prScene(pos), nl: L('Waar zit de kat?', '¿Dónde está el gato?'), tag: 'prepositions', skill: 'grammar', speakAnswer: true, x, picKind: 'prep' });
+      else {
+        const wrong = shuffle(keys.filter(k => k !== pos)).slice(0, 2).map(k => 'El gato está ' + PR[k][0] + ' la mesa.');
+        if (pos === 'debajo' && !wrong.some(w => /encima/.test(w))) wrong[0] = 'El gato está encima de la mesa.';
+        if (pos === 'encima' && !wrong.some(w => /debajo/.test(w))) wrong[0] = 'El gato está debajo de la mesa.';
+        out.push({ kind: 'mc', q: '¿Dónde está el gato?', pic: prScene(pos), options: shuffle([good].concat(wrong)), answer: good, tag: 'prepositions', skill: 'grammar', speakAnswer: true, x, picKind: 'prep' });
+      }
+    }
+    return shuffle(out);
+  }
+  const MAKERS = { time: timeItems, contractions: placeItems, gustar: gustarItems, 'c|llamarse|pres': llamarseItems, 'ser-estar': serEstarItems, reflexive: reflexiveItems, prepositions: prepItems };
   /** Kan «Kijken en zeggen» bij dit onderwerp? */
   const has = key => on() && !!MAKERS[key];
   function items(key, n) { return has(key) ? MAKERS[key](n) : []; }
@@ -463,6 +507,8 @@
       '<p>No pienses en reglas: <b>mira</b>. Al lado de cada persona hay un dibujo:</p><p>😴 🤒 ☀️ cómo está <b>ahora</b> → <b>está</b> (está cansada, está enfermo)<br>🩺 👨‍🍳 🚩 una profesión o una bandera: <b>quién</b> es → <b>es</b> (es médico, es de México)<br>📍 un alfiler en el mapa: <b>dónde</b> está algo → <b>está</b></p><p>⚠️ Excepción: 🎈 <i>La fiesta <b>es</b> en el parque.</i> Una fiesta tiene lugar.</p>') + '<div class="se-intro">' + seScene(PEOPLE[2], 'cansado') + seScene(PEOPLE[1], 'medico') + '</div><p class="small muted pic-cap" lang="es">Lucía está cansada. · Mateo es médico.</p>';
     if (key === 'reflexive') return tl('<p>Je ziet wie er iets doet en een tekening van wat: ☀️ opstaan, ⏰ wakker worden, 🚿 douchen, 🪥 tanden poetsen, 👕 aankleden, 🌙 naar bed. Kijk eerst <b>wie</b>:</p><p>praat iemand over zichzelf → <b>me</b> levanto · één ander → <b>se</b> levanta · twee anderen → <b>se</b> levantan · samen → <b>nos</b> levantamos</p><p>Staat er <b>tengo que</b> (of quiero, voy a) vóór? Dan plakt het woordje erachter: <i>Tengo que levantar<b>me</b>.</i></p><p>⚠️ Uitzondering: me desp<b>ie</b>rto, me ac<b>ue</b>sto, me v<b>i</b>sto veranderen hun klinker (stamwisselaars). Reden: dezelfde laars als bij querer en poder.</p>',
       '<p>Ves quién hace algo y un dibujo de qué. Mira primero <b>quién</b>:</p><p>habla de sí → <b>me</b> levanto · otra persona → <b>se</b> levanta · dos personas → <b>se</b> levantan · juntos → <b>nos</b> levantamos</p><p>¿Hay <b>tengo que</b> antes? Entonces va detrás: <i>Tengo que levantar<b>me</b>.</i></p>') + rxScene([PEOPLE[0]], 'levantarse', '7:00', '¡Me levanto a las siete!');
+    if (key === 'prepositions') return tl('<p>Je ziet een kat en een tafel. Zeg waar de kat zit:</p><p><b>encima de</b> = op · <b>debajo de</b> = onder · <b>al lado de</b> = naast · <b>detrás de</b> = achter · <b>delante de</b> = vóór</p><p>🧠 de-<b>BA</b>-jo klinkt als «naar beneden». En<b>ci</b>ma: denk aan de top (cima) van een berg.</p><p>Let op: bij een woord met <i>el</i> wordt het <b>debajo del</b> sofá (de + el = del), net als bij al/del.</p>',
+      '<p>Ves un gato y una mesa. Di dónde está el gato:</p><p><b>encima de</b> · <b>debajo de</b> · <b>al lado de</b> · <b>detrás de</b> · <b>delante de</b></p><p>⚠️ Con <i>el</i>: <b>debajo del</b> sofá.</p>') + '<div class="pic-row">' + prScene('encima') + prScene('debajo') + '</div><p class="small muted pic-cap" lang="es">encima de la mesa · debajo de la mesa</p>';
     if (key === 'gustar') return tl('<p>Je ziet iemand met een hartje (lekker) of een doorgestreept hartje (niet lekker), en één of meer dingen. Kijk naar het aantal:</p><p>één ding → <b>le gusta el</b> mango · meer dingen → <b>le gustan los</b> mangos<br>Het lidwoord komt er altijd bij. Niet lekker? <b>No</b> vooraan: <i>No le gustan las fresas.</i></p>',
       '<p>Ves a alguien con un corazón (le gusta) o un corazón tachado (no le gusta), y una o más cosas. Fíjate en cuántas son:</p><p>una cosa → <b>le gusta el</b> mango · más cosas → <b>le gustan los</b> mangos<br>Siempre con artículo. ¿No le gusta? <b>No</b> al principio: <i>No le gustan las fresas.</i></p>') + gustarScene(PEOPLE[1], 'mango', true, true);
     return '';
@@ -476,5 +522,5 @@
     return t ? clockPic(t[0], t[1]) : '';
   }
 
-  S.Pic = { PEOPLE, FOOD, SE, RX, reflexiveItems, gustarItems, llamarseItems, serEstarItems, byKey, has, items, intro, forItem, clock, clockPic, street, streetPic, timeEs, timeWrong, timeWhy, timeIn, parts, randomRow, deArt, aArt, PLACES, NL };
+  S.Pic = { PEOPLE, FOOD, SE, RX, PR, reflexiveItems, prepItems, gustarItems, llamarseItems, serEstarItems, byKey, has, items, intro, forItem, clock, clockPic, street, streetPic, timeEs, timeWrong, timeWhy, timeIn, parts, randomRow, deArt, aArt, PLACES, NL };
 })(window.SPT);
