@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.152.0', date: '2026-12-30',
+    nl: ['Videoverhalen: je ziet nu gebeuren wat er gezegd wordt (opstaan, douchen, koffie drinken, telefoon, weer, dag en nacht)'],
+    es: [] },
   { v: '1.151.0', date: '2026-12-30',
     nl: ['🎬 Videoverhalen komen terug met nieuwe vragen: eerst losse stukjes, daarna het hele verhaal en «Welke zin hoorde je?», daarna een wisselende mix; elke unit toont een verhaal op jouw niveau'],
     es: [] },

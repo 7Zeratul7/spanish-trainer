@@ -30,9 +30,14 @@
   /** Geschatte duur van een regel in ms (±14 tekens per seconde plus een korte pauze), voor «rond 0:40» vóór het afspelen. */
   const estMs = t => Math.round(String(t).length / 14 * 1000) + 500;
   /** Tijdstip (ms) waarop regel i begint: gemeten als je het verhaal hebt afgespeeld, anders geschat. */
+  /** Duur van regel j: de echte lengte van de opname als we die kennen (content/mond-vv.js), anders geschat. */
+  function lineMs(v, j) {
+    const t = v.lines[j][1], env = S.MOND && S.Speech && S.Speech.clipKey && S.MOND[S.Speech.clipKey(t, NS)];
+    return env ? env.length * 40 + 480 : estMs(t);
+  }
   function startAt(v, i, measured) {
     if (measured && measured[i] != null) return measured[i];
-    let ms = 0; for (let j = 0; j < i; j++) ms += estMs(v.lines[j][1]);
+    let ms = 0; for (let j = 0; j < i; j++) ms += lineMs(v, j);
     return ms;
   }
   const clock = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -202,9 +207,12 @@
   }
   /** Het camerashot per regel: wide (verteller), two (iedereen, iets dichterbij), close (wie praat), xclose (grote emotie).
      cut = harde knip zoals shot–tegenshot in een film; anders zwenkt de camera rustig. */
-  function shots(v) {
+  function shots(v, tl = target()) {
     const out = []; let n = 0;
     v.lines.forEach(([who, text], i) => {
+      // de verteller vertelt wat iemand doet: dan kijkt de camera naar wie het doet (js/regie.js)
+      const doer = who === 'nar' && S.Regie ? S.Regie.actor(v, tl, i) : null;
+      if (doer) { const last = out[i - 1]; out.push({ who, focus: doer, k: 'close', mood: '', cut: !!(last && (last.focus || last.who) !== doer && last.k !== 'wide') }); return; }
       const prev = i ? v.lines[i - 1][0] : null, m = who === 'nar' ? '' : mood(text);
       let k;
       if (who === 'nar') k = 'wide';
@@ -258,7 +266,9 @@
     const card = h('div', { class: 'vv-card' }, h('span', { class: 'vv-card-play', 'aria-hidden': 'true' }, '▶'), h('b', { class: 'vv-card-t', lang: target() }, v.t), h('span', { class: 'vv-card-p' }, v.place));
     const fin = h('div', { class: 'vv-card vv-fin', hidden: true }, h('b', { class: 'vv-card-t' }, END[target()] || 'Fin'));
     el.append(bgL, castL, h('div', { class: 'vv-vignet', 'aria-hidden': 'true' }), nar, card, fin);
-    return { el, actors, slots, row, bgL, castL, nar, card, fin };
+    const sg = { el, actors, slots, row, bgL, castL, nar, card, fin, bg0: v.bg };
+    if (S.Regie) S.Regie.setup(sg);
+    return sg;
   }
   /** Camera: zoom en positie voor een shot, met parallax (de achtergrond beweegt minder dan de personages). */
   const ZOOM = { wide: 1, drift: 1.08, two: 1.12, close: 1.42, xclose: 1.62 };
@@ -267,14 +277,17 @@
     const z = ZOOM[shot.k] || 1, ids = Object.keys(sg.slots);
     const box = id => { const s = sg.slots[id], a = sg.actors[id]; return { cx: sg.row.offsetLeft + s.offsetLeft + s.offsetWidth / 2, top: sg.row.offsetTop + s.offsetTop + a.offsetTop, hgt: a.offsetHeight }; };
     let fx = W / 2, fy = H / 2, X = W / 2, Y = H / 2;
-    const me = shot.who && sg.slots[shot.who] ? box(shot.who) : null;
+    const fw = shot.focus || shot.who, me = fw && sg.slots[fw] ? box(fw) : null;
     if (me && shot.k !== 'wide') {
-      const others = ids.filter(id => id !== shot.who).map(box), ox = others.length ? others.reduce((t, b) => t + b.cx, 0) / others.length : W / 2;
+      const others = ids.filter(id => id !== fw).map(box), ox = others.length ? others.reduce((t, b) => t + b.cx, 0) / others.length : W / 2;
       if (shot.k === 'two') { fx = W / 2 + (me.cx - W / 2) * .35; X = W / 2; fy = Y = H * .62; }
-      else { fx = me.cx; X = W * (.5 - .09 * Math.sign(ox - me.cx)); fy = me.top + me.hgt * .3; Y = H * .4; } // kijkruimte naar de ander toe
+      else { fx = me.cx; X = W * (.5 - .09 * Math.sign(ox - me.cx)); fy = me.top + me.hgt * .3; Y = H * .44; } // kijkruimte naar de ander toe
     }
+    const headTop = me ? me.top - me.hgt * .1 : 0; // ruimte voor oren, hoedjes en zwevende tekens boven het hoofd
     const put = (layer, zz) => {
-      const tx = Math.min(0, Math.max(W - W * zz, X - fx * zz)), ty = Math.min(0, Math.max(H - H * zz, Y - fy * zz));
+      const tx = Math.min(0, Math.max(W - W * zz, X - fx * zz));
+      let ty = Math.min(0, Math.max(H - H * zz, Y - fy * zz));
+      if (me && layer === sg.castL) ty = Math.min(0, Math.max(H - H * zz, Math.max(ty, H * .02 - headTop * zz)));
       if (instant) layer.style.transition = 'none';
       layer.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${zz.toFixed(3)})`;
       if (instant) { void layer.offsetWidth; layer.style.transition = ''; }
@@ -323,7 +336,19 @@
     const wrap = h('div', { class: 'page kk-page vv-page' });
     const back = h('a', { class: 'back', href: '#/kijken', onclick: e => { if (history.length > 1) { e.preventDefault(); history.back(); } } }, L('← Terug', '← Volver'));
     if (!v) { wrap.append(back, h('div', { class: 'card' }, h('p', null, L('Dit verhaal bestaat niet (meer).', 'Esta historia no existe.')))); return wrap; }
-    const sg = stage(v), plan = shots(v);
+    const sg = stage(v), plan = shots(v, tl);
+    const rplan = S.Regie ? S.Regie.plan(v, tl) : v.lines.map(() => []);
+    const bgFn = name => bgSvg(name) + ambSvg(name);
+    let rs = S.Regie ? S.Regie.state(v, tl, 0) : null;
+    /** Toestand van het toneel op regel i (na spoelen naar een stukje of opnieuw beginnen). */
+    const resetTo = i => { if (!S.Regie) return; rs = S.Regie.state(v, tl, i); S.Regie.render(sg, rs, v, bgFn); };
+    /** Handelingen van regel i, verdeeld over de duur van de zin. */
+    function act(i, my) {
+      if (!S.Regie) return;
+      const groups = rplan[i]; if (!groups.length) return;
+      const dur = lineMs(v, i) - 400, slice = dur * .9 / groups.length;
+      groups.forEach((g, k) => setTimeout(() => { if (my !== token) return; g.forEach(st => S.Regie.play(sg, rs, st, slice, v, bgFn)); }, 120 + k * slice));
+    }
     loadMond();
     const bar = h('div', { class: 'vv-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(v.lines.length) });
     const segs = v.lines.map((ln, i) => { const s = h('button', { class: 'vv-seg', type: 'button', 'aria-label': L('Vanaf stukje ', 'Desde la parte ') + (i + 1), onclick: () => run(i, v.lines.length - 1) }); s.style.flex = String(estMs(ln[1])); bar.append(s); return s; });
@@ -357,7 +382,11 @@
     function direct(i) {
       const p = plan[i], who = p.who, me = sg.slots[who];
       clean();
-      shot = p; aim(sg, p, p.cut);
+      shot = p;
+      const away = id => id && sg.slots[id] && sg.slots[id].classList.contains('rg-out'); // wie (nog) niet op het toneel staat, bijv. aan de telefoon
+      if (away(p.focus || p.who)) { const seen = v.cast.find(id => !away(id)); shot = { k: seen ? 'close' : 'wide', who: seen || null }; }
+      aim(sg, shot, p.cut);
+      if (!me && p.focus) { sg.nar.classList.add('on'); return; } // verteller vertelt wat iemand doet: camera op die persoon
       if (!me) { // verteller: rustig, langzaam inzoomen zoals in een documentaire
         sg.nar.classList.add('on'); sg.el.classList.add('nar-on');
         const my = token; drift = setTimeout(() => { if (my !== token || shot !== p) return; sg.el.classList.add('slow'); aim(sg, { k: 'drift', who: null }); }, 1050);
@@ -399,6 +428,7 @@
       try { S.Speech.unlock(); } catch (e) { /* */ }
       const whole = to === v.lines.length - 1;
       sg.fin.hidden = true;
+      resetTo(from);
       if (from === 0 && whole) { await enter(my, v.lines[0][0]); if (my !== token) return; t0 = Date.now(); }
       else if (!entered) { entered = true; sg.card.classList.add('gone'); }
       sg.el.classList.add('speaking');
@@ -407,11 +437,12 @@
         at = i; paintBar(i, whole ? null : from, to);
         const est = startAt(v, i, measured);
         if (whole && t0 && from === 0) measured[i] = Date.now() - t0;
-        time.textContent = clock(measured[i] != null ? measured[i] : est) + ' / ±' + clock(startAt(v, v.lines.length, measured));
+        const cur = measured[i] != null ? measured[i] : est; time.textContent = clock(cur) + ' / ±' + clock(Math.max(cur + lineMs(v, i), startAt(v, v.lines.length, measured)));
         const [who, text] = v.lines[i];
         const a = sg.actors[who];
         direct(i);
         if (plan[i].cut || i === from) await wait(120); // even het nieuwe shot laten zien voor de eerste klank
+        act(i, my);
         if (a) { a.classList.add('talking'); lipStart(a, text); }
         await S.Speech.say(text, voiceOpt(who)).catch(() => { /* */ });
         lipStop();
