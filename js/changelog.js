@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.155.0', date: '2026-12-30',
+    nl: ['Onderbroken les en herhaling naast elkaar: begin je een herhaling (of iets anders) terwijl een les nog openstaat, dan blijft die les gewoon bewaard. Op Hoy staan dan beide kaarten «Verder waar je was», en je kunt ze in elke volgorde afmaken.'],
+    es: [] },
   { v: '1.154.0', date: '2026-12-30',
     nl: ['Spaans → Nederlands: zes nieuwe grappige videoverhalen (A1–A2) en dertien echte filmpjes erbij'],
     es: [] },

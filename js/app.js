@@ -162,16 +162,16 @@
   }
   /* Onderbroken oefeningen. opts.desc zegt hoe we de les later weer opbouwen (welke unit/stap, herhaling …). */
   const Paused = S.Paused;
-  const pauseKey = d => JSON.stringify(d || { kind: 'plain' });
   function runSession(session, opts = {}) {
     const desc = opts.desc || { kind: 'plain' };
     const resumable = !session.timer && session.mode !== 'exam';
-    const p = Paused.get();
+    // Alleen dezelfde oefening die al onderbroken is, vraagt of je verder wilt. Iets anders begin je gewoon:
+    // de andere onderbroken oefeningen blijven bewaard (bv. eerst je herhaling, dan verder met de les).
+    const p = Paused.get(desc);
     if (resumable && !session.resume && p && !opts.fresh) {
       const go = () => runSession(session, Object.assign({}, opts, { fresh: true }));
       const where = `${p.title} (vraag ${Math.min(p.idx + 1, p.n)} van ${p.n})`;
-      if (pauseKey(p.desc) === pauseKey(desc)) S.confirm('Verder waar je was?', `Je was hier gebleven: ${where}. Je antwoorden en score staan nog klaar.`, '▶ Verder gaan', resumePaused, 'Opnieuw beginnen', go);
-      else S.confirm('Onderbroken oefening', `Je hebt nog een onderbroken oefening: ${where}. Begin je nu iets nieuws, dan vervalt die.`, '▶ Eerst die afmaken', resumePaused, 'Nieuw beginnen', go);
+      S.confirm('Verder waar je was?', `Je was hier gebleven: ${where}. Je antwoorden en score staan nog klaar.`, '▶ Verder gaan', () => resumePaused(p), 'Opnieuw beginnen', go);
       return;
     }
     stepWrong.clear();
@@ -182,7 +182,7 @@
     const meta = { title: session.title, mode: session.mode, pass: session.pass, srsAdd: session.srsAdd, offerRoleplay: session.offerRoleplay };
     S.Lesson.run(session, {
       persist: resumable ? snap => {
-        if (!snap) Paused.clear();
+        if (!snap) Paused.clear(desc);
         else Paused.set({ desc, meta, title: session.title || 'Oefening', idx: snap.idx, n: snap.queue.length, snap });
       } : null,
       onItem: recordItem,
@@ -199,11 +199,11 @@
     });
   }
   S.runSession = runSession;
-  function resumePaused() {
-    const p = Paused.get(); if (!p) { render(); return; }
+  function resumePaused(p) {
+    p = p && Paused.get(p.desc || { kind: 'plain' }); if (!p) { render(); return; }
     const session = Object.assign({}, p.meta, { items: [], resume: p.snap });
     const d = p.desc || {};
-    if (d.kind === 'step') { const u = C.get(d.unit); if (!u) { Paused.clear(); render(); return; } startStep(u, d.step, session); }
+    if (d.kind === 'step') { const u = C.get(d.unit); if (!u) { Paused.clear(d); render(); return; } startStep(u, d.step, session); }
     else if (d.kind === 'review') startReview(d.limit, session);
     else if (d.kind === 'exam') startLevelExam(d.lvl, session);
     else if (d.kind === 'focus' && C.get(d.unit)) startFocus(C.get(d.unit), null, session);
@@ -211,24 +211,24 @@
     else if (d.kind === 'place' && S.Mundo) S.Mundo.resume(session, d);
     else runSession(session, { desc: d });
   }
-  function pausedCard() {
-    const p = Paused.get(); if (!p) return null;
-    const at = Math.min(p.idx + 1, p.n), ago = Date.now() - (st().paused.t || 0);
-    const when = ago < 36e5 ? 'zojuist' : ago < 864e5 ? 'vandaag' : 'op ' + new Date(st().paused.t).toLocaleDateString(S.LOC, { day: 'numeric', month: 'long' });
+  function pausedCard(p) {
+    if (!p) return null;
+    const at = Math.min(p.idx + 1, p.n), ago = Date.now() - (p._t || 0);
+    const when = ago < 36e5 ? 'zojuist' : ago < 864e5 ? 'vandaag' : 'op ' + new Date(p._t).toLocaleDateString(S.LOC, { day: 'numeric', month: 'long' });
     return h('div', { class: 'plan-card paused' },
       h('div', { class: 'pc-icon' }, S.Icons.el('pause')),
       h('div', { class: 'pc-body' }, h('b', null, 'Verder waar je was'), h('span', null, `${p.title} · vraag ${at} van ${p.n}`),
         h('div', { class: 'pbar' }, h('i', { style: { width: Math.round(p.idx / Math.max(1, p.n) * 100) + '%' } })),
         h('small', null, 'Onderbroken ' + when + '. Je antwoorden en score zijn bewaard.')),
       h('div', { class: 'pc-acts' },
-        h('button', { class: 'btn primary', type: 'button', onclick: resumePaused }, '▶ Verder'),
-        h('button', { class: 'btn link small', type: 'button', onclick: () => S.confirm('Opnieuw beginnen?', `Je begint ${p.title} weer bij vraag 1. De score van deze poging vervalt; wat je al beantwoord hebt, telt wel mee voor je herhaling.`, '↺ Opnieuw beginnen', restartPaused) }, '↺ Opnieuw beginnen')));
+        h('button', { class: 'btn primary', type: 'button', onclick: () => resumePaused(p) }, '▶ Verder'),
+        h('button', { class: 'btn link small', type: 'button', onclick: () => S.confirm('Opnieuw beginnen?', `Je begint ${p.title} weer bij vraag 1. De score van deze poging vervalt; wat je al beantwoord hebt, telt wel mee voor je herhaling.`, '↺ Opnieuw beginnen', () => restartPaused(p)) }, '↺ Opnieuw beginnen')));
   }
   /* Dezelfde oefening vanaf vraag 1, in plaats van de onderbroken poging te hervatten. */
-  function restartPaused() {
-    const p = Paused.get(); if (!p) { render(); return; }
+  function restartPaused(p) {
+    p = p && Paused.get(p.desc || { kind: 'plain' }); if (!p) { render(); return; }
     const d = p.desc || {};
-    Paused.clear();
+    Paused.clear(p.desc || { kind: 'plain' });
     if (d.kind === 'step') { const u = C.get(d.unit); if (u) startStep(u, d.step); }
     else if (d.kind === 'review') startReview(d.limit);
     else if (d.kind === 'exam') startLevelExam(d.lvl);
@@ -689,7 +689,8 @@
 
     const plan = h('div', { class: 'plan' });
     // 0. onderbroken oefening
-    const pc = pausedCard(); if (pc) plan.append(pc);
+    // (meerdere naast elkaar mogelijk, bv. een les en een herhaling; nieuwste bovenaan)
+    const pcs = Paused.list().map(pausedCard), pc = pcs[0]; pcs.forEach(c => plan.append(c));
     // dagplan af en beloning binnen: één duidelijke volgende stap bovenaan
     if (ds.chest && !pc) wrap.append(section('Ga verder', goOn({ due, u, step })));
     plan.append(dayPlan(ds, just, { d, due, u, step, wd }));
@@ -1081,8 +1082,8 @@
       steps.append(h('button', { class: 'step' + (done ? ' done' : '') + (nxt && nxt.id === x.id ? ' next' : ''), type: 'button', onclick: () => startStep(u, x.id) },
         h('span', { class: 'st-icon' }, done ? '✓' : S.Icons.el(x.id === 'vocab1' || x.id === 'vocab2' ? 'vocab' : x.id === 'apply' ? 'speak' : x.id)), h('b', null, x.nl), h('small', null, '±' + x.min + ' min')));
     });
-    const pd = Paused.get();
-    if (pd && pd.desc && pd.desc.unit === u.id) wrap.append(h('div', { class: 'plan' }, pausedCard()));
+    const pds = Paused.list().filter(pd => pd.desc && pd.desc.unit === u.id);
+    if (pds.length) wrap.append(h('div', { class: 'plan' }, ...pds.map(pausedCard)));
     wrap.append(section('Stappen', steps));
     if (!s.done) wrap.append(h('div', { class: 'row gap wrap' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => S.confirm('Ik ken dit al', 'Je doet meteen de unittoets. Haal je 80% of meer, dan is de unit afgerond en gaan de woorden en oefeningen in je herhaling.', 'Start toets', () => {
       startStep(u, 'test');
