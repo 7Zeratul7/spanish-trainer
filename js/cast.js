@@ -937,8 +937,8 @@
         const dx = cx - ex, dy = cy - ey, l = Math.hypot(dx, dy) || 1, kx = cx - dx / l * 6.5, ky = cy - dy / l * 6.5;
         return `<g class="c-pose ${cls}">${prop(px, py, fs)}${sleeveOf(`M${sx} 103L${ex} ${ey}L${+kx.toFixed(1)} ${+ky.toFixed(1)}`).replace(/stroke-linecap="round"/g, 'stroke-linecap="round" stroke-linejoin="round"')}${handAt(cx, cy - 6.5)}</g>`;
       };
-      return `<g class="c-arm c-arm-r" style="transform-origin:${sx}px 103px">${prop(hx - side * 1, hy + 16, 23)}${hand}${sleeve}${cuff}</g>`
-        + pose('c-pose-mouth', sx + 7, 127, 74, 94, 60, 85, 21) + pose('c-pose-chest', sx + 5, 131, 75, 117, 64, 106, 20)
+      return `<g class="c-arm c-arm-r" style="transform-origin:${sx}px 103px">${prop(hx - side * 1, hy + 17, 30)}${hand}${sleeve}${cuff}</g>`
+        + pose('c-pose-mouth', sx + 7, 127, 74, 94, 59, 84, 26) + pose('c-pose-chest', sx + 5, 131, 75, 117, 63, 105, 26)
         + pose('c-pose-up', sx + 11, 100, 78, 86, 0, 0, 1).replace('<g class="c-pose c-pose-up">', '<g class="c-pose c-pose-up"><g class=\"c-umb\"><path d=\"M77 92V8\" stroke=\"#4a3a2a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M77 92q0 6-5 6\" fill=\"none\" stroke=\"#4a3a2a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M33 26Q36 -4 77 -6Q118 -4 121 26Q110 19 99 26Q88 19 77 26Q66 19 55 26Q44 19 33 26Z\" fill=\"#6a4bc4\" stroke=\"#3e2a80\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M77 -6Q62 6 55 26M77 -6Q92 6 99 26\" fill=\"none\" stroke=\"#3e2a80\" stroke-width=\"1.2\" opacity=\".6\"/><path d=\"M45 12Q52 2 64 -2\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" opacity=\".3\" stroke-linecap=\"round\"/></g>');
     };
     return { sil: B.sil, back: `<ellipse cx="60" cy="175" rx="36" ry="4.6" fill="#000" opacity=".13"/>` + (tail ? `<g transform="translate(5 8)">${tail.replace(/<path d="([^"]+)" fill="URL_F"\/>/, `<path d="$1" fill="URL_F" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/>`).replace(/URL_F/g, u('f'))}</g>` : '') + legs + torso, mid: B.belly || '', front: arm(-1) + arm(1) };

@@ -87,7 +87,7 @@
   }
   /** Wie doet iets in regel i (voor de camera bij de verteller). */
   function actor(v, tl, i) {
-    const g = plan(v, tl)[i] || []; for (const grp of g) for (const st of grp) if (st.who !== '*' && v.cast.includes(st.who)) return st.who;
+    const g = plan(v, tl)[i] || []; for (const grp of g) for (const st of grp) if (st.who !== '*' && st.verb !== 'out' && st.verb !== 'leave' && v.cast.includes(st.who)) return st.who; // wie weggaat is geen onderwerp
     return null;
   }
 
@@ -99,7 +99,7 @@
     const art = t && HOLD_SVG[t], old = e.previousElementSibling && e.previousElementSibling.classList.contains('c-prop-art') ? e.previousElementSibling : null;
     e.textContent = art ? '' : (t || '');
     if (old) old.remove();
-    if (art) { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'c-prop-art'); g.setAttribute("transform", `translate(${e.getAttribute("x")} ${e.getAttribute("y")}) scale(1.6)`); g.innerHTML = art; e.parentNode.insertBefore(g, e); }
+    if (art) { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'c-prop-art'); g.setAttribute("transform", `translate(${e.getAttribute("x")} ${e.getAttribute("y")}) scale(2.1)`); g.innerHTML = art; e.parentNode.insertBefore(g, e); }
   });
   // kleding getekend in de stijl van de personages, vast aan het lichaam (viewBox 120×182 van de hele figuur)
   const WEAR_SVG = {
@@ -196,6 +196,7 @@
       const r = sl._rg;
       r.hand.textContent = p.hold || ''; r.hand.classList.toggle('on', !!p.hold);
       const umb = ['☂️', '☂', '🌂'].includes(p.hold); sl.classList.toggle('rg-umb', umb); // paraplu: getekend, boven het hoofd
+      sl.classList.toggle('rg-holding', !!p.hold && !umb); // iets vasthouden: arm gebogen, voorwerp voor de borst (niet bungelend bij de vloer)
       props(sl, umb ? '' : p.hold); dress(sl, p.wear);
       WEAR.forEach(k => { r.wear[k].textContent = p.wear[k] || ''; r.wear[k].classList.toggle('on', !!p.wear[k]); });
       sl.classList.toggle('rg-sleep', p.sleep);

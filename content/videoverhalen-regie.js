@@ -111,14 +111,14 @@
       taqueria: {
         0: '* fx night + sofia walk | sofia emote 😋',
         1: 'mesero wave',
-        2: 'sofia hold 🌮',
+        2: 'sofia think 🌮🌮🌮',
         3: 'mesero think 🧅🌿🍍',
         4: 'sofia shake',
         5: 'mesero hold 📝',
         6: 'sofia think 🥛',
-        7: 'mesero hold 🌶️ | mesero emote 🔥',
+        7: 'mesero hold 🌮 | mesero give sofia | mesero emote 🔥',
         8: 'sofia emote 😎',
-        9: 'sofia eat 🌮 | sofia sweat 🥵',
+        9: 'sofia eat | sofia sweat 🥵',
         10: 'sofia emote 🔥 big + sofia jump | sofia hold 🥛 | sofia drink',
         11: 'mesero emote 😂',
         12: 'sofia hold 👛',
@@ -157,7 +157,7 @@
         14: 'abuela-lupe drop | abuela-lupe dance'
       },
       'chicken-bus': {
-        0: '* extra 🚌 50 70 | * enter 🚌 50 70',
+        0: 'andrea think 🚌 | andrea emote 😄',
         1: 'carlos think 🚐',
         2: 'andrea think 🚌🎨 | andrea emote 🤩',
         3: 'carlos emote 😂',
@@ -171,7 +171,7 @@
         11: 'carlos look up',
         12: 'andrea think 🌋 | andrea emote 😋',
         13: 'carlos emote 🤙',
-        14: 'andrea emote 😴 + * leave 🚌'
+        14: 'andrea emote 😴'
       },
       'perro-rambla': {
         0: 'catalina hold 🧉 + facundo hold 🧉',
@@ -311,13 +311,13 @@
       salsa: {
         0: '* fx night + fer walk',
         1: 'mesero wave',
-        2: 'fer hold 🌮',
+        2: 'fer think 🌮🌮🌮',
         3: 'mesero think 🧅🌿',
         4: 'fer nod | fer think 🌶️🔥',
         5: 'mesero emote 😬',
         6: 'fer emote 😎',
-        7: 'mesero hold 🥣 | mesero give fer',
-        8: 'fer eat 🌮 | fer sweat',
+        7: 'mesero hold 🌮 | mesero give fer',
+        8: 'fer eat | fer sweat',
         9: 'mesero look up',
         10: 'fer emote 🥵 big | fer think 💧 | fer jump',
         11: 'mesero emote 🤨',
@@ -335,7 +335,7 @@
         6: 'mateo search 👔',
         7: 'juliana point mateo + * extra 🪑 78 94',
         8: 'mateo wear 👔 neck + * remove 🪑 | mateo hold ☕',
-        9: 'mateo drink | mateo drop | mateo search 🔑',
+        9: 'mateo drink | mateo drop + mateo search 🔑',
         10: 'mateo search 🔑 + mateo emote 😩',
         11: 'juliana point mateo | mateo find 🔑',
         12: 'mateo emote ⏱️',
@@ -381,7 +381,7 @@
       'cuatro-estaciones': {
         0: '* fx sun + sofia walk + mateo walk',
         1: 'mateo point sofia',
-        2: 'sofia hold 📱 | sofia drop | sofia emote ☀️',
+        2: 'sofia phone | sofia emote ☀️',
         3: 'mateo think 🕶️☂️🧶🧥',
         4: 'sofia emote 😳',
         5: 'mateo nod',
@@ -482,8 +482,8 @@
         9: 'andrea think 🏡🏡🏡',
         10: 'carlos phone | carlos think 💒',
         11: 'andrea emote 🙄',
-        12: '* bg casa + * remove 🐄 + * extra 🎂 50 88 | carlos emote 😅',
-        13: 'andrea think 🧀🎁',
+        12: '* remove 🐄 + * extra 💒 92 82 1.3 + * extra 🎂 50 88 | carlos emote 😅',
+        13: '* bg cafe + * remove 💒 + * remove 🎂 | andrea think 🧀🎁',
         14: 'carlos emote 😎 | carlos dance'
       },
       nieve: {
@@ -543,7 +543,7 @@
         2: 'josue hold sueter-naranja | josue emote 😬 | josue think 🦃',
         3: 'marisol emote 🥺',
         4: 'josue nod | josue sweat 🥵',
-        5: '* remove 🎁 + * extra 📦 40 92 | josue hold 📦 | josue give marisol',
+        5: '* remove 🎁 | josue hold 📦 | josue give marisol',
         6: 'josue emote 😊 | josue think 🏪',
         7: 'marisol hold sueter-naranja | marisol emote 😱 big',
         8: 'josue emote 😳 big | josue think 👨',
@@ -660,7 +660,7 @@
     },
     fr: {
       marche: {
-        0: '* fx sun + sofia walk',
+        0: 'sofia walk',
         1: 'diego wave',
         2: 'sofia hold 🧺 | diego hold 🍎',
         3: 'diego give sofia',
@@ -779,7 +779,7 @@
       huisarts: {
         0: 'daniel walk | daniel sweat 🤒',
         1: 'doctora wave',
-        2: 'daniel cry | daniel think 🤕',
+        2: 'daniel emote 🤒 | daniel think 🤕',
         3: 'doctora write',
         4: 'daniel think 🎉',
         5: 'doctora hold 🌡️',

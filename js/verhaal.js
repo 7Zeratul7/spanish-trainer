@@ -518,7 +518,8 @@
           opts.append(b);
         });
         const tag = q.kind === 'heel' ? L('Het hele verhaal', 'Toda la historia') : q.kind === 'zin' ? L('Precies verstaan', 'Entender exacto') : null;
-        box.append(tag ? h('span', { class: 'vv-tag' }, tag) : null, h('b', { class: 'vv-qt' }, (qi + 1) + '. ' + qText(q, 'q')), opts, fb, replay);
+        if (tag) box.append(h('span', { class: 'vv-tag' }, tag)); // los: DOM-append schrijft «null» als tekst
+        box.append(h('b', { class: 'vv-qt' }, (qi + 1) + '. ' + qText(q, 'q')), opts, fb, replay);
         qs.append(box);
       });
       qs.append(resultBox, textBox);
