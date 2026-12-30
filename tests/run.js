@@ -2356,7 +2356,7 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
 
 { // 🎬 Videoverhalen (content/videoverhalen.js, js/verhaal.js): eigen verhalen met de cast, zonder ondertitels, met vragen
   const c = vm.createContext({ console, setTimeout, clearTimeout }); c.window = c; c.globalThis = c; c.self = c;
-  for (const f of ['js/core.js', 'js/curriculum.js', 'js/cast.js', 'content/videoverhalen.js', 'js/verhaal.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  for (const f of ['js/core.js', 'js/curriculum.js', 'js/cast.js', 'content/videoverhalen.js', 'content/videoverhalen-q2.js', 'js/verhaal.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
   const K = c.SPT, V = K.Verhaal, LVS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const uiEs = new Set(Object.values(K.COURSES).filter(x => x.ui === 'es').map(x => x.target));
   Object.entries(K.VERHALEN).forEach(([tl, items]) => {
@@ -2400,6 +2400,26 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   const tts = require('child_process').execFileSync('node', [path.join(root, 'tools/tts-texts.js')], { maxBuffer: 1 << 30 }).toString();
   const keys = new Set(JSON.parse(tts).filter(x => x.ns === 'vv').map(x => x.k));
   ok(Object.values(K.VERHALEN).every(items => items.every(v => v.lines.every(([, t]) => keys.has(K.Speech.clipKey(t, V.NS))))), 'verhaal: elke regel staat in de opnamelijst');
+  // vragen die meegroeien (v1.151.0): ronde 1 losse stukjes, ronde 2 het hele verhaal + «Welke zin hoorde je?», daarna een mix
+  Object.entries(K.VERHALEN).forEach(([tl, items]) => items.forEach(v => {
+    const w = 'verhaal ' + tl + ':' + v.id, q2 = V.q2Of(v, tl);
+    ok(q2.length >= 3 && q2.every(q => q.q && q.o.length >= 3 && new Set(q.o).size === q.o.length && !q.at), w + ': vragen over het hele verhaal');
+    if (uiEs.has(tl)) ok(q2.every(q => q.qes && q.oes && q.oes.length === q.o.length && new Set(q.oes).size === q.oes.length), w + ': hele-verhaalvragen ook in het Spaans');
+    const r0 = V.questionSet(v, 0, tl), r1 = V.questionSet(v, 1, tl), r2 = V.questionSet(v, 2, tl), r3 = V.questionSet(v, 3, tl);
+    ok(r0.length === v.q.length && r0.every(q => q.kind === 'deel'), w + ': eerste keer de gewone vragen');
+    ok(r1.length >= 3 && r1.some(q => q.kind === 'heel') && r1.every(q => q.kind !== 'deel' || tl !== 'es'), w + ': ronde 2 heeft andere vragen dan ronde 1');
+    ok([r2, r3].every(x => x.length >= 4 && x.every(q => q.o && q.o.length >= 3)) && JSON.stringify(r2) !== JSON.stringify(r3), w + ': latere rondes wisselen');
+    [r1, r2].forEach(set => set.forEach((q, i) => { const o = V.optionsOf(q, v.id + i); ok(o.filter(x => x.ok).length === 1 && o.find(x => x.ok).t === q.o[0], w + ': één goed antwoord'); }));
+    if (tl === 'es') {
+      const z = V.zinQs(v, 1, 2, tl);
+      ok(z.length === 2, w + ': twee «Welke zin hoorde je?»-vragen');
+      z.forEach(q => { const words = t => t.split(/\s+/);
+        ok(q.o[0] === v.lines[q.at[0]][1] && q.o.slice(1).every(t => t !== q.o[0] && words(t).length === words(q.o[0]).length && words(t).filter((x, k) => x !== words(q.o[0])[k]).length === 1), w + ': zinvariant verschilt precies één woord'); });
+    }
+  }));
+  { const u = { id: 'test-a1', level: 'A1' }, pick = V.forUnit(u, 'es'); ok(pick && pick.lv.includes('A1'), 'verhaal: verhaal bij een unit op het niveau van de unit');
+    K.Store.state.kijk = {}; V.saveScore(pick, 5, 6, 'es'); ok(V.roundOf(pick, 'es') === 1 && V.forUnit(u, 'es') !== pick, 'verhaal: unit kiest daarna een verhaal dat je minder vaak deed'); }
+  ok(V.variants('Tengo dos hermanos y una casa grande.').includes('Tengo doce hermanos y una casa grande.') && V.variants('Hoy es lunes.').includes('Ayer es lunes.'), 'verhaal: zinvarianten');
   // regie (v1.150.0): hoe een zin klinkt en welk camerashot erbij hoort
   ok(V.mood('Jajaja, ¡qué chistoso!') === 'laugh' && V.mood('¡Ay, no! ¡La cebolla!') === 'shock' && V.mood('¡Ay, qué lindo!') === 'excl' && V.mood('¿Cómo se llama?') === 'ask' && V.mood('Sí… Es que se llama Perro.') === 'think' && V.mood('Se llama Perro.') === '', 'verhaal: stemming van een zin');
   Object.values(K.VERHALEN).forEach(items => items.forEach(v => {

@@ -36,13 +36,76 @@
     return ms;
   }
   const clock = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  /** Antwoorden in vaste, maar gehusselde volgorde (zelfde verhaal = zelfde volgorde). Geeft [{t, ok}]. */
-  function options(v, qi) {
-    const q = v.q[qi], o = ((ES && q.oes) || q.o).map((t, i) => ({ t, ok: i === 0 }));
-    let seed = 0; for (const c of v.id + qi) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+  /** Antwoorden in vaste, maar gehusselde volgorde (zelfde vraag = zelfde volgorde). Geeft [{t, ok}]. */
+  const hash = str => { let seed = 0; for (const c of String(str)) seed = (seed * 31 + c.charCodeAt(0)) >>> 0; return seed; };
+  function shuffle(arr, seed) {
+    const o = arr.slice();
     for (let i = o.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) >>> 0; const j = seed % (i + 1); [o[i], o[j]] = [o[j], o[i]]; }
     return o;
   }
+  function optionsOf(q, key) { return shuffle(((ES && q.oes) || q.o).map((t, i) => ({ t, ok: i === 0 })), hash(key)); }
+  function options(v, qi) { return optionsOf(v.q[qi], v.id + qi); }
+
+  /* ---------- vragen die meegroeien (Mark 2026-12-30) ----------
+     Een verhaal komt terug (Video van de dag, unitpagina, 📺), maar dan met ándere vragen: eerst losse stukjes (q),
+     daarna het hele verhaal (content/videoverhalen-q2.js) en «Welke zin hoorde je?», daarna een wisselende mix.
+     Zo test de herhaling je oren, niet je geheugen voor de antwoorden van de vorige keer. */
+  // «Welke zin hoorde je?»: één woord vervangen door een woord dat erop lijkt of het tegenovergestelde betekent,
+  // precies de woorden die je bij luisteren makkelijk mist (getallen, wie, wanneer, waar).
+  const PAIRS = [['dos', 'doce'], ['tres', 'trece'], ['cuatro', 'catorce'], ['cinco', 'quince'], ['seis', 'dieciséis'], ['siete', 'diecisiete'],
+    ['diez', 'doce'], ['once', 'doce'], ['veinte', 'treinta'], ['treinta', 'cuarenta'], ['cuarenta', 'cincuenta'], ['sesenta', 'setenta'], ['ochenta', 'noventa'], ['cien', 'mil'],
+    ['ocho', 'nueve'], ['lunes', 'martes'], ['jueves', 'viernes'], ['sábado', 'domingo'], ['enero', 'junio'], ['febrero', 'marzo'],
+    ['hoy', 'ayer'], ['mañana', 'tarde'], ['noche', 'tarde'], ['antes', 'después'], ['siempre', 'nunca'], ['mucho', 'poco'],
+    ['aquí', 'allí'], ['cerca', 'lejos'], ['derecha', 'izquierda'], ['encima', 'debajo'], ['delante', 'detrás'], ['arriba', 'abajo'],
+    ['grande', 'pequeño'], ['caro', 'barato'], ['cara', 'barata'], ['frío', 'calor'], ['bien', 'mal'], ['con', 'sin'], ['blanco', 'negro'], ['blanca', 'negra'],
+    ['rojo', 'verde'], ['roja', 'verde'], ['azul', 'amarillo'], ['amarilla', 'azul'], ['hermano', 'primo'], ['hermana', 'prima'], ['mamá', 'tía'], ['papá', 'tío'],
+    ['tengo', 'tienes'], ['tiene', 'tienen'], ['quiero', 'quiere'], ['puedo', 'puede'], ['voy', 'vas'], ['va', 'van'], ['está', 'están'], ['es', 'era'],
+    ['fue', 'fui'], ['hay', 'había'], ['compré', 'compro'], ['llegué', 'llego'], ['tomé', 'tomo'], ['me', 'te'], ['mi', 'tu'], ['mis', 'tus'], ['su', 'mi'],
+    ['este', 'ese'], ['esta', 'esa'], ['primero', 'último'], ['primera', 'última'], ['nuevo', 'viejo'], ['nueva', 'vieja'], ['contento', 'cansado'], ['contenta', 'cansada']];
+  const SWAP = new Map(); PAIRS.forEach(([a, b]) => { if (!SWAP.has(a)) SWAP.set(a, b); if (!SWAP.has(b)) SWAP.set(b, a); });
+  /** Varianten van een zin met telkens één woord anders. */
+  function variants(text) {
+    const out = [], seen = new Set([text]);
+    const re = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g; let m;
+    while ((m = re.exec(text))) {
+      const w = m[0], alt = SWAP.get(w.toLowerCase()); if (!alt) continue;
+      const rep = w[0] === w[0].toUpperCase() && w[0] !== w[0].toLowerCase() ? alt[0].toUpperCase() + alt.slice(1) : alt;
+      const t = text.slice(0, m.index) + rep + text.slice(m.index + w.length);
+      if (!seen.has(t)) { seen.add(t); out.push(t); }
+    }
+    return out;
+  }
+  /** Automatische vragen «Welke zin hoorde je?» (alleen Spaans): n regels, gekozen met seed. */
+  function zinQs(v, seed, n, tl = target()) {
+    if (tl !== 'es') return [];
+    const cand = v.lines.map(([who, t], i) => ({ i, t, vs: variants(t) })).filter(x => x.t.length >= 14 && x.t.length <= 110 && x.vs.length >= 2);
+    return shuffle(cand, seed + 7).slice(0, n).sort((a, b) => a.i - b.i).map(x => {
+      const vs = shuffle(x.vs, seed + x.i).slice(0, 2);
+      return { kind: 'zin', q: 'Welke zin hoorde je? Luister naar het stukje en kies wat er precies gezegd wordt.', qes: '¿Qué frase oíste? Escucha la parte y elige lo que se dice exactamente.', o: [x.t, ...vs], at: [x.i, x.i] };
+    });
+  }
+  const q2Of = (v, tl = target()) => ((S.VERHALEN_Q2 && S.VERHALEN_Q2[tl]) || {})[v.id] || [];
+  /** De vragen voor ronde r (0 = eerste keer). Elk item: {q, o, at?, kind: 'deel' | 'heel' | 'zin'}. */
+  function questionSet(v, r = 0, tl = target()) {
+    const deel = v.q.map(q => Object.assign({ kind: 'deel' }, q)), heel = q2Of(v, tl).map(q => Object.assign({ kind: 'heel' }, q));
+    if (!r) return deel;
+    const pick = (arr, n, off) => arr.length <= n ? arr.slice() : Array.from({ length: n }, (_, k) => arr[(off + k) % arr.length]);
+    let set;
+    if (r === 1) set = [...zinQs(v, r, 2, tl), ...heel];
+    else set = [...pick(deel, 2, r * 2), ...zinQs(v, r, 2, tl), ...pick(heel, 2, r)];
+    if (set.length < 4) set = [...set, ...pick(deel.filter(q => !set.includes(q)), 4 - set.length, r)];
+    return set;
+  }
+  /** Verhaal bij een unit (unitpagina): op het niveau van de unit, het minst gedane eerst, per unit een andere volgorde. */
+  function forUnit(u, tl = target()) {
+    const pool = forLevel(u.level, tl); if (!pool.length) return null;
+    return pool.slice().sort((a, b) => roundOf(a, tl) - roundOf(b, tl) || hash(u.id + a.id) - hash(u.id + b.id))[0];
+  }
+  /** Ronde = hoe vaak je dit verhaal al hebt gedaan. */
+  const roundOf = (v, tl) => { const res = result(v, tl); return res ? res.x || 1 : 0; };
+  const ROUND = r => !r ? L('Eerste keer: vragen over losse stukjes', 'Primera vez: preguntas sobre partes')
+    : r === 1 ? L('Ronde 2: nieuwe vragen, nu over het hele verhaal', 'Ronda 2: preguntas nuevas sobre toda la historia')
+    : L('Ronde ' + (r + 1) + ': een nieuwe mix van vragen', 'Ronda ' + (r + 1) + ': una mezcla nueva de preguntas');
   const qText = (q, f) => (ES && q[f + 'es']) || q[f];
   /** Naam en stem van een spreker: per verhaal te overschrijven (names, voices), want de cast heeft Spaanse stemmen. */
   const nameOf = (v, who) => who === 'nar' ? L('Verteller', 'Narrador') : (v.names && v.names[who]) || (S.Cast.get(who) || { name: who }).name;
@@ -249,10 +312,10 @@
       h('div', { class: 'kk-body' },
         h('b', { class: 'kk-name', lang: tl }, v.t),
         h('div', { class: 'kk-meta small muted' }, v.place, ' · ', h('span', { class: 'kk-lv' }, v.lv.length > 1 ? v.lv[0] + '–' + v.lv[v.lv.length - 1] : v.lv[0]),
-          ' · ', ES ? v.q.length + ' preguntas' : v.q.length + ' vragen'),
+          ' · ', ES ? v.q.length + ' preguntas' : v.q.length + ' vragen', r ? ' · ' + L('🔄 nieuwe vragen', '🔄 preguntas nuevas') : ''),
         h('p', { class: 'kk-txt' }, (ES && v.es) || v.nl),
         r ? h('p', { class: 'small vv-score' }, scoreText(r)) : null,
-        h('button', { class: 'btn small primary', type: 'button', onclick: go }, r ? L('Opnieuw kijken', 'Ver otra vez') : L('▶ Kijken en vragen beantwoorden', '▶ Ver y responder'))));
+        h('button', { class: 'btn small primary', type: 'button', onclick: go }, r ? L('▶ Opnieuw, met nieuwe vragen', '▶ Otra vez, con preguntas nuevas') : L('▶ Kijken en vragen beantwoorden', '▶ Ver y responder'))));
   }
 
   function page(arg) {
@@ -373,49 +436,64 @@
 
     /* vragen */
     const qs = h('section', { class: 'vv-questions' });
-    const answers = new Array(v.q.length).fill(null);
     const stamps = []; // tijdstippen bij de vragen bijwerken zodra het hele verhaal is afgespeeld (gemeten i.p.v. geschat)
-    const resultBox = h('div', { class: 'vv-result' });
     const textBox = h('details', { class: 'card vv-text', hidden: true },
       h('summary', null, h('b', null, L('📜 Lees de tekst', '📜 Lee el texto'))),
       h('ol', { class: 'vv-lines', lang: tl }, v.lines.map(([who, text]) => h('li', null, h('b', null, nameOf(v, who)), ': ', text))));
-    const finish = () => {
-      if (answers.some(a => a == null)) return;
-      const good = answers.filter(Boolean).length, r = saveScore(v, good, v.q.length, tl);
-      resultBox.innerHTML = '';
-      resultBox.append(h('div', { class: 'card vv-done' }, h('span', { class: 'vv-done-ic', 'aria-hidden': 'true' }, good === v.q.length ? '🏆' : good >= v.q.length / 2 ? '👏' : '🌱'),
-        h('div', { class: 'grow' }, h('b', null, L(good + ' van de ' + v.q.length + ' goed', good + ' de ' + v.q.length + ' correctas')),
-          h('p', { class: 'small muted' }, good === v.q.length ? L('Alles goed verstaan, zonder ondertitels!', '¡Entendiste todo sin subtítulos!')
-            : L('Tip: luister de stukjes met een fout nog eens, en daarna het hele verhaal. Beste uitslag tot nu toe: ' + r.q + ' van ' + r.n + '.', 'Consejo: escucha otra vez las partes con un error. Mejor resultado: ' + r.q + ' de ' + r.n + '.')))));
-      textBox.hidden = false;
-      // was dit de 🎬 Video van de dag? Dan een knop terug naar Hoy (js/dagvideo.js)
-      if (S.Dagvideo && S.Dagvideo.isToday('vv', v.id, tl)) resultBox.append(h('a', { class: 'btn ghost small vv-tohoy', href: '#/hoy' }, L('← Terug naar Vandaag', '← Volver a Hoy')));
-    };
-    qs.append(h('h2', null, L('❓ Vragen', '❓ Preguntas')),
-      h('p', { class: 'small muted' }, L('Weet je het niet zeker? Tik op «🔁 Luister dit stukje» om precies dat deel nog eens te horen.', '¿No estás seguro? Toca «🔁 Escucha esta parte» para oír justo esa parte otra vez.')));
-    v.q.forEach((q, qi) => {
-      const box = h('div', { class: 'card vv-q' });
-      const opts = h('div', { class: 'vv-opts' });
-      const fb = h('p', { class: 'small vv-fb' });
-      const replay = h('button', { class: 'btn ghost small vv-replay', type: 'button', onclick: () => { sg.el.scrollIntoView({ behavior: 'smooth', block: 'center' }); run(q.at[0], q.at[1], () => paintBar(-1)); } },
-        L('🔁 Luister dit stukje', '🔁 Escucha esta parte'), h('small', { class: 'muted' }, ' · ' + L('rond ', 'hacia el ') + clock(startAt(v, q.at[0], measured))));
-      stamps.push(() => { replay.lastChild.textContent = ' · ' + L('rond ', 'hacia el ') + clock(startAt(v, q.at[0], measured)); });
-      options(v, qi).forEach(o => {
-        const b = h('button', { class: 'opt vv-opt', type: 'button' }, o.t);
-        b.onclick = () => {
-          if (answers[qi] != null) return;
-          answers[qi] = o.ok;
-          [...opts.children].forEach((c, k) => { c.disabled = true; const ok = options(v, qi)[k].ok; c.classList.toggle('right', ok); if (c === b && !ok) c.classList.add('wrong'); });
-          fb.textContent = o.ok ? L('✓ Goed!', '✓ ¡Correcto!') : L('✗ Niet goed. Luister het stukje nog eens om te horen waarom.', '✗ No. Escucha la parte otra vez para oír por qué.');
-          fb.className = 'small vv-fb ' + (o.ok ? 'ok' : 'bad');
-          finish();
-        };
-        opts.append(b);
+    /** Bouw de vragen van ronde r (0 = eerste keer; daarna nieuwe vragen, zie questionSet). */
+    function buildQs(r) {
+      const set = questionSet(v, r, tl), n = set.length, answers = new Array(n).fill(null);
+      const resultBox = h('div', { class: 'vv-result' });
+      stamps.length = 0; qs.innerHTML = ''; textBox.hidden = true;
+      const finish = () => {
+        if (answers.some(a => a == null)) return;
+        const good = answers.filter(Boolean).length, res = saveScore(v, good, n, tl);
+        resultBox.innerHTML = '';
+        resultBox.append(h('div', { class: 'card vv-done' }, h('span', { class: 'vv-done-ic', 'aria-hidden': 'true' }, good === n ? '🏆' : good >= n / 2 ? '👏' : '🌱'),
+          h('div', { class: 'grow' }, h('b', null, L(good + ' van de ' + n + ' goed', good + ' de ' + n + ' correctas')),
+            h('p', { class: 'small muted' }, good === n ? L('Alles goed verstaan, zonder ondertitels!', '¡Entendiste todo sin subtítulos!')
+              : L('Tip: luister de stukjes met een fout nog eens, en daarna het hele verhaal. Beste uitslag tot nu toe: ' + res.q + ' van ' + res.n + '.', 'Consejo: escucha otra vez las partes con un error. Mejor resultado: ' + res.q + ' de ' + res.n + '.')))),
+          h('button', { class: 'btn ghost small vv-again', type: 'button', onclick: () => { buildQs(roundOf(v, tl)); qs.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+            L('🔄 Nog een ronde met nieuwe vragen', '🔄 Otra ronda con preguntas nuevas')));
+        textBox.hidden = false;
+        // was dit de 🎬 Video van de dag? Dan een knop terug naar Hoy (js/dagvideo.js)
+        if (S.Dagvideo && S.Dagvideo.isToday('vv', v.id, tl)) resultBox.append(h('a', { class: 'btn ghost small vv-tohoy', href: '#/hoy' }, L('← Terug naar Vandaag', '← Volver a Hoy')));
+      };
+      qs.append(h('h2', null, L('❓ Vragen', '❓ Preguntas')),
+        h('p', { class: 'vv-round' }, (r ? '🔄 ' : '🧩 ') + ROUND(r)),
+        h('p', { class: 'small muted' }, L('Weet je het niet zeker? Tik op «🔁 Luister dit stukje» om precies dat deel nog eens te horen.', '¿No estás seguro? Toca «🔁 Escucha esta parte» para oír justo esa parte otra vez.')));
+      set.forEach((q, qi) => {
+        const box = h('div', { class: 'card vv-q vv-' + q.kind });
+        const opts = h('div', { class: 'vv-opts' });
+        const fb = h('p', { class: 'small vv-fb' });
+        const key = v.id + ':' + r + ':' + qi, oo = optionsOf(q, key);
+        let replay;
+        if (q.at) {
+          replay = h('button', { class: 'btn ghost small vv-replay', type: 'button', onclick: () => { sg.el.scrollIntoView({ behavior: 'smooth', block: 'center' }); run(q.at[0], q.at[1], () => paintBar(-1)); } },
+            q.kind === 'zin' ? L('🔊 Luister naar de zin', '🔊 Escucha la frase') : L('🔁 Luister dit stukje', '🔁 Escucha esta parte'), h('small', { class: 'muted' }, ' · ' + L('rond ', 'hacia el ') + clock(startAt(v, q.at[0], measured))));
+          stamps.push(() => { replay.lastChild.textContent = ' · ' + L('rond ', 'hacia el ') + clock(startAt(v, q.at[0], measured)); });
+        } else replay = h('button', { class: 'btn ghost small vv-replay', type: 'button', onclick: () => { sg.el.scrollIntoView({ behavior: 'smooth', block: 'center' }); run(0, v.lines.length - 1, () => paintBar(-1)); } },
+          L('🎬 Bekijk het hele verhaal nog eens', '🎬 Mira toda la historia otra vez'));
+        oo.forEach(o => {
+          const b = h('button', { class: 'opt vv-opt', type: 'button', lang: q.kind === 'zin' ? tl : null }, o.t);
+          b.onclick = () => {
+            if (answers[qi] != null) return;
+            answers[qi] = o.ok;
+            [...opts.children].forEach((c, k) => { c.disabled = true; const ok = oo[k].ok; c.classList.toggle('right', ok); if (c === b && !ok) c.classList.add('wrong'); });
+            fb.textContent = o.ok ? L('✓ Goed!', '✓ ¡Correcto!') : q.kind === 'heel' ? L('✗ Niet goed. Bekijk het verhaal nog eens en let op hoe het afloopt.', '✗ No. Mira la historia otra vez.') : L('✗ Niet goed. Luister het stukje nog eens om te horen waarom.', '✗ No. Escucha la parte otra vez para oír por qué.');
+            fb.className = 'small vv-fb ' + (o.ok ? 'ok' : 'bad');
+            finish();
+          };
+          opts.append(b);
+        });
+        const tag = q.kind === 'heel' ? L('Het hele verhaal', 'Toda la historia') : q.kind === 'zin' ? L('Precies verstaan', 'Entender exacto') : null;
+        box.append(tag ? h('span', { class: 'vv-tag' }, tag) : null, h('b', { class: 'vv-qt' }, (qi + 1) + '. ' + qText(q, 'q')), opts, fb, replay);
+        qs.append(box);
       });
-      box.append(h('b', { class: 'vv-qt' }, (qi + 1) + '. ' + qText(q, 'q')), opts, fb, replay);
-      qs.append(box);
-    });
-    qs.append(resultBox, textBox);
+      qs.append(resultBox, textBox);
+      if (measured[v.lines.length] != null) stamps.forEach(f => f());
+    }
+    buildQs(roundOf(v, tl));
     // De vragen staan er meteen (optioneel), maar het advies is: eerst kijken.
     wrap.append(back,
       h('h1', { lang: tl }, '🎬 ' + v.t),
@@ -429,5 +507,5 @@
     return wrap;
   }
 
-  S.Verhaal = { NS, mood, shots, list, forLevel, get, key, result, saveScore, scoreText, dateTxt, bgSvg, startAt, estMs, clock, options, nameOf, voiceOf, card, page, BG: Object.keys(BG) };
+  S.Verhaal = { NS, mood, shots, variants, zinQs, questionSet, roundOf, forUnit, q2Of, optionsOf, list, forLevel, get, key, result, saveScore, scoreText, dateTxt, bgSvg, startAt, estMs, clock, options, nameOf, voiceOf, card, page, BG: Object.keys(BG) };
 })(window.SPT);
