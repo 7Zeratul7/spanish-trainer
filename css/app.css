@@ -2278,12 +2278,14 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 /* handen bewegen (v1.152.1): het voorwerp zit ín de arm van de tekening (.c-prop); een gebogen arm (.c-pose) brengt het naar de mond of de borst */
 .vv-slot .rg-hand { visibility: hidden; }
 .cast .c-pose { visibility: hidden; }
+.rg-holding .cast.full .c-arm-r { visibility: hidden; } .rg-holding .cast.full .c-pose-chest { visibility: visible; }
 .rg-umb .cast.full .c-arm-r { visibility: hidden; } .rg-umb .cast.full .c-pose-up { visibility: visible; }
 .cast .c-prop { filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
 .rg-drink .cast.full .c-arm-r, .rg-eat .cast.full .c-arm-r { animation: rg-arm-away 1.6s step-end infinite !important; }
 .rg-drink .cast.full .c-pose-mouth, .rg-eat .cast.full .c-pose-mouth { animation: rg-arm-mouth 1.6s step-end infinite; }
 .rg-eat .cast.full .c-arm-r, .rg-eat .cast.full .c-pose-mouth { animation-duration: 1s !important; }
 @keyframes rg-arm-away { 0% { visibility: visible; } 25% { visibility: hidden; } 80% { visibility: visible; } }
+.rg-holding.rg-drink .cast.full .c-pose-chest, .rg-holding.rg-eat .cast.full .c-pose-chest { animation: rg-arm-away 1.6s step-end infinite !important; }
 @keyframes rg-arm-mouth { 0% { visibility: hidden; } 25% { visibility: visible; } 80% { visibility: hidden; } }
 .rg-brush .cast.full .c-arm-r, .rg-phone .cast.full .c-arm-r, .rg-read .cast.full .c-arm-r, .rg-write .cast.full .c-arm-r, .rg-cook .cast.full .c-arm-r { visibility: hidden; animation: none !important; }
 .rg-brush .cast.full .c-pose-mouth { visibility: visible; animation: rg-brush-arm .2s ease-in-out infinite alternate; }
@@ -2548,3 +2550,4 @@ button.cando-line:active { transform: scale(.99); background: var(--teal-soft); 
 .pic-row .pic-pr { width: 150px; }
 .rg-hatoff .c-hat { display: none; }
 .rg-noglasses .c-glasses { display: none; }
+.rg-holding.rg-brush .cast.full .c-pose-chest { visibility: hidden; }
