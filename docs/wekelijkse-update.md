@@ -111,3 +111,13 @@ wat al verwerkt is) in een **privé-repo**, en de routine bedenkt zelf de voorst
 3. Verwerk ze zoals een ronde Lupe-voorstellen (content/oefeningen-plus.js, `fb`-tips, beslisregels) en zet ze in
    `S.reworked` met `date` ≈ merge-tijd, zodat ze volgende week als «✔ al verwerkt» in het rapport staan.
 4. Zet de zinnen uit het rapport niet in PR-teksten, commits of de openbare repo, behalve als lesstof (gecorrigeerd).
+
+## 🐞 Meldingen bij vragen (v1.149.0)
+
+Bij elke vraag in een les staat bovenin de knop **🐞 Melden**. Wat Mark daar meldt (bug of feedback) staat bovenaan
+het rapport in `spanish-trainer-rapport/rapport/<cursus>.md`, onder «🐞 Gemelde bugs en feedback bij vragen», met de
+vraag, zijn antwoord, het oefening-id en de schermtekst. De dinsdag-update pakt die meldingen als eerste op.
+
+Verwerkt? Zet de `t`-waarden van de meldingen in `S.reworked` (content/oefeningen-plus.js) als
+`{ bugs: [t, …], v: 'X.Y.Z', date: '<merge-tijd UTC>', what: '…' }`. Dan verdwijnen ze uit het rapport, uit
+«Jouw meldingen» in #/rapport en uit de suggesties in het meldvenster (eerder gemelde teksten blijven tot dan aantikbaar).

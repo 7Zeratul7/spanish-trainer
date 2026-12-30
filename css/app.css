@@ -245,6 +245,25 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); margi
 .ls-peek { position: absolute; inset: 0; z-index: 5; background: var(--bg); display: flex; flex-direction: column; max-width: 760px; margin: 0 auto; }
 .ls-peek-top { padding: calc(10px + env(safe-area-inset-top)) 16px 6px; }
 .ls-top .ls-peek-btn { flex: none; padding: .35rem .7rem; }
+.ls-top .ls-bug-btn { flex: none; padding: .35rem .6rem; gap: .3rem; opacity: .8; }
+body.bug-open .ask-fab { display: none; } /* Lupe-knop niet over het meldvenster */
+.ls-top .ls-bug-btn:hover, .ls-top .ls-bug-btn:focus-visible { opacity: 1; }
+@media (max-width: 480px) { .ls-top .ls-bug-lbl { display: none; } }
+.ls-bug { position: absolute; inset: 0; z-index: 8; background: rgba(0, 0, 0, .38); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto;
+  padding: calc(14px + env(safe-area-inset-top)) 14px 14px; }
+.ls-bug-card { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: .6rem; margin: 4vh 0 0; }
+.ls-bug-card h2 { margin: 0; font-size: 1.25rem; }
+.ls-bug-card p { margin: 0; }
+.ls-bug-q { overflow-wrap: anywhere; }
+.ls-bug-ta { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: .6rem .7rem; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; min-height: 5.5rem; }
+.ls-bug-sug { display: flex; flex-direction: column; gap: .35rem; }
+.ls-bug-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.ls-bug-chip { white-space: normal; text-align: left; max-width: 100%; }
+.ls-bug-chip.here { border-color: var(--accent); }
+.ls-bug-card .row .btn.grow { flex: 1; }
+.rep-bug { display: flex; flex-direction: column; gap: .2rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.rep-bug:last-child { border-bottom: 0; }
+.rep-bug-top { display: flex; align-items: center; gap: .5rem; justify-content: space-between; }
 /* 📖 Tekst en vraag samen in beeld: staand/iPhone de tekst bovenaan in een eigen scrollvak, breed scherm (iPad liggend) naast elkaar */
 #lesson { container: lesson / inline-size; }
 .ls-txt { flex: 0 1 auto; min-height: 5.5rem; max-height: 44%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
