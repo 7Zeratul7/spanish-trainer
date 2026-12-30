@@ -2542,6 +2542,11 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   const a = I.analyse(d, [u], { tag: S.C.tag, steps: S.Gen.STEPS, today: 1 });
   ok(a.tot.mastered === 1 && a.tot.known === 1 && a.tot.learning === 1 && a.tot.total === u.vocab.length && a.words.length === 3, 'inzien: woorden per status');
   ok(a.tags[0].k === 'ser' && a.tags[0].pct === 20 && a.hard[0].l === 3 && a.units[0].best === 0.9 && a.units[0].started && a.due === 3, 'inzien: grammatica, lastige woorden, units, herhalingen');
+  {
+    const yt = S.KIJKEN.es[0], vv = S.VERHALEN.es[0];
+    const dv = I.analyse({ kijk: { ['es:' + yt.id]: { t: 2, r: 3 }, ['es:vv-' + vv.id]: { t: 5, q: 3, n: 4, l: 2, x: 2 } }, dagvideo: { k: '2026-12-30', tl: 'es', kind: 'vv', id: vv.id } }, [u], { tl: 'es', today: 1 }).videos;
+    ok(dv.gezien === 2 && dv.lijst[0].soort === 'vv' && dv.lijst[0].q === 3 && dv.lijst[0].x === 2 && dv.lijst[0].dag === '2026-12-30' && dv.lijst[1].r === 3 && dv.lijst[1].dag === null, 'inzien: video\'s met uitslag en video van de dag');
+  }
   ok(I.guessCourse('x--en-es.json', {}) === 'en-es' && I.guessCourse('x.json', { srs: { 'w|nl-a1-02|1': {} } }) === 'nl-es' && I.guessCourse('x.json', { srs: { 'w|a1-02|1': {} } }) === 'es-nl' && I.guessCourse('x.json', {}, 'fr-nl') === 'fr-nl', 'inzien: cursus raden');
   // lesstof van een andere cursus los inlezen, zonder de app te raken
   const n0 = S.C.all().length;

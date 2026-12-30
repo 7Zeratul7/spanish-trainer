@@ -69,7 +69,19 @@
     // minuten per dag, laatste 14 dagen (oudste eerst)
     const days = [];
     for (let i = 13; i >= 0; i--) { const k = U.todayKey(new Date(Date.now() - i * 864e5)); const x = (d.days || {})[k] || {}; days.push({ k, min: Math.round(x.min || 0), items: x.items || 0 }); }
-    return { words, tot, per, units: unitRows, tags, skills, tests, exams, due, hard, days };
+    return { words, tot, per, units: unitRows, tags, skills, tests, exams, due, hard, days, videos: videos(d, opt.tl) };
+  }
+  /** 📺 Welke video's iemand heeft gedaan (Mark 2026-12-30): echte filmpjes (hoeveel begreep je, 1–3) en eigen videoverhalen
+      (vragen goed, hoe vaak), uit state.kijk via S.Kijken.overview, plus of het de 🎬 Video van de dag was. */
+  function videos(d, tl) {
+    if (!tl || !S.Kijken || !S.Kijken.overview) return null;
+    const m = d.kijk || {}, ov = S.Kijken.overview(tl, m), dv = d.dagvideo;
+    ov.lijst.forEach(x => {
+      const v = m[tl + ':' + x.id];
+      if (v && typeof v === 'object') { x.x = v.x || (x.soort === 'vv' && v.q != null ? 1 : 0); x.l = v.l; }
+      x.dag = dv && dv.tl === tl && dv.kind === x.soort && (x.soort === 'vv' ? 'vv-' + dv.id : dv.id) === x.id ? dv.k || '' : null; // dag waarop het de Video van de dag was
+    });
+    return ov;
   }
 
   /* Lesstof van een andere cursus inlezen zonder de app zelf te raken: elk contentbestand draait met een
@@ -235,6 +247,22 @@
     wrap.append(section('📝', 'Toetsen en vaardigheden', a.tests.length ? 'laatste niveautest ' + (testLv || 'A1−') : 'nog geen niveautest', false,
       ...(tdet.length ? tdet : [h('p', { class: 'muted small' }, 'Nog geen toetsen gedaan.')])));
 
+    if (a.videos) {
+      const V = a.videos, RATE = { 1: ['😕', 'begreep weinig'], 2: ['🙂', 'begreep de helft'], 3: ['😄', 'begreep bijna alles'] };
+      wrap.append(section('📺', "Video's", V.gezien + ' van ' + V.totaal + ' gedaan', false,
+        V.per.length ? h('div', { class: 'vocab-levels' }, V.per.map(p => h('div', { class: 'lv-bar' }, h('b', null, p.lv), pbar(p.gezien / Math.max(1, p.totaal)),
+          h('small', null, p.gezien + '/' + p.totaal)))) : null,
+        V.lijst.length ? h('div', { class: 'word-list' }, V.lijst.map(x => {
+          const vv = x.soort === 'vv';
+          const res = vv ? (x.q != null && x.n ? x.q + ' van ' + x.n + ' vragen goed' + (x.x > 1 ? ' · ' + x.x + '× gedaan' : '') : 'bekeken, vragen nog niet gedaan')
+            : x.r ? RATE[x.r][0] + ' ' + RATE[x.r][1] : 'bekeken';
+          return h('div', { class: 'word-row iz-word iz-vid' },
+            h('span', { class: 'iz-st', 'aria-hidden': 'true' }, vv ? '🎬' : '📺'),
+            h('div', { class: 'grow' }, h('b', null, x.titel), h('span', null, res),
+              h('small', null, (vv ? 'eigen videoverhaal' : 'filmpje') + ' · ' + x.lv.join('–') + (x.t ? ' · ' + fmtDate(x.t, { day: 'numeric', month: 'short' }) : '') + (x.dag != null ? ' · ☀️ video van de dag' + (x.dag && x.dag !== U.todayKey() ? ' (' + fmtDate(x.dag + 'T12:00:00', { day: 'numeric', month: 'short' }) + ')' : '') : ''))),
+            vv && x.q != null && x.n ? h('span', { class: 'chip ' + (x.q / x.n >= 0.8 ? 'ok' : '') }, Math.round(x.q / x.n * 100) + '%') : null);
+        })) : h('p', { class: 'muted small' }, 'Nog geen video gekeken.')));
+    }
     if (a.hard.length) wrap.append(section('🎯', 'Lastigste woorden', U.plural(a.hard.length, 'woord', 'woorden'), false,
       h('p', { class: 'small muted' }, 'De woorden die ' + name + ' het vaakst fout had, met hoe ver het er nu mee staat.'),
       h('div', { class: 'word-list' }, a.hard.map(w => h('div', { class: 'word-row iz-word' }, h('span', { class: 'iz-st', title: LABEL[w.st] }, ICON[w.st]),
@@ -257,7 +285,7 @@
       let localCourse = null;
       if (Pr) Pr.list().forEach(p => { const b = S.Sync.localBase(p.id) || (p.id === Pr.activeId() ? S.Sync.baseOf(S.Sync.status().file) : ''); if (b && b === r.base && p.courses) localCourse = p.courses[0]; });
       const course = guessCourse(r.file, r.data, localCourse);
-      return unitsOf(course).then(cu => ({ r, course, a: analyse(r.data, cu.units, { tag: cu.tag, steps: (S.Gen && S.Gen.STEPS) || [] }) }));
+      return unitsOf(course).then(cu => ({ r, course, a: analyse(r.data, cu.units, { tag: cu.tag, steps: (S.Gen && S.Gen.STEPS) || [], tl: (S.COURSES && S.COURSES[course] && S.COURSES[course].target) || 'es' }) }));
     }).then(({ r, course, a }) => { body.innerHTML = ''; render(body, r, a, course); })
       .catch(e => { body.innerHTML = ''; body.append(h('div', { class: 'card' }, h('p', { class: 'warn' }, '⚠️ ' + e.message), h('button', { class: 'btn ghost', type: 'button', onclick: () => { last = null; location.reload(); } }, 'Opnieuw proberen'))); });
     return wrap;
