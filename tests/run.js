@@ -1082,6 +1082,26 @@ await micTests();
     const A2 = { log: [], n: 0, ex: [e1] }, B2 = { log: [], n: 0, ex: [e1, e2] };
     const mx = Mi.merge(A2, B2);
     ok(mx.ex.length === 2 && JSON.stringify(Mi.merge(mx, mx)) === JSON.stringify(mx), 'oefenfouten: sync voegt samen, idempotent');
+    { // 🐞 meldingen bij vragen
+      const it = { kind: 'type', translate: true, prompt: 'Ik ben moe', answers: ['Estoy cansado'], srsId: 'x|a1-04|5' };
+      ok(Mi.bug('   ', 'bug', { it }) === null, 'melding: lege tekst wordt niet bewaard');
+      const b1 = Mi.bug('Mijn antwoord  is ook goed', 'bug', { it, r: { ok: false, user: 'Me siento cansado', expected: 'Estoy cansado' }, scr: 'Vertaal: Ik ben moe' });
+      ok(b1 && b1.txt === 'Mijn antwoord is ook goed' && b1.u === 'Me siento cansado' && b1.a === 'Estoy cansado' && b1.unit === (S.C.get('a1-04') ? 'a1-04' : ''), 'melding: vraag, antwoord en unit gaan mee');
+      Mi.bug('Andere vraag, mooie zin', 'feedback', { it: { kind: 'mc', q: 'Kies', srsId: 'x|a1-02|1' } });
+      Mi.bug('mijn antwoord is ook goed', 'bug', { it: { kind: 'mc', q: 'Kies', srsId: 'x|a1-02|1' } });
+      const sg = Mi.bugSuggest('x|a1-04|5');
+      ok(sg.length === 2 && sg[0].here && sg[0].txt === 'Mijn antwoord is ook goed', 'melding: eerdere teksten als suggestie, dezelfde vraag eerst, geen dubbele');
+      const tx = Mi.asText(Mi.report(30));
+      ok(/Gemelde bugs en feedback/.test(tx) && tx.indexOf('Gemelde bugs') < tx.indexOf('Al verwerkt in eerdere') + 1e9 && tx.includes('mijn antwoord: «Me siento cansado»') && tx.includes('[x|a1-04|5]'), 'melding: staat in het rapport met de vraag');
+      const keep = S.reworked; S.reworked = (keep || []).concat({ bugs: [b1.t], v: '9.9.9', date: '2026-12-30T00:00:00Z', what: 'test' });
+      ok(!Mi.openBugs().some(e => e.t === b1.t) && Mi.bugSuggest('x|a1-04|5')[0].txt.toLowerCase() === 'mijn antwoord is ook goed' && Mi.openBugs().length === 2, 'melding: verwerkt (S.reworked.bugs) = weg uit rapport');
+      S.reworked = keep;
+      const L = St.state.lupe, before = Mi.merge(L, L);
+      ok(JSON.stringify(Mi.merge(before, before)) === JSON.stringify(before) && before.bug.length === 3, 'melding: sync voegt samen, idempotent');
+      const t2 = Mi.openBugs()[0].t; Mi.dropBug(t2);
+      const m2 = Mi.merge(St.state.lupe, before);
+      ok(!m2.bug.some(e => e.t === t2) && m2.bug.length === 2, 'melding: verwijderd blijft weg na synchroniseren');
+    }
     const card = St.state.srs['x|a1-04|5'] = St.state.srs['x|a1-04|5'] || { i: 0, d: 0, r: 0, l: 0 };
     card.f = 4; card.g = 1;
     const hd = Mi.hardItems();

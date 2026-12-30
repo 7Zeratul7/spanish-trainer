@@ -111,6 +111,65 @@
     db().ex = list.slice(-MAXEX);
     return e;
   }
+  /* ---------- 🐞 meldingen: bug of feedback bij een vraag (Mark, 2026-12-30) ---------- */
+  // Knop «🐞 Melden» bovenin elke vraag (js/lesson.js). Bewaard in state.lupe.bug (synchroniseert mee, per profiel) en
+  // bovenaan het rapport, zodat het in de privé-repo spanish-trainer-rapport komt en de dinsdag-update het oppakt.
+  // Verwerkt? Zet de tijdstempels (t) in S.reworked als {bugs:[t, …], v, date, what}; dan verdwijnt de melding uit het rapport.
+  const MAXBUG = 100;
+  function bugs() { const L = db(); if (!Array.isArray(L.bug)) L.bug = []; return L.bug; }
+  function bugQ(it) {
+    if (!it) return '';
+    if (it.dialogue) return '💬 dialoog ' + (it.dialogue.title || it.dialogue.place || '');
+    if (it.reading) return '📖 tekst ' + (it.reading.t || it.reading.title || '');
+    return exQ(it) || it.title || it.es || (it.word && it.word.es) || '';
+  }
+  /** Melding bewaren. ctx: { it, r (antwoord, als al beantwoord), unit, title, scr (schermtekst), fb (feedbacktekst) }. */
+  function report_bug(txt, cat, ctx = {}) {
+    const s = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n);
+    txt = s(txt, 1000);
+    if (!txt) return null;
+    const it = ctx.it || {}, r = ctx.r || null;
+    const id = it.srsId || (it.orig && it.orig.srsId) || '';
+    const e = { t: Date.now(), v: appV(), cat: cat === 'feedback' ? 'feedback' : 'bug', txt, id: s(id, 80), unit: s(ctx.unit || unitOf(id), 30), les: s(ctx.title, 80),
+      k: s(it.kind ? exKind(it) : '', 30), q: s(bugQ(it), 200) };
+    const a = r && r.expected || (it.answers && it.answers[0]) || it.target || '';
+    if (a) e.a = s(a, 160);
+    if (r) { e.u = s(r.dontKnow ? '(weet het niet)' : r.user, 160); e.ok = r.ok ? 1 : 0; }
+    if (ctx.scr) e.scr = s(ctx.scr, 600);
+    if (ctx.fb) e.fb = s(ctx.fb, 400);
+    const list = bugs();
+    if (list.length && list[list.length - 1].t >= e.t) e.t = list[list.length - 1].t + 1;
+    list.push(e);
+    db().bug = list.slice(-MAXBUG);
+    return e;
+  }
+  const bugDone = e => (S.reworked || []).some(x => (x.bugs || []).includes(e.t));
+  /** Meldingen die nog niet verwerkt zijn (nieuwste eerst). */
+  function openBugs() { return bugs().filter(e => !bugDone(e)).slice().reverse(); }
+  function dropBug(t) { const L = db(); L.bug = bugs().filter(e => e.t !== t); L.bugGone = (L.bugGone || []).concat(t).slice(-200); }
+  /** Eerder gemelde teksten als suggestie (Mark: «niet telkens opnieuw typen»), tot ze in een update verwerkt zijn.
+      Eerst meldingen bij dezelfde vraag, dan de nieuwste; elke tekst één keer. */
+  function bugSuggest(id, n = 6) {
+    const seen = new Set(), out = [];
+    const list = openBugs();
+    list.filter(e => id && e.id === id).concat(list).forEach(e => { const k = S.check.bare(e.txt); if (!seen.has(k)) { seen.add(k); out.push({ txt: e.txt, cat: e.cat, here: !!id && e.id === id }); } });
+    return out.slice(0, n);
+  }
+  function bugText() {
+    const list = openBugs();
+    if (!list.length) return '';
+    const out = ['🐞 Gemelde bugs en feedback bij vragen (' + list.length + ', nog niet verwerkt; na verwerken de t-waarde in S.reworked.bugs zetten):'];
+    list.forEach(e => {
+      const u = e.unit && C.get(e.unit);
+      out.push(`- ${e.cat === 'feedback' ? '💡 Feedback' : '🐞 Bug'} · ${fmtT(e.t)}${e.v ? ' · v' + e.v : ''} · t=${e.t}${u ? ' · les: ' + u.level + ' ' + u.title + ' (' + u.id + ')' : e.les ? ' · ' + e.les : ''}${e.id ? ' [' + e.id + ']' : ''}`);
+      out.push(`    Melding: ${e.txt}`);
+      if (e.q) out.push(`    Vraag${e.k ? ' (' + e.k + ')' : ''}: «${e.q}»${e.a ? ' · goed volgens de app: «' + e.a + '»' : ''}${e.u != null ? ' · mijn antwoord: «' + e.u + '»' + (e.ok ? ' (goed gerekend)' : ' (fout gerekend)') : ''}`);
+      if (e.scr) out.push(`    Op het scherm: ${e.scr}`);
+      if (e.fb) out.push(`    Feedback van de app: ${e.fb}`);
+    });
+    return out.join('\n');
+  }
+
   /** Unit-id uit een oefening- of woord-id (x|a1-04|5, w|a1-01|17). */
   function unitOf(id) { const m = /^[xw]\|([^|]+)\|/.exec(id || ''); return m && C.get(m[1]) ? m[1] : ''; }
   /** Oefeningen en woorden die vaak fout gaan (uit de herhaling: totaal goed g / fout f per kaart). */
@@ -172,6 +231,15 @@
       const seenX = new Set(), ex = [];
       X.filter(e => e && e.t).sort((x, y) => x.t - y.t).forEach(e => { const k = e.t + '|' + e.id; if (!seenX.has(k)) { seenX.add(k); ex.push(JSON.parse(JSON.stringify(e))); } });
       out.ex = ex.slice(-MAXEX);
+    }
+    const BG = ((a && a.bug) || []).concat((b && b.bug) || []);
+    if (BG.length || (a && a.bug) || (b && b.bug)) {
+      // verwijderd op een apparaat? Dan niet terugzetten: alleen meldingen die in de nieuwste lijst (a = lokaal) staan of nieuwer zijn dan de laatste weggooiactie
+      const seenB = new Set(), bug = [];
+      BG.filter(e => e && e.t && e.txt).sort((x, y) => x.t - y.t).forEach(e => { if (!seenB.has(e.t)) { seenB.add(e.t); bug.push(JSON.parse(JSON.stringify(e))); } });
+      const gone = new Set([].concat((a && a.bugGone) || [], (b && b.bugGone) || []));
+      out.bug = bug.filter(e => !gone.has(e.t)).slice(-MAXBUG);
+      if (gone.size) out.bugGone = [...gone].sort((x, y) => x - y).slice(-200);
     }
     const F = ((a && a.fix) || []).concat((b && b.fix) || []);
     if (F.length) {
@@ -284,6 +352,8 @@
     lines.push(`Lesniveau: ${p.level || '?'}${p.cur ? ' (' + p.cur.title + ')' : ''} · laatste ${r.days} dagen · ${r.total} fouten in gesprekken${r.prev ? ' (periode ervoor: ' + r.prev + ')' : ''} · ${r.exTotal || 0} fouten in oefeningen`);
     lines.push(`App ${((typeof self !== 'undefined' && self.SPT_VERSION) || {}).number || '?'} · cursus ${S.course.id || '?'}`);
     const les = u => u ? ' — les: ' + u.level + ' ' + u.title + ' (' + u.id + ')' : '';
+    // 🐞 meldingen van de leerling zelf altijd bovenaan: die zijn het belangrijkst voor de volgende update
+    { const b = bugText(); if (b) lines.push('', b); }
     // delen met de coach (opt.share): goedgekeurde antwoorden en voorstellen van Lupe bovenaan, zodat ze er altijd in staan, ook als een lange tekst onderweg wordt afgekapt
     if (opt.share && opt.update !== false) { const u = updateText(r, opt); if (u) lines.push('', u, '', '— Rapport —'); }
     if (!r.total) lines.push('', 'Nog geen fouten uit gesprekken genoteerd.');
@@ -401,5 +471,5 @@ Write in Dutch, max ~120 words, no headings, no tables. Based on the learner's m
 
   /** De laatste fouten uit gewone oefeningen (nieuwste eerst), voor «Vraag het Lupe». */
   function recent(n = 5) { return exlog().slice(-n).reverse(); }
-  S.Mistakes = { recent, lastRework, exercise, hardItems, scrubAll, promptRule, strip, parse, record, merge, report, focus, practice, asText, updateText, advise, proposeUpdate, regrade, accepted, findWord, unitsFor, MAX };
+  S.Mistakes = { bug: report_bug, openBugs, dropBug, bugSuggest, bugText, recent, lastRework, exercise, hardItems, scrubAll, promptRule, strip, parse, record, merge, report, focus, practice, asText, updateText, advise, proposeUpdate, regrade, accepted, findWord, unitsFor, MAX };
 })(window.SPT);

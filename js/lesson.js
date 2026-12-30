@@ -1206,6 +1206,56 @@
     // bij vragen over een dialoog of leestekst: de tekst nog eens bekijken zonder je plek kwijt te raken
     const peekBtn = h('button', { class: 'btn ghost small ls-peek-btn', type: 'button', hidden: true, onclick: () => openPeek() });
     let peekEl = null;
+    /* 🐞 Bug of feedback melden bij elke vraag (Mark, 2026-12-30): komt bovenaan het rapport van Lupe en zo in de
+       dinsdag-update. Eerder gemelde teksten staan als suggestie klaar tot ze verwerkt zijn (niet telkens opnieuw typen). */
+    const bugBtn = h('button', { class: 'btn ghost small ls-bug-btn', type: 'button', title: 'Bug of feedback melden bij deze vraag', 'aria-label': 'Bug of feedback melden bij deze vraag', onclick: () => openBug() },
+      h('span', { 'aria-hidden': 'true' }, '🐞'), h('span', { class: 'ls-bug-lbl' }, 'Melden'));
+    let bugEl = null;
+    function closeBug() { if (!bugEl) return; bugEl.remove(); bugEl = null; document.body.classList.remove('bug-open'); }
+    function openBug() {
+      const M = S.Mistakes; if (!M || !M.bug) return;
+      closeBug();
+      const it = queue[Math.min(idx, queue.length - 1)] || {};
+      const r = answered ? lastR : null;
+      const txt = el => String((el && (el.innerText || el.textContent)) || '').replace(/\s+/g, ' ').trim();
+      const id = it.srsId || (it.orig && it.orig.srsId) || '';
+      let cat = 'bug';
+      const ta = h('textarea', { class: 'ls-bug-ta', rows: 4, maxlength: 1000, placeholder: 'Wat klopt er niet, of wat kan beter? Bijv. «mijn antwoord is ook goed», «verkeerde vertaling», «knop doet niets»…' });
+      const send = h('button', { class: 'btn primary grow', type: 'button', disabled: true }, '📨 Zet in mijn rapport');
+      ta.addEventListener('input', () => { send.disabled = !ta.value.trim(); });
+      const catBtns = [['bug', '🐞 Bug'], ['feedback', '💡 Feedback']].map(([k, l]) => h('button', { class: 'chip toggle' + (k === cat ? ' on' : ''), type: 'button', 'aria-pressed': String(k === cat), onclick: e => {
+        cat = k; catBtns.forEach(b => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      } }, l));
+      const sug = M.bugSuggest(id);
+      const sugBox = sug.length ? h('div', { class: 'ls-bug-sug' },
+        h('p', { class: 'small muted' }, 'Eerder gemeld (tik om opnieuw te gebruiken, tot de volgende update):'),
+        h('div', { class: 'ls-bug-chips' }, sug.map(x => h('button', { class: 'chip ls-bug-chip' + (x.here ? ' here' : ''), type: 'button', onclick: () => {
+          ta.value = x.txt; send.disabled = false; cat = x.cat; catBtns.forEach((b, i) => { const on = (i === 0) === (cat === 'bug'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+        } }, (x.here ? '📍 ' : '') + (x.txt.length > 70 ? x.txt.slice(0, 68) + '…' : x.txt))))) : null;
+      const qShown = (it.dialogue || it.reading) ? null : txt(body).slice(0, 160);
+      send.onclick = () => {
+        const e = M.bug(ta.value, cat, { it, r, title: session.title || '', scr: txt(body), fb: r ? txt(fb) : '' });
+        if (!e) return;
+        S.Store.save();
+        closeBug(); refocus();
+        S.toast && S.toast(cat === 'bug' ? '🐞 Bedankt! Je melding staat in het rapport.' : '💡 Bedankt! Je feedback staat in het rapport.', 3000);
+        // hoofdprofiel op Marks account: meteen in de privé-repo voor de dinsdag-update (anders bij de dagelijkse ronde)
+        try { if (S.Update && S.Update.available() && S.Profiles && S.Profiles.activeId() === S.Profiles.MAIN) S.Update.publishReport().catch(() => {}); } catch (x) { /* */ }
+      };
+      bugEl = h('div', { class: 'ls-bug', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bug of feedback melden' },
+        h('div', { class: 'ls-bug-card card' },
+          h('h2', null, '🐞 Bug of feedback'),
+          qShown ? h('p', { class: 'small muted ls-bug-q' }, 'Bij: «' + qShown + (txt(body).length > 160 ? '…' : '') + '»') : null,
+          h('div', { class: 'chips' }, catBtns),
+          sugBox, ta,
+          h('div', { class: 'row gap wrap' },
+            h('button', { class: 'btn ghost', type: 'button', onclick: () => { closeBug(); refocus(); } }, 'Annuleren'), send),
+          h('p', { class: 'small muted' }, 'De vraag, je antwoord en wat er op het scherm staat gaan automatisch mee. Je ziet je meldingen terug in 📋 Rapport van Lupe.')));
+      bugEl.addEventListener('click', e => { if (e.target === bugEl) { closeBug(); refocus(); } });
+      root.append(bugEl); document.body.classList.add('bug-open');
+      setTimeout(() => { try { ta.focus(); } catch (e) { /* */ } }, 0);
+      try { ta.focus(); } catch (e) { /* binnen de tik: toetsenbord op iPad */ }
+    }
     function peekSource() {
       if (answered || timerEnd) return null;
       const cur = queue[idx];
@@ -1279,7 +1329,7 @@
       spot.append(' ', b);
       stShow(stCur);
     }
-    const lsEl = h('div', { class: 'ls' }, h('div', { class: 'ls-top' }, closeBtn, h('div', { class: 'ls-bar' }, bar), timerEl, peekBtn, count), body, foot);
+    const lsEl = h('div', { class: 'ls' }, h('div', { class: 'ls-top' }, closeBtn, h('div', { class: 'ls-bar' }, bar), timerEl, peekBtn, bugBtn, count), body, foot);
     root.append(lsEl);
     /* Lange feedback scrolt binnen het paneel; een zachte vervaging onderaan laat zien dat er nog meer staat. */
     const fbFade = () => { fb.classList.toggle('scrolls', fb.scrollHeight - fb.scrollTop - fb.clientHeight > 4); };
@@ -1338,6 +1388,7 @@
       count.textContent = Math.min(idx + 1, queue.length) + '/' + queue.length;
     }
     function onKey(e) {
+      if (bugEl) { if (e.key === 'Escape') { e.preventDefault(); closeBug(); refocus(); } return; } // meldvenster open: toetsen zijn voor het venster
       // een vraag die zelf toetsen afhandelt (bijv. woordtegels typen) mag eerst; die geeft true terug als hij de toets gebruikt
       if (!answered && ctxObj && ctxObj.keys && !e.metaKey && !e.ctrlKey && !(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable))
         && ['Escape', 'Enter', ' ', 'Backspace'].includes(e.key) && ctxObj.keys(e.key, e) === true) return;
@@ -1361,7 +1412,7 @@
       return !!prev && !prev.orig && ['card', 'info', 'dialogue', 'reading', 'write'].includes(prev.kind);
     }
     function show() {
-      closePeek(); unzoom();
+      closePeek(); closeBug(); unzoom();
       leaveFns.forEach(f => f()); leaveFns = [];
       if (idx >= queue.length) return finish();
       // lastige zin? Eerst met woordtegels bouwen, daarna typ je hem zelf
@@ -1455,7 +1506,7 @@
     /* Cursor terug in het typveld na een tik op 🔊, na «Terug naar de vraag» of na het sluiten van Lupe's paneel.
        Op iPad haalt elke tik op een knop de focus uit het veld (toetsenbord weg); terugzetten kan alleen binnen die tik. */
     function refocus() {
-      if (peekEl) return;
+      if (peekEl || bugEl) return;
       try {
         if (retypeCur && retypeCur.focus && retypeCur.focus()) return;
         if (!answered && ctxObj && ctxObj.focusField) ctxObj.focusField();
@@ -1812,7 +1863,7 @@
     }
     function close(silent) {
       touch(); if (tick) clearInterval(tick);
-      closePeek(); dropText(); leaveFns.forEach(f => f()); Speech.stop(); Speech.abortListening();
+      closePeek(); closeBug(); dropText(); leaveFns.forEach(f => f()); Speech.stop(); Speech.abortListening();
       document.removeEventListener('keydown', onKey); root.removeEventListener('click', onSpeakTap, true);
       if (vv) { vv.removeEventListener('resize', fitViewport); vv.removeEventListener('scroll', fitViewport); }
       window.removeEventListener('resize', fbFade);

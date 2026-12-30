@@ -1589,6 +1589,17 @@
       statCard('🧩', r.topics.length, 'onderwerpen'),
       statCard('📚', r.words.length, 'woorden', 'in je herhaling'),
       statCard('✏️', r.exTotal, 'fouten in oefeningen', 'laatste ' + r.days + ' dagen')));
+    // 🐞 jouw meldingen bij vragen (knop «Melden» in elke les): staan bovenaan het rapport tot ze in een update verwerkt zijn
+    const bugs = M().openBugs ? M().openBugs() : [];
+    if (bugs.length) {
+      const fmt = t => new Date(t).toLocaleString(S.LOC, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      wrap.append(section('🐞 Jouw meldingen (' + bugs.length + ')', h('div', { class: 'card' },
+        h('p', { class: 'small muted' }, 'Bugs en feedback die je bij een vraag meldde. Ze staan bovenaan het rapport voor de volgende update en verdwijnen hier zodra ze verwerkt zijn.'),
+        bugs.map(e => h('div', { class: 'rep-bug' },
+          h('div', { class: 'rep-bug-top' }, h('b', null, (e.cat === 'feedback' ? '💡 ' : '🐞 ') + e.txt),
+            h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Melding verwijderen', title: 'Verwijderen', onclick: () => { M().dropBug(e.t); save(); render(); } }, '🗑️')),
+          h('span', { class: 'small muted' }, fmt(e.t) + (e.q ? ' · bij «' + (e.q.length > 90 ? e.q.slice(0, 88) + '…' : e.q) + '»' : '')))))));
+    }
     if (!r.total) {
       wrap.append(h('div', { class: 'card' }, h('p', null, r.exTotal ? 'Nog geen fouten uit gesprekken met Lupe in deze periode.' : 'Nog geen fouten genoteerd in deze periode.'),
         h('p', { class: 'small muted' }, S.AI.enabled() ? 'Voer een 🎭 rollenspel of laat een tekst verbeteren bij ✍️ Correctie. Lupe noteert dan wat er misgaat.' : 'Hiervoor heb je een AI-sleutel nodig (Instellingen). Dan kun je met Lupe praten en noteert ze wat er misgaat.'),
