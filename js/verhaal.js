@@ -123,16 +123,106 @@
   };
   const bgSvg = name => `<svg class="vv-bg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(BG[name] || BG.casa)()}</svg>`;
 
+  /* ---------- regie (zonder DOM, getest in tests/run.js) ----------
+     Mark (2026-12-30): «twee stilstaande personages waar de monden een beetje klapperen, dat kan veel en veel beter».
+     Daarom regisseert de app nu elk verhaal als een tekenfilm: een camera die knipt en inzoomt op wie praat, personages
+     die binnenlopen, naar elkaar kijken, gebaren maken en op de zin reageren, en monden die op het echte geluid bewegen. */
+  /** Hoe een zin klinkt: lachen, schrikken, uitroep, vraag of nadenken. Bepaalt hoe het personage beweegt. */
+  function mood(text) {
+    const t = String(text).toLowerCase();
+    if (/\b(ja|je|ji|ha|he|hi)[ -]?(ja|je|ji|ha|he|hi)\b|jajaja|hahaha|kkk/.test(t)) return 'laugh';
+    if (/¡\s*(ay,? no|no|uy,? no|híjole|dios mío|caramba|qué susto|socorro|auxilio)\b|\b(oh,? no|oh nein|oh non|o nee|eyvah|oh my god)\b/.test(t)) return 'shock';
+    if (/[¡!]/.test(t)) return 'excl';
+    if (/[¿?]/.test(t)) return 'ask';
+    if (/…|\.\.\./.test(t)) return 'think';
+    return '';
+  }
+  /** Het camerashot per regel: wide (verteller), two (iedereen, iets dichterbij), close (wie praat), xclose (grote emotie).
+     cut = harde knip zoals shot–tegenshot in een film; anders zwenkt de camera rustig. */
+  function shots(v) {
+    const out = []; let n = 0;
+    v.lines.forEach(([who, text], i) => {
+      const prev = i ? v.lines[i - 1][0] : null, m = who === 'nar' ? '' : mood(text);
+      let k;
+      if (who === 'nar') k = 'wide';
+      else if (prev == null || prev === 'nar' || !v.lines.slice(0, i).some(l => l[0] === who)) k = 'two';
+      else if (m === 'shock' || m === 'laugh') k = 'xclose';
+      else k = ++n % 5 === 0 ? 'two' : 'close';
+      const last = out[i - 1];
+      out.push({ who, k, mood: m, cut: !!(last && last.who !== who && last.k !== 'wide' && k !== 'wide' && (k !== 'two' || last.k !== 'two')) });
+    });
+    return out;
+  }
+  const END = { es: '¡Fin!', en: 'The End', fr: 'Fin', de: 'Ende', tr: 'Son', nl: 'Einde' };
+
   /* ---------- toneel ---------- */
+  // levende achtergrond: wolken, vogels, golven, stoom… (bovenop de tekening van BG)
+  const cloud = (y, s, dur, delay) => `<g class="amb-drift" style="animation-duration:${dur}s;animation-delay:-${delay}s"><g transform="translate(0 ${y}) scale(${s})"><path d="M0 14q2 -12 14 -10q6 -10 18 -4q12 -4 14 8q8 2 6 8H2q-6 0 -2 -2Z" fill="#fff" opacity=".9"/></g></g>`;
+  const birds = (y, dur, delay) => `<g class="amb-fly" style="animation-duration:${dur}s;animation-delay:-${delay}s"><g transform="translate(0 ${y})" fill="none" stroke="#3a3a46" stroke-width="1.4" stroke-linecap="round"><path class="amb-flap" d="M0 0q4 -4 8 0q4 -4 8 0"/><path class="amb-flap" style="animation-delay:-.2s" d="M14 8q3 -3 6 0q3 -3 6 0"/></g></g>`;
+  const steam = (x, y) => [0, 1, 2].map(k => `<path class="amb-steam" style="animation-delay:-${k * .9}s" d="M${x + k * 5} ${y}q-4 -6 0 -12q4 -6 0 -12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('');
+  const AMB = {
+    mercado: () => cloud(6, .6, 70, 10) + birds(22, 26, 8),
+    casa: () => `<path class="amb-ray" d="M30 34L0 132H60L100 34Z" fill="#fff6c8"/>` + steam(250, 78),
+    calle: () => cloud(8, .7, 80, 30) + cloud(26, .45, 60, 5) + birds(14, 22, 14),
+    salar: () => cloud(30, .5, 90, 40) + `<circle class="amb-glow" cx="250" cy="96" r="30" fill="#ffe08a" opacity=".25"/>` + birds(50, 30, 4),
+    cafe: () => steam(250, 62) + steam(281, 58),
+    oficina: () => cloud(30, .4, 70, 20) + `<g class="amb-sway" style="transform-origin:298px 128px"><circle cx="292" cy="88" r="7" fill="#4fa95a"/><circle cx="305" cy="90" r="6" fill="#357a3f"/></g>`,
+    finca: () => cloud(14, .6, 75, 50) + cloud(40, .4, 55, 10) + birds(30, 24, 18) + steam(240, 96),
+    playa: () => cloud(40, .5, 85, 25) + birds(30, 20, 3) +
+      `<path class="amb-wave" d="M-40 104q20 -6 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0" stroke="#e6f7fd" stroke-width="2.5" fill="none" opacity=".8"/>` +
+      `<g class="amb-sail"><g class="amb-bob"><path d="M0 92l7 -5h12l-2 5Z" fill="#3a78d6"/><path d="M10 87v-9l6 7" fill="#fff"/></g></g>` +
+      [60, 120, 180].map((x, i) => `<circle class="amb-spark" style="animation-delay:-${i * .7}s" cx="${x}" cy="${112 + (i % 2) * 6}" r="1.6" fill="#fff"/>`).join(''),
+    parque: () => cloud(10, .6, 80, 12) + birds(24, 25, 9) +
+      [50, 130, 210].map((x, i) => `<path class="amb-leaf" style="animation-delay:-${i * 2.3}s;--x:${x}px" d="M0 0q4 -4 8 0q-4 4 -8 0Z" fill="${['#4fa95a', '#e9c46a', '#f28c1b'][i]}"/>`).join('')
+  };
+  const ambSvg = name => `<svg class="vv-amb" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(AMB[name] || (() => ''))()}</svg>`;
   function stage(v) {
     const el = h('div', { class: 'vv-stage' });
-    el.innerHTML = bgSvg(v.bg);
+    const bgL = h('div', { class: 'vv-layer vv-bgl' }), castL = h('div', { class: 'vv-layer vv-castl' });
+    bgL.innerHTML = bgSvg(v.bg) + ambSvg(v.bg);
     const row = h('div', { class: 'vv-cast n' + v.cast.length });
-    const actors = {};
-    v.cast.forEach(id => { const a = S.Cast.avatar(id, 120, 'vv-actor', { full: true }); actors[id] = a; row.append(a); });
+    const actors = {}, slots = {};
+    v.cast.forEach((id, i) => {
+      const a = S.Cast.avatar(id, 120, 'vv-actor', { full: true });
+      // niet iedereen knippert en ademt tegelijk
+      const eyes = a.querySelector('.c-eyes'); if (eyes) eyes.style.animationDelay = -(i * 2.3 + 1) + 's';
+      const sv = a.querySelector('svg'); if (sv) sv.style.animationDelay = -(i * 1.3) + 's';
+      const slot = h('div', { class: 'vv-slot', 'data-side': i < v.cast.length / 2 ? 'l' : 'r' }, h('span', { class: 'vv-bubble', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), a);
+      actors[id] = a; slots[id] = slot; row.append(slot);
+    });
+    castL.append(row);
     const nar = h('div', { class: 'vv-nar', 'aria-hidden': 'true' }, '📖');
-    el.append(row, nar);
-    return { el, actors, nar };
+    const card = h('div', { class: 'vv-card' }, h('span', { class: 'vv-card-play', 'aria-hidden': 'true' }, '▶'), h('b', { class: 'vv-card-t', lang: target() }, v.t), h('span', { class: 'vv-card-p' }, v.place));
+    const fin = h('div', { class: 'vv-card vv-fin', hidden: true }, h('b', { class: 'vv-card-t' }, END[target()] || 'Fin'));
+    el.append(bgL, castL, h('div', { class: 'vv-vignet', 'aria-hidden': 'true' }), nar, card, fin);
+    return { el, actors, slots, row, bgL, castL, nar, card, fin };
+  }
+  /** Camera: zoom en positie voor een shot, met parallax (de achtergrond beweegt minder dan de personages). */
+  const ZOOM = { wide: 1, drift: 1.08, two: 1.12, close: 1.42, xclose: 1.62 };
+  function aim(sg, shot, instant) {
+    const W = sg.el.clientWidth, H = sg.el.clientHeight; if (!W || !H) return;
+    const z = ZOOM[shot.k] || 1, ids = Object.keys(sg.slots);
+    const box = id => { const s = sg.slots[id], a = sg.actors[id]; return { cx: sg.row.offsetLeft + s.offsetLeft + s.offsetWidth / 2, top: sg.row.offsetTop + s.offsetTop + a.offsetTop, hgt: a.offsetHeight }; };
+    let fx = W / 2, fy = H / 2, X = W / 2, Y = H / 2;
+    const me = shot.who && sg.slots[shot.who] ? box(shot.who) : null;
+    if (me && shot.k !== 'wide') {
+      const others = ids.filter(id => id !== shot.who).map(box), ox = others.length ? others.reduce((t, b) => t + b.cx, 0) / others.length : W / 2;
+      if (shot.k === 'two') { fx = W / 2 + (me.cx - W / 2) * .35; X = W / 2; fy = Y = H * .62; }
+      else { fx = me.cx; X = W * (.5 - .09 * Math.sign(ox - me.cx)); fy = me.top + me.hgt * .3; Y = H * .4; } // kijkruimte naar de ander toe
+    }
+    const put = (layer, zz) => {
+      const tx = Math.min(0, Math.max(W - W * zz, X - fx * zz)), ty = Math.min(0, Math.max(H - H * zz, Y - fy * zz));
+      if (instant) layer.style.transition = 'none';
+      layer.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${zz.toFixed(3)})`;
+      if (instant) { void layer.offsetWidth; layer.style.transition = ''; }
+    };
+    put(sg.castL, z); put(sg.bgL, 1 + (z - 1) * .55);
+  }
+  /** Mond op het echte geluid: content/mond-vv.js (tools/mond-make.py) zegt per 40 ms hoe ver de mond open is. */
+  function loadMond() {
+    if (S.MOND || loadMond.p || typeof document === 'undefined') return;
+    loadMond.p = true;
+    const sc = document.createElement('script'); sc.src = 'content/mond-vv.js' + (self.SPT_VERSION ? '?v=' + self.SPT_VERSION.number : ''); sc.async = true; document.head.append(sc);
   }
   /** «✓ Beste uitslag: 5 van 6 goed · laatst 4 · 2× gedaan · 12 dec» */
   const MON = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
@@ -170,24 +260,84 @@
     const wrap = h('div', { class: 'page kk-page vv-page' });
     const back = h('a', { class: 'back', href: '#/kijken', onclick: e => { if (history.length > 1) { e.preventDefault(); history.back(); } } }, L('← Terug', '← Volver'));
     if (!v) { wrap.append(back, h('div', { class: 'card' }, h('p', null, L('Dit verhaal bestaat niet (meer).', 'Esta historia no existe.')))); return wrap; }
-    const sg = stage(v);
+    const sg = stage(v), plan = shots(v);
+    loadMond();
     const bar = h('div', { class: 'vv-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(v.lines.length) });
     const segs = v.lines.map((ln, i) => { const s = h('button', { class: 'vv-seg', type: 'button', 'aria-label': L('Vanaf stukje ', 'Desde la parte ') + (i + 1), onclick: () => run(i, v.lines.length - 1) }); s.style.flex = String(estMs(ln[1])); bar.append(s); return s; });
     const time = h('span', { class: 'vv-time small muted' }, '0:00 / ±' + clock(startAt(v, v.lines.length)));
     const playBtn = h('button', { class: 'btn primary vv-play', type: 'button' }, L('▶ Afspelen', '▶ Reproducir'));
     const restart = h('button', { class: 'btn ghost small vv-restart', type: 'button', onclick: () => run(0, v.lines.length - 1) }, L('⏮ Vanaf het begin', '⏮ Desde el inicio'));
     const measured = [];
-    let token = 0, at = 0, playing = false, t0 = 0;
-    const stop = () => { token++; playing = false; try { S.Speech.stop(); } catch (e) { /* */ } Object.values(sg.actors).forEach(a => a.classList.remove('talking')); sg.nar.classList.remove('on'); sg.el.classList.remove('speaking'); paintBtn(); };
+    let token = 0, at = 0, playing = false, t0 = 0, shot = { k: 'wide' }, raf = 0, lipEl = null, entered = false, drift = 0;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const MOODS = ['m-laugh', 'm-shock', 'm-excl', 'm-ask', 'm-think', 'r-laugh', 'r-shock', 'speaking', 'look-l', 'look-r', 'bye'];
+    const lipStop = () => { cancelAnimationFrame(raf); if (lipEl) { lipEl.classList.remove('lip'); lipEl.style.removeProperty('--mo'); } lipEl = null; };
+    /** Mond precies zo ver open als het geluid op dit moment (zonder gegevens: het gewone klapperen). */
+    function lipStart(actor, text) {
+      const k = S.Speech.clipKey(text, NS), env = S.MOND && S.MOND[k];
+      if (!actor || !env || !S.Speech.hasClip(text, NS) || typeof requestAnimationFrame !== 'function') return;
+      lipEl = actor; actor.classList.add('lip');
+      const tick = () => {
+        const el = S.Speech.el; let o = 0;
+        if (el && !el.paused && String(el.src).includes(k)) { const f = (el.currentTime + .05) * 25, i = Math.floor(f), w = f - i; o = (((+env[i] || 0) * (1 - w)) + ((+env[i + 1] || 0) * w)) / 9; }
+        actor.style.setProperty('--mo', o.toFixed(2));
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+    }
+    const clean = () => { lipStop(); Object.values(sg.slots).forEach(sl => sl.classList.remove(...MOODS)); Object.values(sg.actors).forEach(a => a.classList.remove('talking')); sg.nar.classList.remove('on'); sg.el.classList.remove('nar-on', 'slow'); clearTimeout(drift); };
+    const stop = () => { token++; playing = false; try { S.Speech.stop(); } catch (e) { /* */ } clean(); sg.el.classList.remove('speaking'); paintBtn(); };
     const paintBtn = () => { playBtn.textContent = playing ? L('⏸ Pauze', '⏸ Pausa') : at > 0 && at < v.lines.length ? L('▶ Verder', '▶ Seguir') : L('▶ Afspelen', '▶ Reproducir'); };
     const paintBar = (cur, from, to) => segs.forEach((s, i) => { s.classList.toggle('done', i < cur); s.classList.toggle('cur', i === cur); s.classList.toggle('part', from != null && i >= from && i <= to); });
     const voiceOpt = who => ({ clipNs: NS, lang: tl });
+    /** Regie van één regel: camera, wie kijkt naar wie, hoe de spreker en de luisteraars reageren. */
+    function direct(i) {
+      const p = plan[i], who = p.who, me = sg.slots[who];
+      clean();
+      shot = p; aim(sg, p, p.cut);
+      if (!me) { // verteller: rustig, langzaam inzoomen zoals in een documentaire
+        sg.nar.classList.add('on'); sg.el.classList.add('nar-on');
+        const my = token; drift = setTimeout(() => { if (my !== token || shot !== p) return; sg.el.classList.add('slow'); aim(sg, { k: 'drift', who: null }); }, 1050);
+        return;
+      }
+      const ids = Object.keys(sg.slots), pos = id => ids.indexOf(id);
+      me.classList.add('speaking'); if (p.mood) me.classList.add('m-' + p.mood);
+      // de spreker kijkt naar wie het dichtst bij staat, de anderen kijken naar de spreker
+      const near = ids.filter(id => id !== who).sort((x, y) => Math.abs(pos(x) - pos(who)) - Math.abs(pos(y) - pos(who)))[0];
+      if (near) me.classList.add(pos(near) < pos(who) ? 'look-l' : 'look-r');
+      ids.filter(id => id !== who).forEach(id => {
+        const sl = sg.slots[id]; sl.classList.add(pos(who) < pos(id) ? 'look-l' : 'look-r');
+        if (p.mood === 'laugh' || p.mood === 'shock') sl.classList.add('r-' + p.mood);
+      });
+    }
+    /** Begin van de film: titel weg, de personages lopen het beeld in (de verteller mag al beginnen). */
+    async function enter(my, first) {
+      entered = true;
+      const all = Object.values(sg.slots);
+      all.forEach(sl => { sl.style.transition = 'none'; sl.classList.add('off'); void sl.offsetWidth; sl.style.transition = ''; });
+      sg.card.classList.add('gone'); sg.fin.hidden = true;
+      aim(sg, { k: 'wide' }, true);
+      await wait(350); if (my !== token) return;
+      all.forEach((sl, i) => setTimeout(() => { sl.classList.add('walking'); sl.classList.remove('off'); }, i * 220));
+      const done = wait(1500 + all.length * 220).then(() => all.forEach(sl => sl.classList.remove('walking')));
+      if (first !== 'nar') await done;
+    }
+    async function ending(my) {
+      Object.values(sg.slots).forEach(sl => sl.classList.add('bye'));
+      aim(sg, { k: 'two', who: v.cast[0] });
+      await wait(900); if (my !== token) return;
+      sg.fin.hidden = false;
+      await wait(1600);
+      Object.values(sg.slots).forEach(sl => sl.classList.remove('bye'));
+    }
     /** Speel de regels from..to af. Vanaf het begin tot het eind = «hele verhaal»: dan meten we de tijdstippen. */
     async function run(from, to, onDone) {
       stop(); const my = ++token; playing = true; paintBtn();
       try { S.Speech.unlock(); } catch (e) { /* */ }
       const whole = to === v.lines.length - 1;
-      if (from === 0 && whole) t0 = Date.now();
+      sg.fin.hidden = true;
+      if (from === 0 && whole) { await enter(my, v.lines[0][0]); if (my !== token) return; t0 = Date.now(); }
+      else if (!entered) { entered = true; sg.card.classList.add('gone'); }
       sg.el.classList.add('speaking');
       for (let i = from; i <= to; i++) {
         if (my !== token) return;
@@ -197,20 +347,29 @@
         time.textContent = clock(measured[i] != null ? measured[i] : est) + ' / ±' + clock(startAt(v, v.lines.length, measured));
         const [who, text] = v.lines[i];
         const a = sg.actors[who];
-        if (a) a.classList.add('talking'); else sg.nar.classList.add('on');
+        direct(i);
+        if (plan[i].cut || i === from) await wait(120); // even het nieuwe shot laten zien voor de eerste klank
+        if (a) { a.classList.add('talking'); lipStart(a, text); }
         await S.Speech.say(text, voiceOpt(who)).catch(() => { /* */ });
+        lipStop();
         if (a) a.classList.remove('talking'); else sg.nar.classList.remove('on');
         if (my !== token) return;
-        await new Promise(r => setTimeout(r, 380));
+        await wait(plan[i + 1] && plan[i + 1].who !== who ? 420 : 300);
       }
       if (my !== token) return;
+      clean(); sg.el.classList.remove('speaking');
       if (whole && from === 0 && t0) { measured[v.lines.length] = Date.now() - t0; stamps.forEach(f => f()); }
-      playing = false; at = to + 1; sg.el.classList.remove('speaking'); paintBar(whole ? v.lines.length : -1); paintBtn();
+      if (whole) await ending(my);
+      if (my !== token) return;
+      playing = false; at = to + 1; paintBar(whole ? v.lines.length : -1); paintBtn();
       time.textContent = clock(startAt(v, Math.min(at, v.lines.length), measured)) + ' / ' + clock(startAt(v, v.lines.length, measured));
       if (onDone) onDone();
       else if (whole) { qs.hidden = false; qs.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }
     playBtn.onclick = () => { if (playing) { stop(); return; } run(at >= v.lines.length ? 0 : at, v.lines.length - 1); };
+    sg.card.onclick = sg.fin.onclick = () => { if (!playing) run(0, v.lines.length - 1); };
+    const onResize = () => aim(sg, shot, true);
+    if (typeof window !== 'undefined') window.addEventListener('resize', onResize);
 
     /* vragen */
     const qs = h('section', { class: 'vv-questions' });
@@ -265,10 +424,10 @@
       h('div', { class: 'vv-controls' }, playBtn, restart, time),
       h('p', { class: 'small muted vv-hint' }, L('Geen ondertitels: luisteren is de oefening. Daarna beantwoord je de vragen.', 'Sin subtítulos: escuchar es el ejercicio. Después respondes las preguntas.')),
       qs);
-    const off = () => { stop(); window.removeEventListener('hashchange', off); };
+    const off = () => { stop(); window.removeEventListener('hashchange', off); window.removeEventListener('resize', onResize); };
     window.addEventListener('hashchange', off);
     return wrap;
   }
 
-  S.Verhaal = { NS, list, forLevel, get, key, result, saveScore, scoreText, dateTxt, bgSvg, startAt, estMs, clock, options, nameOf, voiceOf, card, page, BG: Object.keys(BG) };
+  S.Verhaal = { NS, mood, shots, list, forLevel, get, key, result, saveScore, scoreText, dateTxt, bgSvg, startAt, estMs, clock, options, nameOf, voiceOf, card, page, BG: Object.keys(BG) };
 })(window.SPT);

@@ -2400,6 +2400,18 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   const tts = require('child_process').execFileSync('node', [path.join(root, 'tools/tts-texts.js')], { maxBuffer: 1 << 30 }).toString();
   const keys = new Set(JSON.parse(tts).filter(x => x.ns === 'vv').map(x => x.k));
   ok(Object.values(K.VERHALEN).every(items => items.every(v => v.lines.every(([, t]) => keys.has(K.Speech.clipKey(t, V.NS))))), 'verhaal: elke regel staat in de opnamelijst');
+  // regie (v1.150.0): hoe een zin klinkt en welk camerashot erbij hoort
+  ok(V.mood('Jajaja, ¡qué chistoso!') === 'laugh' && V.mood('¡Ay, no! ¡La cebolla!') === 'shock' && V.mood('¡Ay, qué lindo!') === 'excl' && V.mood('¿Cómo se llama?') === 'ask' && V.mood('Sí… Es que se llama Perro.') === 'think' && V.mood('Se llama Perro.') === '', 'verhaal: stemming van een zin');
+  Object.values(K.VERHALEN).forEach(items => items.forEach(v => {
+    const sh = V.shots(v);
+    ok(sh.length === v.lines.length && sh.every((x, i) => x.who === v.lines[i][0] && (x.who === 'nar' ? x.k === 'wide' : ['two', 'close', 'xclose'].includes(x.k))) && !sh[0].cut, 'verhaal ' + v.id + ': camerashot per regel');
+  }));
+  { const sh = V.shots(V.get('gato-perro', 'es')); ok(sh.some(x => x.k === 'close') && sh.some(x => x.cut) && sh[1].k === 'two', 'verhaal: close-ups, knippen en eerst iedereen in beeld'); }
+  // mond op het geluid: content/mond-vv.js heeft voor elke opname van de verhalen gegevens (tools/mond-make.py)
+  { const mc = vm.createContext({}); mc.window = mc; vm.runInContext(fs.readFileSync(path.join(root, 'content/mond-vv.js'), 'utf8'), mc);
+    const M = mc.SPT.MOND, miss = [...keys].filter(k => !(k in M));
+    ok(!miss.length, 'verhaal: mondbewegingen voor elke opname (ontbreekt: ' + miss.slice(0, 3).join(', ') + ' → python tools/mond-make.py)');
+    ok(Object.values(M).every(x => /^[0-9]*$/.test(x)) && sw.includes("'content/mond-vv.js'"), 'verhaal: mondgegevens geldig en offline beschikbaar'); }
 }
 
 { // 🎬 Video van de dag op Hoy (js/dagvideo.js): één video op je niveau, optioneel, onthoudt wat je deed

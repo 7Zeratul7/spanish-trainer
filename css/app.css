@@ -2126,12 +2126,108 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .vv-stage { position: relative; width: 100%; max-width: 760px; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); background: #fde6cf; margin: 12px 0 8px; }
 .vv-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .vv-cast { position: absolute; left: 0; right: 0; bottom: 4%; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 6%; }
-.vv-stage .vv-actor { width: 26%; max-width: 190px; transition: transform .25s, opacity .25s; }
-.vv-stage .vv-actor svg { width: 100%; height: auto; display: block; }
-.vv-stage.speaking .vv-actor:not(.talking) { opacity: .7; transform: scale(.94); }
-.vv-stage .vv-actor.talking { transform: scale(1.06); }
-.vv-cast.n3 .vv-actor { width: 22%; }
-.vv-nar { position: absolute; left: 12px; top: 10px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem;
+/* Regie als een tekenfilm (v1.150.0): camera (.vv-layer krijgt transform uit aim()), lopen, kijken, reageren, mond op het geluid */
+.vv-layer { position: absolute; inset: 0; transform-origin: 0 0; transition: transform 1s cubic-bezier(.45, 0, .2, 1); will-change: transform; }
+.vv-stage.slow .vv-layer { transition: transform 12s linear; }
+.vv-amb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vv-stage .vv-cast { bottom: 3%; }
+.vv-slot { position: relative; width: 26%; max-width: 190px; transform-origin: 50% 100%; transition: translate 1.3s cubic-bezier(.3, .1, .3, 1), rotate .5s ease; }
+.vv-cast.n3 .vv-slot { width: 22%; }
+.vv-slot .vv-actor { width: 100%; }
+.vv-stage .vv-actor svg { width: 100%; height: auto; display: block; transform-origin: 50% 100%; animation: vv-breathe 3.8s ease-in-out infinite; }
+@keyframes vv-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, .988); } }
+/* binnenlopen */
+.vv-slot.off[data-side="l"] { translate: -260% 0; } .vv-slot.off[data-side="r"] { translate: 260% 0; }
+.vv-slot.walking .vv-actor { animation: vv-walk .36s ease-in-out infinite; }
+@keyframes vv-walk { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5%) rotate(2deg); } }
+/* kijken en naar elkaar toe leunen */
+.vv-slot .c-eyes { transition: translate .35s ease; }
+.vv-slot.look-l .c-eyes { translate: -2px .4px; } .vv-slot.look-r .c-eyes { translate: 2px .4px; }
+.vv-slot.look-l { rotate: -1.5deg; } .vv-slot.look-r { rotate: 1.5deg; }
+/* praten: rustig wiegen + mond op het echte geluid (--mo = 0…1, js/verhaal.js lipStart) */
+.vv-stage .cast.talking { animation: vv-talk 2.2s ease-in-out infinite; }
+@keyframes vv-talk { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-1.6deg) translateY(-1%); } 70% { transform: rotate(1.4deg); } }
+.vv-stage .cast.lip { translate: 0 calc(var(--mo, 0) * -3px); }
+.vv-stage .cast.lip .m-open { animation: none; opacity: calc(var(--mo, 0) * 2.4); transform-box: fill-box; transform-origin: 50% 15%; transform: scaleY(calc(.4 + var(--mo, 0) * .8)); }
+.vv-stage .cast.lip .m-closed { animation: none; opacity: calc(1 - var(--mo, 0) * 2.4); }
+/* gebaren: af en toe een hand, niet de hele tijd zwaaien */
+.vv-stage .cast.talking.full .c-arm-r { transform-box: view-box; animation: vv-gest-r 3.4s ease-in-out infinite; }
+.vv-stage .c-arm-l { transform-box: view-box; }
+@keyframes vv-gest-r { 0%, 55%, 100% { transform: rotate(0); } 65%, 80% { transform: rotate(-22deg); } }
+.vv-slot.m-ask .cast.full .c-arm-l { animation: vv-palm 1.6s ease-in-out forwards; }
+@keyframes vv-palm { 0% { transform: rotate(0); } 30%, 80% { transform: rotate(26deg); } 100% { transform: rotate(10deg); } }
+.vv-slot.m-excl .cast.full .c-arm-r, .vv-slot.m-shock .cast.full .c-arm-r, .vv-slot.m-shock .cast.full .c-arm-l { animation: vv-up 1.2s ease-in-out forwards !important; }
+.vv-slot.m-shock .cast.full .c-arm-l { animation-name: vv-up-l !important; }
+@keyframes vv-up { 0% { transform: rotate(0); } 25%, 75% { transform: rotate(-48deg); } 100% { transform: rotate(-10deg); } }
+@keyframes vv-up-l { 0% { transform: rotate(0); } 25%, 75% { transform: rotate(48deg); } 100% { transform: rotate(10deg); } }
+/* reacties op de zin (spreker m-…, luisteraars r-…) */
+.vv-slot.m-excl { animation: vv-hop .55s ease-out; }
+.vv-slot.m-ask { animation: vv-tilt 2.4s ease-in-out forwards; }
+.vv-slot.m-think { animation: vv-think 2.6s ease-in-out forwards; }
+.vv-slot.m-laugh, .vv-slot.r-laugh { animation: vv-laugh .2s ease-in-out 8 alternate; }
+.vv-slot.r-laugh { animation-delay: .35s; }
+.vv-slot.m-shock { animation: vv-shock .7s ease-out; }
+.vv-slot.r-shock { animation: vv-shock .7s ease-out .3s; }
+@keyframes vv-hop { 0%, 100% { transform: translateY(0) scale(1); } 15% { transform: translateY(0) scale(1.04, .94); } 45% { transform: translateY(-9%) scale(.97, 1.04); } 75% { transform: translateY(0) scale(1.03, .97); } }
+@keyframes vv-tilt { 0% { transform: rotate(0); } 25%, 85% { transform: rotate(4deg); } 100% { transform: rotate(2deg); } }
+@keyframes vv-think { 0% { transform: rotate(0); } 30%, 100% { transform: rotate(-3.5deg) translateY(1%); } }
+@keyframes vv-laugh { from { transform: rotate(-2.5deg) translateY(0); } to { transform: rotate(2.5deg) translateY(-2.5%); } }
+@keyframes vv-shock { 0% { transform: none; } 20% { transform: translateY(-11%) scale(1.06, .95); } 40% { transform: translateX(-3%) rotate(-3deg); } 60% { transform: translateX(3%) rotate(3deg); } 80% { transform: translateX(-1.5%); } 100% { transform: none; } }
+/* afscheid aan het eind */
+.vv-slot.bye .cast.full .c-arm-r { transform-box: view-box; animation: vv-wave .5s ease-in-out infinite alternate; }
+@keyframes vv-wave { from { transform: rotate(-30deg); } to { transform: rotate(-60deg); } }
+/* tekstloos wolkje boven wie praat (geen ondertitels) */
+.vv-bubble { position: absolute; left: 64%; top: -9%; display: flex; gap: 3px; padding: 5px 7px; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.18); opacity: 0; transform: scale(.6); transition: opacity .2s, transform .2s; z-index: 2; }
+.vv-bubble::after { content: ''; position: absolute; left: 6px; bottom: -4px; width: 8px; height: 8px; background: #fff; transform: rotate(45deg); }
+.vv-bubble i { width: 5px; height: 5px; border-radius: 50%; background: #9aa0a8; animation: vv-dot 1s infinite ease-in-out; }
+.vv-bubble i:nth-child(2) { animation-delay: .15s; } .vv-bubble i:nth-child(3) { animation-delay: .3s; }
+@keyframes vv-dot { 0%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-3px); opacity: 1; } }
+.vv-slot.speaking .vv-bubble { opacity: 1; transform: scale(1); }
+.vv-slot[data-side="r"] .vv-bubble { left: auto; right: 64%; } .vv-slot[data-side="r"] .vv-bubble::after { left: auto; right: 6px; }
+/* verteller: rustige rand, alsof je een prentenboek leest */
+.vv-vignet { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 70px 10px rgba(60, 30, 10, .35); opacity: 0; transition: opacity .6s; }
+.vv-stage.nar-on .vv-vignet { opacity: 1; }
+/* titel- en eindscherm */
+.vv-card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; text-align: center; padding: 1rem; cursor: pointer;
+  background: radial-gradient(ellipse at center, rgba(20, 12, 8, .35), rgba(20, 12, 8, .65)); color: #fff; transition: opacity .5s; z-index: 3; }
+.vv-card-play { width: clamp(46px, 11vw, 72px); height: clamp(46px, 11vw, 72px); border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.92); color: var(--accent); font-size: clamp(1.1rem, 3.5vw, 1.8rem); padding-left: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.3); margin-bottom: .3rem; }
+.vv-card.gone { opacity: 0; pointer-events: none; }
+.vv-card[hidden] { display: none; }
+.vv-card-t { font-family: var(--serif); font-size: clamp(1.3rem, 5vw, 2.4rem); line-height: 1.15; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.vv-card-p { font-size: clamp(.85rem, 2.4vw, 1.05rem); opacity: .92; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.vv-fin { animation: vv-fade .8s ease-out; }
+.vv-fin .vv-card-t { font-size: clamp(1.6rem, 7vw, 3rem); }
+@keyframes vv-fade { from { opacity: 0; } to { opacity: 1; } }
+/* levende achtergrond */
+.amb-drift { animation: vv-drift 70s linear infinite; }
+@keyframes vv-drift { from { transform: translateX(-70px); } to { transform: translateX(340px); } }
+.amb-fly { animation: vv-fly 24s linear infinite; }
+@keyframes vv-fly { 0% { transform: translate(-40px, 10px); } 50% { transform: translate(140px, -4px); } 100% { transform: translate(360px, 6px); } }
+.amb-flap { animation: vv-flap .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes vv-flap { to { transform: scaleY(.3); } }
+.amb-steam { opacity: 0; animation: vv-steam 2.7s ease-out infinite; }
+@keyframes vv-steam { 0% { opacity: 0; transform: translateY(4px); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-10px); } }
+.amb-ray { opacity: .18; animation: vv-ray 7s ease-in-out infinite alternate; }
+@keyframes vv-ray { to { opacity: .32; } }
+.amb-glow { animation: vv-ray 4s ease-in-out infinite alternate; }
+.amb-sway { animation: vv-sway 4s ease-in-out infinite alternate; }
+@keyframes vv-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.amb-wave { animation: vv-wave-move 6s linear infinite; }
+@keyframes vv-wave-move { to { transform: translateX(40px); } }
+.amb-sail { animation: vv-sail 90s linear infinite; }
+@keyframes vv-sail { from { transform: translateX(-30px); } to { transform: translateX(340px); } }
+.amb-bob { animation: vv-bob 3s ease-in-out infinite; }
+@keyframes vv-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(2px) rotate(-2deg); } }
+.amb-spark { animation: vv-spark 2.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes vv-spark { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.2); } }
+.amb-leaf { animation: vv-leaf 7s linear infinite; }
+@keyframes vv-leaf { 0% { transform: translate(var(--x), 60px) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(calc(var(--x) + 50px), 135px) rotate(320deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .vv-layer, .vv-slot { transition: none; }
+  .vv-stage *, .vv-slot { animation: none !important; }
+  .vv-stage .cast.talking .m-open { opacity: 1; } .vv-stage .cast.talking .m-closed { opacity: 0; }
+}
+.vv-nar { position: absolute; left: 12px; top: 10px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; z-index: 2;
   background: rgba(255,255,255,.85); box-shadow: 0 2px 8px rgba(0,0,0,.15); opacity: 0; transition: opacity .2s; }
 .vv-nar.on { opacity: 1; animation: cast-bob .5s infinite ease-in-out; }
 .vv-bar { display: flex; gap: 3px; max-width: 760px; margin: 4px 0 10px; }
