@@ -1162,6 +1162,9 @@
       btns.append(ckBtn);
     }
     btns.append(modelBtn);
+    // iPad: cursor meteen in het schrijfveld. show() roept focusField aan binnen de tik op «Verder»; de timer is reserve.
+    ctx.focusField = () => ta.focus({ preventScroll: true });
+    setTimeout(() => { if (ta.isConnected && !ta.value && document.activeElement !== ta && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) ctx.focusField(); }, 80);
     return h('div', { class: 'write' }, h('div', { class: 'eyebrow' }, '✍️ ' + T('write')), h('p', { class: 'task' }, it.task.nl), ta, accentBar(ta), btns, out,
       S.AI.enabled() ? null : h('p', { class: 'muted small' }, '💡 Met de zelfcontrole zie je of je tekst lang genoeg is, of je woorden uit de unit gebruikt en of de leestekens en accenten kloppen. Met een AI-sleutel krijg je ook persoonlijke correcties.'));
   };
