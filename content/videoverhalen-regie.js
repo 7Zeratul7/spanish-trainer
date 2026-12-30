@@ -71,8 +71,8 @@
         10: 'vendedora think ⛰️ | vendedora point mateo',
         11: 'mateo nod | mateo think 🧥',
         12: 'sofia shiver',
-        13: 'vendedora hold 🧣 | vendedora give sofia',
-        14: 'sofia wear 🧣 neck | sofia dance'
+        13: 'vendedora hold ruana | vendedora give sofia',
+        14: 'sofia drop + sofia wear ruana body | sofia dance'
       },
       uyuni: {
         0: '* fx night + camila walk',
@@ -393,7 +393,7 @@
         11: 'mateo emote 😅 | mateo think 🏠☂️',
         12: 'sofia emote 😂',
         13: 'mateo shake | mateo shiver',
-        14: 'sofia hold ☂️ | mateo emote 🥰'
+        14: 'sofia emote 😂 | sofia near mateo + sofia hold ☂️ | mateo emote 🥰'
       },
       sorpresa: {
         start: 'andres out',
