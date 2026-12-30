@@ -1,6 +1,6 @@
 """Mondbewegingen voor de videoverhalen: per opname hoe luid elk stukje van 40 ms is (0 = stil … 9 = luid).
 De app (js/verhaal.js) opent de mond van het personage precies zo ver als het geluid op dat moment, in plaats van
-steeds hetzelfde klapperen. Gebruik (na tools/tts-make.py):
+steeds hetzelfde klapperen. Draait vanzelf in de workflow «Stemmen maken» (na tools/tts-make.py). Met de hand:
     node tools/tts-texts.js > texts.json && python tools/mond-make.py texts.json
 Schrijft content/mond-vv.js (S.MOND[sleutel] = '0012578…'). Alleen opnames uit de naamruimte 'vv'."""
 import json, os, subprocess, sys

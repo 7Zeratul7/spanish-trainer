@@ -2409,7 +2409,7 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   { const sh = V.shots(V.get('gato-perro', 'es')); ok(sh.some(x => x.k === 'close') && sh.some(x => x.cut) && sh[1].k === 'two', 'verhaal: close-ups, knippen en eerst iedereen in beeld'); }
   // mond op het geluid: content/mond-vv.js heeft voor elke opname van de verhalen gegevens (tools/mond-make.py)
   { const mc = vm.createContext({}); mc.window = mc; vm.runInContext(fs.readFileSync(path.join(root, 'content/mond-vv.js'), 'utf8'), mc);
-    const M = mc.SPT.MOND, miss = [...keys].filter(k => !(k in M));
+    const M = mc.SPT.MOND, miss = [...keys].filter(k => !(k in M) && fs.existsSync(path.join(root, 'audio', k + '.mp3'))); // nieuwe verhalen: de workflow Stemmen maken maakt opname én mond
     ok(!miss.length, 'verhaal: mondbewegingen voor elke opname (ontbreekt: ' + miss.slice(0, 3).join(', ') + ' → python tools/mond-make.py)');
     ok(Object.values(M).every(x => /^[0-9]*$/.test(x)) && sw.includes("'content/mond-vv.js'"), 'verhaal: mondgegevens geldig en offline beschikbaar'); }
 }
