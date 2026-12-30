@@ -1,8 +1,8 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-29T18:39:06.831Z",
-  "app": "1.147.0",
+  "bijgewerkt": "2026-12-30T00:07:38.409Z",
+  "app": "1.148.0",
   "ik": [
     {
       "cursus": "es-nl",
@@ -14,7 +14,7 @@
           "label": "tener que / hay que / deber",
           "pct": 0,
           "n": 3,
-          "fouten30": 3
+          "fouten30": 2
         },
         {
           "tag": "reflexive",
@@ -52,13 +52,6 @@
           "fouten30": 11
         },
         {
-          "tag": "time",
-          "label": "klokkijken",
-          "pct": 65,
-          "n": 72,
-          "fouten30": 8
-        },
-        {
           "tag": "conj",
           "label": "vervoegen",
           "pct": 75,
@@ -73,11 +66,11 @@
           "fouten30": 1
         },
         {
-          "tag": "numbers",
-          "label": "getallen",
-          "pct": 62,
-          "n": 42,
-          "fouten30": 4
+          "tag": "time",
+          "label": "klokkijken",
+          "pct": 65,
+          "n": 72,
+          "fouten30": 6
         },
         {
           "tag": "contractions",
@@ -87,11 +80,18 @@
           "fouten30": 2
         },
         {
+          "tag": "numbers",
+          "label": "getallen",
+          "pct": 62,
+          "n": 42,
+          "fouten30": 3
+        },
+        {
           "tag": "gender",
           "label": "mannelijk/vrouwelijk",
           "pct": 68,
           "n": 50,
-          "fouten30": 4
+          "fouten30": 3
         }
       ],
       "kaarten": [
@@ -158,19 +158,19 @@
       ],
       "videos": {
         "gezien": 4,
-        "totaal": 61,
+        "totaal": 65,
         "perNiveau": [
           {
             "niveau": "A1",
             "gezien": 4,
-            "totaal": 27,
+            "totaal": 31,
             "youtube": 0,
             "verhalen": 4
           },
           {
             "niveau": "A2",
             "gezien": 0,
-            "totaal": 24,
+            "totaal": 27,
             "youtube": 0,
             "verhalen": 0
           },
