@@ -94,20 +94,93 @@
   /* ---------- tekenen op het toneel ---------- */
   // plekken op het lichaam (fractie van de figuur, viewBox 120×182): hand, mond, ogen, hals, hoofd, borst
   const SPOT = { hand: [80, 70], mouth: [52, 46], chest: [60, 58], neck: [50, 52], head: [50, 4], face: [50, 35], body: [50, 62], above: [50, -12] };
+  // het voorwerp in de hand van de tekening (alle armstanden), zie .c-prop in cast.js
+  const props = (sl, t) => sl.querySelectorAll('.c-prop').forEach(e => {
+    const art = t && HOLD_SVG[t], old = e.previousElementSibling && e.previousElementSibling.classList.contains('c-prop-art') ? e.previousElementSibling : null;
+    e.textContent = art ? '' : (t || '');
+    if (old) old.remove();
+    if (art) { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'c-prop-art'); g.setAttribute("transform", `translate(${e.getAttribute("x")} ${e.getAttribute("y")}) scale(1.6)`); g.innerHTML = art; e.parentNode.insertBefore(g, e); }
+  });
+  // kleding getekend in de stijl van de personages, vast aan het lichaam (viewBox 120×182 van de hele figuur)
+  const WEAR_SVG = {
+    'sueter-naranja': 'body:<path d="SIL" fill="#f28c1b" stroke="#a85a0c" stroke-width="2" stroke-linejoin="round"/><path d="M40 96Q60 106 80 96" fill="none" stroke="#a85a0c" stroke-width="4" stroke-linecap="round"/><path d="M24 140h72" stroke="#a85a0c" stroke-width="3" stroke-dasharray="4 3"/><text x="60" y="124" font-size="20" text-anchor="middle" dominant-baseline="central">🦃</text>',
+    'sin-lentes': 'face:',
+    'camisa-blanca': 'body:<path d="SIL" fill="#fbfbf8" stroke="#9aa0aa" stroke-width="2" stroke-linejoin="round"/><path d="M46 92 60 104 74 92 70 90 60 99 50 90Z" fill="#fbfbf8" stroke="#9aa0aa" stroke-width="1.3" stroke-linejoin="round"/><path d="M60 104V146" stroke="#9aa0aa" stroke-width="1" opacity=".6"/><circle cx="60" cy="114" r="1.4" fill="#9aa0aa"/><circle cx="60" cy="126" r="1.4" fill="#9aa0aa"/><circle cx="60" cy="138" r="1.4" fill="#9aa0aa"/>',
+    'camisa-roja': 'body:<path d="SIL" fill="#e0403a" stroke="#8e2420" stroke-width="2" stroke-linejoin="round"/><path d="M46 92 60 104 74 92 70 90 60 99 50 90Z" fill="#e0403a" stroke="#8e2420" stroke-width="1.3" stroke-linejoin="round"/><path d="M60 104V146" stroke="#8e2420" stroke-width="1" opacity=".6"/><circle cx="60" cy="114" r="1.4" fill="#8e2420"/><circle cx="60" cy="126" r="1.4" fill="#8e2420"/><circle cx="60" cy="138" r="1.4" fill="#8e2420"/>',
+    'camisa-amarilla': 'body:<path d="SIL" fill="#f6cf3a" stroke="#a8841a" stroke-width="2" stroke-linejoin="round"/><path d="M46 92 60 104 74 92 70 90 60 99 50 90Z" fill="#f6cf3a" stroke="#a8841a" stroke-width="1.3" stroke-linejoin="round"/><path d="M60 104V146" stroke="#a8841a" stroke-width="1" opacity=".6"/><circle cx="60" cy="114" r="1.4" fill="#a8841a"/><circle cx="60" cy="126" r="1.4" fill="#a8841a"/><circle cx="60" cy="138" r="1.4" fill="#a8841a"/>',
+    '👔': 'neck:<path d="M47 91 60 99 55 108Z M73 91 60 99 65 108Z" fill="#fff" stroke="#9aa3b5" stroke-width=".9" stroke-linejoin="round"/><path d="M56.5 97.5h7l-1.3 5h-4.4Z" fill="#2f5fb8" stroke="#1d3a72" stroke-width=".9" stroke-linejoin="round"/><path d="M57.8 102.5h4.4l3.4 19-5.6 6-5.6-6Z" fill="#2f5fb8" stroke="#1d3a72" stroke-width=".9" stroke-linejoin="round"/><path d="M58 107l5 3M57 113l7 4M56 119l8 4" stroke="#f2c14e" stroke-width="1.3" opacity=".8"/>',
+    '🧣': 'neck:<path d="M35 92Q60 104 85 92L87 100Q60 113 33 100Z" fill="#d64541" stroke="#8e2b28" stroke-width="1" stroke-linejoin="round"/><path d="M65 101 73 126 66 128 59 103Z" fill="#d64541" stroke="#8e2b28" stroke-width="1" stroke-linejoin="round"/><path d="M42 97 44 104M52 100v6M62 101v6M72 99l-1 6M80 96l-2 6M63 110l6-2M65 117l6-2" stroke="#f6e3b4" stroke-width="1.6" stroke-linecap="round"/><path d="M64 126l1 4M68 125l1.5 4M71 124l2 3.5" stroke="#8e2b28" stroke-width="1.2" stroke-linecap="round"/>',
+    '🧥': 'body:<path d="M22 112Q26 98 48 93L58 152H22Z" fill="#8a5a3b" stroke="#5a3a26" stroke-width="1.4" stroke-linejoin="round"/><path d="M98 112Q94 98 72 93L62 152H98Z" fill="#8a5a3b" stroke="#5a3a26" stroke-width="1.4" stroke-linejoin="round"/><path d="M48 93 54 112 44 106Z M72 93 66 112 76 106Z" fill="#6e4630" stroke="#5a3a26" stroke-width="1" stroke-linejoin="round"/><circle cx="55" cy="124" r="1.6" fill="#3a2418"/><circle cx="56" cy="136" r="1.6" fill="#3a2418"/><path d="M28 130h12M80 130h12" stroke="#5a3a26" stroke-width="1.4" stroke-linecap="round"/>',
+    '🧶': 'body:<path d="SIL" fill="#c94f4f" stroke="#8a3030" stroke-width="2" stroke-linejoin="round"/><path d="M26 112l6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 M24 130l6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5" fill="none" stroke="#f3d9a4" stroke-width="2.2" stroke-linejoin="round"/><path d="M40 96Q60 106 80 96" fill="none" stroke="#8a3030" stroke-width="4" stroke-linecap="round"/>',
+    '🕶️': 'face:<path d="M31 60Q42 56 53 60L51 70Q42 75 34 70Z M89 60Q78 56 67 60L69 70Q78 75 86 70Z" fill="#1f2230" stroke="#0b0c12" stroke-width="1.2" stroke-linejoin="round"/><path d="M53 61Q60 58 67 61" fill="none" stroke="#0b0c12" stroke-width="2"/><path d="M35 62l6-2M71 62l6-2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>',
+    '🎩': 'head:<path d="M44 HAT-22 Q60 HAT-25 76 HAT-22 L74 HAT+5 H46Z" fill="#26232b" stroke="#0e0d10" stroke-width="1.2" stroke-linejoin="round"/><path d="M46 HAT-1 H74 V HAT+4 H46Z" fill="#b8333a"/><ellipse cx="60" cy="HAT+6" rx="28" ry="5.5" fill="#26232b" stroke="#0e0d10" stroke-width="1.2"/><path d="M49 HAT-19 V HAT-4" stroke="#fff" stroke-width="2" opacity=".18" stroke-linecap="round"/>',
+    '🧢': 'head:<path d="M32 HAT+12 Q32 HAT-16 60 HAT-16 Q88 HAT-16 88 HAT+12Z" fill="#2e6fd8" stroke="#1a3f7d" stroke-width="1.2" stroke-linejoin="round"/><path d="M80 HAT+9 Q98 HAT+7 104 HAT+13 Q94 HAT+16 80 HAT+14Z" fill="#2459b0" stroke="#1a3f7d" stroke-width="1.2" stroke-linejoin="round"/><circle cx="60" cy="HAT-16" r="2.4" fill="#2459b0"/><path d="M60 HAT-14 V HAT+11" stroke="#1a3f7d" stroke-width=".9" opacity=".6"/><path d="M38 HAT+4 Q42 HAT-10 54 HAT-12" fill="none" stroke="#fff" stroke-width="2" opacity=".25" stroke-linecap="round"/>'
+  };
+  // grote getekende dingen in het decor (achter de personages)
+  const BIG = {
+    'gato-blanco': '<svg viewBox="0 0 60 60"><path d="M44 50Q58 44 52 30" fill="none" stroke="#c8ccd6" stroke-width="5" stroke-linecap="round"/><ellipse cx="30" cy="44" rx="16" ry="14" fill="#fff" stroke="#9aa0aa" stroke-width="2"/><circle cx="30" cy="22" r="13" fill="#fff" stroke="#9aa0aa" stroke-width="2"/><path d="M19 15 18 3 27 11M41 15 42 3 33 11" fill="#fff" stroke="#9aa0aa" stroke-width="2" stroke-linejoin="round"/><circle cx="25" cy="21" r="2" fill="#3a3a44"/><circle cx="35" cy="21" r="2" fill="#3a3a44"/><path d="M28 26h4l-2 2Z" fill="#e88a9a"/><path d="M14 25h8M14 28h8M38 25h8M38 28h8" stroke="#9aa0aa" stroke-width="1"/></svg>',
+    'cama-perro': '<svg viewBox="0 0 100 40"><ellipse cx="50" cy="26" rx="48" ry="13" fill="#c0392b" stroke="#7d241b" stroke-width="2"/><ellipse cx="50" cy="24" rx="36" ry="8" fill="#f3d9a4"/><path d="M8 22Q50 6 92 22" fill="none" stroke="#e0605a" stroke-width="3" opacity=".7"/></svg>',
+    'casa-azul': '<svg viewBox="0 0 100 92"><path d="M4 40 50 6 96 40Z" fill="#b8402e" stroke="#7a2a1e" stroke-width="2" stroke-linejoin="round"/><rect x="12" y="38" width="76" height="52" fill="#1f5fd0" stroke="#163f8a" stroke-width="2"/><rect x="42" y="58" width="16" height="32" rx="2" fill="#7a4a2a"/><rect x="20" y="50" width="14" height="14" fill="#cfe8ff" stroke="#fff" stroke-width="2"/><rect x="66" y="50" width="14" height="14" fill="#cfe8ff" stroke="#fff" stroke-width="2"/><path d="M12 86H88" stroke="#163f8a" stroke-width="3"/><circle cx="20" cy="88" r="5" fill="#3a9d5d"/><circle cx="82" cy="88" r="5" fill="#3a9d5d"/></svg>'
+  };
+  // eten, drinken en kleine dingen staan op een tafeltje of nachtkastje, niet los op de vloer
+  const ON_TABLE = ['☕', '🍲', '🌮', '🎂', '🥥', '🍅', '⏰', '🔮', '🥧', '🍰'];
+  // dingen in de hand die een kleur moeten hebben (een emoji kan dat niet): getekend rond (0,0), ongeveer 22 breed
+  const HOLD_SVG = {};
+  HOLD_SVG['sueter-naranja'] = `<path d="M-6 -10 0 -7 6 -10 13 -5 10 1 7 -1 7 11 -7 11 -7 -1 -10 1 -13 -5Z" fill="#f28c1b" stroke="#a85a0c" stroke-width="1.2" stroke-linejoin="round"/><text y="2" font-size="9" text-anchor="middle" dominant-baseline="central">🦃</text>`;
+  [['rucksack-schwarz', '#2a2a30', '#0e0e12', ''], ['rucksack-blau', '#2f5fc8', '#1d3a80', '⭐']].forEach(([k, c, d, star]) => {
+    HOLD_SVG[k] = `<path d="M-5 -11Q0 -16 5 -11" fill="none" stroke="${d}" stroke-width="2"/><rect x="-10" y="-11" width="20" height="23" rx="6" fill="${c}" stroke="${d}" stroke-width="1.3"/><rect x="-7" y="2" width="14" height="8" rx="2.5" fill="${c}" stroke="${d}" stroke-width="1.1"/>${star ? '<text y="-4" font-size="8" text-anchor="middle" dominant-baseline="central">⭐</text>' : ''}`;
+  });
+  [['camisa-blanca', '#fbfbf8', '#9aa0aa'], ['camisa-roja', '#e0403a', '#8e2420'], ['camisa-amarilla', '#f6cf3a', '#a8841a']].forEach(([k, c, d]) => {
+    HOLD_SVG[k] = `<path d="M-6 -10 0 -7 6 -10 13 -5 10 1 7 -1 7 11 -7 11 -7 -1 -10 1 -13 -5Z" fill="${c}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3 -9 0 -5 3 -9" fill="none" stroke="${d}" stroke-width="1"/><circle cy="0" r=".9" fill="${d}"/><circle cy="5" r=".9" fill="${d}"/>`;
+  });
+  const NS = 'http://www.w3.org/2000/svg';
+  function dress(sl, wear) {
+    const svg = sl.querySelector('svg.cast-svg.cast-full'); if (!svg) return;
+    let mid = svg.querySelector('.rg-wear-mid'), top = svg.querySelector('.rg-wear-top');
+    if (!mid) {
+      mid = document.createElementNS(NS, 'g'); mid.setAttribute('class', 'rg-wear-mid');
+      top = document.createElementNS(NS, 'g'); top.setAttribute('class', 'rg-wear-top');
+      const hi = [...svg.querySelectorAll('g[clip-path]')].find(g => /-hi\)/.test(g.getAttribute('clip-path')));
+      if (hi) svg.insertBefore(mid, hi); else svg.append(mid);
+      svg.append(top);
+    }
+    const sil = (svg.querySelector('clipPath[id$="-lo"] path') || {}).getAttribute ? svg.querySelector('clipPath[id$="-lo"] path').getAttribute('d') : '';
+    const hat = +(sl.dataset.hat || headTop(svg));
+    let m = '', t = '';
+    const ORDER = ['body', 'neck', 'face', 'head'];
+    Object.entries(wear || {}).sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0])).forEach(([spot, em]) => {
+      const d = WEAR_SVG[em];
+      let art = d ? d.slice(d.indexOf(':') + 1) : `<text x="60" y="${{ head: hat, neck: 100, body: 125, face: 64 }[spot]}" font-size="${spot === 'neck' ? 16 : 24}" text-anchor="middle" dominant-baseline="central">${em}</text>`;
+      art = art.replace(/SIL/g, sil).replace(/HAT([+-]\d+)?/g, (x, o) => String(+(hat + (+o || 0)).toFixed(1)));
+      if (spot === 'head' || spot === 'face') t += art; else m += art;
+    });
+    svg.classList.toggle('rg-hatoff', !!(wear && wear.head));
+    svg.classList.toggle('rg-noglasses', !!(wear && wear.face === 'sin-lentes')); // «no tengo mis lentes»
+    if (mid._w !== m) { mid.innerHTML = m; mid._w = m; }
+    if (top._w !== t) { top.innerHTML = t; top._w = t; }
+  }
+  // bovenkant van het hoofd (zonder oren): hier komt de rand van een hoed
+  function headTop(svg) {
+    const id = (svg.closest('.cast') || {}).className || '';
+    const m = /cast-([\w-]+)/.exec(id); const k = m && HEAD_TOP[m[1]];
+    return k || 30;
+  }
+  const HEAD_TOP = {};
   const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   function setup(sg) {
     Object.entries(sg.slots).forEach(([id, sl]) => {
       const lay = h('div', 'rg-lay');
-      lay.innerHTML = '<div class="rg-bed"><i class="rg-head"></i><i class="rg-cover"></i></div><div class="rg-shower"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+      lay.innerHTML = '<div class="rg-bed"><i class="rg-head"></i><i class="rg-cover"></i></div><div class="rg-shower"><svg viewBox="0 0 100 120" preserveAspectRatio="none"><path d="M50 -20V6" stroke="#8a929c" stroke-width="3.5" stroke-linecap="round"/><path d="M34 14Q50 2 66 14Z" fill="#b9c1ca" stroke="#6e7782" stroke-width="1.4" stroke-linejoin="round"/><g class="rg-water" stroke="#7ec8f5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="7 9" fill="none" opacity=".9"><path d="M38 16 L28 112" style="animation-delay:-0s"/><path d="M43 16 L38 112" style="animation-delay:-0.15s"/><path d="M48 16 L46 112" style="animation-delay:-0.3s"/><path d="M52 16 L54 112" style="animation-delay:-0.05s"/><path d="M57 16 L62 112" style="animation-delay:-0.22s"/><path d="M62 16 L72 112" style="animation-delay:-0.38s"/><path d="M45 16 L37 112" style="animation-delay:-0.45s"/><path d="M55 16 L63 112" style="animation-delay:-0.1s"/><path d="M50 16 L50 112" style="animation-delay:-0.33s"/></g><g fill="#bfe6ff" opacity=".85"><ellipse cx="30" cy="113" rx="5" ry="2"/><ellipse cx="50" cy="115" rx="7" ry="2.4"/><ellipse cx="70" cy="113" rx="5" ry="2"/></g></svg></div>';
       const hand = h('span', 'rg-prop rg-hand'), fx = h('div', 'rg-fxs');
       const wear = {}; WEAR.forEach(k => { wear[k] = h('span', 'rg-prop rg-wear rg-w-' + k); lay.append(wear[k]); });
       lay.append(hand, fx); sl.append(lay);
       sl._rg = { lay, hand, fx, wear, bed: lay.querySelector('.rg-bed'), shower: lay.querySelector('.rg-shower') };
     });
     const extras = h('div', 'rg-extras'); sg.castL.append(extras);
+    const back = h('div', 'rg-extras rg-back'); sg.castL.insertBefore(back, sg.castL.firstChild); // grote dingen áchter de personages
     const sky = h('div', 'rg-sky'); sky.innerHTML = '<div class="rg-rain"></div><div class="rg-snow"></div><div class="rg-sun"></div><div class="rg-wind"><i></i><i></i><i></i></div>';
     sg.el.insertBefore(sky, sg.el.querySelector('.vv-vignet'));
-    sg.rg = { extras, sky, items: {}, bg: sg.bg0 };
+    sg.rg = { extras, back, sky, items: {}, bg: sg.bg0 };
   }
   /** Teken toestand s meteen (zonder animatie): na spoelen of aan het begin. */
   function render(sg, s, v, bgSvg) {
@@ -116,10 +189,14 @@
     sg.rg.bg = s.bg;
     const fxAll = ['night', 'dawn', 'dark', 'rain', 'sun', 'snow', 'wind', 'storm', 'hot', 'cold'];
     fxAll.forEach(f => sg.el.classList.toggle('fx-' + f, s.fx.includes(f)));
+    sg.el.classList.toggle('rg-indoor', ['casa', 'cafe', 'oficina'].includes(s.bg)); // binnen brandt 's avonds het licht
+    sg.el.classList.toggle('rg-sleepy', Object.values(s.who).some(p => p.sleep && !p.out)); // tenzij iedereen slaapt
     Object.entries(s.who).forEach(([id, p]) => {
       const sl = sg.slots[id]; if (!sl || !sl._rg) return;
       const r = sl._rg;
       r.hand.textContent = p.hold || ''; r.hand.classList.toggle('on', !!p.hold);
+      const umb = ['☂️', '☂', '🌂'].includes(p.hold); sl.classList.toggle('rg-umb', umb); // paraplu: getekend, boven het hoofd
+      props(sl, umb ? '' : p.hold); dress(sl, p.wear);
       WEAR.forEach(k => { r.wear[k].textContent = p.wear[k] || ''; r.wear[k].classList.toggle('on', !!p.wear[k]); });
       sl.classList.toggle('rg-sleep', p.sleep);
       sl.classList.toggle('rg-out', p.out);
@@ -128,7 +205,13 @@
     const want = new Set(Object.keys(s.extras));
     Object.keys(sg.rg.items).forEach(k => { if (!want.has(k)) { sg.rg.items[k].remove(); delete sg.rg.items[k]; } });
     Object.entries(s.extras).forEach(([k, e]) => {
-      let el = sg.rg.items[k]; if (!el) { el = h('span', 'rg-extra', k); sg.rg.items[k] = el; sg.rg.extras.append(el); }
+      let el = sg.rg.items[k];
+      if (!el && k[0] === '@' && S.Cast) { // iemand die niet praat (bv. «@nico:camisa-amarilla»): een figuur van de cast, eventueel met kleding
+        const [id, w] = k.slice(1).split(':'); el = h('span', 'rg-extra rg-person'); el.append(S.Cast.avatar(id, 120, 'vv-actor', { full: true }));
+        sg.rg.items[k] = el; sg.rg.extras.append(el); if (w) dress(el, { body: w });
+      }
+      if (!el && BIG[k]) { el = h('span', 'rg-extra rg-big'); el.innerHTML = BIG[k]; sg.rg.items[k] = el; sg.rg.back.append(el); }
+      if (!el) { el = h('span', 'rg-extra' + (ON_TABLE.includes(k) ? ' rg-table' : ''), k); sg.rg.items[k] = el; sg.rg.extras.append(el); }
       el.style.left = e.x + '%'; el.style.top = e.y + '%'; el.style.fontSize = 'calc(' + (e.s || 1) + ' * var(--rg-size))';
     });
   }
@@ -142,6 +225,8 @@
   function play(sg, s, st, ms, v, bgSvg) {
     const sl = sg.slots[st.who], a = st.args, r = sl && sl._rg;
     const tmp = (cls, el = sl, t = ms) => { el.classList.add(cls); setTimeout(() => el.classList.remove(cls), Math.max(500, t)); };
+    // tijdelijk iets in de hand (tandenborstel, kopje als er niets vastgehouden wordt); daarna weer wat de toestand zegt
+    const tprop = (t, d = ms) => { props(sl, t); setTimeout(() => { const p = s.who[st.who]; props(sl, p && p.hold); }, Math.max(1200, d)); };
     if (st.who === '*') {
       if (st.verb === 'enter') { step(s, st); render(sg, s, v, bgSvg); const el = sg.rg.items[a[0]]; if (el) { el.classList.add('rg-enter'); setTimeout(() => el.classList.remove('rg-enter'), 1400); } return s; }
       if (st.verb === 'leave') { const el = sg.rg.items[a[0]]; if (el) { el.classList.add('rg-leave'); setTimeout(() => { step(s, st); render(sg, s, v, bgSvg); }, 1100); } else step(s, st); return s; }
@@ -157,7 +242,7 @@
       case 'give': {
         const to = sg.slots[a[0]]; const item = s.who[st.who].hold;
         if (to && item) {
-          const fly = h('span', 'rg-fly', item), box = el => { const b = el._rg.hand, sl2 = el; return [sg.row.offsetLeft + sl2.offsetLeft + b.offsetLeft, sg.row.offsetTop + sl2.offsetTop + b.offsetTop]; };
+          const fly = h('span', 'rg-fly', HOLD_SVG[item] ? '' : item); if (HOLD_SVG[item]) fly.innerHTML = '<svg viewBox="-16 -16 32 32" width="1.2em" height="1.2em">' + HOLD_SVG[item] + '</svg>'; const box = el => { const b = el._rg.hand, sl2 = el; return [sg.row.offsetLeft + sl2.offsetLeft + b.offsetLeft, sg.row.offsetTop + sl2.offsetTop + b.offsetTop]; };
           const [x0, y0] = box(sl), [x1, y1] = box(to);
           fly.style.left = x0 + 'px'; fly.style.top = y0 + 'px'; sg.castL.append(fly);
           step(s, st); s.who[a[0]].hold = null; render(sg, s, v, bgSvg);
@@ -172,12 +257,13 @@
       case 'wake': step(s, st); render(sg, s, v, bgSvg); tmp('rg-hop'); break;
       case 'out': sl.classList.add('rg-leaving'); setTimeout(() => { sl.classList.remove('rg-leaving'); step(s, st); render(sg, s, v, bgSvg); }, 900); break;
       case 'in': step(s, st); render(sg, s, v, bgSvg); tmp('walking', sl, 1300); break;
-      case 'phone': { const p = s.who[st.who], had = p.hold; if (!had) { p.hold = '📱'; render(sg, s, v, bgSvg); } tmp('rg-phone'); if (!had) setTimeout(() => { if (p.hold === '📱') { p.hold = null; render(sg, s, v, bgSvg); } }, Math.max(1200, ms)); break; }
+      case 'phone': tprop('📱', Math.max(1200, ms)); tmp('rg-phone', sl, Math.max(1200, ms)); break;
       case 'drink': case 'eat': case 'read': case 'write': case 'cook': {
         if (a[0]) { step(s, st); render(sg, s, v, bgSvg); }
-        tmp('rg-' + st.verb); if (st.verb === 'eat') setTimeout(() => float(sl, '😋', ''), ms * .6); break;
+        else if (!s.who[st.who].hold) tprop({ drink: '🥤', eat: '🥄', read: '📖', write: '✏️', cook: '🥄' }[st.verb], Math.max(1200, ms));
+        tmp('rg-' + st.verb, sl, Math.max(1200, ms)); if (st.verb === 'eat') setTimeout(() => float(sl, '😋', ''), ms * .6); break;
       }
-      case 'brush': { const e = float(sl, a[0] || '🪥', 'rg-brushing', Math.max(1200, ms)); e.style.animationDuration = '.25s'; float(sl, '🫧', 'bubbles', Math.max(1200, ms)); break; }
+      case 'brush': tprop(a[0] || '🪥', Math.max(1200, ms)); tmp('rg-brush', sl, Math.max(1200, ms)); float(sl, '🫧', 'bubbles', Math.max(1200, ms)); break;
       case 'shower': tmp('rg-showering'); if (sg.el.classList.contains('fx-cold') || a[0] === 'cold') { tmp('rg-shiver'); float(sl, '🥶', ''); } break;
       case 'shiver': tmp('rg-shiver'); float(sl, a[0] || '🥶', ''); break;
       case 'sweat': tmp('rg-sweat'); float(sl, a[0] || '💦', ''); break;
@@ -193,5 +279,5 @@
     return s;
   }
 
-  S.Regie = { parse, plan, check, state, step, actor, render, play, setup, FX, VERBS: [...PERSIST, ...SHORT], SCENE };
+  S.Regie = { dress, props, WEAR_SVG, parse, plan, check, state, step, actor, render, play, setup, FX, VERBS: [...PERSIST, ...SHORT], SCENE };
 })(window.SPT = window.SPT || {});

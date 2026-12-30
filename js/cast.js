@@ -314,7 +314,7 @@
   <g transform="translate(36 40)"><ellipse cx="7" cy="6" rx="4.6" ry="2.2" transform="rotate(-35 7 6)" fill="#3a9d5d"/>${flower(0, 0, '#ffffff', 3.2, '#f2b134')}</g>
   <g class="c-eyes"><path d="M35 64Q42 57.5 49 64" fill="none" stroke="#2a1a22" stroke-width="3" stroke-linecap="round"/><path d="M71 64Q78 57.5 85 64" fill="none" stroke="#2a1a22" stroke-width="3" stroke-linecap="round"/></g>
   <path d="M33 68.5Q36 70.5 39 69.5M87 68.5Q84 70.5 81 69.5M33 59 30 56.5M87 59 90 56.5" fill="none" stroke="#c0789a" stroke-width="1.2" stroke-linecap="round"/>
-  <g fill="none" stroke="#b08a3a" stroke-width="1.8"><circle cx="42" cy="66" r="10"/><circle cx="78" cy="66" r="10"/><path d="M52 65Q60 61.5 68 65"/><path d="M32 64.5 23 60M88 64.5 97 60"/></g>
+  <g class="c-glasses" fill="none" stroke="#b08a3a" stroke-width="1.8"><circle cx="42" cy="66" r="10"/><circle cx="78" cy="66" r="10"/><path d="M52 65Q60 61.5 68 65"/><path d="M32 64.5 23 60M88 64.5 97 60"/></g>
   <circle cx="42" cy="66" r="10" fill="#fff" opacity=".12"/><circle cx="78" cy="66" r="10" fill="#fff" opacity=".12"/>
   ${blush(78, 30, '#f0789f', .5)}
   ${mouth(82, { w: 7, line: '#a3415f', inside: '#8e3253' })}`;
@@ -409,7 +409,7 @@
     bun: c => `<circle cx="60" cy="24" r="9" fill="${c}"/>`
   };
   const ACC = {
-    glasses: (c = '#3b2a20') => `<g fill="none" stroke="${c}" stroke-width="2"><circle cx="42" cy="64" r="11"/><circle cx="78" cy="64" r="11"/><path d="M53 63Q60 60 67 63"/></g>`,
+    glasses: (c = '#3b2a20') => `<g class="c-glasses" fill="none" stroke="${c}" stroke-width="2"><circle cx="42" cy="64" r="11"/><circle cx="78" cy="64" r="11"/><path d="M53 63Q60 60 67 63"/></g>`,
     mustache: (c = '#3a2414') => `<path d="M60 83C54 79 44 80 40 86C46 85 52 87 60 85C68 87 74 85 80 86C76 80 66 79 60 83Z" fill="${c}"/>`,
     earrings: (c = '#f2b134') => `<circle cx="20" cy="74" r="2.6" fill="${c}"/><circle cx="100" cy="74" r="2.6" fill="${c}"/><circle cx="20" cy="79" r="3.2" fill="none" stroke="${c}" stroke-width="1.4"/><circle cx="100" cy="79" r="3.2" fill="none" stroke="${c}" stroke-width="1.4"/>`,
     camera: () => `<path d="M40 98L60 112 80 98" fill="none" stroke="#2a2a33" stroke-width="1.6"/><rect x="50" y="108" width="20" height="13" rx="3" fill="#2a2a33"/><circle cx="60" cy="114.5" r="4.4" fill="#5ec2e8" stroke="#888" stroke-width="1.2"/><rect x="64" y="109.5" width="4" height="2" rx=".8" fill="#e8344e"/>`,
@@ -432,7 +432,7 @@
   ${o.marks || ''}
   ${o.muzzle ? `<ellipse cx="60" cy="${o.my || 84}" rx="${o.mrx || 15}" ry="${o.mry || 11.5}" fill="${o.muzzle}"/>` : ''}
   ${o.cheeks ? `<ellipse cx="52.5" cy="84" rx="9.5" ry="7.4" fill="${o.cheeks}"/><ellipse cx="67.5" cy="84" rx="9.5" ry="7.4" fill="${o.cheeks}"/>` : ''}
-  ${o.hat ? o.hat : ''}
+  ${o.hat ? '<g class="c-hat">' + o.hat + '</g>' : ''}
   ${eyes(Object.assign({ dx: 18, y: 64, r: 7, col: '#24160f', iris: '#5c3a26' }, o.eyes || {}))}
   ${o.front || ''}
   ${blush(o.by || 78, o.bdx || 30, '#f0789f', .45)}
@@ -456,7 +456,7 @@
   ${o.back || ''}
   <path d="${HEAD}" fill="${u('f')}"/>
   ${shine(42, 41)}
-  ${o.marks || ''}${o.hat || ''}
+  ${o.marks || ''}${o.hat ? '<g class="c-hat">' + o.hat + '</g>' : ''}
   ${eyes(Object.assign({ dx: 18, y: 63, r: 7.2, col: '#1a1018', iris: '#40243a' }, o.eyes || {}))}
   ${blush(78, 30, '#f0789f', .4)}
   <g class="m-closed">${beak.closed}</g><g class="m-open">${beak.open}</g>
@@ -474,7 +474,7 @@
   <path d="M60 44C88 44 104 56 104 73C104 91 86 101 60 101C34 101 16 91 16 73C16 56 32 44 60 44Z" fill="${u('f')}"/>
   ${shine(36, 36, 7, 3.4, -30)}${o.marks || ''}
   <path d="M30 80C40 96 80 96 90 80C86 94 74 100 60 100C46 100 34 94 30 80Z" fill="${o.belly || '#fff3c4'}" opacity=".9"/>
-  ${o.hat || ''}
+  ${o.hat ? '<g class="c-hat">' + o.hat + '</g>' : ''}
   ${eyes({ dx: 20, y: 46, r: 9.4, col: '#1a0e08', iris: o.iris || '#a0522d', lash: !!o.lash, ring: o.ring })}
   ${blush(77, 32, '#ff6a8a', .5)}
   <g fill="${c}"><ellipse cx="56" cy="67" rx="1.3" ry=".9"/><ellipse cx="64" cy="67" rx="1.3" ry=".9"/></g>
@@ -642,7 +642,7 @@
     me({ tail: 'axo', id: 'p-ajolote', name: 'Axolotl', animal: 'ajolote azul', nl: 'blauwe axolotl', color: '#5ec2e8', trait: 'Een vriendje van Lupe, maar dan blauw.' },
       ({
         defs: fur('#e2f4fc', '#a8dcf2', '#6ab8de') + lin('o', '#f28c1b', '#d96a0a') + `<linearGradient id="ID-g" x1="0" y1="0" x2="0" y2="-33" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2a8ac0"/><stop offset="1" stop-color="#7ed0f0"/></linearGradient>`,
-        draw: u => CAST.find(c => c.id === 'abuela-lupe').draw(u).replace(/<g transform="translate\(36 40\)">.*?<\/g><\/g>|<g fill="none" stroke="#b08a3a"[^]*?<\/g>|<circle cx="(42|78)" cy="66" r="10" fill="#fff" opacity=".12"\/>|<g class="c-eyes">[^]*?<\/g>\s*<path d="M33 68.5[^"]*"[^>]*\/>/g, '') .replace('<g class="m-closed"', eyes({ dx: 18, y: 64, r: 7.4 }) + '<g class="m-closed"')
+        draw: u => CAST.find(c => c.id === 'abuela-lupe').draw(u).replace(/<g transform="translate\(36 40\)">.*?<\/g><\/g>|<g class="c-glasses" fill="none" stroke="#b08a3a"[^]*?<\/g>|<circle cx="(42|78)" cy="66" r="10" fill="#fff" opacity=".12"\/>|<g class="c-eyes">[^]*?<\/g>\s*<path d="M33 68.5[^"]*"[^>]*\/>/g, '') .replace('<g class="m-closed"', eyes({ dx: 18, y: 64, r: 7.4 }) + '<g class="m-closed"')
       }))
   ];
 
@@ -922,12 +922,24 @@
     const arm = side => {
       const sx = side < 0 ? ax : 120 - ax, hx = side < 0 ? hx0 : 120 - hx0;
       const d = `M${sx} 103Q${hx + (sx - hx) * .15} 114 ${hx} ${hy}`;
-      const hand = bird ? `<path d="M${hx - hr} ${hy - 4}Q${hx} ${hy + 16} ${hx + hr} ${hy - 4}Z" fill="${u('f')}" stroke="${ink}" stroke-width="1.1" stroke-linejoin="round"/><path d="M${hx} ${hy + 1}V${hy + 8}M${hx - hr * .45} ${hy}V${hy + 5}M${hx + hr * .45} ${hy}V${hy + 5}" stroke="${ink}" stroke-width=".9" stroke-linecap="round" opacity=".45"/>`
+      const handAt = (hx, hy) => bird ? `<path d="M${hx - hr} ${hy - 4}Q${hx} ${hy + 16} ${hx + hr} ${hy - 4}Z" fill="${u('f')}" stroke="${ink}" stroke-width="1.1" stroke-linejoin="round"/><path d="M${hx} ${hy + 1}V${hy + 8}M${hx - hr * .45} ${hy}V${hy + 5}M${hx + hr * .45} ${hy}V${hy + 5}" stroke="${ink}" stroke-width=".9" stroke-linecap="round" opacity=".45"/>`
         : `<circle cx="${hx}" cy="${+(hy + 6.5).toFixed(1)}" r="${hr}" fill="${u('f')}" stroke="${ink}" stroke-width="1.1"/><ellipse cx="${hx - side * hr * .3}" cy="${hy + 5.5}" rx="${+(hr * .42).toFixed(2)}" ry="${+(hr * .3).toFixed(2)}" fill="#fff" opacity=".3"/><path d="M${hx - 2.6} ${hy + 10}q1.3 1.6 2.6 0q1.3 1.6 2.6 0" fill="none" stroke="${ink}" stroke-width=".9" opacity=".55" stroke-linecap="round"/>`;
-      const sleeve = `<path d="${d}" fill="none" stroke="${cInk}" stroke-width="${aw + 2.2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${cloth}" stroke-width="${aw}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="${+(aw * .35).toFixed(2)}" stroke-linecap="round" opacity=".13" transform="translate(${-1.2} -.6)"/>`;
+      const hand = handAt(hx, hy);
+      const sleeveOf = d => `<path d="${d}" fill="none" stroke="${cInk}" stroke-width="${aw + 2.2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${cloth}" stroke-width="${aw}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="${+(aw * .35).toFixed(2)}" stroke-linecap="round" opacity=".13" transform="translate(${-1.2} -.6)"/>`;
+      const sleeve = sleeveOf(d);
       const ex = hx + (sx - hx) * .05, cw = aw / 2 + .4;
       const cuff = `<path d="M${+(ex - cw).toFixed(2)} ${hy - .6}Q${+ex.toFixed(2)} ${hy + 2.2} ${+(ex + cw).toFixed(2)} ${hy - .6}" fill="none" stroke="${mix(cloth, '#ffffff', .3)}" stroke-width="2.2" stroke-linecap="round"/>`;
-      return `<g class="c-arm ${side < 0 ? 'c-arm-l' : 'c-arm-r'}" style="transform-origin:${sx}px 103px">${hand}${sleeve}${cuff}</g>`;
+      // voorwerp in de hand (regie): tekst-emoji in de arm, zodat het met de arm meebeweegt
+      const prop = (x, y, fs) => `<text class="c-prop" x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" font-size="${fs}" text-anchor="middle" dominant-baseline="central"></text>`;
+      if (side < 0) return `<g class="c-arm c-arm-l" style="transform-origin:${sx}px 103px">${hand}${sleeve}${cuff}</g>`;
+      // gebogen arm voor drinken/eten/poetsen (hand bij de mond) en bellen/lezen (hand voor de borst)
+      const pose = (cls, ex, ey, cx, cy, px, py, fs) => {
+        const dx = cx - ex, dy = cy - ey, l = Math.hypot(dx, dy) || 1, kx = cx - dx / l * 6.5, ky = cy - dy / l * 6.5;
+        return `<g class="c-pose ${cls}">${prop(px, py, fs)}${sleeveOf(`M${sx} 103L${ex} ${ey}L${+kx.toFixed(1)} ${+ky.toFixed(1)}`).replace(/stroke-linecap="round"/g, 'stroke-linecap="round" stroke-linejoin="round"')}${handAt(cx, cy - 6.5)}</g>`;
+      };
+      return `<g class="c-arm c-arm-r" style="transform-origin:${sx}px 103px">${prop(hx - side * 1, hy + 16, 23)}${hand}${sleeve}${cuff}</g>`
+        + pose('c-pose-mouth', sx + 7, 127, 74, 94, 60, 85, 21) + pose('c-pose-chest', sx + 5, 131, 75, 117, 64, 106, 20)
+        + pose('c-pose-up', sx + 11, 100, 78, 86, 0, 0, 1).replace('<g class="c-pose c-pose-up">', '<g class="c-pose c-pose-up"><g class=\"c-umb\"><path d=\"M77 92V8\" stroke=\"#4a3a2a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M77 92q0 6-5 6\" fill=\"none\" stroke=\"#4a3a2a\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M33 26Q36 -4 77 -6Q118 -4 121 26Q110 19 99 26Q88 19 77 26Q66 19 55 26Q44 19 33 26Z\" fill=\"#6a4bc4\" stroke=\"#3e2a80\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M77 -6Q62 6 55 26M77 -6Q92 6 99 26\" fill=\"none\" stroke=\"#3e2a80\" stroke-width=\"1.2\" opacity=\".6\"/><path d=\"M45 12Q52 2 64 -2\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" opacity=\".3\" stroke-linecap=\"round\"/></g>');
     };
     return { sil: B.sil, back: `<ellipse cx="60" cy="175" rx="36" ry="4.6" fill="#000" opacity=".13"/>` + (tail ? `<g transform="translate(5 8)">${tail.replace(/<path d="([^"]+)" fill="URL_F"\/>/, `<path d="$1" fill="URL_F" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/>`).replace(/URL_F/g, u('f'))}</g>` : '') + legs + torso, mid: B.belly || '', front: arm(-1) + arm(1) };
   }
@@ -972,7 +984,7 @@
     let art = top;
     if (full) {
       // het borstbeeld twee keer: het hoofd (alles boven de hals plus de onderkant van het hoofd) en het shirt, geknipt in het silhouet van het postuur
-      art = `<clipPath id="${n}-hi"><rect x="-20" y="-20" width="160" height="${CUT + 20}"/><ellipse cx="60" cy="80" rx="42" ry="23"/></clipPath><clipPath id="${n}-lo"><path d="${body.sil}"/></clipPath>`
+      art = `<clipPath id="${n}-hi"><path d="M-20 -20H140V${CUT}H-20ZM18 80A42 23 0 1 1 102 80A42 23 0 1 1 18 80Z"/></clipPath><clipPath id="${n}-lo"><path d="${body.sil}"/></clipPath>`
         + body.back + `<g clip-path="url(#${n}-lo)">${top}</g>` + body.mid + `<g clip-path="url(#${n}-hi)">${top}</g>` + body.front;
     }
     return `<svg class="cast-svg${full ? ' cast-full' : ''}" viewBox="0 0 120 ${h}" width="${full ? w : size}" height="${size}" role="img" aria-label="${c.player ? 'Jij' : c.name}, ${(S.course && S.course.target !== 'es' && S.course.ui === 'nl' ? c.nl : null) || c.animal}" xmlns="http://www.w3.org/2000/svg">
