@@ -527,6 +527,28 @@ ok(S.C.unitsOf('B1').length === 10, 'B1 heeft 10 units');
   P.clear(); ok(!P.get(), 'hervatten: wissen');
   S.Store.state.paused = { t: Date.now() - 31 * 864e5, data: { snap: pk, idx: 1, n: 2 } };
   ok(!P.get(), 'hervatten: na 30 dagen vervallen');
+  // meerdere onderbroken oefeningen naast elkaar: herhaling starten wist de onderbroken les niet
+  S.Store.state.paused = { t: 0, data: null }; S.Store.state.pausedAll = {};
+  const dL = { kind: 'step', unit: u.id, step: 'grammar' }, dR = { kind: 'review', limit: 25 };
+  P.set({ desc: dL, title: 'les', idx: 27, n: 78, snap: pk });
+  P.set({ desc: dR, title: 'herhaling', idx: 3, n: 25, snap: pk });
+  ok(P.list().length === 2 && P.get().title === 'herhaling', 'naast elkaar: les en herhaling allebei bewaard, nieuwste eerst');
+  ok(P.get(dL) && P.get(dL).idx === 27 && P.get(JSON.parse(JSON.stringify(dL))), 'naast elkaar: les terug te vinden');
+  P.clear(dR);
+  ok(!P.get(dR) && P.get(dL) && P.get(dL).idx === 27 && P.list().length === 1, 'naast elkaar: herhaling af, les blijft staan');
+  const devA = JSON.parse(JSON.stringify(S.Store.state));
+  P.set({ desc: dR, title: 'herhaling', idx: 5, n: 25, snap: pk });
+  const devB = JSON.parse(JSON.stringify(S.Store.state));
+  const mAB = S.Store.mergeStates(devA, devB);
+  ok(mAB.pausedAll[P.key(dL)].data && mAB.pausedAll[P.key(dR)].data, 'naast elkaar: sync houdt beide');
+  P.clear(dL); const devC = JSON.parse(JSON.stringify(S.Store.state));
+  ok(!S.Store.mergeStates(devB, devC).pausedAll[P.key(dL)].data && !S.Store.mergeStates(devC, devB).pausedAll[P.key(dL)].data, 'naast elkaar: afgemaakte les komt niet terug via sync');
+  for (let i = 0; i < 6; i++) P.set({ desc: { kind: 'plain', i }, title: 'x' + i, idx: 0, n: 2, snap: pk });
+  ok(P.list().length === P.MAX_OPEN && P.list()[0].title === 'x5', 'naast elkaar: hooguit ' + P.MAX_OPEN + ', oudste vervalt');
+  // oude versie: alleen de losse 'paused' telt nog mee
+  S.Store.state.pausedAll = {}; S.Store.state.paused = { t: Date.now(), data: { desc: dL, snap: pk, idx: 1, n: 2 } };
+  ok(P.get(dL) && P.list().length === 1, 'naast elkaar: bewaarde oefening van vóór deze versie blijft zichtbaar');
+  P.clear(dL); ok(!P.get(), 'naast elkaar: en is te wissen');
   S.Store.state = keep;
 }
 

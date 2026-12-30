@@ -272,7 +272,8 @@
       kijk: {}, // 📺 Kijken en luisteren: wat je hebt bekeken ('<taal>:<id>' = tijdstip, js/kijken.js)
       places: {}, // uitbreiding «Op reis»: voortgang per land (js/mundo.js)
       partial: {}, // zinnen met fouten: welke woorden al goed waren (sleutel = srsId)
-      paused: { t: 0, data: null } // onderbroken oefening, om later verder te gaan
+      paused: { t: 0, data: null }, // onderbroken oefening (de laatst bewaarde; ook voor oudere app-versies)
+      pausedAll: {} // alle onderbroken oefeningen naast elkaar, per soort oefening (sleutel = Paused.key(desc))
     };
   }
   function merge(base, extra) {
@@ -460,6 +461,13 @@
     // onderbroken oefening: de laatst bewaarde (of laatst afgeronde/weggegooide) wint
     const pa = A.paused || {}, pb = B.paused || {};
     out.paused = clone((pa.t || 0) >= (pb.t || 0) ? pa : pb);
+    // meerdere onderbroken oefeningen: per oefening de nieuwste stand (ook 'afgemaakt'); oude 'afgemaakt'-sporen vallen weg
+    out.pausedAll = {};
+    const qa = A.pausedAll || {}, qb = B.pausedAll || {}, old = Date.now() - 30 * 864e5;
+    for (const k of new Set([...Object.keys(qa), ...Object.keys(qb)])) {
+      const a = qa[k], b = qb[k], w = !b || (a && (a.t || 0) >= (b.t || 0)) ? a : b;
+      if (w && (w.data || (w.t || 0) > old)) out.pausedAll[k] = clone(w);
+    }
     if (!out.current) out.current = O.current;
     return out;
   }
@@ -469,14 +477,45 @@
      Oefeningen zijn gewone gegevens; een herhaalkopie verwijst naar zijn origineel via de plek in de rij. */
   const Paused = {
     MAX_AGE: 30 * 864e5,
-    get() {
-      const p = Store.state.paused;
-      if (!p || !p.data || !p.data.snap) return null;
-      if (Date.now() - (p.t || 0) > this.MAX_AGE) return null;
-      return p.data;
+    MAX_OPEN: 4, // zoveel onderbroken oefeningen tegelijk; daarna vervalt de oudste
+    key: d => JSON.stringify(d || { kind: 'plain' }),
+    ok(e) { return !!(e && e.data && e.data.snap && Date.now() - (e.t || 0) <= this.MAX_AGE); },
+    /* Alle onderbroken oefeningen, nieuwste eerst: [{ k, t, data }]. Een oude losse 'paused' telt mee als die nieuwer is. */
+    entries() {
+      const st = Store.state, all = Object.assign({}, st.pausedAll || {}), lp = st.paused;
+      if (lp && lp.data) { const k = this.key(lp.data.desc); if (!all[k] || (all[k].t || 0) < (lp.t || 0)) all[k] = lp; }
+      return Object.keys(all).filter(k => this.ok(all[k])).map(k => ({ k, t: all[k].t, data: all[k].data })).sort((a, b) => b.t - a.t);
     },
-    set(data) { Store.state.paused = { t: Date.now(), data }; Store.save(); },
-    clear() { if (Store.state.paused && Store.state.paused.data) { Store.state.paused = { t: Date.now(), data: null }; Store.save(); } },
+    /* tijdstip dat altijd na alle bewaarde stappen komt (twee stappen in dezelfde milliseconde mogen niet gelijk eindigen) */
+    now() {
+      const st = Store.state, all = Object.values(st.pausedAll || {}).concat(st.paused || []);
+      return Math.max(Date.now(), ...all.map(e => (e && e.t || 0) + 1));
+    },
+    list() { return this.entries().map(e => Object.assign({}, e.data, { _k: e.k, _t: e.t })); },
+    /* Zonder sleutel: de laatst onderbroken oefening. Met desc: precies die oefening. */
+    get(desc) {
+      const es = this.entries(), e = desc === undefined ? es[0] : es.find(x => x.k === this.key(desc));
+      return e ? Object.assign({}, e.data, { _k: e.k, _t: e.t }) : null;
+    },
+    set(data) {
+      const st = Store.state, k = this.key(data.desc), t = this.now();
+      st.pausedAll = st.pausedAll || {};
+      st.pausedAll[k] = { t, data };
+      st.paused = { t, data };
+      // te veel open: de oudste vervalt
+      this.entries().slice(this.MAX_OPEN).forEach(e => { st.pausedAll[e.k] = { t, data: null }; });
+      Store.save();
+    },
+    /* Zonder desc: alles wissen. Met desc: alleen die oefening. */
+    clear(desc) {
+      const st = Store.state, t = this.now(); let changed = false;
+      st.pausedAll = st.pausedAll || {};
+      const lp = st.paused, lk = lp && lp.data ? this.key(lp.data.desc) : null;
+      const keys = desc === undefined ? this.entries().map(e => e.k) : [this.key(desc)];
+      keys.forEach(k => { if (st.pausedAll[k] && st.pausedAll[k].data) { st.pausedAll[k] = { t, data: null }; changed = true; } });
+      if (lk && (desc === undefined || lk === this.key(desc))) { st.paused = { t, data: null }; changed = true; }
+      if (changed) Store.save();
+    },
     pack(r) {
       const q = r.queue, pos = new Map(q.map((it, i) => [it, i]));
       return JSON.parse(JSON.stringify({
