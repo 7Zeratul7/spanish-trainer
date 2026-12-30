@@ -250,6 +250,36 @@
         { q: 'Wat heeft Tim waarschijnlijk?', o: ['Een virus', 'Een ontsteking die antibiotica nodig heeft', 'Een gebroken arm'], qes: '¿Qué tiene Tim probablemente?', oes: ['Un virus', 'Una infección que necesita antibióticos', 'Un brazo roto'] },
         { q: 'Wat is het advies van de dokter?', o: ['Rust, veel drinken en thuisblijven', 'Meteen weer aan het werk', 'Naar het ziekenhuis gaan'], qes: '¿Qué le aconseja la doctora?', oes: ['Descansar, tomar mucha agua y quedarse en casa', 'Volver al trabajo enseguida', 'Ir al hospital'] },
         { q: 'Wanneer moet Tim terugbellen?', o: ['Als het donderdag niet beter is', 'Morgenochtend', 'Na het weekend'], qes: '¿Cuándo tiene que volver a llamar Tim?', oes: ['Si el jueves no está mejor', 'Mañana por la mañana', 'Después del fin de semana'] }
+      ],
+      kaas: [
+        { q: 'Wat doet Lotte op de markt?', o: ['Ze proeft veel kaas en koopt niks', 'Ze verkoopt kaas', 'Ze koopt kaas voor een feest'], qes: '¿Qué hace Lotte en el mercado?', oes: ['Prueba mucho queso y no compra nada', 'Vende queso', 'Compra queso para una fiesta'] },
+        { q: 'Waarom koopt Lotte aan het eind niks?', o: ['Ze heeft geen honger meer', 'De kaas is te duur', 'Ze houdt niet van kaas'], qes: '¿Por qué al final Lotte no compra nada?', oes: ['Ya no tiene hambre', 'El queso es muy caro', 'No le gusta el queso'] },
+        { q: 'Hoe vindt de kaasboer dat?', o: ['Niet leuk: volgende week moet ze betalen', 'Heel leuk: hij geeft haar een kaas', 'Hij lacht en gaat naar huis'], qes: '¿Qué le parece al quesero?', oes: ['No le gusta: la próxima semana tendrá que pagar', 'Le encanta: le regala un queso', 'Se ríe y se va a casa'] }
+      ],
+      poes: [
+        { q: 'Wat is er grappig aan de hond?', o: ['Hij heet Poes en is bang voor katten', 'Hij kan praten', 'Hij is heel klein'], qes: '¿Qué tiene de chistoso el perro?', oes: ['Se llama Poes («gato») y les tiene miedo a los gatos', 'Puede hablar', 'Es muy pequeño'] },
+        { q: 'Hoe is de hond?', o: ['Groot en lief', 'Klein en boos', 'Oud en moe'], qes: '¿Cómo es el perro?', oes: ['Grande y cariñoso', 'Pequeño y enojado', 'Viejo y cansado'] },
+        { q: 'Wat gebeurt er aan het eind?', o: ['De hond rent weg voor een kleine kat', 'De hond eet een sok', 'Emma neemt de hond mee'], qes: '¿Qué pasa al final?', oes: ['El perro sale corriendo por un gato pequeño', 'El perro se come un calcetín', 'Emma se lleva al perro'] }
+      ],
+      regen: [
+        { q: 'Waarom gaat de picknick mis?', o: ['Het weer verandert steeds', 'Ze zijn het eten vergeten', 'Het park is dicht'], qes: '¿Por qué sale mal el picnic?', oes: ['El clima cambia todo el tiempo', 'Olvidaron la comida', 'El parque está cerrado'] },
+        { q: 'Wat bedoelt Sanne met «vier seizoenen op één dag»?', o: ['Het weer verandert vaak op één dag', 'Ze gaat vier dagen op vakantie', 'Het is een feest'], qes: '¿Qué quiere decir Sanne con «cuatro estaciones en un día»?', oes: ['Que el clima cambia mucho en un solo día', 'Que se va cuatro días de vacaciones', 'Que es una fiesta'] },
+        { q: 'Gelooft Daan de weer-app van Sanne?', o: ['Nee, niet echt', 'Ja, helemaal', 'Hij weet niet wat een app is'], qes: '¿Daan le cree a la app del clima de Sanne?', oes: ['No mucho', 'Sí, totalmente', 'No sabe qué es una app'] }
+      ],
+      verjaardag: [
+        { q: 'Wat leert Tim over een Nederlandse verjaardag?', o: ['Je feliciteert iedereen, niet alleen de jarige', 'Je geeft iedereen een cadeau', 'Je zingt alleen een lied'], qes: '¿Qué aprende Tim de un cumpleaños neerlandés?', oes: ['Se felicita a todos, no solo al festejado', 'Se le da un regalo a todos', 'Uno canta una canción solo'] },
+        { q: 'Wat is er grappig aan de koektrommel?', o: ['Je krijgt één koekje en de trommel gaat meteen dicht', 'Er zitten geen koekjes in', 'De kat eet alle koekjes op'], qes: '¿Qué tiene de chistoso la lata de galletas?', oes: ['Te dan una sola galleta y la cierran enseguida', 'No tiene galletas', 'La gata se come todas las galletas'] },
+        { q: 'Waarom is er eigenlijk een feest?', o: ['De kat wordt drie', 'Lisa is jarig', 'Tante Ria is op bezoek'], qes: '¿Por qué hay fiesta en realidad?', oes: ['La gata cumple tres años', 'Es el cumpleaños de Lisa', 'La tía Ria está de visita'] }
+      ],
+      bus: [
+        { q: 'Wat is het probleem in dit verhaal?', o: ['De bus is te laat door een koe', 'De bus rijdt de verkeerde kant op', 'Fleur mist haar trein'], qes: '¿Cuál es el problema en esta historia?', oes: ['El autobús llega tarde por una vaca', 'El autobús va para el otro lado', 'Fleur pierde su tren'] },
+        { q: 'Hoe is meneer de Vries?', o: ['Ongeduldig en een beetje boos', 'Heel rustig en blij', 'Moe en ziek'], qes: '¿Cómo es el señor De Vries?', oes: ['Impaciente y un poco enojado', 'Muy tranquilo y contento', 'Cansado y enfermo'] },
+        { q: 'Wat is de grap aan het eind?', o: ['De koe loopt achter de bus aan, alsof ze ook mee wil', 'De koe rijdt de bus', 'Meneer de Vries koopt de koe'], qes: '¿Cuál es el chiste del final?', oes: ['La vaca camina detrás del autobús, como si también quisiera ir', 'La vaca maneja el autobús', 'El señor De Vries compra la vaca'] }
+      ],
+      kast: [
+        { q: 'Wat ging er mis met de kast?', o: ['Joris las de handleiding niet: de kast is scheef en de deur zit verkeerd', 'De kast was te groot voor de kamer', 'De doos was leeg'], qes: '¿Qué salió mal con el clóset?', oes: ['Joris no leyó el instructivo: quedó chueco y con la puerta al revés', 'El clóset no cabía en el cuarto', 'La caja estaba vacía'] },
+        { q: 'Hoe is Joris?', o: ['Eigenwijs: hij denkt dat hij alles weet', 'Heel voorzichtig', 'Verlegen'], qes: '¿Cómo es Joris?', oes: ['Terco: cree que lo sabe todo', 'Muy cuidadoso', 'Tímido'] },
+        { q: 'Wat gebeurt er aan het eind?', o: ['De deur valt op de grond', 'De kast valt op Joris', 'Noor gaat weg'], qes: '¿Qué pasa al final?', oes: ['La puerta se cae al suelo', 'El clóset se le cae encima a Joris', 'Noor se va'] }
       ]
     }
   };
