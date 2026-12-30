@@ -81,6 +81,11 @@
       if (v && typeof v === 'object') { x.x = v.x || (x.soort === 'vv' && v.q != null ? 1 : 0); x.l = v.l; }
       x.dag = dv && dv.tl === tl && dv.kind === x.soort && (x.soort === 'vv' ? 'vv-' + dv.id : dv.id) === x.id ? dv.k || '' : null; // dag waarop het de Video van de dag was
     });
+    // Per niveau telt elke video één keer, bij het laagste niveau waar hij bij past (Mark 2026-12-30: «0 van 5» maar de
+    // niveaus samen 7, want een filmpje voor A1–A2 telde bij allebei). Zo tellen de niveaus op tot het totaal.
+    const items = ((S.KIJKEN && S.KIJKEN[tl]) || []).map(x => ({ lv: x.lv[0], k: tl + ':' + x.id }))
+      .concat(((S.VERHALEN && S.VERHALEN[tl]) || []).map(x => ({ lv: x.lv[0], k: tl + ':vv-' + x.id })));
+    ov.per = LEVELS.map(lv => { const here = items.filter(x => x.lv === lv); return { lv, totaal: here.length, gezien: here.filter(x => m[x.k] != null).length }; }).filter(p => p.totaal);
     return ov;
   }
 
@@ -252,6 +257,7 @@
       wrap.append(section('📺', "Video's", V.gezien + ' van ' + V.totaal + ' gedaan', false,
         V.per.length ? h('div', { class: 'vocab-levels' }, V.per.map(p => h('div', { class: 'lv-bar' }, h('b', null, p.lv), pbar(p.gezien / Math.max(1, p.totaal)),
           h('small', null, p.gezien + '/' + p.totaal)))) : null,
+        V.per.length ? h('p', { class: 'small muted' }, 'Een video die bij twee niveaus past (bv. A1–A2), telt bij het laagste.') : null,
         V.lijst.length ? h('div', { class: 'word-list' }, V.lijst.map(x => {
           const vv = x.soort === 'vv';
           const res = vv ? (x.q != null && x.n ? x.q + ' van ' + x.n + ' vragen goed' + (x.x > 1 ? ' · ' + x.x + '× gedaan' : '') : 'bekeken, vragen nog niet gedaan')
