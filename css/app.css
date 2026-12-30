@@ -2271,23 +2271,32 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .rg-prop { position: absolute; transform: translate(-50%, -50%); font-size: 24cqw; line-height: 1; opacity: 0; transition: opacity .25s; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
 .rg-prop.on { opacity: 1; }
 .rg-hand { left: 82%; top: 70%; z-index: 2; transition: opacity .25s, left .5s, top .5s, transform .5s; }
+.vv-slot .rg-wear { display: none; }
 .rg-w-head { left: 50%; top: 6%; font-size: 34cqw; } .rg-w-neck { left: 50%; top: 53%; font-size: 20cqw; } .rg-w-body { left: 50%; top: 64%; font-size: 26cqw; } .rg-w-face { left: 50%; top: 36%; font-size: 36cqw; }
 .rg-got { animation: rg-got .5s ease-out; }
 @keyframes rg-got { 0% { transform: translate(-50%, -50%) scale(.2); } 70% { transform: translate(-50%, -50%) scale(1.25); } 100% { transform: translate(-50%, -50%) scale(1); } }
-/* handen bewegen: drinken, eten, telefoon, lezen, schrijven, koken */
-.rg-drink .rg-hand { animation: rg-drink 1.5s ease-in-out infinite; }
-@keyframes rg-drink { 0%, 100% { left: 82%; top: 70%; transform: translate(-50%, -50%) rotate(0); } 40%, 65% { left: 62%; top: 46%; transform: translate(-50%, -50%) rotate(-35deg); } }
-.rg-eat .rg-hand { animation: rg-eat .9s ease-in-out infinite; }
-@keyframes rg-eat { 0%, 100% { left: 80%; top: 66%; transform: translate(-50%, -50%) scale(1); } 50% { left: 60%; top: 47%; transform: translate(-50%, -50%) scale(.85); } }
-.rg-phone .rg-hand, .rg-read .rg-hand { left: 64%; top: 56%; }
+/* handen bewegen (v1.152.1): het voorwerp zit ín de arm van de tekening (.c-prop); een gebogen arm (.c-pose) brengt het naar de mond of de borst */
+.vv-slot .rg-hand { visibility: hidden; }
+.cast .c-pose { visibility: hidden; }
+.rg-umb .cast.full .c-arm-r { visibility: hidden; } .rg-umb .cast.full .c-pose-up { visibility: visible; }
+.cast .c-prop { filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.rg-drink .cast.full .c-arm-r, .rg-eat .cast.full .c-arm-r { animation: rg-arm-away 1.6s step-end infinite !important; }
+.rg-drink .cast.full .c-pose-mouth, .rg-eat .cast.full .c-pose-mouth { animation: rg-arm-mouth 1.6s step-end infinite; }
+.rg-eat .cast.full .c-arm-r, .rg-eat .cast.full .c-pose-mouth { animation-duration: 1s !important; }
+@keyframes rg-arm-away { 0% { visibility: visible; } 25% { visibility: hidden; } 80% { visibility: visible; } }
+@keyframes rg-arm-mouth { 0% { visibility: hidden; } 25% { visibility: visible; } 80% { visibility: hidden; } }
+.rg-brush .cast.full .c-arm-r, .rg-phone .cast.full .c-arm-r, .rg-read .cast.full .c-arm-r, .rg-write .cast.full .c-arm-r, .rg-cook .cast.full .c-arm-r { visibility: hidden; animation: none !important; }
+.rg-brush .cast.full .c-pose-mouth { visibility: visible; animation: rg-brush-arm .2s ease-in-out infinite alternate; }
+@keyframes rg-brush-arm { from { transform: translateX(-1.6px); } to { transform: translateX(1.6px); } }
+.rg-phone .cast.full .c-pose-chest, .rg-read .cast.full .c-pose-chest, .rg-write .cast.full .c-pose-chest, .rg-cook .cast.full .c-pose-chest { visibility: visible; }
+.rg-phone .cast.full .c-pose-chest { animation: rg-tap 1s ease-in-out infinite; }
+@keyframes rg-tap { 50% { transform: translateY(-.8px); } }
+.rg-write .cast.full .c-pose-chest { animation: rg-writing .4s ease-in-out infinite alternate; }
+@keyframes rg-writing { from { transform: translateX(-1.2px); } to { transform: translate(1.2px, .6px); } }
+.rg-cook .cast.full .c-pose-chest { animation: rg-stir 1s linear infinite; }
+@keyframes rg-stir { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1.5px, 1px); } 50% { transform: translate(0, 2px); } 75% { transform: translate(-1.5px, 1px); } }
 .rg-phone .c-eyes, .rg-read .c-eyes, .rg-write .c-eyes, .rg-look-down .c-eyes { translate: 0 2.5px !important; }
 .rg-look-up .c-eyes { translate: 0 -2.5px !important; }
-.rg-phone .rg-hand { animation: rg-tap 1s ease-in-out infinite; }
-@keyframes rg-tap { 50% { transform: translate(-50%, -54%) rotate(-4deg); } }
-.rg-write .rg-hand { left: 62%; top: 60%; animation: rg-writing .5s ease-in-out infinite alternate; }
-@keyframes rg-writing { to { transform: translate(-40%, -50%) rotate(8deg); } }
-.rg-cook .rg-hand { animation: rg-stir 1s linear infinite; }
-@keyframes rg-stir { 0% { transform: translate(-50%, -50%) rotate(0); } 25% { transform: translate(-40%, -45%) rotate(10deg); } 50% { transform: translate(-50%, -40%) rotate(0); } 75% { transform: translate(-60%, -45%) rotate(-10deg); } }
 /* slapen: in bed, ogen dicht */
 .rg-bed { position: absolute; inset: 0; display: none; }
 .rg-sleep .rg-bed { display: block; }
@@ -2300,12 +2309,11 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .rg-sleep .c-eyes { animation: none !important; transform: scaleY(.12) !important; }
 .rg-sleep .vv-actor { rotate: -5deg; }
 /* douche */
-.rg-shower { position: absolute; left: 10%; right: 10%; top: -14%; bottom: 20%; display: none; z-index: 3; }
+.rg-shower { position: absolute; left: -4%; right: -4%; top: -16%; bottom: 0; display: none; z-index: 3; pointer-events: none; }
+.rg-shower svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .rg-showering .rg-shower { display: block; }
-.rg-shower::before { content: ''; position: absolute; left: 30%; right: 30%; top: 0; height: 6cqw; border-radius: 0 0 50% 50%; background: #9aa0a8; box-shadow: 0 -10cqw 0 -2cqw #9aa0a8; }
-.rg-shower i { position: absolute; top: 6cqw; width: 2cqw; height: 9cqw; border-radius: 2cqw; background: rgba(120, 190, 240, .85); animation: rg-drop .55s linear infinite; }
-.rg-shower i:nth-child(1) { left: 22%; } .rg-shower i:nth-child(2) { left: 38%; animation-delay: -.2s; } .rg-shower i:nth-child(3) { left: 52%; animation-delay: -.35s; }
-.rg-shower i:nth-child(4) { left: 66%; animation-delay: -.1s; } .rg-shower i:nth-child(5) { left: 80%; animation-delay: -.45s; } .rg-shower i:nth-child(6) { left: 30%; animation-delay: -.28s; }
+.rg-water path { animation: rg-water .45s linear infinite; }
+@keyframes rg-water { to { stroke-dashoffset: -32; } }
 @keyframes rg-drop { from { transform: translateY(0); opacity: 1; } to { transform: translateY(70cqw); opacity: .2; } }
 /* bewegingen van het hele lichaam */
 .rg-shiver .vv-actor { animation: rg-shiver .08s linear infinite !important; filter: saturate(.75) hue-rotate(-8deg); }
@@ -2328,10 +2336,6 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .rg-point-l .cast.full .c-arm-l { transform-box: view-box; animation: rg-point-l 1.4s ease-out forwards !important; }
 @keyframes rg-point-r { 0% { transform: rotate(0); } 30%, 85% { transform: rotate(-75deg); } 100% { transform: rotate(-20deg); } }
 @keyframes rg-point-l { 0% { transform: rotate(0); } 30%, 85% { transform: rotate(75deg); } 100% { transform: rotate(20deg); } }
-.rg-drink .cast.full .c-arm-r, .rg-eat .cast.full .c-arm-r { transform-box: view-box; animation: rg-arm-up 1.5s ease-in-out infinite !important; }
-.rg-eat .cast.full .c-arm-r { animation-duration: .9s !important; }
-.rg-phone .cast.full .c-arm-r, .rg-read .cast.full .c-arm-r, .rg-write .cast.full .c-arm-r, .rg-cook .cast.full .c-arm-r { transform-box: view-box; transform: rotate(-38deg); animation: none !important; }
-@keyframes rg-arm-up { 0%, 100% { transform: rotate(0); } 40%, 65% { transform: rotate(-62deg); } }
 /* weglopen / weg zijn */
 .vv-slot.rg-out { opacity: 0; }
 .vv-slot.rg-leaving { translate: 260% 0; } .vv-slot.rg-leaving[data-side="l"] { translate: -260% 0; }
@@ -2347,8 +2351,6 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .rg-float.think { left: 50% !important; top: -18%; padding: 4cqw 6cqw; border-radius: 40%; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.18); font-size: 20cqw; animation: rg-think .4s ease-out forwards; white-space: nowrap; }
 .rg-float.think::after { content: ''; position: absolute; left: 40%; bottom: -7cqw; width: 6cqw; height: 6cqw; border-radius: 50%; background: #fff; box-shadow: -4cqw 5cqw 0 -1.5cqw #fff; }
 @keyframes rg-think { from { opacity: 0; transform: translate(-50%, 10%) scale(.6); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
-.rg-float.rg-brushing { left: 60% !important; top: 42%; font-size: 18cqw; animation: rg-brush .22s ease-in-out infinite alternate; }
-@keyframes rg-brush { from { transform: translate(-60%, -50%) rotate(-10deg); } to { transform: translate(-35%, -50%) rotate(10deg); } }
 .rg-float.bubbles { left: 46% !important; top: 40%; font-size: 14cqw; animation: rg-zz 1.2s ease-out infinite; }
 .rg-float.tear { left: 40% !important; top: 34%; font-size: 12cqw; animation: rg-tear 1s ease-in 2; }
 @keyframes rg-tear { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, 140%); } }
@@ -2357,6 +2359,11 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .rg-extras { position: absolute; inset: 0; pointer-events: none; --rg-size: 7cqw; }
 .rg-extra { position: absolute; transform: translate(-50%, -100%); line-height: 1; font-size: var(--rg-size); transition: left 1.2s ease-in-out, top 1.2s ease-in-out; filter: drop-shadow(0 3px 3px rgba(0,0,0,.18)); }
 .rg-extra.rg-pop { animation: rg-pop .6s ease-out; }
+.rg-extra.rg-table { padding-bottom: 1.05em; }
+.rg-extra.rg-person { width: 3.6em; filter: none; }
+.rg-extra.rg-big { width: 6em; filter: none; } .rg-extra.rg-big svg { width: 100%; height: auto; display: block; }
+.rg-extra.rg-person .cast, .rg-extra.rg-person svg { width: 100%; height: auto; display: block; }
+.rg-extra.rg-table::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1.9em; height: 1.15em; transform: translateX(-50%); z-index: -1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 36' preserveAspectRatio='none'%3E%3Crect x='7' y='5' width='5' height='31' fill='%236e4630'/%3E%3Crect x='48' y='5' width='5' height='31' fill='%236e4630'/%3E%3Crect x='1' y='1' width='58' height='7' rx='2.5' fill='%239a6a45' stroke='%235a3a26' stroke-width='1.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 @keyframes rg-pop { 0% { transform: translate(-50%, -100%) scale(0); } 70% { transform: translate(-50%, -100%) scale(1.2); } 100% { transform: translate(-50%, -100%) scale(1); } }
 .rg-extra.rg-wiggle { animation: rg-wiggle .18s ease-in-out infinite alternate; }
 @keyframes rg-wiggle { from { transform: translate(-50%, -100%) rotate(-8deg); } to { transform: translate(-50%, -100%) rotate(8deg); } }
@@ -2368,7 +2375,9 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .rg-sky { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .rg-sky > div { position: absolute; inset: 0; opacity: 0; transition: opacity .8s; }
 .vv-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: transparent; transition: background 1.2s; z-index: 1; }
-.vv-stage.fx-night::after { background: rgba(18, 26, 74, .48); }
+.vv-stage.fx-night::after { background: rgba(18, 26, 74, .4); }
+.vv-stage.rg-indoor.fx-night::after { background: rgba(30, 30, 90, .16); }
+.vv-stage.rg-indoor.rg-sleepy.fx-night::after { background: rgba(18, 26, 74, .4); }
 .vv-stage.fx-dawn::after { background: linear-gradient(rgba(90, 70, 160, .35), rgba(255, 150, 90, .22)); }
 .vv-stage.fx-dark::after { background: rgba(0, 0, 0, .62); }
 .vv-stage.fx-hot::after { background: rgba(255, 140, 40, .16); }
@@ -2537,3 +2546,5 @@ button.cando-line:active { transform: scale(.99); background: var(--teal-soft); 
 .pic-pr-w { display: flex; justify-content: center; }
 .pic-pr { max-width: 100%; height: auto; border-radius: 14px; }
 .pic-row .pic-pr { width: 150px; }
+.rg-hatoff .c-hat { display: none; }
+.rg-noglasses .c-glasses { display: none; }
