@@ -2356,7 +2356,7 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
 
 { // 🎬 Videoverhalen (content/videoverhalen.js, js/verhaal.js): eigen verhalen met de cast, zonder ondertitels, met vragen
   const c = vm.createContext({ console, setTimeout, clearTimeout }); c.window = c; c.globalThis = c; c.self = c;
-  for (const f of ['js/core.js', 'js/curriculum.js', 'js/cast.js', 'content/videoverhalen.js', 'content/videoverhalen-q2.js', 'js/verhaal.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  for (const f of ['js/core.js', 'js/curriculum.js', 'js/cast.js', 'content/videoverhalen.js', 'content/videoverhalen-q2.js', 'content/videoverhalen-regie.js', 'js/regie.js', 'js/verhaal.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
   const K = c.SPT, V = K.Verhaal, LVS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const uiEs = new Set(Object.values(K.COURSES).filter(x => x.ui === 'es').map(x => x.target));
   Object.entries(K.VERHALEN).forEach(([tl, items]) => {
@@ -2420,11 +2420,27 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   { const u = { id: 'test-a1', level: 'A1' }, pick = V.forUnit(u, 'es'); ok(pick && pick.lv.includes('A1'), 'verhaal: verhaal bij een unit op het niveau van de unit');
     K.Store.state.kijk = {}; V.saveScore(pick, 5, 6, 'es'); ok(V.roundOf(pick, 'es') === 1 && V.forUnit(u, 'es') !== pick, 'verhaal: unit kiest daarna een verhaal dat je minder vaak deed'); }
   ok(V.variants('Tengo dos hermanos y una casa grande.').includes('Tengo doce hermanos y una casa grande.') && V.variants('Hoy es lunes.').includes('Ayer es lunes.'), 'verhaal: zinvarianten');
+  // draaiboeken (v1.152.0): wat er gezegd wordt, zie je ook gebeuren (js/regie.js, content/videoverhalen-regie.js)
+  { const R = K.Regie;
+    Object.entries(K.VERHALEN).forEach(([tl, items]) => items.forEach(v => {
+      const w = 'verhaal ' + tl + ':' + v.id, e = R.check(v, tl, V.BG), n = Object.keys((K.VERHAAL_REGIE[tl] || {})[v.id] || {}).filter(k => k !== 'start').length;
+      ok(!e.length, w + ': draaiboek klopt' + (e.length ? ' (' + e.slice(0, 2).join('; ') + ')' : ''));
+      ok(n >= Math.min(8, v.lines.length / 2), w + ': draaiboek voor de meeste zinnen (' + n + ')');
+      const st = R.state(v, tl, v.lines.length);
+      ok(st && V.BG.includes(st.bg) && Object.keys(st.who).length === v.cast.length, w + ': toestand aan het eind');
+    }));
+    const d = V.get('domingo', 'es');
+    ok(R.state(d, 'es', 1).who.mateo.sleep && !R.state(d, 'es', 2).who.mateo.sleep && R.state(d, 'es', 9).who.mateo.wear.neck === '👔' && R.state(d, 'es', 9).who.mateo.hold === '☕', 'regie: Mateo slaapt, staat op, draagt een das en houdt koffie vast');
+    ok(R.state(d, 'es', 1).fx.includes('night') && R.state(d, 'es', 2).fx.includes('dawn') && !R.state(d, 'es', 2).fx.includes('night'), 'regie: van nacht naar ochtendgloren');
+    ok(R.state(V.get('sorpresa', 'es'), 'es', 0).who.andres.out && !R.state(V.get('sorpresa', 'es'), 'es', 9).who.andres.out, 'regie: Andrés komt pas binnen bij de verrassing');
+    ok(R.state(V.get('sopa', 'es'), 'es', 12).bg === 'cafe', 'regie: andere achtergrond als het verhaal verplaatst');
+    const sh = V.shots(d, 'es'); ok(sh[2].focus === 'mateo' && sh[2].k === 'close', 'regie: bij de verteller kijkt de camera naar wie iets doet');
+    ok(R.check({ id: 'x', cast: ['a'], lines: [['a', 't']] }, 'zz').length === 0 && R.parse('a hold ☕ | a drink + * fx rain').length === 2, 'regie: draaiboek lezen'); }
   // regie (v1.150.0): hoe een zin klinkt en welk camerashot erbij hoort
   ok(V.mood('Jajaja, ¡qué chistoso!') === 'laugh' && V.mood('¡Ay, no! ¡La cebolla!') === 'shock' && V.mood('¡Ay, qué lindo!') === 'excl' && V.mood('¿Cómo se llama?') === 'ask' && V.mood('Sí… Es que se llama Perro.') === 'think' && V.mood('Se llama Perro.') === '', 'verhaal: stemming van een zin');
   Object.values(K.VERHALEN).forEach(items => items.forEach(v => {
     const sh = V.shots(v);
-    ok(sh.length === v.lines.length && sh.every((x, i) => x.who === v.lines[i][0] && (x.who === 'nar' ? x.k === 'wide' : ['two', 'close', 'xclose'].includes(x.k))) && !sh[0].cut, 'verhaal ' + v.id + ': camerashot per regel');
+    ok(sh.length === v.lines.length && sh.every((x, i) => x.who === v.lines[i][0] && (x.who === 'nar' ? x.k === (x.focus ? 'close' : 'wide') : ['two', 'close', 'xclose'].includes(x.k))) && !sh[0].cut, 'verhaal ' + v.id + ': camerashot per regel');
   }));
   { const sh = V.shots(V.get('gato-perro', 'es')); ok(sh.some(x => x.k === 'close') && sh.some(x => x.cut) && sh[1].k === 'two', 'verhaal: close-ups, knippen en eerst iedereen in beeld'); }
   // mond op het geluid: content/mond-vv.js heeft voor elke opname van de verhalen gegevens (tools/mond-make.py)
