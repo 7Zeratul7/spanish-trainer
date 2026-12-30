@@ -11,7 +11,7 @@
    Spring je naar een stukje (🔁 Luister dit stukje), dan bouwt state() de toestand van dat moment op. */
 (function (S) {
   'use strict';
-  const PERSIST = ['hold', 'drop', 'give', 'wear', 'unwear', 'sleep', 'wake', 'out', 'in'];
+  const PERSIST = ['hold', 'drop', 'give', 'wear', 'unwear', 'sleep', 'wake', 'out', 'in', 'near'];
   const SHORT = ['drink', 'eat', 'phone', 'brush', 'shower', 'shiver', 'sweat', 'search', 'find', 'point', 'emote', 'think', 'jump', 'dance', 'cry', 'nod', 'shake', 'wave', 'walk', 'sit', 'read', 'write', 'cook', 'look'];
   const SCENE = ['bg', 'fx', 'extra', 'remove', 'move', 'enter', 'leave', 'wiggle', 'pop'];
   const FX = ['night', 'dawn', 'day', 'rain', 'sun', 'snow', 'wind', 'dark', 'light', 'clear', 'hot', 'cold', 'storm'];
@@ -43,6 +43,7 @@
           if (!v.cast.includes(st.who)) err.push(w + ': niet op het toneel');
           if (![...PERSIST, ...SHORT].includes(st.verb)) err.push(w + ': onbekende handeling');
           if (st.verb === 'give' && !v.cast.includes(st.args[0])) err.push(w + ': aan wie?');
+          if (st.verb === 'near' && st.args[0] && !v.cast.includes(st.args[0])) err.push(w + ': bij wie?');
           if (['hold', 'emote', 'think', 'find'].includes(st.verb) && !st.args[0]) err.push(w + ': wat?');
           if (st.verb === 'wear' && !(st.args[0] && WEAR.includes(st.args[1] || 'body'))) err.push(w + ': wat en waar (head/neck/body/face)?');
         }
@@ -53,7 +54,7 @@
   /** Toestand vóór regel i: wat iedereen vasthoudt/draagt, wie slaapt of weg is, achtergrond, weer, dingen op het toneel. */
   function state(v, tl, upto) {
     const s = { who: {}, bg: v.bg, fx: [], extras: {} };
-    v.cast.forEach(id => { s.who[id] = { hold: null, wear: {}, sleep: false, out: false }; });
+    v.cast.forEach(id => { s.who[id] = { hold: null, wear: {}, sleep: false, out: false, near: null }; });
     [parse(of(v, tl).start), ...plan(v, tl).slice(0, upto)].forEach(groups => groups.forEach(g => g.forEach(st => step(s, st)))); // start: zo begint het toneel (bijv. iemand is er nog niet)
     return s;
   }
@@ -83,6 +84,7 @@
     else if (st.verb === 'wake') p.sleep = false;
     else if (st.verb === 'out') p.out = true;
     else if (st.verb === 'in') p.out = false;
+    else if (st.verb === 'near') p.near = a[0] || null; // dicht bij iemand gaan staan (bv. samen onder een paraplu); zonder naam terug
     return s;
   }
   /** Wie doet iets in regel i (voor de camera bij de verteller). */
@@ -110,6 +112,7 @@
     'camisa-amarilla': 'body:<path d="SIL" fill="#f6cf3a" stroke="#a8841a" stroke-width="2" stroke-linejoin="round"/><path d="M46 92 60 104 74 92 70 90 60 99 50 90Z" fill="#f6cf3a" stroke="#a8841a" stroke-width="1.3" stroke-linejoin="round"/><path d="M60 104V146" stroke="#a8841a" stroke-width="1" opacity=".6"/><circle cx="60" cy="114" r="1.4" fill="#a8841a"/><circle cx="60" cy="126" r="1.4" fill="#a8841a"/><circle cx="60" cy="138" r="1.4" fill="#a8841a"/>',
     '👔': 'neck:<path d="M47 91 60 99 55 108Z M73 91 60 99 65 108Z" fill="#fff" stroke="#9aa3b5" stroke-width=".9" stroke-linejoin="round"/><path d="M56.5 97.5h7l-1.3 5h-4.4Z" fill="#2f5fb8" stroke="#1d3a72" stroke-width=".9" stroke-linejoin="round"/><path d="M57.8 102.5h4.4l3.4 19-5.6 6-5.6-6Z" fill="#2f5fb8" stroke="#1d3a72" stroke-width=".9" stroke-linejoin="round"/><path d="M58 107l5 3M57 113l7 4M56 119l8 4" stroke="#f2c14e" stroke-width="1.3" opacity=".8"/>',
     '🧣': 'neck:<path d="M35 92Q60 104 85 92L87 100Q60 113 33 100Z" fill="#d64541" stroke="#8e2b28" stroke-width="1" stroke-linejoin="round"/><path d="M65 101 73 126 66 128 59 103Z" fill="#d64541" stroke="#8e2b28" stroke-width="1" stroke-linejoin="round"/><path d="M42 97 44 104M52 100v6M62 101v6M72 99l-1 6M80 96l-2 6M63 110l6-2M65 117l6-2" stroke="#f6e3b4" stroke-width="1.6" stroke-linecap="round"/><path d="M64 126l1 4M68 125l1.5 4M71 124l2 3.5" stroke="#8e2b28" stroke-width="1.2" stroke-linecap="round"/>',
+    'ruana': 'cape:<path d="M35 98Q60 106 85 98L106 111 103 150H17L14 111Z" fill="#7b5e4a" stroke="#4d3a2c" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 126H100M19 138H101" stroke="#e9d8b4" stroke-width="3"/><path d="M19 132H101" stroke="#b33a2e" stroke-width="2"/><path d="M60 106V150" stroke="#4d3a2c" stroke-width="1.6"/><path d="M45 101Q60 109 75 101" fill="none" stroke="#4d3a2c" stroke-width="3.5" stroke-linecap="round"/><path d="M23 150v5M29 150v5M35 150v5M41 150v5M47 150v5M53 150v5M67 150v5M73 150v5M79 150v5M85 150v5M91 150v5M97 150v5" stroke="#4d3a2c" stroke-width="1.4" stroke-linecap="round"/>',
     '🧥': 'body:<path d="M22 112Q26 98 48 93L58 152H22Z" fill="#8a5a3b" stroke="#5a3a26" stroke-width="1.4" stroke-linejoin="round"/><path d="M98 112Q94 98 72 93L62 152H98Z" fill="#8a5a3b" stroke="#5a3a26" stroke-width="1.4" stroke-linejoin="round"/><path d="M48 93 54 112 44 106Z M72 93 66 112 76 106Z" fill="#6e4630" stroke="#5a3a26" stroke-width="1" stroke-linejoin="round"/><circle cx="55" cy="124" r="1.6" fill="#3a2418"/><circle cx="56" cy="136" r="1.6" fill="#3a2418"/><path d="M28 130h12M80 130h12" stroke="#5a3a26" stroke-width="1.4" stroke-linecap="round"/>',
     '🧶': 'body:<path d="SIL" fill="#c94f4f" stroke="#8a3030" stroke-width="2" stroke-linejoin="round"/><path d="M26 112l6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 M24 130l6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5" fill="none" stroke="#f3d9a4" stroke-width="2.2" stroke-linejoin="round"/><path d="M40 96Q60 106 80 96" fill="none" stroke="#8a3030" stroke-width="4" stroke-linecap="round"/>',
     '🕶️': 'face:<path d="M31 60Q42 56 53 60L51 70Q42 75 34 70Z M89 60Q78 56 67 60L69 70Q78 75 86 70Z" fill="#1f2230" stroke="#0b0c12" stroke-width="1.2" stroke-linejoin="round"/><path d="M53 61Q60 58 67 61" fill="none" stroke="#0b0c12" stroke-width="2"/><path d="M35 62l6-2M71 62l6-2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>',
@@ -127,6 +130,7 @@
   // dingen in de hand die een kleur moeten hebben (een emoji kan dat niet): getekend rond (0,0), ongeveer 22 breed
   const HOLD_SVG = {};
   HOLD_SVG['sueter-naranja'] = `<path d="M-6 -10 0 -7 6 -10 13 -5 10 1 7 -1 7 11 -7 11 -7 -1 -10 1 -13 -5Z" fill="#f28c1b" stroke="#a85a0c" stroke-width="1.2" stroke-linejoin="round"/><text y="2" font-size="9" text-anchor="middle" dominant-baseline="central">🦃</text>`;
+  HOLD_SVG.ruana = `<path d="M-12 -8Q0 -11 12 -8L11 9Q0 7 -11 9Z" stroke-linejoin="round" fill="#7b5e4a" stroke="#4d3a2c" stroke-width="1.2"/><path d="M-11.7 -2H11.7M-11.3 4H11.3" stroke="#e9d8b4" stroke-width="1.8"/><path d="M-11.5 1H11.5" stroke="#b33a2e" stroke-width="1.2"/><path d="M-10 9v3M-6 8.5v3M-2 8v3M2 8v3M6 8.5v3M10 9v3" stroke="#4d3a2c" stroke-width="1" stroke-linecap="round"/>`; // opgevouwen ruana (Colombiaanse wollen omslagdoek)
   [['rucksack-schwarz', '#2a2a30', '#0e0e12', ''], ['rucksack-blau', '#2f5fc8', '#1d3a80', '⭐']].forEach(([k, c, d, star]) => {
     HOLD_SVG[k] = `<path d="M-5 -11Q0 -16 5 -11" fill="none" stroke="${d}" stroke-width="2"/><rect x="-10" y="-11" width="20" height="23" rx="6" fill="${c}" stroke="${d}" stroke-width="1.3"/><rect x="-7" y="2" width="14" height="8" rx="2.5" fill="${c}" stroke="${d}" stroke-width="1.1"/>${star ? '<text y="-4" font-size="8" text-anchor="middle" dominant-baseline="central">⭐</text>' : ''}`;
   });
@@ -152,7 +156,7 @@
       const d = WEAR_SVG[em];
       let art = d ? d.slice(d.indexOf(':') + 1) : `<text x="60" y="${{ head: hat, neck: 100, body: 125, face: 64 }[spot]}" font-size="${spot === 'neck' ? 16 : 24}" text-anchor="middle" dominant-baseline="central">${em}</text>`;
       art = art.replace(/SIL/g, sil).replace(/HAT([+-]\d+)?/g, (x, o) => String(+(hat + (+o || 0)).toFixed(1)));
-      if (spot === 'head' || spot === 'face') t += art; else m += art;
+      if (spot === 'head' || spot === 'face' || (d && d.startsWith('cape:'))) t += art; else m += art; // cape: over de armen heen (ruana, poncho)
     });
     svg.classList.toggle('rg-hatoff', !!(wear && wear.head));
     svg.classList.toggle('rg-noglasses', !!(wear && wear.face === 'sin-lentes')); // «no tengo mis lentes»
@@ -201,6 +205,14 @@
       WEAR.forEach(k => { r.wear[k].textContent = p.wear[k] || ''; r.wear[k].classList.toggle('on', !!p.wear[k]); });
       sl.classList.toggle('rg-sleep', p.sleep);
       sl.classList.toggle('rg-out', p.out);
+    });
+    // dicht bij iemand staan: schuif het vak een eind naar die persoon toe (left, zodat walk/translate blijft werken)
+    Object.entries(s.who).forEach(([id, p]) => {
+      const sl = sg.slots[id]; if (!sl) return;
+      const to = p.near && sg.slots[p.near];
+      sl.classList.toggle('rg-near', !!to);
+      sl.style.left = to ? ((to.offsetLeft - sl.offsetLeft + (parseFloat(sl.style.left) || 0)) * .62).toFixed(1) + 'px' : '';
+      sl.style.zIndex = to ? '2' : '';
     });
     // dingen op het toneel
     const want = new Set(Object.keys(s.extras));
@@ -257,6 +269,7 @@
       case 'sleep': step(s, st); render(sg, s, v, bgSvg); float(sl, '💤', 'zz', Math.max(1800, ms)); break;
       case 'wake': step(s, st); render(sg, s, v, bgSvg); tmp('rg-hop'); break;
       case 'out': sl.classList.add('rg-leaving'); setTimeout(() => { sl.classList.remove('rg-leaving'); step(s, st); render(sg, s, v, bgSvg); }, 900); break;
+      case 'near': step(s, st); render(sg, s, v, bgSvg); tmp('walking', sl, 1300); break;
       case 'in': step(s, st); render(sg, s, v, bgSvg); tmp('walking', sl, 1300); break;
       case 'phone': tprop('📱', Math.max(1200, ms)); tmp('rg-phone', sl, Math.max(1200, ms)); break;
       case 'drink': case 'eat': case 'read': case 'write': case 'cook': {
