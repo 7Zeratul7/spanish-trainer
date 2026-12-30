@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.153.1', date: '2026-12-30',
+    nl: ['👀 Profiel inzien › Video\'s: per niveau telt elke video nu één keer, bij het laagste niveau waar hij bij past. Eerder telde een filmpje voor A1–A2 bij allebei, waardoor de niveaus samen meer video\'s leken dan het totaal.'],
+    es: [] },
   { v: '1.153.0', date: '2026-12-30',
     nl: ['👀 Profiel inzien: nieuwe sectie 📺 Video\'s. Je ziet hoeveel video\'s iemand per niveau heeft gedaan, en per video wanneer, hoeveel hij of zij ervan begreep (echte filmpjes) of hoeveel vragen goed waren en hoe vaak (eigen videoverhalen). De video van de dag is gemarkeerd.'],
     es: [] },

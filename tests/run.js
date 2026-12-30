@@ -2547,6 +2547,10 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
     const dv = I.analyse({ kijk: { ['es:' + yt.id]: { t: 2, r: 3 }, ['es:vv-' + vv.id]: { t: 5, q: 3, n: 4, l: 2, x: 2 } }, dagvideo: { k: '2026-12-30', tl: 'es', kind: 'vv', id: vv.id } }, [u], { tl: 'es', today: 1 }).videos;
     ok(dv.gezien === 2 && dv.lijst[0].soort === 'vv' && dv.lijst[0].q === 3 && dv.lijst[0].x === 2 && dv.lijst[0].dag === '2026-12-30' && dv.lijst[1].r === 3 && dv.lijst[1].dag === null, 'inzien: video\'s met uitslag en video van de dag');
   }
+  for (const tl of Object.keys(S.KIJKEN)) {
+    const v = I.analyse({}, [], { tl, today: 1 }).videos;
+    ok(v.per.reduce((n, p) => n + p.totaal, 0) === v.totaal, 'inzien: video\'s per niveau tellen op tot het totaal (' + tl + ')');
+  }
   ok(I.guessCourse('x--en-es.json', {}) === 'en-es' && I.guessCourse('x.json', { srs: { 'w|nl-a1-02|1': {} } }) === 'nl-es' && I.guessCourse('x.json', { srs: { 'w|a1-02|1': {} } }) === 'es-nl' && I.guessCourse('x.json', {}, 'fr-nl') === 'fr-nl', 'inzien: cursus raden');
   // lesstof van een andere cursus los inlezen, zonder de app te raken
   const n0 = S.C.all().length;
