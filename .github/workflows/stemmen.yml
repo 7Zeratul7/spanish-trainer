@@ -21,15 +21,16 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install "edge-tts>=7,<8"
+      - run: pip install "edge-tts>=7,<8" numpy
       - run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
       - run: node tools/tts-texts.js --stats > "$RUNNER_TEMP/texts.json"
       - run: python tools/tts-make.py "$RUNNER_TEMP/texts.json"
+      - run: python tools/mond-make.py "$RUNNER_TEMP/texts.json"   # mondbewegingen van de videoverhalen (content/mond-vv.js)
       - name: Opnames opslaan
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A audio
+          git add -A audio content/mond-vv.js
           if git diff --cached --quiet; then echo "Niets nieuws"; exit 0; fi
           git commit -q -m "Stemmen bijgewerkt"
           git pull --rebase -q origin "${GITHUB_REF_NAME}"

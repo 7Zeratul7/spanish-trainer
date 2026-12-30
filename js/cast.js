@@ -927,7 +927,7 @@
       const sleeve = `<path d="${d}" fill="none" stroke="${cInk}" stroke-width="${aw + 2.2}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${cloth}" stroke-width="${aw}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="${+(aw * .35).toFixed(2)}" stroke-linecap="round" opacity=".13" transform="translate(${-1.2} -.6)"/>`;
       const ex = hx + (sx - hx) * .05, cw = aw / 2 + .4;
       const cuff = `<path d="M${+(ex - cw).toFixed(2)} ${hy - .6}Q${+ex.toFixed(2)} ${hy + 2.2} ${+(ex + cw).toFixed(2)} ${hy - .6}" fill="none" stroke="${mix(cloth, '#ffffff', .3)}" stroke-width="2.2" stroke-linecap="round"/>`;
-      return `<g class="c-arm ${side < 0 ? 'c-arm-l' : 'c-arm-r'}"${side > 0 ? ` style="transform-origin:${sx}px 103px"` : ''}>${hand}${sleeve}${cuff}</g>`;
+      return `<g class="c-arm ${side < 0 ? 'c-arm-l' : 'c-arm-r'}" style="transform-origin:${sx}px 103px">${hand}${sleeve}${cuff}</g>`;
     };
     return { sil: B.sil, back: `<ellipse cx="60" cy="175" rx="36" ry="4.6" fill="#000" opacity=".13"/>` + (tail ? `<g transform="translate(5 8)">${tail.replace(/<path d="([^"]+)" fill="URL_F"\/>/, `<path d="$1" fill="URL_F" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/>`).replace(/URL_F/g, u('f'))}</g>` : '') + legs + torso, mid: B.belly || '', front: arm(-1) + arm(1) };
   }
