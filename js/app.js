@@ -1088,6 +1088,8 @@
       startStep(u, 'test');
     }) }, ico('skip', 'Ik ken dit al → direct de toets') === 'Ik ken dit al → direct de toets' ? '⏭️ Ik ken dit al → direct de toets' : ico('skip', 'Ik ken dit al → direct de toets'))));
     wrap.append(section('Unittoets', unitTestCard(u)));
+    // 🎬 een videoverhaal op het niveau van de unit; komt het terug, dan met nieuwe vragen (js/verhaal.js forUnit/questionSet)
+    { const vv = S.Verhaal && S.Verhaal.forUnit(u); if (vv) wrap.append(section('🎬 Verhaal om te verstaan', h('div', { class: 'vv-unit' }, S.Verhaal.card(vv)))); }
     // 🗣️ unit klaar: wat je nu kunt zeggen (dezelfde kaart als na de unittoets)
     if (s.done && S.Beloning) { const cd = S.Beloning.cando(u); if (cd) wrap.append(section(null, cd)); }
 

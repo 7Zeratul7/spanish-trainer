@@ -114,7 +114,7 @@
     if (it.kind === 'vv') {
       const last = s.l != null ? s.l : s.q;
       return h('p', { class: 'small dv-res' + (td ? ' ok' : '') }, td ? L('✓ Vandaag gedaan: ' + last + ' van ' + s.n + ' goed', '✓ Hecho hoy: ' + last + ' de ' + s.n)
-        : L('🔁 Eerder gedaan (' + S.Verhaal.dateTxt(s.t) + '): beste ' + s.q + ' van ' + s.n + '. Lukt het nu beter?', '🔁 Ya la hiciste (' + S.Verhaal.dateTxt(s.t) + '): mejor ' + s.q + ' de ' + s.n + '. ¿Te sale mejor ahora?'));
+        : L('🔁 Eerder gedaan (' + S.Verhaal.dateTxt(s.t) + '): beste ' + s.q + ' van ' + s.n + '. Nu met nieuwe vragen.', '🔁 Ya la hiciste (' + S.Verhaal.dateTxt(s.t) + '): mejor ' + s.q + ' de ' + s.n + '. Ahora con preguntas nuevas.'));
     }
     const r = RATE.find(x => x[0] === s.r);
     return h('p', { class: 'small dv-res' + (td ? ' ok' : '') }, (td ? L('✓ Vandaag gekeken', '✓ Visto hoy') : L('🔁 Eerder gekeken', '🔁 Ya lo viste')) + (r ? ' · ' + r[1] + ' ' + (ES ? r[3] : r[2]).toLowerCase() : ''));

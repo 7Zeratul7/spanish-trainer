@@ -2240,13 +2240,19 @@ details.fold[open] > .fold-sum .fold-chev { transform: rotate(90deg); }
 .vv-hint { margin: .5rem 0 0; }
 .vv-questions { margin-top: 22px; max-width: 760px; }
 .vv-q { margin: 0 0 12px; }
+.vv-unit { max-width: 460px; }
+.vv-round { margin: 0 0 .35rem; font-weight: 700; color: var(--accent); }
+.vv-tag { display: inline-block; margin-bottom: .35rem; padding: .1rem .5rem; border-radius: 999px; background: var(--line); color: var(--ink2); font-size: .72rem; font-weight: 700; letter-spacing: .02em; }
+.vv-heel .vv-tag { background: #fde6cf; color: #8a4a1c; } .vv-zin .vv-tag { background: #dff0ff; color: #1d5b8f; }
+.vv-zin .vv-opt { font-style: italic; }
+.vv-again { margin-top: .6rem; }
 .vv-qt { display: block; margin-bottom: .55rem; line-height: 1.35; }
 .vv-opts { display: grid; gap: .45rem; }
 .vv-opt { text-align: left; }
 .vv-fb { margin: .5rem 0 .2rem; font-weight: 700; }
 .vv-fb.ok { color: var(--ok); } .vv-fb.bad { color: var(--bad); }
 .vv-replay { margin-top: .35rem; }
-.vv-done { display: flex; align-items: center; gap: .8rem; }
+.vv-done { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
 .vv-done-ic { font-size: 2rem; }
 .vv-done p { margin: .2rem 0 0; }
 .vv-text summary { cursor: pointer; }
