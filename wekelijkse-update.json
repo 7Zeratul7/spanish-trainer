@@ -1,12 +1,12 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-30T00:07:38.409Z",
-  "app": "1.148.0",
+  "bijgewerkt": "2026-12-30T14:29:39.927Z",
+  "app": "1.152.3",
   "ik": [
     {
       "cursus": "es-nl",
-      "laatst": "2026-12-28",
+      "laatst": "2026-12-29",
       "nu": "a1-08",
       "zwak": [
         {
@@ -19,9 +19,9 @@
         {
           "tag": "reflexive",
           "label": "wederkerende werkwoorden",
-          "pct": 40,
-          "n": 20,
-          "fouten30": 12
+          "pct": 43,
+          "n": 28,
+          "fouten30": 16
         },
         {
           "tag": "ser-estar",
@@ -34,29 +34,15 @@
           "tag": "stem-change",
           "label": "stamwisselaars",
           "pct": 72,
-          "n": 168,
-          "fouten30": 46
-        },
-        {
-          "tag": "articles",
-          "label": "lidwoorden",
-          "pct": 73,
-          "n": 113,
-          "fouten30": 10
-        },
-        {
-          "tag": "gustar",
-          "label": "gustar e.d.",
-          "pct": 75,
-          "n": 148,
-          "fouten30": 11
+          "n": 186,
+          "fouten30": 47
         },
         {
           "tag": "conj",
           "label": "vervoegen",
           "pct": 75,
-          "n": 333,
-          "fouten30": 24
+          "n": 348,
+          "fouten30": 26
         },
         {
           "tag": "object-pron",
@@ -66,10 +52,24 @@
           "fouten30": 1
         },
         {
+          "tag": "articles",
+          "label": "lidwoorden",
+          "pct": 73,
+          "n": 113,
+          "fouten30": 8
+        },
+        {
+          "tag": "gustar",
+          "label": "gustar e.d.",
+          "pct": 75,
+          "n": 150,
+          "fouten30": 8
+        },
+        {
           "tag": "time",
           "label": "klokkijken",
-          "pct": 65,
-          "n": 72,
+          "pct": 66,
+          "n": 74,
           "fouten30": 6
         },
         {
@@ -112,7 +112,15 @@
           "fout": 9
         },
         {
+          "id": "w|a1-02|21",
+          "fout": 7
+        },
+        {
           "id": "x|a1-04|18",
+          "fout": 7
+        },
+        {
+          "id": "c|llegar|pres",
           "fout": 7
         },
         {
@@ -121,10 +129,6 @@
         },
         {
           "id": "w|a1-02|19",
-          "fout": 6
-        },
-        {
-          "id": "w|a1-02|21",
           "fout": 6
         },
         {
@@ -150,22 +154,18 @@
         {
           "id": "x|a1-06|12",
           "fout": 6
-        },
-        {
-          "id": "w|a1-01|30",
-          "fout": 5
         }
       ],
       "videos": {
-        "gezien": 4,
+        "gezien": 5,
         "totaal": 65,
         "perNiveau": [
           {
             "niveau": "A1",
-            "gezien": 4,
+            "gezien": 5,
             "totaal": 31,
             "youtube": 0,
-            "verhalen": 4
+            "verhalen": 5
           },
           {
             "niveau": "A2",
@@ -204,6 +204,12 @@
           }
         ],
         "gezienLijst": [
+          {
+            "id": "vv-domingo",
+            "soort": "verhaal",
+            "niveau": "A1",
+            "datum": "2026-12-30"
+          },
           {
             "id": "vv-taqueria",
             "soort": "verhaal",
