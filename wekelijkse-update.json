@@ -1,7 +1,7 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2027-01-01T17:16:34.747Z",
+  "bijgewerkt": "2027-01-01T21:27:49.713Z",
   "app": "1.155.0",
   "ik": [
     {
@@ -21,14 +21,7 @@
           "label": "wederkerende werkwoorden",
           "pct": 41,
           "n": 29,
-          "fouten30": 15
-        },
-        {
-          "tag": "ser-estar",
-          "label": "ser vs. estar",
-          "pct": 36,
-          "n": 11,
-          "fouten30": 3
+          "fouten30": 14
         },
         {
           "tag": "stem-change",
@@ -43,6 +36,13 @@
           "pct": 74,
           "n": 349,
           "fouten30": 27
+        },
+        {
+          "tag": "ser-estar",
+          "label": "ser vs. estar",
+          "pct": 36,
+          "n": 11,
+          "fouten30": 2
         },
         {
           "tag": "object-pron",
@@ -66,13 +66,6 @@
           "fouten30": 8
         },
         {
-          "tag": "time",
-          "label": "klokkijken",
-          "pct": 66,
-          "n": 74,
-          "fouten30": 5
-        },
-        {
           "tag": "contractions",
           "label": "al / del",
           "pct": 55,
@@ -84,6 +77,13 @@
           "label": "getallen",
           "pct": 62,
           "n": 42,
+          "fouten30": 3
+        },
+        {
+          "tag": "time",
+          "label": "klokkijken",
+          "pct": 66,
+          "n": 74,
           "fouten30": 3
         },
         {
