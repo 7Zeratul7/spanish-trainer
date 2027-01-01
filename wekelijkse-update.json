@@ -1,12 +1,12 @@
 {
   "versie": 1,
   "keuze": "ik",
-  "bijgewerkt": "2026-12-30T14:29:39.927Z",
-  "app": "1.152.3",
+  "bijgewerkt": "2027-01-01T17:16:34.747Z",
+  "app": "1.155.0",
   "ik": [
     {
       "cursus": "es-nl",
-      "laatst": "2026-12-29",
+      "laatst": "2026-12-30",
       "nu": "a1-08",
       "zwak": [
         {
@@ -19,9 +19,9 @@
         {
           "tag": "reflexive",
           "label": "wederkerende werkwoorden",
-          "pct": 43,
-          "n": 28,
-          "fouten30": 16
+          "pct": 41,
+          "n": 29,
+          "fouten30": 15
         },
         {
           "tag": "ser-estar",
@@ -34,15 +34,15 @@
           "tag": "stem-change",
           "label": "stamwisselaars",
           "pct": 72,
-          "n": 186,
-          "fouten30": 47
+          "n": 187,
+          "fouten30": 48
         },
         {
           "tag": "conj",
           "label": "vervoegen",
-          "pct": 75,
-          "n": 348,
-          "fouten30": 26
+          "pct": 74,
+          "n": 349,
+          "fouten30": 27
         },
         {
           "tag": "object-pron",
@@ -70,7 +70,7 @@
           "label": "klokkijken",
           "pct": 66,
           "n": 74,
-          "fouten30": 6
+          "fouten30": 5
         },
         {
           "tag": "contractions",
@@ -91,7 +91,7 @@
           "label": "mannelijk/vrouwelijk",
           "pct": 68,
           "n": 50,
-          "fouten30": 3
+          "fouten30": 2
         }
       ],
       "kaarten": [
@@ -245,33 +245,33 @@
       "kaarten": [],
       "videos": {
         "gezien": 0,
-        "totaal": 5,
+        "totaal": 24,
         "perNiveau": [
           {
             "niveau": "A1",
             "gezien": 0,
-            "totaal": 2,
+            "totaal": 16,
             "youtube": 0,
             "verhalen": 0
           },
           {
             "niveau": "A2",
             "gezien": 0,
-            "totaal": 1,
+            "totaal": 10,
             "youtube": 0,
             "verhalen": 0
           },
           {
             "niveau": "B1",
             "gezien": 0,
-            "totaal": 2,
+            "totaal": 3,
             "youtube": 0,
             "verhalen": 0
           },
           {
             "niveau": "B2",
             "gezien": 0,
-            "totaal": 2,
+            "totaal": 3,
             "youtube": 0,
             "verhalen": 0
           }
