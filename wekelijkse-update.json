@@ -1,7 +1,7 @@
 {
   "versie": 1,
-  "keuze": "ik",
-  "bijgewerkt": "2027-01-01T21:27:49.713Z",
+  "keuze": "iedereen",
+  "bijgewerkt": "2027-01-01T21:27:59.513Z",
   "app": "1.155.0",
   "ik": [
     {
@@ -378,5 +378,99 @@
       }
     }
   ],
-  "anderen": null
+  "anderen": {
+    "mensen": 1,
+    "cursussen": [
+      {
+        "cursus": "nl-es",
+        "leerlingen": 1,
+        "actief30": 1,
+        "zwak": [
+          {
+            "tag": "nl-q",
+            "label": "nl-q",
+            "leerlingen": 1,
+            "gemPct": 40,
+            "fouten30": 3
+          },
+          {
+            "tag": "nl-zijn",
+            "label": "nl-zijn",
+            "leerlingen": 1,
+            "gemPct": 41,
+            "fouten30": 10
+          },
+          {
+            "tag": "nl-pron",
+            "label": "nl-pron",
+            "leerlingen": 1,
+            "gemPct": 58,
+            "fouten30": 5
+          }
+        ],
+        "kaarten": [
+          {
+            "id": "x|nl-a1-01|3",
+            "leerlingen": 1,
+            "fout": 2
+          },
+          {
+            "id": "x|nl-a1-01|7",
+            "leerlingen": 1,
+            "fout": 2
+          },
+          {
+            "id": "x|nl-a1-01|13",
+            "leerlingen": 1,
+            "fout": 2
+          },
+          {
+            "id": "w|nl-a1-01|8",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "w|nl-a1-01|15",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "w|nl-a1-01|20",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "w|nl-a1-01|21",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "x|nl-a1-01|0",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "x|nl-a1-01|1",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "x|nl-a1-01|6",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "x|nl-a1-01|8",
+            "leerlingen": 1,
+            "fout": 1
+          },
+          {
+            "id": "x|nl-a1-01|12",
+            "leerlingen": 1,
+            "fout": 1
+          }
+        ]
+      }
+    ]
+  }
 }
