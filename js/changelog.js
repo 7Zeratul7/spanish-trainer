@@ -4,6 +4,9 @@
    Dan komt er bovenaan automatisch een blok bij. Zet daarna bij es: de Spaanse vertaling (voor de cursussen met uitleg in het Spaans);
    leeg laten mag, dan zie je daar de Nederlandse tekst. De tests controleren dat de bovenste versie gelijk is aan js/version.js. */
 self.SPT_CHANGELOG = [
+  { v: '1.157.0', date: '2027-01-02',
+    nl: ['🔊 Ook zinnen die pas tijdens het oefenen ontstaan hebben nu een natuurlijke opname: je eigen goede alternatief («Soy Mark.»), elke helft van «el amigo / la amiga», alle zinnen bij Kijken en zeggen (klok, straatje, namen, gustar, ser/estar) en het dictee bij vervoegingen. Geen opname van precies jouw antwoord? Dan hoor je de opname van het goede antwoord in plaats van de robotstem.'],
+    es: [] },
   { v: '1.156.0', date: '2027-01-02',
     nl: ['🧹 Geen denkvraag meer vóór het typen: bij stamwisselaars (e of o?), pedir of poder, gustan, -o/-a en wie doet het? hoefde je eerst een reden te kiezen of een woord aan te tikken. Dat was dubbel werk: je antwoord laat al zien of je de regel kent. Nu typ of kies je meteen, en de reden staat als 💡 in de uitleg na je antwoord.'],
     es: ['🧹 Ya no hay pregunta antes de escribir: escribes o eliges enseguida, y el motivo aparece como 💡 en la explicación después de tu respuesta.'] },
