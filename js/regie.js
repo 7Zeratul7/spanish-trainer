@@ -178,7 +178,7 @@
   function setup(sg) {
     Object.entries(sg.slots).forEach(([id, sl]) => {
       const lay = h('div', 'rg-lay');
-      lay.innerHTML = '<div class="rg-bed"><i class="rg-head"></i><i class="rg-cover"></i></div><div class="rg-shower"><svg viewBox="0 0 100 120" preserveAspectRatio="none"><path d="M50 -20V6" stroke="#8a929c" stroke-width="3.5" stroke-linecap="round"/><path d="M34 14Q50 2 66 14Z" fill="#b9c1ca" stroke="#6e7782" stroke-width="1.4" stroke-linejoin="round"/><g class="rg-water" stroke="#7ec8f5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="7 9" fill="none" opacity=".9"><path d="M38 16 L28 112" style="animation-delay:-0s"/><path d="M43 16 L38 112" style="animation-delay:-0.15s"/><path d="M48 16 L46 112" style="animation-delay:-0.3s"/><path d="M52 16 L54 112" style="animation-delay:-0.05s"/><path d="M57 16 L62 112" style="animation-delay:-0.22s"/><path d="M62 16 L72 112" style="animation-delay:-0.38s"/><path d="M45 16 L37 112" style="animation-delay:-0.45s"/><path d="M55 16 L63 112" style="animation-delay:-0.1s"/><path d="M50 16 L50 112" style="animation-delay:-0.33s"/></g><g fill="#bfe6ff" opacity=".85"><ellipse cx="30" cy="113" rx="5" ry="2"/><ellipse cx="50" cy="115" rx="7" ry="2.4"/><ellipse cx="70" cy="113" rx="5" ry="2"/></g></svg></div>';
+      lay.innerHTML = '<div class="rg-bed"><i class="rg-headboard"></i><i class="rg-cover"></i></div><div class="rg-shower"><svg viewBox="0 0 100 120" preserveAspectRatio="none"><path d="M50 -20V6" stroke="#8a929c" stroke-width="3.5" stroke-linecap="round"/><path d="M34 14Q50 2 66 14Z" fill="#b9c1ca" stroke="#6e7782" stroke-width="1.4" stroke-linejoin="round"/><g class="rg-water" stroke="#7ec8f5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="7 9" fill="none" opacity=".9"><path d="M38 16 L28 112" style="animation-delay:-0s"/><path d="M43 16 L38 112" style="animation-delay:-0.15s"/><path d="M48 16 L46 112" style="animation-delay:-0.3s"/><path d="M52 16 L54 112" style="animation-delay:-0.05s"/><path d="M57 16 L62 112" style="animation-delay:-0.22s"/><path d="M62 16 L72 112" style="animation-delay:-0.38s"/><path d="M45 16 L37 112" style="animation-delay:-0.45s"/><path d="M55 16 L63 112" style="animation-delay:-0.1s"/><path d="M50 16 L50 112" style="animation-delay:-0.33s"/></g><g fill="#bfe6ff" opacity=".85"><ellipse cx="30" cy="113" rx="5" ry="2"/><ellipse cx="50" cy="115" rx="7" ry="2.4"/><ellipse cx="70" cy="113" rx="5" ry="2"/></g></svg></div>';
       const hand = h('span', 'rg-prop rg-hand'), fx = h('div', 'rg-fxs');
       const wear = {}; WEAR.forEach(k => { wear[k] = h('span', 'rg-prop rg-wear rg-w-' + k); lay.append(wear[k]); });
       lay.append(hand, fx); sl.append(lay);
@@ -224,11 +224,11 @@
     Object.entries(s.extras).forEach(([k, e]) => {
       let el = sg.rg.items[k];
       if (!el && k[0] === '@' && S.Cast) { // iemand die niet praat (bv. «@nico:camisa-amarilla»): een figuur van de cast, eventueel met kleding
-        const [id, w] = k.slice(1).split(':'); el = h('span', 'rg-extra rg-person'); el.append(S.Cast.avatar(id, 120, 'vv-actor', { full: true }));
+        const [id, w] = k.slice(1).split(':'); el = h('span', 'rg-item rg-person'); el.append(S.Cast.avatar(id, 120, 'vv-actor', { full: true }));
         sg.rg.items[k] = el; sg.rg.extras.append(el); if (w) dress(el, { body: w });
       }
-      if (!el && BIG[k]) { el = h('span', 'rg-extra rg-big'); el.innerHTML = BIG[k]; sg.rg.items[k] = el; sg.rg.back.append(el); }
-      if (!el) { el = h('span', 'rg-extra' + (ON_TABLE.includes(k) ? ' rg-table' : ''), k); sg.rg.items[k] = el; sg.rg.extras.append(el); }
+      if (!el && BIG[k]) { el = h('span', 'rg-item rg-big'); el.innerHTML = BIG[k]; sg.rg.items[k] = el; sg.rg.back.append(el); }
+      if (!el) { el = h('span', 'rg-item' + (ON_TABLE.includes(k) ? ' rg-table' : ''), k); sg.rg.items[k] = el; sg.rg.extras.append(el); }
       el.style.left = e.x + '%'; el.style.top = e.y + '%'; el.style.fontSize = 'calc(' + (e.s || 1) + ' * var(--rg-size))';
     });
   }
