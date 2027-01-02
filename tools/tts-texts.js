@@ -8,12 +8,14 @@ const out = new Map();
 const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1])
   .filter(f => !/(app|lesson|ai|sync)\.js$/.test(f));
 /* Elke cursus wordt apart geladen (self.SPT_COURSE), zodat alleen de lesstof van die cursus meedoet. */
+let CTX = null;
 function load(course) {
-  const ctx = vm.createContext({ console, setTimeout, clearTimeout });
+  const ctx = CTX = vm.createContext({ console, setTimeout, clearTimeout });
   ctx.window = ctx; ctx.globalThis = ctx; ctx.self = ctx; ctx.SPT_COURSE = course;
   for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   return ctx.SPT;
 }
+const spreekExtra = require('./spreek-extra');
 let S = load('es-nl');
 
 /* Edge-neurale stemmen per land: [vrouw, man]. Standaard Mexicaans. */
@@ -142,6 +144,8 @@ for (const v of Object.keys(S.conj.VERBS)) for (const t of Object.keys(S.conj.TE
 }
 LV = 'X';
 (S.phrases || []).forEach(p => add(p[0]));
+/* Zinnen die pas tijdens het oefenen ontstaan (goede alternatieven, Kijken en zeggen, dictee van vervoegingen): tools/spreek-extra.js */
+spreekExtra(S, { Math: vm.runInContext('Math', CTX) }).forEach(t => add(t));
 /* Op reis (content/landen.js): alles van een land met de stem van dat land, in naamruimte 'pl-<land>'.
    Woorden met een uitspraakhint (4e veld) houden hun sleutel, maar de stem leest de hint. De klankzinnen
    komen ook zonder naamruimte (Mexicaanse stem) voor de knop «Neutraal». */
@@ -249,6 +253,7 @@ for (const [course, [vf, vm_]] of Object.entries(OTHER)) {
   }
   (S.placement || []).forEach(q => { lv = q.lv; if (q.q.includes('___')) { put(q.q.replace('___', q.o[0])); gap(q.q, put); } });
   lv = 'X';
+  spreekExtra(S, { pics: false }).forEach(t => put(t)); // goede alternatieven en wat er verder tijdens het oefenen ontstaat
   (S.phrases || []).forEach(p => put(p[0]));
   put(S.course.hello);
   // Lupes vaste zinnen in deze cursus: in en-nl praat ze Engels (Amerikaanse stem, met unit-titels en grammaticasamenvattingen),

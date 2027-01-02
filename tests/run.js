@@ -8,6 +8,9 @@ for (const f of ['js/core.js', 'js/getallen.js', 'js/badges.js', 'js/i18n.js', '
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
 }
 const S = ctx.SPT;
+/* De inspreeklijst (tools/tts-texts.js) één keer maken: dat duurt even (Kijken en zeggen wordt vaak doorlopen). */
+let TTS = null;
+const ttsList = () => TTS || (TTS = JSON.parse(require('child_process').execFileSync(process.execPath, [path.join(root, 'tools/tts-texts.js')], { maxBuffer: 64 << 20 }).toString()));
 let fails = 0, checks = 0;
 const ok = (cond, msg) => { checks++; if (!cond) { fails++; console.log('✗ ' + msg); } };
 
@@ -285,7 +288,7 @@ ok(S.C.unitsOf('B1').length === 10, 'B1 heeft 10 units');
 
 /* ---------- opnames: alles wat een les voorleest, moet in de inspreeklijst staan ---------- */
 {
-  const list = JSON.parse(require('child_process').execFileSync(process.execPath, [path.join(root, 'tools/tts-texts.js')], { maxBuffer: 64 << 20 }).toString());
+  const list = ttsList();
   const have = new Set(list.map(x => x.k));
   ok(list.every(x => x.k === S.Speech.clipKey(x.text, x.ns) && /^(es-[A-Z]{2}|en-[A-Z]{2}|nl-(NL|BE)|af-ZA|fr-(FR|BE|CH|CA)|de-(DE|AT|CH)|tr-TR|az-AZ)-\w+Neural$/.test(x.voice)), 'opnames: sleutels en stemnamen');
   // invulzinnen: voorgelezen met een stilte op het gat, hints tussen haakjes niet
@@ -332,6 +335,24 @@ ok(S.C.unitsOf('B1').length === 10, 'B1 heeft 10 units');
   }
   ok(list.some(x => x.ns === 'en-es') && list.some(x => x.ns === 'nl-es') && list.filter(x => x.ns && !x.ns.startsWith('lupe') && x.ns !== 'ch' && x.ns !== 'gs').every(x => x.lv.every(l => l.startsWith(x.ns + ':'))), 'opnames: Engels en Nederlands met eigen naamruimte en niveaus');
   ok(!miss.size, 'opnames: ' + miss.size + ' teksten ontbreken, bv. ' + [...miss].slice(0, 5).join(' | '));
+  { // 🔊 wat de app tijdens het oefenen zelf samenstelt, staat ook in de lijst: elk goed alternatief, Kijken en zeggen (andere toevalsreeks), dictee van vervoegingen
+    const c = vm.createContext({ console, setTimeout, clearTimeout }); c.window = c; c.globalThis = c; c.self = c; c.SPT_COURSE = 'es-nl';
+    const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]).filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));
+    for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+    const K = c.SPT, gone = new Set(), want2 = t => { if (t && /\p{L}/u.test(K.Speech.spoken(t)) && !have.has(K.Speech.key(t))) gone.add(t); };
+    const said = it => { // zoals renderFeedback in js/lesson.js: na een goed antwoord dat antwoord, in de zin ingevuld
+      if (!(it.speakAnswer || it.sentence || it.word)) return;
+      (it.kind === 'mc' ? [it.answer] : it.answers || []).forEach(a => want2(it.sentence ? it.sentence.replace('___', a) : a));
+      (K.Speech.gapParts(it.sentence) || []).forEach(p => p && want2(p));
+    };
+    K.C.all().forEach(u => { u.ex.forEach((e, i) => said(K.Gen.normEx(e, u, i))); K.C.words(u).forEach(w => said(K.Gen.wordItem(w, 'type', u))); });
+    ['time', 'contractions', 'c|llamarse|pres', 'ser-estar', 'reflexive', 'prepositions', 'gustar'].forEach(k => { for (let r = 0; r < 60; r++) K.Pic.items(k, 8).forEach(said); });
+    ok(!gone.size, 'opnames: ' + gone.size + ' zinnen die tijdens het oefenen ontstaan ontbreken in tools/spreek-extra.js, bv. ' + [...gone].slice(0, 4).join(' | '));
+  }
+  { // 🔊 nieuwe lesstof gaat niet live zonder opname: elke tekst uit de lijst staat in audio/index.json (dat gebruikt de app)
+    const idx = new Set(JSON.parse(fs.readFileSync(path.join(root, 'audio/index.json'), 'utf8')).clips), none = list.filter(x => !idx.has(x.k));
+    ok(!none.length, 'opnames: ' + none.length + ' teksten zijn nog niet ingesproken (bv. ' + none.slice(0, 3).map(x => x.text).join(' | ') + '). Push de branch, wacht tot de actie «Stemmen maken» klaar is, haal die commit op (git pull) en test opnieuw. Niet mergen zonder opnames: dan hoor je de robotstem.');
+  }
   // Profe Lupe: vaste zinnen zijn in beide stemvarianten ingesproken, ook die met een getal
   const L = S.Tutor.lines, lupeMiss = [];
   const lupe = es => ['girl', 'woman'].forEach(v => { if (!have.has(S.Speech.clipKey(es, 'lupe-' + v))) lupeMiss.push(v + ': ' + es); });
@@ -1413,7 +1434,7 @@ await micTests();
   }
 }
 { // cursussen met uitleg in het Spaans: Engels (en-es) en Nederlands (nl-es)
-  const list = JSON.parse(require('child_process').execFileSync(process.execPath, [path.join(root, 'tools/tts-texts.js')], { maxBuffer: 64 << 20 }).toString());
+  const list = ttsList();
   const have = new Set(list.map(x => x.k));
   const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1])
     .filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));
@@ -1494,7 +1515,7 @@ await micTests();
   }
 }
 { // Op reis in elke taal: elke cursus met een landenlijst heeft een eigen kaart, vlaggen en opnames per land
-  const list = JSON.parse(require('child_process').execFileSync(process.execPath, [path.join(root, 'tools/tts-texts.js')], { maxBuffer: 64 << 20 }).toString());
+  const list = ttsList();
   const have = new Set(list.map(x => x.k));
   const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1])
     .filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));
@@ -1639,7 +1660,7 @@ await micTests();
     } }
   };
   ok(Object.values(S.COURSES).filter(c => c.ui === 'nl' && c.target !== 'es').every(c => NL_COURSES[c.id]), 'elke cursus met Nederlandse uitleg heeft een rij in NL_COURSES (tests/run.js)');
-  const list = JSON.parse(require('child_process').execFileSync(process.execPath, [path.join(root, 'tools/tts-texts.js')], { maxBuffer: 64 << 20 }).toString());
+  const list = ttsList();
   const have = new Set(list.map(x => x.k));
   const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="((?:js|content)\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1])
     .filter(f => !/(app|lesson|ai|sync|ask)\.js$/.test(f));

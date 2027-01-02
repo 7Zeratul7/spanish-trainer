@@ -1428,8 +1428,13 @@
       const sayIt = r.expected && (it.speakAnswer || it.sentence || it.kind === 'listen' || it.word);
       if (sayIt && S.Store.state.settings.autoSpeak && it.kind !== 'speak') {
         let txt = it.sentence ? it.sentence.replace('___', (r.ok ? r.user : r.expected)) : (it.kind === 'mc' && it.word && it.q === 'Wat betekent dit?' ? it.word.es : r.expected);
-        // Goed, maar anders getypt (zonder accent, synoniem)? Dan liever de ingesproken versie van het verwachte antwoord.
-        if (it.sentence && r.ok && !Speech.hasClip(txt) && Speech.hasClip(it.sentence.replace('___', r.expected))) txt = it.sentence.replace('___', r.expected);
+        // Geen opname van precies dit antwoord (anders getypt, zonder accent, een synoniem)? Dan liever een ingesproken
+        // versie van het goede antwoord dan de robotachtige apparaatstem: het verwachte antwoord, het hele woord, het hoofdantwoord.
+        if (!Speech.hasClip(txt)) {
+          const fill = a => it.sentence ? it.sentence.replace('___', a) : a, main = it.answers ? it.answers[0] : it.answer;
+          const alt = [r.expected, main].filter(Boolean).map(fill).concat(it.word && !it.sentence ? [it.word.es] : []).find(t => Speech.hasClip(t));
+          if (alt) txt = alt;
+        }
         setTimeout(() => Speech.say(txt), 150);
       }
     }

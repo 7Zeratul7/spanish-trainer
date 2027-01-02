@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'claude/**']
-    paths: ['content/**', 'js/cast.js', 'js/conjugate.js', 'js/curriculum.js', 'js/tutor.js', 'tools/**', '.github/workflows/stemmen.yml']
+    paths: ['content/**', 'js/cast.js', 'js/conjugate.js', 'js/curriculum.js', 'js/tutor.js', 'js/gen.js', 'js/plaatjes.js', 'js/strategie.js', 'tools/**', '.github/workflows/stemmen.yml']
 permissions:
   contents: write
 concurrency:
@@ -35,3 +35,12 @@ jobs:
           git commit -q -m "Stemmen bijgewerkt"
           git pull --rebase -q origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+      # Controle: is echt alles ingesproken? Anders wordt deze actie rood en hoor je in de app de robotstem. Niet mergen, opnieuw draaien.
+      - name: Controle alles ingesproken
+        run: |
+          node -e '
+            const list = require(process.argv[1]), idx = new Set(require("./audio/index.json").clips);
+            const none = list.filter(x => !idx.has(x.k));
+            if (none.length) { console.error(none.length + " teksten zonder opname, bv.: " + none.slice(0, 5).map(x => x.text).join(" | ")); process.exit(1); }
+            console.log("Alle " + list.length + " teksten zijn ingesproken.");
+          ' "$RUNNER_TEMP/texts.json"
