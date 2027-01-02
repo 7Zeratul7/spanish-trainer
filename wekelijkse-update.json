@@ -1,12 +1,12 @@
 {
   "versie": 1,
   "keuze": "iedereen",
-  "bijgewerkt": "2027-01-01T21:28:08.662Z",
-  "app": "1.155.0",
+  "bijgewerkt": "2027-01-02T13:34:01.445Z",
+  "app": "1.155.1",
   "ik": [
     {
       "cursus": "es-nl",
-      "laatst": "2026-12-30",
+      "laatst": "2027-01-02",
       "nu": "a1-08",
       "zwak": [
         {
@@ -26,15 +26,15 @@
         {
           "tag": "stem-change",
           "label": "stamwisselaars",
-          "pct": 72,
-          "n": 187,
+          "pct": 73,
+          "n": 196,
           "fouten30": 48
         },
         {
           "tag": "conj",
           "label": "vervoegen",
-          "pct": 74,
-          "n": 349,
+          "pct": 75,
+          "n": 362,
           "fouten30": 27
         },
         {
@@ -52,46 +52,46 @@
           "fouten30": 1
         },
         {
-          "tag": "articles",
-          "label": "lidwoorden",
-          "pct": 73,
-          "n": 113,
-          "fouten30": 8
-        },
-        {
           "tag": "gustar",
           "label": "gustar e.d.",
           "pct": 75,
-          "n": 150,
+          "n": 152,
+          "fouten30": 9
+        },
+        {
+          "tag": "articles",
+          "label": "lidwoorden",
+          "pct": 73,
+          "n": 114,
           "fouten30": 8
         },
         {
           "tag": "contractions",
           "label": "al / del",
           "pct": 55,
-          "n": 126,
+          "n": 127,
           "fouten30": 2
-        },
-        {
-          "tag": "numbers",
-          "label": "getallen",
-          "pct": 62,
-          "n": 42,
-          "fouten30": 3
         },
         {
           "tag": "time",
           "label": "klokkijken",
-          "pct": 66,
-          "n": 74,
+          "pct": 67,
+          "n": 78,
+          "fouten30": 4
+        },
+        {
+          "tag": "numbers",
+          "label": "getallen",
+          "pct": 63,
+          "n": 43,
           "fouten30": 3
         },
         {
-          "tag": "gender",
-          "label": "mannelijk/vrouwelijk",
-          "pct": 68,
-          "n": 50,
-          "fouten30": 2
+          "tag": "adj-agree",
+          "label": "overeenkomst bijv. naamwoord",
+          "pct": 80,
+          "n": 70,
+          "fouten30": 4
         }
       ],
       "kaarten": [
@@ -124,8 +124,8 @@
           "fout": 7
         },
         {
-          "id": "c|ser|pres",
-          "fout": 6
+          "id": "x|a1-06|1",
+          "fout": 7
         },
         {
           "id": "w|a1-02|19",
@@ -148,11 +148,11 @@
           "fout": 6
         },
         {
-          "id": "x|a1-06|1",
+          "id": "x|a1-06|12",
           "fout": 6
         },
         {
-          "id": "x|a1-06|12",
+          "id": "x|a1-07|21",
           "fout": 6
         }
       ],
@@ -391,21 +391,21 @@
             "label": "nl-q",
             "leerlingen": 1,
             "gemPct": 40,
-            "fouten30": 3
+            "fouten30": 2
           },
           {
             "tag": "nl-zijn",
             "label": "nl-zijn",
             "leerlingen": 1,
             "gemPct": 41,
-            "fouten30": 10
+            "fouten30": 6
           },
           {
             "tag": "nl-pron",
             "label": "nl-pron",
             "leerlingen": 1,
             "gemPct": 58,
-            "fouten30": 5
+            "fouten30": 3
           }
         ],
         "kaarten": [
