@@ -143,9 +143,16 @@
   }
 
   /* ---------- content-oefeningen normaliseren ---------- */
+  /* Oude lesstof kan mark/pre hebben (v1.139.0: eerst woord aantikken of reden kiezen, dan typen). Die stap vooraf is
+     weg (Mark 2026-01-02: dubbel werk, je antwoord laat het al zien). De reden komt nu alleen als 💡 in de feedback.
+     Voeg zo'n stap vooraf niet opnieuw toe; zet de reden in x of fb. */
+  const preWhy = e => {
+    const m = (e.pre && e.pre.ok) || (e.mark && e.mark.ok);
+    return m ? String(m).replace(/<[^>]+>/g, '').replace(/\s*Typ nu de vorm\.?/, '').replace(/ → typ het woord met (-[oa])\./, ' → $1.').trim() : undefined;
+  };
   function normEx(e, unit, idx, opts = {}) {
     const id = unit && idx != null ? 'x|' + unit.id + '|' + idx : null;
-    const base = { srsId: opts.noSrs ? null : id, tag: e.tag || 'vocab', x: e.x, i: e.i, uitz: e.uitz, fb: e.fb, card: e.card, picKey: e.picKey, strict: e.strict, mark: e.mark, pre: e.pre, skill: 'grammar' }; // mark/pre = 👆 eerst het beslissende woord aantikken of de reden kiezen (js/lesson.js preStep) // card = 🃏 geheugenkaartje na een fout · strict = accent telt (sí/si)
+    const base = { srsId: opts.noSrs ? null : id, tag: e.tag || 'vocab', x: e.x || preWhy(e), i: e.i, uitz: e.uitz, fb: e.fb, card: e.card, picKey: e.picKey, strict: e.strict, skill: 'grammar' }; // x zonder eigen uitleg: de reden uit mark/pre (geen denkvraag vooraf meer, zie preWhy) // card = 🃏 geheugenkaartje na een fout · strict = accent telt (sí/si)
     switch (e.t) {
       case 'mc': return { ...base, kind: 'mc', q: e.q, options: U.shuffle(e.o), answer: e.o[0], skill: opts.skill || base.skill };
       case 'cloze':

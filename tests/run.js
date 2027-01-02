@@ -2541,7 +2541,17 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   {
     const pre = u7.ex.filter(e => e.pre), mk6 = S.C.get('a1-06').ex.filter(e => e.mark), mk7 = u7.ex.filter(e => e.mark), d5 = S.C.get('a1-05').ex.filter(e => e.t === 'dict' && /^(Es la|Son las)/.test(e.s));
     ok(/e of o in de stam/.test(u7.grammar[0].t) && /laars-svg/.test(u7.grammar[0].html), 'a1-07: beslisregel e of o met laars-tekening bovenaan');
-    ok(pre.length >= 17 && pre.every(e => e.pre.o.length >= 2 && new Set(e.pre.o).size === e.pre.o.length && e.pre.no.length === e.pre.o.length - 1), 'a1-07: 12 stamwisselaar-zinnen met eerst de reden (uniek, met uitleg per foute keuze)');
+    ok(pre.length >= 17 && pre.every(e => e.pre.ok), 'a1-07: stamwisselaar-zinnen hebben een reden voor de feedback');
+    // Mark 2027-01-02: géén denkvraag of aantik-stap vóór het antwoord; de reden staat alleen als 💡 in de feedback
+    {
+      const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'lesson.js'), 'utf8');
+      ok(!/preStep|pre-step|mk-sent/.test(src), 'geen stap vóór het antwoord in js/lesson.js');
+      const it7 = S.Gen.normEx(pre.find(e => e.s === '¿___ pagar con tarjeta?') || pre[0], u7, 0);
+      ok(it7 && it7.pre === undefined && it7.mark === undefined && /ue|i|ie/.test(it7.x || '') && !/<|Typ nu/.test(it7.x), 'reden uit pre komt als platte 💡-uitleg: ' + (it7 && it7.x));
+      const d = S.C.get('a1-07').ex.find(e => e.mark && !e.x && e.card && /aan wie/.test(e.card));
+      const itd = d && S.Gen.normEx(d, u7, 0);
+      ok(!d || (itd.x && !/</.test(itd.x)), 'aantik-oefening zonder eigen x krijgt de reden als uitleg');
+    }
     const words = s => (s.match(/[A-Za-zÀ-ÿñÑ]+/g) || []).map(w => S.check.bare(w.toLowerCase()));
     ok(mk6.length >= 7 && mk7.length >= 6 && mk6.concat(mk7).every(e => [].concat(e.mark.w).some(w => words(e.s).includes(S.check.bare(w)))), 'mark: het aan te tikken woord staat in de zin');
     ok(d5.length >= 5 && d5.every(e => e.card && e.fb), 'a1-05: 5 dicteezinnen Es la / Son las met kaartje');
