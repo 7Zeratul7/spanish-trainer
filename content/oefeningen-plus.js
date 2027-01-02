@@ -1813,7 +1813,8 @@
   });
 
   /* ---------- Lupe-rapport 22 dec, vijftiende ronde: eerst denken, dan typen ----------
-     Nieuw in de lessen: 👆 een stap vóór het antwoord (preStep in js/lesson.js):
+     Nieuw in de lessen: 👆 een stap vóór het antwoord (preStep in js/lesson.js). LET OP: die stap is op 2027-01-02 weer weggehaald
+     (Mark: dubbel werk, je antwoord laat het al zien); pre/mark leveren nu alleen de 💡-uitleg in de feedback (js/gen.js preWhy):
        pre  = eerst de reden kiezen (bv. «p-e-dir: e → i»), mark = eerst in de zin het woord aantikken dat beslist.
      stamwisselaars → beslisregel-kaart «welke klinker staat er in de stam: e of o?» met de laars-tekeningen van pedir/poder/preferir;
        bij de bestaande en 7 nieuwe invulzinnen (veel usted/ustedes-vragen) eerst de reden kiezen, dan pas typen;
@@ -1858,7 +1859,7 @@
 <li><b>e</b> → meestal <b>ie</b>: pref<b>e</b>rir → pref<b>ie</b>ren, recom<b>e</b>ndar → recom<b>ie</b>ndo, qu<b>e</b>rer → qu<b>ie</b>ro.</li>
 <li><b>e</b> → <b>i</b> in een klein groepje -ir-werkwoorden: p<b>e</b>dir → p<b>i</b>de, s<b>e</b>rvir → s<b>i</b>rve, rep<b>e</b>tir → rep<b>i</b>te.</li></ul>
 <p>🧠 <b>pedir of poder?</b> Bestellen = p<b>e</b>dir: een <b>e</b>, dus nooit <s>pueden</s>. Kunnen = p<b>o</b>der: een <b>o</b>, dus nooit <s>pide</s>. Wie de klinker van de stam ziet, kan ze niet meer verwisselen.</p>
-<p>👆 Bij de oefeningen kies je daarom <b>eerst de reden</b> (e → i, o → ue of e → ie) en typ je pas daarna. En dan nog de laars: <b>nosotros</b> blijft altijd gewoon.</p>
+<p>💡 Stel jezelf die vraag in je hoofd en typ meteen. Gaat het fout, dan zie je in de uitleg welke klinker het was. En dan nog de laars: <b>nosotros</b> blijft altijd gewoon.</p>
 ${S.conj.laars([['pedir', 'i'], ['poder', 'ue'], ['preferir', 'ie']])}
 <p>Let ook op de <b>-n</b>: <i>¿Usted pide…?</i> (één) ↔ <i>¿Ustedes piden…?</i> (meer). En een -ir-werkwoord eindigt op <b>-en</b>, niet <s>-an</s>: <b>prefieren</b>, niet <s>prefieran</s>.</p>`,
       table: [['klinker in de stam', 'wordt', 'voorbeelden'], ['o (poder)', 'ue', 'puedo, puede, pueden'], ['e (preferir, recomendar, querer)', 'ie', 'prefiero, recomienda, quieren'], ['e (pedir, servir, repetir)', 'i', 'pido, pide, sirven'], ['nosotros', 'niets', 'podemos, pedimos, preferimos']],
@@ -1931,7 +1932,7 @@ ${S.conj.laars([['pedir', 'i'], ['poder', 'ue'], ['preferir', 'ie']])}
   S.C.get('a1-07').grammar.push(
     { t: 'Eten en drinken: -o of -a?', es: 'La salsa es roja. Quiero una cerveza oscura.',
       html: `<p>Het <b>zelfstandig naamwoord beslist</b>. Is het <b>la / una</b> (vrouwelijk)? Dan eindigt het bijvoeglijk naamwoord op <b>-a</b>: <i>la salsa roj<b>a</b>, una cerveza oscur<b>a</b>, la sopa frí<b>a</b></i>. Is het <b>el / un</b>? Dan <b>-o</b>: <i>el café frí<b>o</b>, el pollo ric<b>o</b></i>.</p>
-<p>👆 In de oefeningen tik je daarom eerst het zelfstandig naamwoord aan (<i>salsa</i>, <i>cerveza</i>) en typ je pas daarna.</p>
+<p>💡 Kijk dus eerst naar het zelfstandig naamwoord (<i>salsa</i>, <i>cerveza</i>) en typ dan meteen de goede uitgang.</p>
 <p>⚠️ <b>Uitzondering:</b> bijvoeglijke naamwoorden op <b>-e</b> blijven gelijk: <i>el pollo picant<b>e</b>, la salsa picant<b>e</b></i>. Reden: woorden op -e hebben geen aparte vrouwelijke vorm; alleen woorden op -o krijgen -a.</p>`,
       table: [['vrouwelijk (la / una)', 'mannelijk (el / un)'], ['la salsa roja', 'el chile rojo'], ['una cerveza oscura', 'un café oscuro'], ['la sopa fría', 'el café frío'], ['la salsa picante', 'el pollo picante']],
       sum: 'la → -a · el → -o · -e blijft gelijk (picante)' }
