@@ -2584,6 +2584,18 @@ const words = units.reduce((a, u) => a + u.vocab.length, 0), ex = units.reduce((
   ok(S.C.all().length === n0 && S.course.id === 'es-nl', 'inzien: app-lesstof onveranderd');
 }
 
+/* ---------- 🎨 CSS-klassen: regiokaartje en videoverhaal mogen niet botsen ---------- */
+{
+  const cls = f => new Set((fs.readFileSync(path.join(root, f), 'utf8').match(/\brg-[a-z][a-z-]*/g) || []));
+  const regio = cls('js/regio.js'), regie = cls('js/regie.js'), css = fs.readFileSync(path.join(root, 'css/app.css'), 'utf8');
+  const both = [...regio].filter(c => regie.has(c) && !/^rg-(flag|flags|globe|chip|where|code)$/.test(c));
+  ok(!both.length, 'regiokaartje (regio.js) en videoverhaal (regie.js) delen geen klassen: ' + both.join(', '));
+  for (const c of regio) {
+    const bare = [...css.matchAll(new RegExp('(^|\\n)\\.' + c + '\\s*\\{([^}]*)\\}', 'g'))].filter(m => /position:\s*absolute/.test(m[2]));
+    ok(!bare.length, 'klasse .' + c + ' van het regiokaartje wordt nergens los absoluut gepositioneerd');
+  }
+}
+
 console.log(`\n${checks - fails}/${checks} controles geslaagd · ${units.length} units · ${words} woorden · ${ex} oefeningen · ${Object.keys(S.conj.VERBS).length} werkwoorden`);
 process.exit(fails ? 1 : 0);
 })();
